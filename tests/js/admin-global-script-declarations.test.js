@@ -881,7 +881,10 @@ test('product and dynamic-rule visibility helpers use immutable selector snapsho
     "multipleAgentsSelector.style.display = agentsWhoSelect.value === 'multiple_options' ? 'block' : 'none';",
     "const selectedValue = $('#b2bking_rule_select_applies').val();",
     "const hiddenwhat = ['replace_prices_quote','set_currency_symbol','payment_method_minmax_order','payment_method_discount','rename_purchase_order'];",
-    "const selectedWhat = $('#b2bking_rule_select_what').val();"
+    "const selectedWhat = whatSelect ? whatSelect.value : '';",
+    "const appliesSelect = document.getElementById('b2bking_rule_select_applies');",
+    "const multipleProductsCategoriesSelector = document.getElementById('b2bking_select_multiple_product_categories_selector');",
+    "multipleProductsCategoriesSelector.style.display = shouldShowSelector ? 'block' : 'none';"
   ]) {
     assert.ok(dynamicRuleVisibilityHelpers.includes(declaration));
   }
@@ -902,7 +905,9 @@ const addDynamicConditionHandler = dynamicConditionSetup
   .split('// On clicking "delete condition" in Dynamic rule')[0];
 
 test('dynamic-rule condition setup uses immutable parsed snapshots and mutable counters', () => {
-  assert.ok(multipleUserSelectorInitializer.includes("const selectedValue = $('#b2bking_rule_select_who').val();"));
+  assert.ok(multipleUserSelectorInitializer.includes("const usersWhoSelect = document.getElementById('b2bking_rule_select_who');"));
+  assert.ok(multipleUserSelectorInitializer.includes("multipleUsersSelector.style.display = usersWhoSelect.value === 'multiple_options' ? 'block' : 'none';"));
+  assert.doesNotMatch(multipleUserSelectorInitializer, /\$\('#b2bking_rule_select_who'\)\.val\(\)|\.css\('display'/);
   assert.ok(!multipleUserSelectorInitializer.includes('let selectedValue ='));
   for (const declaration of [
     "const conditionsArray = conditions.split('|');",
