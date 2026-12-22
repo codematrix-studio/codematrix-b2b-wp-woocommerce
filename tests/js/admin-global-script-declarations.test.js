@@ -843,6 +843,16 @@ const categoryAddUserHandler = source
   .split("addNativeDelegatedHandler('click', '#b2bking_category_add_user'")[1]
   .split('/* Product Visibility */')[0];
 
+const conversationScrollInitializer = source
+  .split('/* Conversations */')[1]
+  .split('/* Product Category Visibility */')[0];
+
+test('conversation scrolling uses native DOM references', () => {
+  assert.ok(conversationScrollInitializer.includes("const conversationMessagesContainer = document.getElementById('b2bking_conversation_messages_container');"));
+  assert.ok(conversationScrollInitializer.includes('conversationMessagesContainer.scrollTop = conversationMessagesContainer.scrollHeight;'));
+  assert.doesNotMatch(conversationScrollInitializer, /\$\(['"]#b2bking_conversation_messages_container/);
+});
+
 test('user search and category visibility handlers use immutable response and DOM references', () => {
   assert.ok(userSearchDropdownInitializer.includes('const results = data.data.map(function(item) {'));
   assert.ok(userSearchDropdownInitializer.includes('const data = e.params.data;'));
@@ -859,7 +869,11 @@ test('category add-user handler keeps only genuinely mutable values writable', (
   assert.ok(categoryAddUserHandler.includes("const selectedData = $select.select2('data');"));
   assert.ok(categoryAddUserHandler.includes("const usersarray = content.split(',');"));
   assert.ok(categoryAddUserHandler.includes('let username = "";'));
-  assert.ok(categoryAddUserHandler.includes('let content = $("#b2bking_category_users_textarea").val();'));
+  assert.ok(categoryAddUserHandler.includes("const categoryUsersTextarea = document.getElementById('b2bking_category_users_textarea');"));
+  assert.ok(categoryAddUserHandler.includes("let content = categoryUsersTextarea ? categoryUsersTextarea.value : '';"));
+  assert.ok(categoryAddUserHandler.includes('usersarray.forEach(function(val)'));
+  assert.ok(categoryAddUserHandler.includes('this.textContent = b2bking.username_already_list;'));
+  assert.ok(categoryAddUserHandler.includes('categoryUsersTextarea.value = content;'));
   assert.ok(categoryAddUserHandler.includes('let exists = 0;'));
   assert.ok(!categoryAddUserHandler.includes('var selectedData ='));
   assert.ok(!categoryAddUserHandler.includes('let usersarray ='));
