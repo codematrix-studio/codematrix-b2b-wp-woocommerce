@@ -7023,7 +7023,11 @@ class B2bking {
 			wp_send_json_error('Insufficient permissions.');
 			wp_die();
 		}
-		$user_id   = intval($_POST['user_id']);
+		$user_id_input = isset( $_POST['user_id'] ) && is_scalar( $_POST['user_id'] ) ? trim( (string) wp_unslash( $_POST['user_id'] ) ) : '';
+		$user_id = ctype_digit( $user_id_input ) ? absint( $user_id_input ) : 0;
+		if ( ! $user_id || ! get_userdata( $user_id ) ) {
+			wp_send_json_error( 'Invalid customer.', 400 );
+		}
 		$active_tab = sanitize_key($_POST['tab'] ?? 'overview');
 		echo B2BKing_Admin::b2bking_render_crm_panel($user_id, $active_tab);
 		wp_die();
@@ -7033,8 +7037,13 @@ class B2bking {
 	function b2bking_crm_download_file_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) { wp_send_json_error(); wp_die(); }
 		if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) { wp_send_json_error(); wp_die(); }
-		$attachment_id = intval($_POST['attachment_id']);
-		$user_id       = intval($_POST['user_id']);
+		$attachment_input = isset( $_POST['attachment_id'] ) && is_scalar( $_POST['attachment_id'] ) ? trim( (string) wp_unslash( $_POST['attachment_id'] ) ) : '';
+		$user_input = isset( $_POST['user_id'] ) && is_scalar( $_POST['user_id'] ) ? trim( (string) wp_unslash( $_POST['user_id'] ) ) : '';
+		$attachment_id = ctype_digit( $attachment_input ) ? absint( $attachment_input ) : 0;
+		$user_id = ctype_digit( $user_input ) ? absint( $user_input ) : 0;
+		if ( ! $attachment_id || ! $user_id || ! get_userdata( $user_id ) || get_post_type( $attachment_id ) !== 'attachment' ) {
+			wp_send_json_error( 'Invalid customer or attachment.', 400 );
+		}
 		$crm_files_raw = get_user_meta($user_id, 'b2bking_crm_files', true);
 		$crm_ids       = (!empty($crm_files_raw) && is_string($crm_files_raw)) ? json_decode($crm_files_raw, true) : [];
 		if (!is_array($crm_ids) || !in_array($attachment_id, array_map('intval', $crm_ids))) {
@@ -7050,9 +7059,13 @@ class B2bking {
 	function b2bking_crm_upload_file_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) { wp_send_json_error(); wp_die(); }
 		if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) { wp_send_json_error(); wp_die(); }
-		$attachment_id = intval($_POST['attachment_id']);
-		$user_id       = intval($_POST['user_id']);
-		if (!$attachment_id || !$user_id || !get_post($attachment_id)) { wp_send_json_error(); wp_die(); }
+		$attachment_input = isset( $_POST['attachment_id'] ) && is_scalar( $_POST['attachment_id'] ) ? trim( (string) wp_unslash( $_POST['attachment_id'] ) ) : '';
+		$user_input = isset( $_POST['user_id'] ) && is_scalar( $_POST['user_id'] ) ? trim( (string) wp_unslash( $_POST['user_id'] ) ) : '';
+		$attachment_id = ctype_digit( $attachment_input ) ? absint( $attachment_input ) : 0;
+		$user_id = ctype_digit( $user_input ) ? absint( $user_input ) : 0;
+		if ( ! $attachment_id || ! $user_id || ! get_userdata( $user_id ) || get_post_type( $attachment_id ) !== 'attachment' ) {
+			wp_send_json_error( 'Invalid customer or attachment.', 400 );
+		}
 		$crm_files_raw = get_user_meta($user_id, 'b2bking_crm_files', true);
 		$crm_ids       = (!empty($crm_files_raw) && is_string($crm_files_raw)) ? json_decode($crm_files_raw, true) : [];
 		if (!is_array($crm_ids)) $crm_ids = [];
@@ -7067,8 +7080,13 @@ class B2bking {
 	function b2bking_crm_remove_file_ajax(){
 		if (!check_ajax_referer('b2bking_security_nonce', 'security')) { wp_send_json_error(); wp_die(); }
 		if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) { wp_send_json_error(); wp_die(); }
-		$attachment_id = intval($_POST['attachment_id']);
-		$user_id       = intval($_POST['user_id']);
+		$attachment_input = isset( $_POST['attachment_id'] ) && is_scalar( $_POST['attachment_id'] ) ? trim( (string) wp_unslash( $_POST['attachment_id'] ) ) : '';
+		$user_input = isset( $_POST['user_id'] ) && is_scalar( $_POST['user_id'] ) ? trim( (string) wp_unslash( $_POST['user_id'] ) ) : '';
+		$attachment_id = ctype_digit( $attachment_input ) ? absint( $attachment_input ) : 0;
+		$user_id = ctype_digit( $user_input ) ? absint( $user_input ) : 0;
+		if ( ! $attachment_id || ! $user_id || ! get_userdata( $user_id ) ) {
+			wp_send_json_error( 'Invalid customer or attachment.', 400 );
+		}
 		$crm_files_raw = get_user_meta($user_id, 'b2bking_crm_files', true);
 		$crm_ids       = (!empty($crm_files_raw) && is_string($crm_files_raw)) ? json_decode($crm_files_raw, true) : [];
 		if (!is_array($crm_ids)) $crm_ids = [];
@@ -7086,7 +7104,11 @@ class B2bking {
 			wp_send_json_error(); 
 			wp_die(); 
 		}
-		$user_id = intval($_POST['user_id']);
+		$user_input = isset( $_POST['user_id'] ) && is_scalar( $_POST['user_id'] ) ? trim( (string) wp_unslash( $_POST['user_id'] ) ) : '';
+		$user_id = ctype_digit( $user_input ) ? absint( $user_input ) : 0;
+		if ( ! $user_id || ! get_userdata( $user_id ) ) {
+			wp_send_json_error( 'Invalid customer.', 400 );
+		}
 		$notes_raw = isset($_POST['notes']) && is_scalar($_POST['notes']) ? wp_unslash((string) $_POST['notes']) : '';
 		$notes   = sanitize_textarea_field($notes_raw);
 		update_user_meta($user_id, 'b2bking_crm_notes', $notes);
