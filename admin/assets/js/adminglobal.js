@@ -5028,29 +5028,32 @@
 
 		/* registration fields on click quick edit ROLE */
 		addNativeDelegatedHandler('click', '.b2bking_edit_icon_hover_role', function(){
-			const row = $(this).parent();
-			const startingtextfield = row.find('.b2bking_text');
-			const edittextinput = row.find('.b2bking_edit_role_input');
+			const row = this.parentElement;
+			const startingtextfield = row.querySelector('.b2bking_text');
+			const edittextinput = row.querySelector('.b2bking_edit_role_input');
 
 			// hide field, show input edit
-			startingtextfield.css('display','none');
-			edittextinput.css('display','block');
-			edittextinput.focus(); // double needed for focus
+			if (startingtextfield) startingtextfield.style.display = 'none';
+			if (edittextinput) {
+				edittextinput.style.display = 'block';
+				edittextinput.focus(); // double needed for focus
+			}
 
 			// hide edit icon, show confirm icon
-			$(this).css('display','none');
+			this.style.display = 'none';
 		});
 		// save label text on focusout, eand on enter
 		addNativeDelegatedHandler('focusout', '.b2bking_edit_role_input', function(){
 			// go back to standard
-			const row = $(this).parent();
-			const startingtextfield = row.find('.b2bking_text');
-			const edittextinput = row.find('.b2bking_edit_role_input');
+			const row = this.parentElement;
+			const startingtextfield = row.querySelector('.b2bking_text');
+			const edittextinput = row.querySelector('.b2bking_edit_role_input');
+			const editIcon = row.querySelector('.b2bking_edit_icon_hover_role');
 
 			// hide field, show input edit
-			startingtextfield.css('display','block');
-			edittextinput.css('display','none');
-			row.find('.b2bking_edit_icon_hover_role').css('display','');
+			if (startingtextfield) startingtextfield.style.display = 'block';
+			if (edittextinput) edittextinput.style.display = 'none';
+			if (editIcon) editIcon.style.display = '';
 
 			show_success_toast();
 		});
@@ -5058,7 +5061,7 @@
 		addNativeDelegatedHandler('keypress', '.b2bking_edit_role_input', function(e) {
 		    const code = e.keyCode || e.which;
 		    if(code==13){
-		        $(this).blur();
+		        this.blur();
 		        e.preventDefault();
 		        e.stopPropagation();
 
@@ -5068,19 +5071,26 @@
 		
 		addNativeDelegatedHandler('change', '.b2bking_edit_role_input', function(){
 			// save
-			const newrole = $(this).val();
-			const newtext = $(this).find('option:selected').text();
-			const previousRoleText = $(this).parent().find('.b2bking_text').text();
-			const roleSelect = $(this);
+			const roleSelect = this;
+			const roleRow = roleSelect.parentElement;
+			const roleText = roleRow.querySelector('.b2bking_text');
+			const editIcon = roleRow.querySelector('.b2bking_edit_icon_hover_role');
+			const newrole = roleSelect.value;
+			const selectedOption = roleSelect.options[roleSelect.selectedIndex];
+			const newtext = selectedOption ? selectedOption.textContent : '';
+			const previousRoleText = roleText ? roleText.textContent : '';
 			
-			$(this).parent().find('.b2bking_text').text(newtext).css('display','block');
-			$(this).css('display','none');
+			if (roleText) {
+				roleText.textContent = newtext;
+				roleText.style.display = 'block';
+			}
+			roleSelect.style.display = 'none';
 
 			// save and show "saved successfully"
 			const datavar = {
 		        action: 'b2bkingsavefieldrole',
 		        security: b2bking.security,
-		        fieldid: $(this).parent().parent().attr('id').split('-')[1],
+		        fieldid: roleRow.parentElement.id.split('-')[1],
 		        role: newrole,
 		    };
 
@@ -5089,17 +5099,21 @@
 
 					show_success_toast();
 				} else {
-					const roleRow = roleSelect.parent();
-					roleRow.find('.b2bking_text').text(previousRoleText).css('display', 'none');
-					roleSelect.css('display', 'block');
-					roleRow.find('.b2bking_edit_icon_hover_role').css('display', 'none');
+					if (roleText) {
+						roleText.textContent = previousRoleText;
+						roleText.style.display = 'none';
+					}
+					roleSelect.style.display = 'block';
+					if (editIcon) editIcon.style.display = 'none';
 					showB2BKingAdminRequestError('Registration field role save', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
-				const roleRow = roleSelect.parent();
-				roleRow.find('.b2bking_text').text(previousRoleText).css('display', 'none');
-				roleSelect.css('display', 'block');
-				roleRow.find('.b2bking_edit_icon_hover_role').css('display', 'none');
+				if (roleText) {
+					roleText.textContent = previousRoleText;
+					roleText.style.display = 'none';
+				}
+				roleSelect.style.display = 'block';
+				if (editIcon) editIcon.style.display = 'none';
 				showB2BKingAdminRequestError('Registration field role save', error || status);
 			});
 			
