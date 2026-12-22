@@ -206,3 +206,12 @@ test('account approval, deactivation and rejection validate target user IDs', ()
   }
   assert.match(approve, /is_scalar\( \$_POST\['chosen_group'\] \)/);
 });
+
+test('bulk customer group assignment accepts only published B2B groups or the B2C sentinel', () => {
+  const handler = methodBody('b2bkingbulksetusers', 'b2bkingbulksetcategory');
+  assert.match(handler, /is_scalar\( \$_POST\['chosen_group'\] \)/);
+  assert.match(handler, /ctype_digit\( \$group_input \)/);
+  assert.match(handler, /'b2bking_group' !== get_post_type\( \$group \)/);
+  assert.match(handler, /'publish' !== get_post_status\( \$group \)/);
+  assert.match(handler, /'b2cuser' === \$group_input/);
+});
