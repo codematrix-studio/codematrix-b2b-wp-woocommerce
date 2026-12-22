@@ -2005,6 +2005,7 @@ fclose( $customer_pricing_import_stream );
 $customer_pricing_import_previous_user = get_current_user_id();
 $customer_pricing_import_admin_ids = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 $customer_pricing_import_admin_id = ! empty( $customer_pricing_import_admin_ids ) ? (int) $customer_pricing_import_admin_ids[0] : 1;
+wp_set_current_user( $customer_pricing_import_admin_id );
 $customer_pricing_import_nonce = wp_create_nonce( 'b2bking_price_security' );
 $customer_pricing_import_output = '';
 $customer_pricing_import_redirect = '';
