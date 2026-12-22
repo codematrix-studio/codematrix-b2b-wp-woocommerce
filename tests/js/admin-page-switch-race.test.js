@@ -212,7 +212,7 @@ test('late reports responses cannot update page content after navigation or a ne
   const block = adminSource.slice(start, end);
 
   const callbackGuard = block.indexOf('if (!isCurrentAdminPage(requestGeneration, requestController) ||');
-  const firstDomUpdate = block.indexOf("$('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').html");
+  const firstDomUpdate = block.indexOf("document.querySelectorAll('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today')");
   assert.ok(callbackGuard !== -1 && firstDomUpdate !== -1);
   assert.ok(callbackGuard < firstDomUpdate, 'The page/request guard must run before report DOM updates');
   assert.match(block, /b2bkingReportsDataRequest !== reportsRequest/);
