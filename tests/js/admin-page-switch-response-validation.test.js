@@ -64,7 +64,8 @@ test('invalid page responses remove the overlay, show an error and return withou
     '\n\t\t\t\t// the current one becomes the old one'
   );
 
-  assert.match(errorBranch, /jQuery\('#b2bking_admin_overlay'\)\.remove\(\)/);
+  assert.match(errorBranch, /document\.getElementById\('b2bking_admin_overlay'\)/);
+  assert.match(errorBranch, /currentOverlay\.remove\(\)/);
   assert.match(errorBranch, /showB2BKingAdminRequestError\(/);
   assert.match(errorBranch, /'Admin page navigation'/);
   assert.match(errorBranch, /\(response && response\.data\) \|\| b2bking\.error/);
