@@ -1109,8 +1109,8 @@ test('offer retrieval and user settings use immutable input snapshots', () => {
   }
   assert.ok(offerRetrieveHiddenFieldInitializer.includes('addNewOfferItem();'));
   assert.ok(source.includes('offerItemsCounter++;'));
-  assert.ok(userShippingPaymentInitializer.includes("const selectedValue = $('.b2bking_user_shipping_payment_methods_container_content_override_select').val();"));
-  assert.ok(registrationFieldChoicesInitializer.includes("const selectedValue = $('.b2bking_custom_field_settings_metabox_bottom_field_type_select').val();"));
+  assert.ok(userShippingPaymentInitializer.includes("const select = document.querySelector('.b2bking_user_shipping_payment_methods_container_content_override_select');"));
+  assert.ok(registrationFieldChoicesInitializer.includes("const select = document.querySelector('.b2bking_custom_field_settings_metabox_bottom_field_type_select');"));
   assert.ok(!userShippingPaymentInitializer.includes('let selectedValue ='));
   assert.ok(!registrationFieldChoicesInitializer.includes('let selectedValue ='));
 });
@@ -1148,7 +1148,7 @@ test('registration downloads and billing visibility use immutable URL and DOM re
   assert.ok(!registrationDownloadHandler.includes('var url ='));
   assert.ok(!registrationDownloadHandler.includes('var a ='));
   assert.ok(!registrationDownloadHandler.includes('var fileName ='));
-  assert.ok(billingVisibilityInitializer.includes("const billingConnectionSelected = $('#b2bking_custom_field_billing_connection_metabox_select').val();"));
+  assert.ok(billingVisibilityInitializer.includes("const select = document.getElementById('b2bking_custom_field_billing_connection_metabox_select');"));
   assert.ok(!billingVisibilityInitializer.includes('let billingConnectionSelected ='));
 });
 
@@ -1164,8 +1164,8 @@ const priceImportBatchHandler = source
   .split('// On clicking download price list')[0];
 
 test('role visibility and price import use immutable selector and flow references', () => {
-  assert.ok(automaticApprovalVisibilityInitializer.includes("const selectedValue = $('.b2bking_custom_role_settings_metabox_container_element_select').val();"));
-  assert.ok(multipleRolesVisibilityInitializer.includes("const selectedValue = $('.b2bking_custom_field_settings_metabox_top_column_registration_role_select').val();"));
+  assert.ok(automaticApprovalVisibilityInitializer.includes("const select = document.querySelector('.b2bking_custom_role_settings_metabox_container_element_select');"));
+  assert.ok(multipleRolesVisibilityInitializer.includes("const select = document.querySelector('.b2bking_custom_field_settings_metabox_top_column_registration_role_select');"));
   assert.ok(!automaticApprovalVisibilityInitializer.includes('let selectedValue ='));
   assert.ok(!multipleRolesVisibilityInitializer.includes('let selectedValue ='));
   for (const declaration of [
