@@ -236,7 +236,7 @@ test('registration-field duplication reports request failures', () => {
 });
 
 test('posts-per-page preference save reports request failures', () => {
-  const code = section("addNativeDelegatedHandler('click', '.b2bking_show_per_page_number'", '// clear search button');
+  const code = section("addNativeDelegatedHandler('click', '.b2bking_show_per_page_number'", '// Clear search button.');
   assert.match(code, /\.fail\(function\(xhr, status, error\)/);
   assert.match(code, /Posts-per-page preference save/);
 });
