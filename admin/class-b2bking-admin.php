@@ -2066,7 +2066,10 @@ class B2bking_Admin{
 
 		// Nonce and capability checks
     	try {
-	    	if (!wp_verify_nonce( $_POST['security'], 'b2bking_price_security' )){
+	    	$security_nonce = isset( $_POST['security'] ) && is_scalar( $_POST['security'] )
+			? sanitize_text_field( wp_unslash( (string) $_POST['security'] ) )
+			: '';
+		if ( '' === $security_nonce || ! wp_verify_nonce( $security_nonce, 'b2bking_price_security' ) ) {
 	    		throw new Exception('Nonce check failed');
 	    		return;
 	    	}
@@ -2089,7 +2092,29 @@ class B2bking_Admin{
 
 	    	try {
 		    	$mimes = array('application/vnd.ms-excel','text/csv','text/tsv');
-		    	if(in_array($_FILES['b2bking_price_import_file']['type'],$mimes)){
+		    	$upload = isset( $_FILES['b2bking_price_import_file'] ) && is_array( $_FILES['b2bking_price_import_file'] )
+				? $_FILES['b2bking_price_import_file']
+				: array();
+			$upload_name = isset( $upload['name'] ) && is_scalar( $upload['name'] )
+				? sanitize_file_name( wp_unslash( (string) $upload['name'] ) )
+				: '';
+			$upload_tmp_name = isset( $upload['tmp_name'] ) && is_scalar( $upload['tmp_name'] ) ? (string) $upload['tmp_name'] : '';
+			$upload_error = isset( $upload['error'] ) && is_scalar( $upload['error'] ) ? absint( $upload['error'] ) : UPLOAD_ERR_NO_FILE;
+			$upload_size = isset( $upload['size'] ) && is_scalar( $upload['size'] ) ? absint( $upload['size'] ) : 0;
+			$extension = strtolower( pathinfo( $upload_name, PATHINFO_EXTENSION ) );
+			$checked_filetype = wp_check_filetype( $upload_name, array(
+				'csv' => 'text/csv',
+				'tsv' => 'text/tab-separated-values',
+			) );
+			$max_upload_size = wp_max_upload_size();
+			if ( UPLOAD_ERR_OK === $upload_error
+				&& '' !== $upload_name
+				&& in_array( $extension, array( 'csv', 'tsv' ), true )
+				&& ! empty( $checked_filetype['ext'] )
+				&& ! empty( $checked_filetype['type'] )
+				&& '' !== $upload_tmp_name
+				&& is_uploaded_file( $upload_tmp_name )
+				&& ( $max_upload_size <= 0 || $upload_size <= $max_upload_size ) ){
 		    	  // continue
 		    	} else {
 		    	   throw new Exception(esc_html__('File not CSV!','b2bking'));
@@ -2103,7 +2128,10 @@ class B2bking_Admin{
 
 	    	try{
 
-	    		$filearray = file($_FILES['b2bking_price_import_file']['tmp_name'], FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+	    		$filearray = file( $upload_tmp_name, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES );
+				if ( ! is_array( $filearray ) || empty( $filearray ) ) {
+					throw new Exception( esc_html__( 'The uploaded CSV file is empty or unreadable.', 'b2bking' ) );
+				}
 
 	    		// Auto-detect delimiter by parsing the header with both separators.
 	    		if (isset($filearray[0])){
@@ -2140,8 +2168,16 @@ class B2bking_Admin{
 	    	    foreach ($csv[0] as $key => $headeritem){
 	    	    	// skip "product/variation id" + regular and sale and tiered price
 	    	    	if ($key !== 0 && $key !== 1 && $key !== 2 && $key !== 3){
-	    	    		$idnamearray = explode(':',$headeritem);
-	    	    		$groups_ids_array[trim($idnamearray[0])] = trim($idnamearray[0]);
+	    	    		$idnamearray = explode( ':', (string) $headeritem, 2 );
+					$group_id_input = trim( $idnamearray[0] );
+					if ( ! ctype_digit( $group_id_input ) || absint( $group_id_input ) < 1 ) {
+						throw new Exception( esc_html__( 'Import failed: an invalid customer group ID was found in the CSV header.', 'b2bking' ) );
+					}
+					$group_post = get_post( absint( $group_id_input ) );
+					if ( ! $group_post || 'b2bking_group' !== $group_post->post_type || 'publish' !== $group_post->post_status ) {
+						throw new Exception( esc_html__( 'Import failed: the CSV references a customer group that does not exist or is not published.', 'b2bking' ) );
+					}
+					$groups_ids_array[ (string) absint( $group_id_input ) ] = (string) absint( $group_id_input );
 	    	    	}
 	    	    }
 
@@ -2156,15 +2192,20 @@ class B2bking_Admin{
 				foreach ($csv as $linekey => $lineelementsarray){
 					// skip header line, has already been parsed
 					if (intval($linekey) !== 0){	
-	    	    		$productvariationid = explode(':', $lineelementsarray[0]);
-	    	    		$productvariationid = $productvariationid[0];
-	    	    		$tempID = wc_get_product_id_by_sku($productvariationid);
-	    	    		if ($tempID === 0){
-	    	    			// does not have sku
-	    	    			$tempID = $productvariationid;
-	    	    		}
-	    	    		$resolved_product_ids[$productvariationid] = $tempID;
-	    	    		$product = wc_get_product($tempID);
+	    	    		if ( ! is_array( $lineelementsarray ) || count( $lineelementsarray ) !== 4 + ( count( $groups_ids_array ) * 3 ) || ! isset( $lineelementsarray[0] ) || ! is_scalar( $lineelementsarray[0] ) ) {
+						throw new Exception( esc_html__( 'Import failed: a CSV row has an unexpected number of columns or an invalid product identifier.', 'b2bking' ) );
+					}
+					$productvariationid = explode( ':', trim( (string) $lineelementsarray[0] ), 2 )[0];
+					$productvariationid = trim( $productvariationid );
+					$tempID = wc_get_product_id_by_sku( $productvariationid );
+					if ( ! $tempID && ctype_digit( $productvariationid ) ) {
+						$tempID = absint( $productvariationid );
+					}
+					$product = $tempID ? wc_get_product( $tempID ) : false;
+					if ( ! $product || ! in_array( get_post_type( $tempID ), array( 'product', 'product_variation' ), true ) ) {
+						continue;
+					}
+					$resolved_product_ids[ $productvariationid ] = $tempID;
 	    	    		$save_product = false;
 	    	    		$i=1;
 	    	    		$k=0;
