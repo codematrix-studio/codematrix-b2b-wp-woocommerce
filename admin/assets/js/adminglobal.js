@@ -388,9 +388,12 @@
 
 
 		// if current menu open is b2bking, hide the update count
-		if (jQuery('.toplevel_page_b2bking').hasClass('wp-menu-open')){
-			// remove
-			jQuery('.toplevel_page_b2bking').find('.wp-menu-name .update-plugins').css('display','none');
+		const b2bkingAdminMenu = document.querySelector('.toplevel_page_b2bking');
+		if (b2bkingAdminMenu && b2bkingAdminMenu.classList.contains('wp-menu-open')) {
+			const updateCount = b2bkingAdminMenu.querySelector('.wp-menu-name .update-plugins');
+			if (updateCount) {
+				updateCount.style.display = 'none';
+			}
 		}
 
 		window.page_switch = function(switchto, userid = 0, ruleid = 0){
@@ -418,11 +421,22 @@
 			}
 
 			// Remove a previous navigation overlay before showing the new one.
-			jQuery('#b2bking_admin_overlay, .b2bkingpreloader').remove();
+			document.querySelectorAll('#b2bking_admin_overlay, .b2bkingpreloader').forEach(function(element) {
+				element.remove();
+			});
 
 			// 1. Replace current page content with loader
 			// add overlay and loader
-			jQuery('#wpbody-content').prepend('<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'">');
+			const adminContent = document.getElementById('wpbody-content');
+			if (adminContent) {
+				const overlay = document.createElement('div');
+				overlay.id = 'b2bking_admin_overlay';
+				const loader = document.createElement('img');
+				loader.className = 'b2bking_loader_icon_button';
+				loader.src = b2bking.loaderurl;
+				overlay.appendChild(loader);
+				adminContent.prepend(overlay);
+			}
 
 			// 2. Get page content
 			const datavar = {
@@ -439,7 +453,7 @@
 				if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
 					return;
 				}
-				if (jQuery('#b2bking_admin_overlay').length > 0) {
+				if (document.getElementById('b2bking_admin_overlay')) {
 					const errorHtml = '<div style="' +
 						'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(25, 24, 33, 0.95); ' +
 						'display: flex; align-items: center; justify-content: center; z-index: 999999; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;' +
@@ -490,38 +504,48 @@
 						'</div>' +
 						'</div>' +
 						'</div>';
-					jQuery('#b2bking_admin_overlay').html(errorHtml);
+					const adminOverlay = document.getElementById('b2bking_admin_overlay');
+					if (!adminOverlay) {
+						return;
+					}
+					adminOverlay.innerHTML = errorHtml;
 					
 					// Native hover listeners for the temporary admin error overlay.
 					const disableAjaxButton = document.getElementById('b2bking_disable_ajax_loading');
 					if (disableAjaxButton) {
 						disableAjaxButton.addEventListener('mouseenter', function() {
-							jQuery(this).css('transform', 'translateY(-2px)').css('box-shadow', '0 6px 16px rgba(144, 106, 29, 0.4)');
+							this.style.transform = 'translateY(-2px)';
+							this.style.boxShadow = '0 6px 16px rgba(144, 106, 29, 0.4)';
 						});
 						disableAjaxButton.addEventListener('mouseleave', function() {
-							jQuery(this).css('transform', 'translateY(0)').css('box-shadow', '0 4px 12px rgba(144, 106, 29, 0.3)');
+							this.style.transform = 'translateY(0)';
+							this.style.boxShadow = '0 4px 12px rgba(144, 106, 29, 0.3)';
 						});
 					}
 					document.querySelectorAll('#b2bking_admin_overlay a').forEach(function(link) {
 						link.addEventListener('mouseenter', function() {
-							jQuery(this).css('border-color', '#906a1d').css('color', '#906a1d');
+							this.style.borderColor = '#906a1d';
+							this.style.color = '#906a1d';
 						});
 						link.addEventListener('mouseleave', function() {
-							jQuery(this).css('border-color', '#e9ecef').css('color', '#191821');
+							this.style.borderColor = '#e9ecef';
+							this.style.color = '#191821';
 						});
 					});
 					
 					if (disableAjaxButton) {
 						disableAjaxButton.addEventListener('click', function() {
-							const originalButtonText = jQuery(this).text();
-							jQuery(this).text('Disabling...').prop('disabled', true);
+							const originalButtonText = this.textContent;
+							this.textContent = 'Disabling...';
+							this.disabled = true;
 							jQuery.post(ajaxurl, {
 								action: 'b2bking_disable_ajax_loading',
 								security: b2bking.security
 							}, function() {
 								location.reload();
 							}).fail(function(xhr, status, error) {
-								jQuery(disableAjaxButton).text(originalButtonText).prop('disabled', false);
+								disableAjaxButton.textContent = originalButtonText;
+								disableAjaxButton.disabled = false;
 								showB2BKingAdminRequestError('Disable AJAX loading setting', error || status);
 							});
 						});
@@ -549,7 +573,10 @@
 				// The endpoint can return a WordPress JSON error even when HTTP succeeds.
 				// Keep the current page intact unless the response contains non-empty HTML.
 				if (typeof response !== 'string' || response.trim() === '') {
-					jQuery('#b2bking_admin_overlay').remove();
+					const currentOverlay = document.getElementById('b2bking_admin_overlay');
+					if (currentOverlay) {
+						currentOverlay.remove();
+					}
 					showB2BKingAdminRequestError(
 						'Admin page navigation',
 						(response && response.data) || b2bking.error
