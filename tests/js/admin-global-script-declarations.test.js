@@ -1865,12 +1865,27 @@ const collapseAllGroupsHandler = source
   .split("addNativeDelegatedHandler('click', '.b2bking-collapse-all'")[1]
   .split('// Restore saved states on load AND after WooCommerce loads variation panels')[0];
 
-test('collapse-all group pricing handler uses an immutable container reference', () => {
-  assert.ok(collapseAllGroupsHandler.includes("const $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');"));
-  assert.ok(!collapseAllGroupsHandler.includes('var $containers ='));
-  assert.ok(!collapseAllGroupsHandler.includes('let $containers ='));
+test('collapse-all group pricing handler uses native DOM visibility controls', () => {
+  assert.ok(collapseAllGroupsHandler.includes('const scope = b2bkingGetScope(this);'));
+  assert.ok(collapseAllGroupsHandler.includes("scope.querySelectorAll('.b2bking-group-pricing-container')"));
+  assert.ok(collapseAllGroupsHandler.includes("container.classList.add('collapsed')"));
+  assert.ok(collapseAllGroupsHandler.includes("content.style.display = 'none';"));
+  assert.ok(!collapseAllGroupsHandler.includes('$(this)'));
+  assert.ok(!collapseAllGroupsHandler.includes('.hide('));
 });
 
+
+test('group pricing state restoration uses native DOM and preserves the WooCommerce lifecycle hook', () => {
+  const restoreHandler = source
+    .split('function b2bkingRestoreGroupStates() {')[1]
+    .split('b2bkingRestoreGroupStates();')[0];
+  assert.ok(restoreHandler.includes("document.querySelectorAll('.b2bking-group-pricing-container')"));
+  assert.ok(restoreHandler.includes('container.dataset.groupId'));
+  assert.ok(restoreHandler.includes("container.classList.add('collapsed')"));
+  assert.ok(restoreHandler.includes("content.style.display = 'none';"));
+  assert.ok(!restoreHandler.includes('$('));
+  assert.ok(source.includes(".on('woocommerce_variations_loaded.b2bkingRestoreGroupStates', b2bkingRestoreGroupStates)"));
+});
 
 test('registration profile fields distinguish mutable values from immutable input references', () => {
   assert.ok(registrationDataUpdateHandler.includes('const values = {};'));
