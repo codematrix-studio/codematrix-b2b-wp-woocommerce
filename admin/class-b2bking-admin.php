@@ -408,10 +408,21 @@ class B2bking_Admin{
 		if ( ! current_user_can( 'edit_post', $post_id ) ) {
 			return false;
 		}
-		$nonce = isset( $_POST['b2bking_metabox_nonce'] ) && is_scalar( $_POST['b2bking_metabox_nonce'] )
+		$nonce_valid = false;
+		$core_nonce = isset( $_POST['_wpnonce'] ) && is_scalar( $_POST['_wpnonce'] )
+			? sanitize_text_field( wp_unslash( (string) $_POST['_wpnonce'] ) )
+			: '';
+		if ( '' !== $core_nonce ) {
+			$nonce_valid = (bool) wp_verify_nonce( $core_nonce, 'update-post_' . $post_id )
+				|| (bool) wp_verify_nonce( $core_nonce, 'add-post' );
+		}
+		$metabox_nonce = isset( $_POST['b2bking_metabox_nonce'] ) && is_scalar( $_POST['b2bking_metabox_nonce'] )
 			? sanitize_text_field( wp_unslash( (string) $_POST['b2bking_metabox_nonce'] ) )
 			: '';
-		return '' !== $nonce && (bool) wp_verify_nonce( $nonce, 'b2bking_save_metabox_' . $post->post_type . '_' . $post_id );
+		if ( ! $nonce_valid && '' !== $metabox_nonce ) {
+			$nonce_valid = (bool) wp_verify_nonce( $metabox_nonce, 'b2bking_save_metabox_' . $post->post_type . '_' . $post_id );
+		}
+		return $nonce_valid;
 	}
 
 	/**
@@ -11629,6 +11640,8 @@ class B2bking_Admin{
 
 	// Update product visibility meta data
 	function b2bking_product_visibility_meta_update($post_id){
+		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'product', 'page' ) ) ) { return; }
+
 		if (isset($_POST['_inline_edit'])){
 			return;
 		}
@@ -11772,6 +11785,9 @@ class B2bking_Admin{
 	*/
 
 	function b2bking_individual_product_pricing_data_save( $post_id ){
+		if ( is_object( $post_id ) && method_exists( $post_id, 'get_id' ) ) { $post_id = $post_id->get_id(); }
+		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'product' ) ) ) { return; }
+
 		if (isset($_POST['_inline_edit'])){
 			return;
 		}
@@ -12317,6 +12333,8 @@ class B2bking_Admin{
 	}
 
 	function b2bking_additional_panel_product_save($post_id){
+		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'product' ) ) ) { return; }
+
 	    if (isset($_POST['_inline_edit'])){
 	        return;
 	    }
