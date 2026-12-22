@@ -13711,7 +13711,7 @@ class B2bking {
 		);
 		$option = $option_input;
 		if ( ! in_array( $option, $special_options, true ) ) {
-			if ( ! preg_match( '/^(?:not|visible)_([1-9][0-9]*)$/', $option, $option_matches ) ) {
+			if ( ! preg_match( '/^(?:notvisiblegroup|visiblegroup)_([1-9][0-9]*)$/', $option, $option_matches ) ) {
 				wp_send_json_error( 'Invalid category visibility option.', 400 );
 				wp_die();
 			}
