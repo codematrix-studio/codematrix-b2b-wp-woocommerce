@@ -8613,7 +8613,23 @@ class B2bking {
 			wp_die();
 		}
 		$group = isset( $_POST['chosen_group'] ) && is_scalar( $_POST['chosen_group'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['chosen_group'] ) ) : '';
-		if ( '' === $group ) {
+		$is_valid_group = false;
+		if ( 'b2c' === $group ) {
+			$is_valid_group = get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'hybrid'
+				&& apply_filters( 'b2bking_allow_approve_b2c', true );
+		} elseif ( ctype_digit( $group ) ) {
+			$group_id = absint( $group );
+			$is_valid_group = $group_id
+				&& 'b2bking_group' === get_post_type( $group_id )
+				&& 'publish' === get_post_status( $group_id );
+		} elseif ( defined( 'SALESKING_DIR' ) && preg_match( '/^saleskinggroup_([1-9][0-9]*)$/', $group, $salesking_group_matches ) ) {
+			$salesking_group_id = absint( $salesking_group_matches[1] );
+			$is_valid_group = $salesking_group_id
+				&& 'salesking_group' === get_post_type( $salesking_group_id )
+				&& 'publish' === get_post_status( $salesking_group_id );
+		}
+		$is_valid_group = (bool) apply_filters( 'b2bking_validate_registration_approval_group', $is_valid_group, $group, $user_id );
+		if ( ! $is_valid_group ) {
 			wp_send_json_error( 'Invalid customer group.', 400 );
 			wp_die();
 		}
