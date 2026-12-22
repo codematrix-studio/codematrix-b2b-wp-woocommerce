@@ -547,7 +547,7 @@ test('admin settings handlers use immutable values and mutable checkbox payload 
   assert.ok(!adminSettingsInteractionHandlers.includes("var datavar = {\n\t            action: 'b2bking_b2c_special_group_save_settings',"));
   assert.ok(adminSettingsInteractionHandlers.includes("const name = checkbox.getAttribute('name') || undefined;"));
   assert.ok(adminSettingsInteractionHandlers.includes('datavar[name] = checkbox.checked ? 1 : 0;'));
-  assert.equal((adminSettingsInteractionHandlers.match(/datavar\[name\] = checkbox\.checked \? 1 : 0;/g) || []).length, 2);
+  assert.equal((adminSettingsInteractionHandlers.match(/datavar\[name\] = checkbox\.checked \? 1 : 0;/g) || []).length, 1);
   assert.ok(adminSettingsInteractionHandlers.includes("const b2bkingSettingsNativeControls = '.toplevel_page_b2bking"));
 });
 
@@ -2066,8 +2066,9 @@ test('B2C special group settings uses an immutable request object reference', ()
   assert.ok(b2cSpecialGroupSettingsHandler.includes('const datavar = {'));
   assert.ok(!b2cSpecialGroupSettingsHandler.includes('let datavar ='));
   assert.ok(!b2cSpecialGroupSettingsHandler.includes('var datavar ='));
-  assert.ok(b2cSpecialGroupSettingsHandler.includes("datavar[name] = 1;"));
-  assert.ok(b2cSpecialGroupSettingsHandler.includes("datavar[name] = 0;"));
+  assert.ok(b2cSpecialGroupSettingsHandler.includes("const name = checkbox.getAttribute('name') || undefined;"));
+  assert.ok(b2cSpecialGroupSettingsHandler.includes("datavar[name] = checkbox.checked ? 1 : 0;"));
+  assert.doesNotMatch(b2cSpecialGroupSettingsHandler, /\$\(this\)\.attr\('name'\)|\.is\(':checked'\)/);
 });
 
 test('reports export loader omits print and column-visibility extensions', () => {
