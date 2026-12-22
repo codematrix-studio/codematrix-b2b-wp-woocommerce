@@ -1864,8 +1864,8 @@
 
 			const reportResponseError = function(error) {
 				b2bkingReportsDataRequest = null;
-				$('.b2bking_reports_icon_loader').hide();
-				$('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').css('opacity', 1);
+				document.querySelectorAll('.b2bking_reports_icon_loader').forEach(function(element) { element.style.display = 'none'; });
+				document.querySelectorAll('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').forEach(function(element) { element.style.opacity = '1'; });
 				showB2BKingAdminRequestError('Reports data request', error || b2bking.error);
 			};
 
@@ -2097,7 +2097,10 @@
 		   	let month = firstDay.getMonth()+1;
 		   	if (month<10) { month="0"+month;}
 
-		   	jQuery('.b2bking_reports_date_input_from').val(firstDay.getFullYear()+'-'+month+'-'+day);
+		   	const fromDateInput = document.querySelector('.b2bking_reports_date_input_from');
+			if (fromDateInput) {
+				fromDateInput.value = firstDay.getFullYear()+'-'+month+'-'+day;
+			}
 
 		   	day = lastDay.getDate();
 		   	if (day<10) { day="0"+day;}
@@ -2105,7 +2108,10 @@
 		   	month = lastDay.getMonth()+1;
 		   	if (month<10) { month="0"+month;}
 
-		   	jQuery('.b2bking_reports_date_input_to').val(lastDay.getFullYear()+'-'+month+'-'+day);
+		   	const toDateInput = document.querySelector('.b2bking_reports_date_input_to');
+			if (toDateInput) {
+				toDateInput.value = lastDay.getFullYear()+'-'+month+'-'+day;
+			}
 
 		   	reports_set_chart();
 		   
@@ -2119,8 +2125,8 @@
 		});
 
 		function show_reports_preloader(){
-			$('.b2bking_reports_icon_loader').show();
-			$('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').css('opacity', 0.12);
+			document.querySelectorAll('.b2bking_reports_icon_loader').forEach(function(element) { element.style.display = ''; });
+			document.querySelectorAll('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').forEach(function(element) { element.style.opacity = '0.12'; });
 			// minimum time between show / hide, otherwise looks wrong
 			last_reports_loading_time = Date.now();
 		}
@@ -2134,9 +2140,13 @@
 				$('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').css('opacity', 1);
 
 				// Second draw chart
-				if ($(".b2bking_reports_page_wrapper").val()!== undefined ){
+				if (document.querySelector('.b2bking_reports_page_wrapper')) {
 
-				    $('#b2bking_dashboard_blue_button').text($('#b2bking_reports_days_select option:selected').text());
+				    const reportsDaysSelect = document.getElementById('b2bking_reports_days_select');
+					const reportsDaysButton = document.getElementById('b2bking_dashboard_blue_button');
+					if (reportsDaysSelect && reportsDaysButton && reportsDaysSelect.selectedOptions.length) {
+						reportsDaysButton.textContent = reportsDaysSelect.selectedOptions[0].textContent;
+					}
 
 				    let chart = new Chartist.Line('.campaign', {
 				        labels: labelsdraw,
