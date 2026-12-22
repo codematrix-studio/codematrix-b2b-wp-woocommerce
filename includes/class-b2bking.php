@@ -3805,7 +3805,10 @@ class B2bking {
 	}
 
 	function handle_form_become_b2b_loggedin() {
-	    check_admin_referer('b2bking_become_b2b');
+	    check_admin_referer( 'b2bking_become_b2b' );
+	    if ( ! is_user_logged_in() ) {
+	    	wp_die( esc_html__( 'You must be logged in to apply for a business account.', 'b2bking' ), '', array( 'response' => 401 ) );
+	    }
 
 	    global $b2bking_public;
 	    if (empty($b2bking_public)){
@@ -3821,8 +3824,8 @@ class B2bking {
         $default_redirect = $referer ? $referer : home_url();
         $becomepage = apply_filters('b2bking_redirect_after_apply_b2b', $default_redirect);
 	        	    
-	    if (isset($_POST['redirectto'])){
-	        $redirect_url = sanitize_text_field($_POST['redirectto']);
+	    if ( isset( $_POST['redirectto'] ) && is_scalar( $_POST['redirectto'] ) ) {
+	        $redirect_url = sanitize_text_field( wp_unslash( (string) $_POST['redirectto'] ) );
 	        
 	        // Validate that the redirect URL is safe
 	        $validated_url = wp_validate_redirect($redirect_url, home_url());
