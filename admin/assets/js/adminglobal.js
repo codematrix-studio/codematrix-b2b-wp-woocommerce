@@ -5814,27 +5814,50 @@
 		});
 
 		// Expand / Collapse all groups within the nearest scope
-		function b2bkingGetScope($el) {
-		    return $el.closest('.b2bking-groups-toolbar-variation').length
-		        ? $el.closest('.woocommerce_variation')
-		        : $el.closest('.options_group');
+		function b2bkingGetScope(element) {
+		    const isVariationToolbar = element.closest('.b2bking-groups-toolbar-variation');
+		    return isVariationToolbar
+		        ? element.closest('.woocommerce_variation')
+		        : element.closest('.options_group');
 		}
 		addNativeDelegatedHandler('click', '.b2bking-expand-all', function(e) {
 		    e.preventDefault();
-		    const $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');
-		    $containers.removeClass('collapsed').find('.b2bking-group-content').show();
+		    const scope = b2bkingGetScope(this);
+		    if (!scope) {
+		        return;
+		    }
+		    scope.querySelectorAll('.b2bking-group-pricing-container').forEach(function(container) {
+		        container.classList.remove('collapsed');
+		        const content = container.querySelector('.b2bking-group-content');
+		        if (content) {
+		            content.style.display = '';
+		        }
+		    });
 		});
 		addNativeDelegatedHandler('click', '.b2bking-collapse-all', function(e) {
 		    e.preventDefault();
-		    const $containers = b2bkingGetScope($(this)).find('.b2bking-group-pricing-container');
-		    $containers.addClass('collapsed').find('.b2bking-group-content').hide();
+		    const scope = b2bkingGetScope(this);
+		    if (!scope) {
+		        return;
+		    }
+		    scope.querySelectorAll('.b2bking-group-pricing-container').forEach(function(container) {
+		        container.classList.add('collapsed');
+		        const content = container.querySelector('.b2bking-group-content');
+		        if (content) {
+		            content.style.display = 'none';
+		        }
+		    });
 		});
 
 		// Restore saved states on load AND after WooCommerce loads variation panels
 		function b2bkingRestoreGroupStates() {
-		    $('.b2bking-group-pricing-container').each(function() {
-		        if (getB2BKingAdminLocalStorageItem('b2bking_group_' + $(this).data('group-id')) === 'collapsed') {
-		            $(this).addClass('collapsed').find('.b2bking-group-content').hide();
+		    document.querySelectorAll('.b2bking-group-pricing-container').forEach(function(container) {
+		        if (getB2BKingAdminLocalStorageItem('b2bking_group_' + container.dataset.groupId) === 'collapsed') {
+		            container.classList.add('collapsed');
+		            const content = container.querySelector('.b2bking-group-content');
+		            if (content) {
+		                content.style.display = 'none';
+		            }
 		        }
 		    });
 		}
