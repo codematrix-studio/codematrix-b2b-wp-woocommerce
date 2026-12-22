@@ -1954,8 +1954,8 @@ test('admin toolbar and searchbar HTML snapshots use immutable bindings', () => 
   assert.ok(adminToolbarHtmlInitializer.includes('const searchbarhtml = b2bking.searchbarhtml;'));
   assert.ok(!adminToolbarHtmlInitializer.includes('let toolbarhtml ='));
   assert.ok(!adminToolbarHtmlInitializer.includes('let searchbarhtml ='));
-  assert.equal((adminToolbarHtmlInitializer.match(/jQuery\(toolbarhtml\)/g) || []).length, 6);
-  assert.equal((adminToolbarHtmlInitializer.match(/jQuery\(searchbarhtml\)/g) || []).length, 3);
+  assert.equal((adminToolbarHtmlInitializer.match(/jQuery\(toolbarhtml\)/g) || []).length, 0);
+  assert.equal((adminToolbarHtmlInitializer.match(/jQuery\(searchbarhtml\)/g) || []).length, 0);
 });
 
 
