@@ -61,7 +61,7 @@ test('Group Rules Pro main script failure clears the loading flag and reports th
 test('Group Rule Pro editor script failure is reported while its editor remains active', () => {
   const code = section('function initB2BKingGroupRuleProEditor(){', 'function initB2BKingDynamicRulesPro(){');
   assert.match(code, /error: function\(xhr, status, error\)/);
-  assert.match(code, /#b2bking_group_rule_pro_editor_main_container/);
+  assert.match(code, /document\.getElementById\('b2bking_group_rule_pro_editor_main_container'\)/);
   assert.match(code, /showB2BKingAdminRequestError\('Group Rule Pro editor script loading'/);
 });
 
@@ -75,7 +75,7 @@ test('Dynamic Rules Pro main script failure clears the loading flag and reports 
 test('Dynamic Rule Pro editor script failure is reported while its editor remains active', () => {
   const code = section('function initB2BKingDynamicRuleProEditor(){', 'function initB2BKingEarlyAccess(){');
   assert.match(code, /error: function\(xhr, status, error\)/);
-  assert.match(code, /#b2bking_dynamic_rule_pro_editor_main_container/);
+  assert.match(code, /document\.getElementById\('b2bking_dynamic_rule_pro_editor_main_container'\)/);
   assert.match(code, /showB2BKingAdminRequestError\('Dynamic Rule Pro editor script loading'/);
 });
 
