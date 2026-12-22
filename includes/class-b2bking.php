@@ -9131,6 +9131,13 @@ class B2bking {
 			wp_die();
 		}
 
+		$plugin_status = get_option( 'b2bking_plugin_status_setting', 'b2b' );
+		$is_b2b_user = $plugin_status === 'b2b' || ( $plugin_status === 'hybrid' && get_user_meta( $current_user, 'b2bking_b2buser', true ) === 'yes' );
+		$account_type = get_user_meta( $current_user, 'b2bking_account_type', true );
+		if ( ! $is_b2b_user || intval( get_option( 'b2bking_enable_subaccounts_setting', 1 ) ) !== 1 || ! apply_filters( 'b2bking_allow_subaccount_creation_editing', true ) || ( $account_type === 'subaccount' && ! apply_filters( 'b2bking_allow_multiple_subaccount_levels', false ) ) ) {
+			wp_send_json_error( 'Unauthorized.', 403 );
+		}
+
 		$subaccount_id_input = isset( $_POST['subaccountId'] ) && is_scalar( $_POST['subaccountId'] )
 			? trim( (string) wp_unslash( $_POST['subaccountId'] ) )
 			: '';
@@ -9165,27 +9172,27 @@ class B2bking {
 		}
 		
 		if (isset($_POST['permissionBuy'])){
-			$permission_buy = sanitize_text_field($_POST['permissionBuy']);
+			$permission_buy = sanitize_text_field( wp_unslash( (string) $_POST['permissionBuy'] ) );
 		}
 		if (intval(get_option( 'b2bking_enable_company_approval_setting', 0 )) === 1){
 			if (isset($_POST['permissionBuyApproval'])){
-				$permission_buy_approval = sanitize_text_field($_POST['permissionBuyApproval']);
+				$permission_buy_approval = sanitize_text_field( wp_unslash( (string) $_POST['permissionBuyApproval'] ) );
 			}
 		}
 		if (isset($_POST['permissionViewOrders'])){
-			$permission_view_orders = sanitize_text_field($_POST['permissionViewOrders']);
+			$permission_view_orders = sanitize_text_field( wp_unslash( (string) $_POST['permissionViewOrders'] ) );
 		}
 		if (isset($_POST['permissionViewSubscriptions'])){
-			$permission_view_subscriptions = sanitize_text_field($_POST['permissionViewSubscriptions']);
+			$permission_view_subscriptions = sanitize_text_field( wp_unslash( (string) $_POST['permissionViewSubscriptions'] ) );
 		}
 		if (isset($_POST['permissionViewOffers'])){
-			$permission_view_offers = sanitize_text_field($_POST['permissionViewOffers']);
+			$permission_view_offers = sanitize_text_field( wp_unslash( (string) $_POST['permissionViewOffers'] ) );
 		}
 		if (isset($_POST['permissionViewConversations'])){
-			$permission_view_conversations = sanitize_text_field($_POST['permissionViewConversations']);
+			$permission_view_conversations = sanitize_text_field( wp_unslash( (string) $_POST['permissionViewConversations'] ) );
 		}
 		if (isset($_POST['permissionViewLists'])){
-			$permission_view_lists = sanitize_text_field($_POST['permissionViewLists']);
+			$permission_view_lists = sanitize_text_field( wp_unslash( (string) $_POST['permissionViewLists'] ) );
 		}
 		
 		// set user meta
