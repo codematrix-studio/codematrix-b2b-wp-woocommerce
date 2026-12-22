@@ -1685,6 +1685,10 @@ test('dynamic rule user/content selectors use immutable selected IDs and DOM ref
     "const $rulesContainer = $('#b2bking_rule_select_applies_replaced_container');",
     "const $toggleButton = $('<button type=\"button\" class=\"b2bking-toggle-input b2bking-rules-toggle\"",
     'const searchTypes = [];',
+    "document.getElementById('search_products')?.checked",
+    "document.getElementById('search_categories')?.checked",
+    "document.getElementById('search_tags')?.checked",
+    "document.getElementById('search_brands')?.checked",
     'contentSelector.addEventListener(\'change\', function() {',
     'Array.from(this.selectedOptions, function(option) {',
     "document.getElementById('b2bking_rule_select_applies_replaced')"
