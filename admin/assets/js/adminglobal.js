@@ -5645,10 +5645,10 @@
 					data: function (params) {
 						// Get selected search types
 						const searchTypes = [];
-						if ($('#search_products').is(':checked')) searchTypes.push('products');
-						if ($('#search_categories').is(':checked')) searchTypes.push('categories');
-						if ($('#search_tags').is(':checked')) searchTypes.push('tags');
-						if ($('#search_brands').is(':checked')) searchTypes.push('brands');
+						if (document.getElementById('search_products')?.checked) searchTypes.push('products');
+						if (document.getElementById('search_categories')?.checked) searchTypes.push('categories');
+						if (document.getElementById('search_tags')?.checked) searchTypes.push('tags');
+						if (document.getElementById('search_brands')?.checked) searchTypes.push('brands');
 						
 						return {
 							action: 'b2bking_admin_content_search',
