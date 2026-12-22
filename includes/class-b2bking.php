@@ -7479,6 +7479,7 @@ class B2bking {
 		do_action( 'b2bking_new_message', $recipient, $message, $current_user_id, $conversationid );
 	}
 
+	// Create new conversation by user
 	function b2bkingsendinquiry(){
 
     	// Check security nonce. 
