@@ -90,13 +90,13 @@ test('all chart and export JSON segments are parsed and checked as arrays before
   }
 
   const arrayParse = reports.indexOf('[0, 1, 2, 3, 12, 13, 14, 15].forEach');
-  const domUpdate = reports.indexOf("$('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').html");
+  const domUpdate = reports.indexOf("document.querySelectorAll('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today')");
   assert.ok(arrayParse !== -1 && domUpdate !== -1 && arrayParse < domUpdate);
 });
 
 test('valid report data updates summary values, chart data and the export snapshot after validation', () => {
-  assert.ok(reports.includes("$('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').html(gross_sales_wc);"));
-  assert.ok(reports.includes("$('.b2bking_reports_net_sales').html(net_total_wc);"));
+  assert.ok(reports.includes("document.querySelectorAll('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').forEach((element) => { element.innerHTML = gross_sales_wc; });"));
+  assert.ok(reports.includes("document.querySelectorAll('.b2bking_reports_net_sales').forEach((element) => { element.innerHTML = net_total_wc; });"));
   assert.ok(reports.includes('drawReportsSalesChart(labels, netsalestotal, ordernumbers, grosssalestotal);'));
   assert.ok(reports.includes('latest_reports_data = data;'));
   assert.ok(reports.includes('b2bkingReportsDataRequest = null;'));
