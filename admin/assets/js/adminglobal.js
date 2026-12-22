@@ -1043,7 +1043,10 @@
 
 					// Clear any saved search state on page load
 					customersTable.search('').draw();
-					$('#b2bking_dt_search_input').val('');
+					const customerSearchInput = document.getElementById('b2bking_dt_search_input');
+					if (customerSearchInput) {
+						customerSearchInput.value = '';
+					}
 
 					// Replace empty-table message with image on each draw;
 					// also re-inject the length wrapper inside dataTables_info (DT overwrites it on draw)
@@ -1262,8 +1265,12 @@
 					}
 
 					scheduleAdminPageTimeout(function(){
-						$(".b2bkingpreloader").fadeOut();
-						$(".b2bking_dashboard_page_wrapper").show();
+						document.querySelectorAll('.b2bkingpreloader').forEach(function(preloader) {
+							preloader.style.display = 'none';
+						});
+						document.querySelectorAll('.b2bking_dashboard_page_wrapper').forEach(function(wrapper) {
+							wrapper.style.display = 'block';
+						});
 
 						if (!document.body.classList.contains('b2bking_page_b2bking_reports')){
 							drawDashboardSalesChart();
