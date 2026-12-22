@@ -1237,7 +1237,7 @@
 			}
 
 			// Dashboard / Reports may also be injected through the B2BKing AJAX page switch.
-			if ($(".b2bkingpreloader").val()!== undefined){
+			if (document.querySelector('.b2bkingpreloader')){
 				const dashboardPageGeneration = b2bkingAdminPageGeneration;
 
 				ensureB2BKingChartistAssets().then(function(){
@@ -1245,16 +1245,27 @@
 						return;
 					}
 
-					if (jQuery('#b2bking_admin_dashboard-css').val() === undefined){
-						jQuery('#chartist-css').after('<link rel="stylesheet" id="b2bking_admin_dashboard-css" href="'+b2bking.dashboardstyleurl+'" media="all">');
+					let dashboardStylesheet = document.getElementById('b2bking_admin_dashboard-css');
+					if (!dashboardStylesheet) {
+						const chartistStylesheet = document.getElementById('chartist-css');
+						if (chartistStylesheet) {
+							dashboardStylesheet = document.createElement('link');
+							dashboardStylesheet.id = 'b2bking_admin_dashboard-css';
+							dashboardStylesheet.rel = 'stylesheet';
+							dashboardStylesheet.href = b2bking.dashboardstyleurl;
+							dashboardStylesheet.media = 'all';
+							chartistStylesheet.insertAdjacentElement('afterend', dashboardStylesheet);
+						}
 					}
-					jQuery('#b2bking_admin_dashboard-css').prop('disabled', false);
+					if (dashboardStylesheet) {
+						dashboardStylesheet.disabled = false;
+					}
 
 					scheduleAdminPageTimeout(function(){
 						$(".b2bkingpreloader").fadeOut();
 						$(".b2bking_dashboard_page_wrapper").show();
 
-						if (!jQuery('body').hasClass('b2bking_page_b2bking_reports')){
+						if (!document.body.classList.contains('b2bking_page_b2bking_reports')){
 							drawDashboardSalesChart();
 							document.getElementById('b2bking_dashboard_days_select')?.addEventListener('change', drawDashboardSalesChart);
 						}
@@ -1268,26 +1279,27 @@
 					if (dashboardPageGeneration !== b2bkingAdminPageGeneration) {
 						return;
 					}
-					jQuery(".b2bkingpreloader").hide();
-					jQuery(".b2bking_dashboard_page_wrapper").show();
+					document.querySelectorAll('.b2bkingpreloader').forEach(function(preloader) { preloader.style.display = 'none'; });
+					document.querySelectorAll('.b2bking_dashboard_page_wrapper').forEach(function(wrapper) { wrapper.style.display = 'block'; });
 					showB2BKingAdminRequestError('Dashboard chart library loading', error);
 				});
 			} else {
-				jQuery('#b2bking_admin_dashboard-css').prop('disabled', true);
+				const dashboardStylesheet = document.getElementById('b2bking_admin_dashboard-css');
+				if (dashboardStylesheet) { dashboardStylesheet.disabled = true; }
 			}
 
 			// Reports data requests can start as soon as the chart library and tooltip plugin are ready.
 			const reportsPageGeneration = b2bkingAdminPageGeneration;
 			scheduleAdminPageTimeout(function(){
-				if (!jQuery('.b2bking_reports_page_wrapper').length) {
+				if (!document.querySelector('.b2bking_reports_page_wrapper')) {
 					return;
 				}
 				ensureB2BKingChartistAssets().then(function(){
 					if (reportsPageGeneration !== b2bkingAdminPageGeneration ||
-						!jQuery('.b2bking_reports_page_wrapper').length) {
+						!document.querySelector('.b2bking_reports_page_wrapper')) {
 						return;
 					}
-					$('#b2bking_reports_link_thismonth').click();
+					document.getElementById('b2bking_reports_link_thismonth')?.click();
 				}).catch(function(error){
 					if (reportsPageGeneration === b2bkingAdminPageGeneration) {
 						showB2BKingAdminRequestError('Reports chart library loading', error);
@@ -1358,32 +1370,32 @@
 			jQuery('<button id="b2bking_bulkorder_form_shortcode_button" type="button"><span class="dashicons">'+regformsvg+'</span></span> &nbsp;&nbsp;'+b2bking.bulkorder_form_shortcodes_text+'</button>').insertAfter('.b2bking_bulkordersettings_tab h2.block.header .content');
 
 			// init group rules pro module
-			if (jQuery('#b2bking_group_rules_pro_main_container').length === 1){
+			if (document.querySelectorAll('#b2bking_group_rules_pro_main_container').length === 1){
 				initB2BKingGroupRulesPro();
 			}
 
 			// init group rules pro editor module
-			if (jQuery('#b2bking_group_rule_pro_editor_main_container').length === 1){
+			if (document.querySelectorAll('#b2bking_group_rule_pro_editor_main_container').length === 1){
 				initB2BKingGroupRuleProEditor();
 			}
 
 			// init group rules pro log module
-			if (jQuery('#b2bking_group_rules_pro_log_main_container').length === 1){
+			if (document.querySelectorAll('#b2bking_group_rules_pro_log_main_container').length === 1){
 				initB2BKingGroupRulesProLog();
 			}
 
 			// init dynamic rules pro module
-			if (jQuery('#b2bking_dynamic_rules_pro_main_container').length === 1){
+			if (document.querySelectorAll('#b2bking_dynamic_rules_pro_main_container').length === 1){
 				initB2BKingDynamicRulesPro();
 			}
 
 			// init dynamic rules pro editor module
-			if (jQuery('#b2bking_dynamic_rule_pro_editor_main_container').length === 1){
+			if (document.querySelectorAll('#b2bking_dynamic_rule_pro_editor_main_container').length === 1){
 				initB2BKingDynamicRuleProEditor();
 			}
 
 			// init early access module
-			if (jQuery('.b2bking-early-access-container').length === 1){
+			if (document.querySelectorAll('.b2bking-early-access-container').length === 1){
 				initB2BKingEarlyAccess();
 			}
 
