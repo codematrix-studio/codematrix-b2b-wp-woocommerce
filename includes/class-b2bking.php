@@ -8153,7 +8153,16 @@ class B2bking {
 		}
 		// If nonce verification didn't fail, run further
 
-		$offer_id = sanitize_text_field($_POST['offer']);
+		$offer_input = isset( $_POST['offer'] ) && is_scalar( $_POST['offer'] ) ? trim( (string) wp_unslash( $_POST['offer'] ) ) : '';
+		$offer_id = ctype_digit( $offer_input ) ? absint( $offer_input ) : 0;
+		if ( ! $offer_id || 'b2bking_offer' !== get_post_type( $offer_id ) || 'publish' !== get_post_status( $offer_id ) ) {
+			wp_send_json_error( 'Invalid offer.', 400 );
+			wp_die();
+		}
+		if ( ! function_exists( 'WC' ) || ! WC() || ! WC()->cart ) {
+			wp_send_json_error( 'Cart is unavailable.', 503 );
+			wp_die();
+		}
 
 		do_action('b2bking_add_offer_start_ajax', $offer_id);
 
@@ -8167,6 +8176,10 @@ class B2bking {
 
 			// Add offer to cart
 			$offer_details = get_post_meta(apply_filters( 'wpml_object_id', $offer_id, 'post' , true), 'b2bking_offer_details', true);
+			if ( ! is_string( $offer_details ) || '' === trim( $offer_details ) ) {
+				wp_send_json_error( 'Offer details are unavailable.', 400 );
+				wp_die();
+			}
 			$products = explode ('|', $offer_details);
 			$cart_item_data['b2bking_offer_id'] = $offer_id;
 			$cart_item_data['b2bking_parent_offer'] = 'yes';
@@ -8266,8 +8279,24 @@ class B2bking {
 
 			// new system optional for now, use real products 
 			if (intval(get_option( 'b2bking_offer_use_products_setting', 1 )) === 1){
-				$product_attributes = $_POST['product_attributes'] ?? array();
-				
+				$product_attributes_input = isset( $_POST['product_attributes'] ) && is_array( $_POST['product_attributes'] ) ? wp_unslash( $_POST['product_attributes'] ) : array();
+				$product_attributes = array();
+				foreach ( $product_attributes_input as $attribute_product_id => $attributes ) {
+					if ( ! is_scalar( $attribute_product_id ) || ! ctype_digit( (string) $attribute_product_id ) || ! is_array( $attributes ) ) {
+						continue;
+					}
+					$attribute_product_id = absint( $attribute_product_id );
+					if ( ! $attribute_product_id ) {
+						continue;
+					}
+					foreach ( $attributes as $attribute_name => $attribute_value ) {
+						if ( ! is_scalar( $attribute_name ) || ! is_scalar( $attribute_value ) ) {
+							continue;
+						}
+						$product_attributes[ $attribute_product_id ][ sanitize_key( (string) $attribute_name ) ] = sanitize_text_field( (string) $attribute_value );
+					}
+				}
+
 				// add all other items to cart
 				foreach($products as $product){
 					$details = explode(';',$product);
