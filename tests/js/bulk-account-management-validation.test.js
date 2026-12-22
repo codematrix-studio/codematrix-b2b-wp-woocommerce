@@ -48,3 +48,12 @@ test('bulk subaccount restoration does not mutate privileged accounts', () => {
   assert.match(handler, /user_can\( \$subaccount_id_trimmed, 'manage_options' \)/);
   assert.match(handler, /user_can\( \$subaccount_id_trimmed, 'manage_woocommerce' \)/);
 });
+test('subaccount transfer requires valid non-privileged parent accounts and direct children', () => {
+  const handler = methodBody('b2bkingtransfersubaccounts', 'b2bking_hide_prices_guest_users');
+  assert.match(handler, /user_can\( \$source_id, 'manage_options' \)/);
+  assert.match(handler, /user_can\( \$target_id, 'manage_woocommerce' \)/);
+  assert.match(handler, /b2bking_allow_multiple_subaccount_levels/);
+  assert.match(handler, /Both accounts must be B2B accounts/);
+  assert.match(handler, /! \$parent_id \|\| \( \$parent_id !== \$source_id && \$parent_id !== \$target_id \)/);
+  assert.match(handler, /user_can\( \$subaccount_id, 'manage_woocommerce' \)/);
+});
