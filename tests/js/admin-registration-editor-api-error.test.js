@@ -58,7 +58,7 @@ test('label API error restores the preview and keeps the edited label available 
   assert.match(label, /if \(response === 'success'\)[\s\S]*?show_success_toast\(\);\s*\} else \{/);
   assert.match(label, /edittextinput\.value = editedtext;[\s\S]*?edittextinput\.style\.display = 'block'/);
   assert.match(label, /b2bking_label_text_preview'\)\.textContent = startingtext/);
-  assert.match(label, /b2bking_duplicate_icon_hover_label'\\)\\.style\\.display = 'none'/);
+  assert.match(label, /b2bking_duplicate_icon_hover_label'\)\.style\.display = 'none'/);
   assert.match(label, /showB2BKingAdminRequestError\('Registration field label save', \(response && response\.data\) \|\| b2bking\.error\)/);
 });
 
