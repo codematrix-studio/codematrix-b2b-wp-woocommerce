@@ -7,6 +7,7 @@ class B2bking_Admin{
 	function __construct() {
 		// Keep oversized classic product forms below PHP's input-variable limit.
 		add_action( 'edit_form_top', array( $this, 'b2bking_product_form_transport_fields' ) );
+		add_action( 'edit_form_top', array( $this, 'b2bking_admin_metabox_security_fields' ), 1 );
 		add_action( 'check_admin_referer', array( $this, 'b2bking_decode_compact_product_request' ), 10, 2 );
 		add_action( 'pre_post_update', array( $this, 'b2bking_guard_compact_product_request' ), 10, 2 );
 		add_filter( 'wp_insert_post_data', array( $this, 'b2bking_guard_compact_product_insert' ), 10, 2 );
@@ -369,6 +370,48 @@ class B2bking_Admin{
 		<input type="hidden" name="b2bking_product_form_transport" value="legacy">
 		<input type="hidden" name="b2bking_product_form_payload" value="">
 		<?php
+	}
+
+	/**
+	 * Add a per-post nonce to B2BKing metabox forms.
+	 */
+	function b2bking_admin_metabox_security_fields( $post ) {
+		$protected_post_types = array(
+			'product',
+			'page',
+			'b2bking_group',
+			'b2bking_rule',
+			'b2bking_custom_role',
+			'b2bking_custom_field',
+			'b2bking_quote_field',
+			'b2bking_offer',
+			'b2bking_conversation',
+		);
+		if ( ! is_object( $post ) || empty( $post->ID ) || empty( $post->post_type ) || ! in_array( $post->post_type, $protected_post_types, true ) ) {
+			return;
+		}
+		wp_nonce_field( 'b2bking_save_metabox_' . $post->post_type . '_' . absint( $post->ID ), 'b2bking_metabox_nonce', false );
+	}
+
+	/**
+	 * Validate that an admin metabox save belongs to the current post and editor.
+	 */
+	private function b2bking_verify_admin_metabox_save( $post_id, $allowed_post_types ) {
+		$post_id = absint( $post_id );
+		$post = $post_id ? get_post( $post_id ) : null;
+		if ( ! $post || ! is_array( $allowed_post_types ) || ! in_array( $post->post_type, $allowed_post_types, true ) ) {
+			return false;
+		}
+		if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_autosave( $post_id ) || wp_is_post_revision( $post_id ) ) {
+			return false;
+		}
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return false;
+		}
+		$nonce = isset( $_POST['b2bking_metabox_nonce'] ) && is_scalar( $_POST['b2bking_metabox_nonce'] )
+			? sanitize_text_field( wp_unslash( (string) $_POST['b2bking_metabox_nonce'] ) )
+			: '';
+		return '' !== $nonce && (bool) wp_verify_nonce( $nonce, 'b2bking_save_metabox_' . $post->post_type . '_' . $post_id );
 	}
 
 	/**
@@ -2396,6 +2439,8 @@ class B2bking_Admin{
 
 	// Save Custom Registration Role Metabox 
 	function b2bking_save_custom_role_metaboxes($post_id){
+		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_custom_role' ) ) ) { return; }
+
 		if (isset($_POST['_inline_edit'])){
 			return;
 		}
@@ -3022,6 +3067,8 @@ class B2bking_Admin{
 
 	// Save Custom Registration Field Metabox 
 	function b2bking_save_custom_field_metaboxes($post_id){
+		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_custom_field', 'b2bking_quote_field' ) ) ) { return; }
+
 		if (isset($_POST['_inline_edit'])){
 			return;
 		}
@@ -4368,6 +4415,8 @@ class B2bking_Admin{
 
 	// Save Groups Metabox Content
 	function b2bking_save_groups_metaboxes($post_id){
+		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_group' ) ) ) { return; }
+
 		if (isset($_POST['_inline_edit'])){
 			return;
 		}
@@ -6127,6 +6176,8 @@ class B2bking_Admin{
 
 	// Save Rules Metabox Content
 	function b2bking_save_rules_metaboxes($post_id){
+		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_rule', 'product' ) ) ) { return; }
+
 		if (isset($_POST['_inline_edit'])){
 			return;
 		}
@@ -7462,6 +7513,8 @@ class B2bking_Admin{
 
 	// Save Offers Metabox Content
 	function b2bking_save_offers_metaboxes($post_id){
+		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_offer' ) ) ) { return; }
+
 		if (isset($_POST['_inline_edit'])){
 			return;
 		}
@@ -8177,6 +8230,8 @@ class B2bking_Admin{
 
 	// Save User Metabox Content
 	function b2bking_save_conversations_metaboxes($post_id){
+		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_conversation' ) ) ) { return; }
+
 		if (isset($_POST['_inline_edit'])){
 			return;
 		}
