@@ -475,7 +475,7 @@ const dashboardChartInitializer = source
 
 test('dashboard chart uses immutable selector, date and SVG definitions references', () => {
   for (const declaration of [
-    "const selectValue = parseInt($('#b2bking_dashboard_days_select').val());",
+    "const selectValue = parseInt(dashboardDaysSelect ? dashboardDaysSelect.value : '', 10);",
     "const date = new Date();",
     "const d = date.getDate();",
     "const defs = ctx.svg.elem('defs');"
