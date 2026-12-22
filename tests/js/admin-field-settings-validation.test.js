@@ -215,3 +215,13 @@ test('bulk customer group assignment accepts only published B2B groups or the B2
   assert.match(handler, /'publish' !== get_post_status\( \$group \)/);
   assert.match(handler, /'b2cuser' === \$group_input/);
 });
+
+test('bulk category visibility validates option shape and published target groups', () => {
+  const handler = methodBody('b2bkingbulksetcategory', 'b2bkingbulksetsubaccounts');
+  assert.match(handler, /is_scalar\( \$_POST\['chosen_option'\] \)/);
+  assert.match(handler, /in_array\( \$option, \$special_options, true \)/);
+  assert.match(handler, /\^\(\?:not\|visible\)_\(\[1-9\]\[0-9\]\*\)\$/);
+  assert.match(handler, /'b2bking_group' !== get_post_type\( \$selected_group_id \)/);
+  assert.match(handler, /'publish' !== get_post_status\( \$selected_group_id \)/);
+  assert.match(handler, /is_wp_error\( \$terms \)/);
+});
