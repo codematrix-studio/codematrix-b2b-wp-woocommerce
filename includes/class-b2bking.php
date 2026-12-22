@@ -5345,7 +5345,8 @@ class B2bking {
 		} else {
 			wp_send_json_error( 'Unsupported field type.' );
 		}
-		wp_send_json_success();
+		echo 'success';
+		exit();
 	}
 	public function b2bkingchangefieldrequired(){
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
@@ -5363,7 +5364,8 @@ class B2bking {
 			wp_send_json_error( 'Unsupported field type.' );
 		}
 		update_post_meta( $field_id, 'b2bking_custom_field_required', 'true' === $enabled ? 1 : 0 );
-		wp_send_json_success();
+		echo 'success';
+		exit();
 	}
 	public function b2bking_refresh_dashboard_data(){
 		// Check security nonce. 
@@ -5567,7 +5569,8 @@ class B2bking {
 			wp_send_json_error( 'Invalid or unauthorized field.', 403 );
 		}
 		update_post_meta( $field_id, 'b2bking_custom_field_field_placeholder', $text );
-		wp_send_json_success();
+		echo 'success';
+		exit();
 	}
 	public function b2bkingsavefieldrole(){
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
@@ -5582,7 +5585,8 @@ class B2bking {
 			wp_send_json_error( 'Invalid or unauthorized field.', 403 );
 		}
 		update_post_meta( $field_id, 'b2bking_custom_field_registration_role', $new_role );
-		wp_send_json_success();
+		echo 'success';
+		exit();
 	}
 	public function b2bking_save_posts_per_page(){
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
@@ -5601,7 +5605,8 @@ class B2bking {
 		foreach ( array( 'edit_b2bking_offer_per_page', 'edit_b2bking_grule_per_page', 'edit_b2bking_rule_per_page', 'edit_b2bking_custom_field_per_page', 'edit_b2bking_custom_role_per_page', 'edit_b2bking_quote_field_per_page' ) as $meta_key ) {
 			update_user_meta( $user_id, $meta_key, $value );
 		}
-		wp_send_json_success();
+		echo 'success';
+		exit();
 	}
 	public function b2bkingsavefieldlabel(){
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
@@ -5617,7 +5622,8 @@ class B2bking {
 		}
 		update_post_meta( $field_id, 'b2bking_custom_field_field_label', $text );
 		b2bking()->update_title( $text, $field_id );
-		wp_send_json_success();
+		echo 'success';
+		exit();
 	}
 	public function b2bkingduplicatefield(){
 		// Check security nonce. 
