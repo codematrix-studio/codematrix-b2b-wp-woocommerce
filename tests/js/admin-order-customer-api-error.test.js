@@ -78,8 +78,8 @@ test('transport failures remain handled separately for both order-customer reque
 });
 
 test('PHP order-customer handler sends JSON errors for nonce failures and stores the customer on success', () => {
-  assert.match(phpHandler, /check_ajax_referer\( 'b2bking_security_nonce', 'security' \)/);
+  assert.match(phpHandler, /check_ajax_referer\( 'b2bking_security_nonce', 'security', false \)/);
   assert.match(phpHandler, /wp_send_json_error\(/);
-  assert.match(phpHandler, /update_user_meta\(get_current_user_id\(\), 'b2bking_backend_customer_order_search', \$customer\)/);
+  assert.match(phpHandler, /update_user_meta\( get_current_user_id\(\), 'b2bking_backend_customer_order_search', \$customer_id \)/);
   assert.doesNotMatch(phpHandler, /echo ['"]success['"]|wp_send_json_success\(/);
 });
