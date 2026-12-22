@@ -54,3 +54,22 @@ test('price import rejects malformed rows and only resolves actual WooCommerce p
   assert.ok(handler.includes("wc_get_product( $tempID )"));
   assert.ok(handler.includes("array( 'product', 'product_variation' )"));
 });
+
+
+test('price import preflights every row and product before applying price changes', () => {
+  const handler = priceImportBody();
+  const preflight = handler.indexOf('Validate the complete import before changing any product or group prices.');
+  const firstProductWrite = handler.indexOf('$product->set_regular_price(');
+  assert.notEqual(preflight, -1, 'Missing complete-import preflight');
+  assert.ok(firstProductWrite > preflight, 'Product price writes must happen after preflight');
+  assert.ok(handler.includes('a product or variation from the CSV could not be found. No prices were changed.'));
+  assert.ok(handler.includes('wc_format_decimal( $raw_price )'));
+});
+
+test('price import rejects invalid and negative regular or sale prices before saving', () => {
+  const handler = priceImportBody();
+  assert.ok(handler.includes("'' === $normalized_price"));
+  assert.ok(handler.includes('! is_numeric( $normalized_price )'));
+  assert.ok(handler.includes('(float) $normalized_price < 0'));
+  assert.ok(handler.includes('regular and sale prices must be valid non-negative numbers. No prices were changed.'));
+});
