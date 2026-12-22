@@ -48,8 +48,8 @@ test('purchase list deletion validates scalar numeric ID and retains account own
 });
 
 test('purchase list download validates scalar list ID, account ownership and item data', () => {
-  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bkingbulksetvariationprices');
-  assert.match(handler, /is_scalar\( \$_REQUEST\['list'\] \)/);
+  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bking_bulkorder_save_list');
+  assert.match(handler, /is_scalar\( \$_GET\['list'\] \)/);
   assert.match(handler, /ctype_digit\( \$list_input \)/);
   assert.match(handler, /\$list->post_type !== 'b2bking_list'/);
   assert.match(handler, /in_array\( intval\( \$list->post_author \), \$allowed_accounts, true \)/);
@@ -71,7 +71,7 @@ test('adding products to purchase lists validates product, quantity, variation a
 });
 
 test('purchase list download validates saved product identifiers and positive quantities', () => {
-  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bkingbulksetvariationprices');
+  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bking_bulkorder_save_list');
   assert.match(handler, /count\( \$item \) !== 2/);
   assert.match(handler, /! ctype_digit\( trim\( \$item\[0\] \) \)/);
   assert.match(handler, /\(float\) \$item\[1\] <= 0/);
