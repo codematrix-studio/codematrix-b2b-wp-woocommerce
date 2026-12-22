@@ -1505,7 +1505,7 @@
 		}
 
 		function initB2BKingGroupRulesPro(){
-			if ($('#b2bking_group_rules_pro_main_container').length === 0) {
+			if (!document.getElementById('b2bking_group_rules_pro_main_container')) {
 				return;
 			}
 
@@ -1552,7 +1552,7 @@
 				},
 				error: function(xhr, status, error) {
 					window.b2bkingGroupRulesProScriptLoading = false;
-					if ($('#b2bking_group_rules_pro_main_container').length) {
+					if (document.getElementById('b2bking_group_rules_pro_main_container')) {
 						showB2BKingAdminRequestError('Group Rules Pro script loading', error || status);
 					}
 				}
@@ -1561,7 +1561,7 @@
 
 		function initB2BKingGroupRuleProEditor(){
 			// Always check if container exists
-			if ($('#b2bking_group_rule_pro_editor_main_container').length === 0) {
+			if (!document.getElementById('b2bking_group_rule_pro_editor_main_container')) {
 				return;
 			}
 			
@@ -1617,12 +1617,12 @@
 				dataType: 'script',
 				success: function() {
 					// Force initialization since document.ready won't fire for AJAX loaded scripts
-					if (typeof initGruleIndividualEditor !== 'undefined' && $('#b2bking_group_rule_pro_editor_main_container').length > 0) {
+					if (typeof initGruleIndividualEditor !== 'undefined' && document.getElementById('b2bking_group_rule_pro_editor_main_container')) {
 						initGruleIndividualEditor();
 					}
 				},
 				error: function(xhr, status, error) {
-					if ($('#b2bking_group_rule_pro_editor_main_container').length) {
+					if (document.getElementById('b2bking_group_rule_pro_editor_main_container')) {
 						showB2BKingAdminRequestError('Group Rule Pro editor script loading', error || status);
 					}
 				}
@@ -1630,7 +1630,7 @@
 		}
 
 		function initB2BKingDynamicRulesPro(){
-			if ($('#b2bking_dynamic_rules_pro_main_container').length === 0) {
+			if (!document.getElementById('b2bking_dynamic_rules_pro_main_container')) {
 				return;
 			}
 
@@ -1676,7 +1676,7 @@
 				},
 				error: function(xhr, status, error) {
 					window.b2bkingDynamicRulesProScriptLoading = false;
-					if ($('#b2bking_dynamic_rules_pro_main_container').length) {
+					if (document.getElementById('b2bking_dynamic_rules_pro_main_container')) {
 						showB2BKingAdminRequestError('Dynamic Rules Pro script loading', error || status);
 					}
 				}
@@ -1685,7 +1685,7 @@
 
 		function initB2BKingDynamicRuleProEditor(){
 			// Always check if container exists
-			if ($('#b2bking_dynamic_rule_pro_editor_main_container').length === 0) {
+			if (!document.getElementById('b2bking_dynamic_rule_pro_editor_main_container')) {
 				return;
 			}
 			
@@ -1741,12 +1741,12 @@
 				dataType: 'script',
 				success: function() {
 					// Force initialization since document.ready won't fire for AJAX loaded scripts
-					if (typeof initRuleIndividualEditor !== 'undefined' && $('#b2bking_dynamic_rule_pro_editor_main_container').length > 0) {
+					if (typeof initRuleIndividualEditor !== 'undefined' && document.getElementById('b2bking_dynamic_rule_pro_editor_main_container')) {
 						initRuleIndividualEditor();
 					}
 				},
 				error: function(xhr, status, error) {
-					if ($('#b2bking_dynamic_rule_pro_editor_main_container').length) {
+					if (document.getElementById('b2bking_dynamic_rule_pro_editor_main_container')) {
 						showB2BKingAdminRequestError('Dynamic Rule Pro editor script loading', error || status);
 					}
 				}
@@ -1754,7 +1754,7 @@
 		}
 
 		function initB2BKingEarlyAccess(){
-			if ($('.b2bking-early-access-container').length === 0) {
+			if (!document.querySelector('.b2bking-early-access-container')) {
 				// The global manager survives AJAX page swaps, so explicitly release
 				// page-owned timers/data when navigation leaves the Early Access screen.
 				if (typeof window.b2bkingEarlyAccessCleanup === 'function') {
@@ -1803,7 +1803,7 @@
 				},
 				error: function(xhr, status, error) {
 					window.b2bkingEarlyAccessScriptLoading = false;
-					if ($('.b2bking-early-access-container').length) {
+					if (document.querySelector('.b2bking-early-access-container')) {
 						showB2BKingAdminRequestError('Early Access script loading', error || status);
 					}
 				}
@@ -1812,7 +1812,7 @@
 
 		function initB2BKingGroupRulesProLog(){
 			// Always check if container exists
-			if ($('#b2bking_group_rules_pro_log_main_container').length === 0) {
+			if (!document.getElementById('b2bking_group_rules_pro_log_main_container')) {
 				return;
 			}
 			
