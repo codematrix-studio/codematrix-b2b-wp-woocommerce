@@ -2120,3 +2120,22 @@ test('admin back links are created and inserted with native DOM APIs', () => {
   assert.ok(initialBackLinks.includes('b2bking_go_edit_fields'));
   assert.ok(!initialBackLinks.includes('.after('));
 });
+
+
+test('sortable page detection and dashboard failsafe use native DOM APIs', () => {
+  const initializer = source
+    .split('function initialize_on_b2bking_page_load(){')[1]
+    .split('function dashboard_failsafe(){')[0];
+  const failsafe = source
+    .split('function dashboard_failsafe(){')[1]
+    .split('function ')[0];
+
+  assert.ok(initializer.includes("document.querySelector('.post-type-b2bking_custom_field, .b2bking_page_b2bking_custom_field')"));
+  assert.ok(initializer.includes("document.querySelector('.post-type-b2bking_custom_role, .b2bking_page_b2bking_custom_role')"));
+  assert.ok(initializer.includes("document.querySelector('.post-type-b2bking_quote_field, .b2bking_page_b2bking_quote_field')"));
+  assert.ok(!initializer.includes("parseInt(jQuery('.post-type-b2bking_"));
+  assert.ok(failsafe.includes("window.getComputedStyle(dashboardWrapper).display"));
+  assert.ok(failsafe.includes("document.body.classList.contains('b2bking_page_b2bking_reports')"));
+  assert.ok(failsafe.includes("dashboardWrapper.style.display = 'block'"));
+  assert.ok(!failsafe.includes("jQuery('.b2bking_dashboard_page_wrapper')"));
+});
