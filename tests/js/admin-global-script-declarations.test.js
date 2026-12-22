@@ -1680,7 +1680,7 @@ test('dynamic rule user/content selectors use immutable selected IDs and DOM ref
   assert.ok(userSelectorChangeHandler.includes("userSelector.addEventListener('change', function() {"));
   assert.ok(userSelectorChangeHandler.includes('Array.from(this.selectedOptions, function(option) {'));
   assert.ok(userSelectorChangeHandler.includes("document.getElementById('b2bking_rule_select_who_replaced')"));
-  assert.doesNotMatch(userSelectorChangeHandler, /\\$\\(this\\)\\.val\\(\\)/);
+  assert.ok(!userSelectorChangeHandler.includes('$(this).val()'));
   for (const declaration of [
     "const $rulesContainer = $('#b2bking_rule_select_applies_replaced_container');",
     "const $toggleButton = $('<button type=\"button\" class=\"b2bking-toggle-input b2bking-rules-toggle\"",
@@ -1699,7 +1699,8 @@ test('dynamic rule user/content selectors use immutable selected IDs and DOM ref
   assert.ok(contentSelectorInitializer.includes("const contentSelector = document.getElementById('b2bking_content_selector');"));
   assert.ok(contentSelectorInitializer.includes("element.style.display = isVisible ? '' : 'none';"));
   assert.ok(contentSelectorInitializer.includes("this.setAttribute('title', b2bking.switch_to_text || 'Switch to text input');"));
-  assert.doesNotMatch(contentSelectorInitializer, /\\$\\([^)]*\\)\\.(?:hide|show)\\(/);
+  assert.ok(!contentSelectorInitializer.includes('.hide('));
+  assert.ok(!contentSelectorInitializer.includes('.show('));
   assert.ok(contentSelectorInitializer.includes('let isTextMode = false;'));
   assert.ok(!contentSelectorInitializer.includes('var isTextMode ='));
 });
