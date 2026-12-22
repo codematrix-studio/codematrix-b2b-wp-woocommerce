@@ -118,7 +118,7 @@ test('bulk subaccount assignment validates IDs and prevents parent-child cycles'
   assert.match(assign, /is_scalar\( \$_POST\['option_first'\] \)/);
   assert.match(assign, /ctype_digit\( \$option_second \)/);
   assert.match(assign, /get_userdata\( \$parent_id \)/);
-  assert.match(assign, /$creates_cycle/);
+  assert.match(assign, /\\$creates_cycle/);
   assert.match(assign, /get_user_meta\( \$ancestor_id, 'b2bking_account_parent', true \)/);
 
   const regular = methodBody('b2bkingbulksetsubaccountsregular', 'b2bkingtransfersubaccounts');
@@ -129,7 +129,7 @@ test('bulk subaccount assignment validates IDs and prevents parent-child cycles'
 
 
 test('subaccount transfer validates scalar account IDs and blocks descendant cycles', () => {
-  const handler = methodBody('b2bkingtransfersubaccounts', 'b2bking_content_shortcode');
+  const handler = methodBody('b2bkingtransfersubaccounts', 'b2bking_hide_prices_guest_users');
   assert.match(handler, /is_scalar\( \$_POST\['option_first'\] \)/);
   assert.match(handler, /ctype_digit\( \$source_input \)/);
   assert.match(handler, /ctype_digit\( \$target_input \)/);
@@ -140,7 +140,7 @@ test('subaccount transfer validates scalar account IDs and blocks descendant cyc
 
 
 test('subaccount updates re-check parent eligibility and unslash permission values', () => {
-  const handler = methodBody('b2bking_update_subaccount', 'b2king_approve_order');
+  const handler = methodBody('b2bking_update_subaccount', 'b2bking_approve_order');
   assert.match(handler, /get_option\( 'b2bking_enable_subaccounts_setting', 1 \)/);
   assert.match(handler, /b2bking_allow_subaccount_creation_editing/);
   assert.match(handler, /b2bking_allow_multiple_subaccount_levels/);
