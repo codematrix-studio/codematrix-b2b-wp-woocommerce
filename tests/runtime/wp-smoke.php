@@ -2089,12 +2089,12 @@ if ( ! function_exists( 'curl_init' ) || ! class_exists( 'CURLFile' ) ) {
 	$customer_pricing_import_http_error = curl_error( $customer_pricing_import_curl );
 	$customer_pricing_import_http_status = (int) curl_getinfo( $customer_pricing_import_curl, CURLINFO_HTTP_CODE );
 	curl_close( $customer_pricing_import_curl );
-	if ( false === $customer_pricing_import_http_body || 200 !== $customer_pricing_import_http_status ) {
+	if ( false === $customer_pricing_import_http_body || 302 !== $customer_pricing_import_http_status ) {
 		throw new RuntimeException( 'Real multipart CSV upload failed (HTTP ' . $customer_pricing_import_http_status . '): ' . $customer_pricing_import_http_error . ' ' . (string) $customer_pricing_import_http_body );
 	}
 	$customer_pricing_import_http_result = json_decode( $customer_pricing_import_http_body, true );
-	if ( ! is_array( $customer_pricing_import_http_result ) ) {
-		throw new RuntimeException( 'The HTTP CSV importer returned invalid JSON: ' . (string) $customer_pricing_import_http_body );
+	if ( ! is_array( $customer_pricing_import_http_result ) || empty( $customer_pricing_import_http_result['output'] ) || 'Import successful' !== $customer_pricing_import_http_result['output'] || empty( $customer_pricing_import_http_result['redirect'] ) || false === strpos( $customer_pricing_import_http_result['redirect'], 'page=b2bking_tools&message=importsuccess' ) ) {
+		throw new RuntimeException( 'The HTTP CSV importer returned an unexpected response: ' . (string) $customer_pricing_import_http_body );
 	}
 	$customer_pricing_import_output = (string) ( $customer_pricing_import_http_result['output'] ?? '' );
 	$customer_pricing_import_redirect = (string) ( $customer_pricing_import_http_result['redirect'] ?? '' );
