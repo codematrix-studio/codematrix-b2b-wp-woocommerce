@@ -1581,16 +1581,16 @@ const toolbarOutsideClickHandler = source
   .split('// on click on number of posts per page')[0];
 const postsPerPageHandler = source
   .split("addNativeDelegatedHandler('click', '.b2bking_show_per_page_number'")[1]
-  .split('// clear search button')[0];
+  .split('// Clear search button.')[0];
 
 test('bulk toolbar and pagination settings use immutable DOM and input snapshots', () => {
   assert.equal((toolbarStatusToggleHandlers.match(/const status =/g) || []).length, 2);
   assert.ok(!toolbarStatusToggleHandlers.includes('let status ='));
-  assert.ok(toolbarSearchHandler.includes('const text = $(this).val();'));
+  assert.ok(toolbarSearchHandler.includes("const searchInput = document.getElementById('post-search-input');"));
   assert.ok(!toolbarSearchHandler.includes('let text ='));
   assert.ok(toolbarOutsideClickHandler.includes('const target = event.target instanceof Element ? event.target : null;'));
   assert.ok(!toolbarOutsideClickHandler.includes('var target ='));
-  assert.ok(postsPerPageHandler.includes('const value = parseInt($(this).text());'));
+  assert.ok(postsPerPageHandler.includes('const value = parseInt(this.textContent, 10);'));
   assert.ok(!postsPerPageHandler.includes('let value ='));
 });
 
