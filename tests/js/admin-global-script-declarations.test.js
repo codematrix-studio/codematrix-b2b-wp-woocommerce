@@ -353,7 +353,7 @@ test('Group Rule Pro editor separates mutable rule ID from immutable DOM and URL
   }
 
   assert.ok(groupRuleProEditorInitializer.includes("ruleId = parseInt(urlParams.get('rule_id'), 10) || 0;"));
-  assert.ok(groupRuleProEditorInitializer.includes("existingRuleIdInput.val(ruleId);"));
+  assert.ok(groupRuleProEditorInitializer.includes("existingRuleIdInput.value = ruleId;"));
   assert.ok(groupRuleProEditorInitializer.includes("existingScript.remove();"));
   assert.ok(groupRuleProEditorInitializer.includes("showB2BKingAdminRequestError('Group Rule Pro editor script loading'"));
 });
@@ -375,7 +375,7 @@ test('Dynamic Rule Pro editor separates mutable rule ID from immutable DOM and U
   }
 
   assert.ok(dynamicRuleProEditorInitializer.includes("ruleId = parseInt(urlParams.get('rule_id'), 10) || 0;"));
-  assert.ok(dynamicRuleProEditorInitializer.includes("existingRuleIdInput.val(ruleId);"));
+  assert.ok(dynamicRuleProEditorInitializer.includes("existingRuleIdInput.value = ruleId;"));
   assert.ok(dynamicRuleProEditorInitializer.includes("existingScript.remove();"));
   assert.ok(dynamicRuleProEditorInitializer.includes("showB2BKingAdminRequestError('Dynamic Rule Pro editor script loading'"));
 });
