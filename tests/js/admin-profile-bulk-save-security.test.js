@@ -15,7 +15,7 @@ function methodBody(name) {
   const match = methodPattern.exec(php);
   const start = match ? match.index : -1;
   assert.notEqual(start, -1, 'Missing method: ' + name);
-  const next = php.slice(start + match[0].length).match(/\\n\\s*function\\s+[A-Za-z0-9_]+\\s*\\(/);
+  const next = php.slice(start + match[0].length).match(/\n\s*function\s+[A-Za-z0-9_]+\s*\(/);
   assert.ok(next, 'Missing next method boundary after ' + name);
   return php.slice(start, start + match[0].length + next.index);
 }
