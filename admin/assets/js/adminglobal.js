@@ -5253,139 +5253,161 @@
 		});
 
 
+		const b2bkingToolbarRowCheckboxSelector = '.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input';
+
+		// Keep the bulk-selection controls synchronized with WordPress table checkboxes.
 		addNativeDelegatedHandler('change', '.wp-list-table thead .check-column input, .wp-list-table tfoot .check-column input', function(){
-			if ($(this).is(':checked')){
+			if (this.checked) {
 				set_button_unselect();
 			} else {
 				set_button_select();
 			}
-			// force change event on child checkboxes
-			$(this).parent().parent().parent().parent().find('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
-				this.dispatchEvent(new Event('change', { bubbles: true }));
-			});
+			const table = this.closest('.wp-list-table');
+			if (table) {
+				table.querySelectorAll(b2bkingToolbarRowCheckboxSelector).forEach(function(checkbox) {
+					checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+				});
+			}
 		});
 
-		// change row color when checkboxes are activated
-		addNativeDelegatedHandler('change', '.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input', function(){
-			if ($(this).is(':checked')){
-				$(this).parent().parent().addClass('b2bking_row_selected')
-			} else {
-				$(this).parent().parent().removeClass('b2bking_row_selected')
+		// Change row color when checkboxes are activated.
+		addNativeDelegatedHandler('change', b2bkingToolbarRowCheckboxSelector, function(){
+			const row = this.closest('tr');
+			if (row) {
+				row.classList.toggle('b2bking_row_selected', this.checked);
 			}
-
 			const selectedcount = get_selected_count();
+			const selectedCountContainer = document.querySelector('.b2bking_toolbar_selected_count');
+			const enableDisableButtons = document.querySelectorAll('.b2bking_toolbar_enable_disable');
 			if (selectedcount > 0) {
-				// show X selected message
-				$('.b2bking_toolbar_selected_count').removeClass('b2bking_toolbar_selected_inactive');
-				// enable action buttons
-				$('.b2bking_toolbar_enable_disable').removeClass('b2bking_toolbar_inactive');
-
+				if (selectedCountContainer) {
+					selectedCountContainer.classList.remove('b2bking_toolbar_selected_inactive');
+				}
+				enableDisableButtons.forEach(function(button) {
+					button.classList.remove('b2bking_toolbar_inactive');
+				});
 				set_button_unselect();
 			} else {
-				// hide X selected message
-				$('.b2bking_toolbar_selected_count').addClass('b2bking_toolbar_selected_inactive');
-				// disable action buttons
-				$('.b2bking_toolbar_enable_disable').addClass('b2bking_toolbar_inactive');
+				if (selectedCountContainer) {
+					selectedCountContainer.classList.add('b2bking_toolbar_selected_inactive');
+				}
+				enableDisableButtons.forEach(function(button) {
+					button.classList.add('b2bking_toolbar_inactive');
+				});
 				set_button_select();
 			}
-			$('.b2bking_toolbar_selected_count_number').text(selectedcount);
-
-
+			document.querySelectorAll('.b2bking_toolbar_selected_count_number').forEach(function(element) {
+				element.textContent = String(selectedcount);
+			});
 		});
 
 		addNativeDelegatedHandler('click', '.b2bking_toolbar_enable', function(){
-			
-			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
-				if ($(this).is(':checked')){
-					const status = $(this).parent().parent().find('.b2bking_status .b2bking_switch_input');
-					if (!$(status).is(':checked')){
-						// add rules in queue 
-						if (jQuery('.type-b2bking_rule').length > 0){
-							rules_in_queue++; // one less rule in queue
-						}
-
-						// check it
-						status[0].click();
+			document.querySelectorAll(b2bkingToolbarRowCheckboxSelector).forEach(function(checkbox) {
+				if (!checkbox.checked) {
+					return;
+				}
+				const row = checkbox.closest('tr');
+				const status = row ? row.querySelector('.b2bking_status .b2bking_switch_input') : null;
+				if (status && !status.checked) {
+					if (document.querySelector('.type-b2bking_rule')) {
+						rules_in_queue++;
 					}
-				} 
+					status.click();
+				}
 			});
 			clear_all_checkboxes();
-
 		});
+
 		addNativeDelegatedHandler('click', '.b2bking_toolbar_disable', function(){
-			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
-				if ($(this).is(':checked')){
-					const status = $(this).parent().parent().find('.b2bking_status .b2bking_switch_input');
-					if ($(status).is(':checked')){
-						// add rules in queue 
-						if (jQuery('.type-b2bking_rule').length > 0){
-							rules_in_queue++; // one less rule in queue
-						}
-						// check it
-						status[0].click();
+			document.querySelectorAll(b2bkingToolbarRowCheckboxSelector).forEach(function(checkbox) {
+				if (!checkbox.checked) {
+					return;
+				}
+				const row = checkbox.closest('tr');
+				const status = row ? row.querySelector('.b2bking_status .b2bking_switch_input') : null;
+				if (status && status.checked) {
+					if (document.querySelector('.type-b2bking_rule')) {
+						rules_in_queue++;
 					}
-				} 
+					status.click();
+				}
 			});
 			clear_all_checkboxes();
 		});
+
 		function clear_all_checkboxes(){
-			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
-				$(this).prop('checked', false);
-				this.dispatchEvent(new Event('change', { bubbles: true }));
+			document.querySelectorAll(b2bkingToolbarRowCheckboxSelector).forEach(function(checkbox) {
+				checkbox.checked = false;
+				checkbox.dispatchEvent(new Event('change', { bubbles: true }));
 			});
 			set_button_select();
-
 		}
+
 		function get_selected_count(){
-			let selected = 0;
-			$('.type-b2bking_rule .check-column input, .type-b2bking_grule .check-column input, .type-b2bking_offer .check-column input, .type-b2bking_custom_role .check-column input, .type-b2bking_custom_field .check-column input, .type-b2bking_quote_field .check-column input').each(function(i){
-				if ($(this).is(':checked')){
-					selected++;
-				} 
-			});
-			return selected;
+			return document.querySelectorAll(b2bkingToolbarRowCheckboxSelector + ':checked').length;
 		}
+
 		function set_button_unselect(){
-			$('.b2bking_toolbar_select .b2bking_toolbar_select_text').text(b2bking.unselect);
-			$('.b2bking_toolbar_select').removeClass('b2bking_select').addClass('b2bking_unselect');
+			document.querySelectorAll('.b2bking_toolbar_select .b2bking_toolbar_select_text').forEach(function(element) {
+				element.textContent = b2bking.unselect;
+			});
+			document.querySelectorAll('.b2bking_toolbar_select').forEach(function(element) {
+				element.classList.remove('b2bking_select');
+				element.classList.add('b2bking_unselect');
+			});
 		}
+
 		function set_button_select(){
-			$('.b2bking_toolbar_select .b2bking_toolbar_select_text').text(b2bking.select_all);
-			$('.b2bking_toolbar_select').addClass('b2bking_select').removeClass('b2bking_unselect');
+			document.querySelectorAll('.b2bking_toolbar_select .b2bking_toolbar_select_text').forEach(function(element) {
+				element.textContent = b2bking.select_all;
+			});
+			document.querySelectorAll('.b2bking_toolbar_select').forEach(function(element) {
+				element.classList.add('b2bking_select');
+				element.classList.remove('b2bking_unselect');
+			});
 		}
 
-		// search bar searches real post
+		// Search bar searches the real post list.
 		addNativeDelegatedHandler('input', '.b2bking_searchbar_input', function(){
-			const text = $(this).val();
-			$('#post-search-input').val(text);
+			const searchInput = document.getElementById('post-search-input');
+			if (searchInput) {
+				searchInput.value = this.value;
+			}
 		});
 
-		// toolbar settings open tab
+		// Toolbar settings open tab.
 		addNativeDelegatedHandler('click', '#b2bking_toolbar_settings', function(){
-			// show settings tab if hidden
-			if ($('#b2bking_toolbar_settings_tab').hasClass('b2bking_toolbar_settings_tab_inactive')){
-				$('#b2bking_toolbar_settings').addClass('b2bking_toolbar_settings_button_active');
-				$('#b2bking_toolbar_settings_tab').removeClass('b2bking_toolbar_settings_tab_inactive');
-			} else {
-				// hide it if visible
-				$('#b2bking_toolbar_settings').removeClass('b2bking_toolbar_settings_button_active');
-				$('#b2bking_toolbar_settings_tab').addClass('b2bking_toolbar_settings_tab_inactive');
+			const settingsTab = document.getElementById('b2bking_toolbar_settings_tab');
+			if (!settingsTab) {
+				return;
 			}
-			
+			if (settingsTab.classList.contains('b2bking_toolbar_settings_tab_inactive')) {
+				this.classList.add('b2bking_toolbar_settings_button_active');
+				settingsTab.classList.remove('b2bking_toolbar_settings_tab_inactive');
+			} else {
+				this.classList.remove('b2bking_toolbar_settings_button_active');
+				settingsTab.classList.add('b2bking_toolbar_settings_tab_inactive');
+			}
 		});
-		// Hide toolbar settings on outside click. This listener belongs to the current
-		// initialize_elements() pass and is aborted when AJAX navigation reinitializes the page.
+
+		// Hide toolbar settings on outside click.
 		document.addEventListener('click', function(event) {
 			const target = event.target instanceof Element ? event.target : null;
 			if (target && target.id !== 'b2bking_toolbar_settings_tab' && target.id !== 'b2bking_toolbar_settings') {
-				$("#b2bking_toolbar_settings_tab").addClass('b2bking_toolbar_settings_tab_inactive');
-				$('#b2bking_toolbar_settings').removeClass('b2bking_toolbar_settings_button_active');
+				const settingsTab = document.getElementById('b2bking_toolbar_settings_tab');
+				const settingsButton = document.getElementById('b2bking_toolbar_settings');
+				if (settingsTab) {
+					settingsTab.classList.add('b2bking_toolbar_settings_tab_inactive');
+				}
+				if (settingsButton) {
+					settingsButton.classList.remove('b2bking_toolbar_settings_button_active');
+				}
 			}
 		}, { signal: b2bkingAdminEventsController.signal });
-		// on click on number of posts per page
+
+		// On click on number of posts per page.
 		addNativeDelegatedHandler('click', '.b2bking_show_per_page_number', function(){
-			const value = parseInt($(this).text());
-			// save and show "saved successfully"
+			const value = parseInt(this.textContent, 10);
 			const datavar = {
 		        action: 'b2bking_save_posts_per_page',
 		        security: b2bking.security,
@@ -5405,10 +5427,17 @@
 				showB2BKingAdminRequestError('Posts-per-page preference save', error || status);
 			});
 		});
-		// clear search button 
+
+		// Clear search button.
 		addNativeDelegatedHandler('click', '.b2bking_post_searchbar_clear', function(){
-			$('#post-search-input').val('');
-			$('#search-submit').click();
+			const searchInput = document.getElementById('post-search-input');
+			if (searchInput) {
+				searchInput.value = '';
+			}
+			const searchSubmit = document.getElementById('search-submit');
+			if (searchSubmit) {
+				searchSubmit.click();
+			}
 		});
 
 		// refresh dashboard data
