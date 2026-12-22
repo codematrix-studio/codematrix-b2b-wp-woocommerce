@@ -2632,11 +2632,11 @@
 			  confirmButtonText: b2bking.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
-					const attachPdf = $('#b2bking_email_offer_attach_pdf').is(':checked');
+					const attachPdf = document.getElementById('b2bking_email_offer_attach_pdf')?.checked || false;
 					const datavar = {
 			            action: 'b2bkingemailoffer',
 			            security: b2bking.security,
-			            offerid: $('#post_ID').val(),
+			            offerid: document.getElementById('post_ID')?.value || '',
 			            offerlink: b2bking.offers_endpoint_link,
 			            attach_pdf: attachPdf ? '1' : '0'
 			        };
@@ -2689,7 +2689,8 @@
 
 		addNativeDelegatedHandler('click', '.b2bking_make_offer', function(){
 			
-			window.location = b2bking.new_offer_link+'&quote='+$('#post_ID').val();
+			const postId = document.getElementById('post_ID')?.value || '';
+			window.location = b2bking.new_offer_link+'&quote='+postId;
 
 		});
 		
@@ -2961,13 +2962,24 @@
 
 		// Checks the selected Product Visibility option and hides or shows Automatic / Manual visibility options
 		function updateProductVisibilityOptions(){
-			const selectedValue = $("#b2bking_product_visibility_override").children("option:selected").val();
+			const visibilitySelect = document.getElementById('b2bking_product_visibility_override');
+			const selectedValue = visibilitySelect ? visibilitySelect.value : '';
+			const categoriesWrapper = document.getElementById('b2bking_metabox_product_categories_wrapper');
+			const visibilityOptionsWrapper = document.getElementById('b2bking_product_visibility_override_options_wrapper');
 			if(selectedValue === "manual") {
-		      	$("#b2bking_metabox_product_categories_wrapper").css("display","none");
-		      	$("#b2bking_product_visibility_override_options_wrapper").css("display","block");
+		      	if (categoriesWrapper) {
+					categoriesWrapper.style.display = 'none';
+				}
+		      	if (visibilityOptionsWrapper) {
+					visibilityOptionsWrapper.style.display = 'block';
+				}
 		   	} else if (selectedValue === "default"){
-				$("#b2bking_product_visibility_override_options_wrapper").css("display","none");
-				$("#b2bking_metabox_product_categories_wrapper").css("display","block");
+				if (visibilityOptionsWrapper) {
+					visibilityOptionsWrapper.style.display = 'none';
+				}
+				if (categoriesWrapper) {
+					categoriesWrapper.style.display = 'block';
+				}
 			}
 		}
 
