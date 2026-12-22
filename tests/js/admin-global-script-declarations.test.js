@@ -451,7 +451,7 @@ test('report export keeps the DataTables instance reference immutable through de
   assert.ok(!reportExportInitializer.includes("var reportstable ="));
   assert.ok(!reportExportInitializer.includes("let reportstable ="));
   assert.ok(reportExportInitializer.includes("reportstable.destroy();"));
-  assert.ok(reportExportInitializer.includes("jQuery('#b2bking_admin_reports_export_table').css('display','none');"));
+  assert.ok(reportExportInitializer.includes("exportTable.style.display = 'none';"));
 });
 
 
@@ -2007,7 +2007,7 @@ test('report export uses immutable source and parsed report arrays while retaini
     'const refunds = JSON.parse(data[13]);',
     'const coupons = JSON.parse(data[14]);',
     'const shipping = JSON.parse(data[15]);',
-    "const filen = 'report-'+jQuery('.b2bking_reports_date_input_from').val()+'-to-'+jQuery('.b2bking_reports_date_input_to').val();"
+    "const filen = 'report-'+reportFromDate+'-to-'+reportToDate;"
   ]) {
     assert.ok(reportExportFunction.includes(declaration));
   }
