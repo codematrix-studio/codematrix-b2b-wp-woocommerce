@@ -90,3 +90,24 @@ test('offer email AJAX validates the editable offer, URL, and PDF payload size',
   assert.match(handler, /is_scalar\(\s*\$_POST\['pdfdata'\]\s*\)/);
   assert.match(handler, /15 \* 1024 \* 1024/);
 });
+
+
+test('subaccount creation validates required scalar fields, email, permissions, and custom metadata', () => {
+  const handler = methodBody('b2bking_create_subaccount', 'b2bking_update_subaccount');
+  assert.match(handler, /\$required_fields = array\( 'username', 'password', 'name', 'lastName', 'jobTitle', 'phone', 'email' \)/);
+  assert.match(handler, /is_scalar\( \$_POST\[ \$required_field \] \)/);
+  assert.match(handler, /sanitize_email\(/);
+  assert.match(handler, /! is_email\( \$email \)/);
+  assert.match(handler, /\$permission_fields = array\(/);
+  assert.match(handler, /is_scalar\( \$_POST\[ \$permission_field \] \)/);
+  assert.match(handler, /wp_unslash\( \(string\) \$_POST\[ \$field_name \] \)/);
+});
+
+test('subaccount updates verify the numeric child ID, ownership metadata, and scalar fields', () => {
+  const handler = methodBody('b2bking_update_subaccount', 'b2bking_approve_order');
+  assert.match(handler, /ctype_digit\( \$subaccount_id_input \)/);
+  assert.match(handler, /get_user_meta\( \$subaccount_id, 'b2bking_account_parent', true \)/);
+  assert.match(handler, /in_array\( \$subaccount_id, \$current_user_subaccounts, true \)/);
+  assert.match(handler, /\$required_fields = array\( 'name', 'lastName', 'jobTitle', 'phone' \)/);
+  assert.match(handler, /is_wp_error\( \$update_result \)/);
+});
