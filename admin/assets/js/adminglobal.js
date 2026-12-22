@@ -1252,7 +1252,7 @@
 
 					scheduleAdminPageTimeout(function(){
 						$(".b2bkingpreloader").fadeOut();
-						dashboardWrapper.style.display = 'block';
+						$(".b2bking_dashboard_page_wrapper").show();
 
 						if (!jQuery('body').hasClass('b2bking_page_b2bking_reports')){
 							drawDashboardSalesChart();
