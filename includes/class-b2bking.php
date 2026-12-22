@@ -8933,22 +8933,41 @@ class B2bking {
 			$current_subaccounts_number = 0;
 		}
 
+		if ( ! is_numeric( $subaccounts_maximum_limit ) || (int) $subaccounts_maximum_limit < 0 ) {
+			wp_send_json_error( 'Invalid subaccount limit.', 400 );
+		}
+		$subaccounts_maximum_limit = (int) $subaccounts_maximum_limit;
+
 		// remove google captcha
 		remove_action( 'woocommerce_register_post', 'advanced_google_recaptcha_check_woo_register_form', 10, 3 );
 		remove_action('woocommerce_register_post', 'rcfwc_woo_register_check', 10, 3);
 
 		if (intval($current_subaccounts_number) < $subaccounts_maximum_limit){
 			// proceed
-			$username = sanitize_text_field($_POST['username']);
-			$password = sanitize_text_field($_POST['password']);
-			$name = sanitize_text_field($_POST['name']);
-			$last_name = sanitize_text_field($_POST['lastName']);
-			$job_title = sanitize_text_field($_POST['jobTitle']);
-			$phone = sanitize_text_field($_POST['phone']);
-			$email = sanitize_text_field($_POST['email']);
+			$required_fields = array( 'username', 'password', 'name', 'lastName', 'jobTitle', 'phone', 'email' );
+			foreach ( $required_fields as $required_field ) {
+				if ( ! isset( $_POST[ $required_field ] ) || ! is_scalar( $_POST[ $required_field ] ) ) {
+					wp_send_json_error( 'Invalid subaccount data.', 400 );
+				}
+			}
 
-			if (isset($_POST['permissionBuy'])){
-				$permission_buy = sanitize_text_field($_POST['permissionBuy']);
+			$username = sanitize_user( wp_unslash( (string) $_POST['username'] ) );
+			$password = sanitize_text_field( wp_unslash( (string) $_POST['password'] ) );
+			$name = sanitize_text_field( wp_unslash( (string) $_POST['name'] ) );
+			$last_name = sanitize_text_field( wp_unslash( (string) $_POST['lastName'] ) );
+			$job_title = sanitize_text_field( wp_unslash( (string) $_POST['jobTitle'] ) );
+			$phone = sanitize_text_field( wp_unslash( (string) $_POST['phone'] ) );
+			$email = sanitize_email( wp_unslash( (string) $_POST['email'] ) );
+
+			if ( '' === $email || ! is_email( $email ) ) {
+				wp_send_json_error( 'Invalid subaccount email.', 400 );
+			}
+
+			if ( isset( $_POST['permissionBuy'] ) ) {
+				if ( ! is_scalar( $_POST['permissionBuy'] ) || ! in_array( (string) wp_unslash( $_POST['permissionBuy'] ), array( 'true', 'false', 'yes', 'no', '1', '0' ), true ) ) {
+					wp_send_json_error( 'Invalid subaccount permissions.', 400 );
+				}
+				$permission_buy = sanitize_text_field( wp_unslash( (string) $_POST['permissionBuy'] ) );
 			}
 
 			if (intval(get_option( 'b2bking_enable_company_approval_setting', 0 )) === 1){
@@ -9099,23 +9118,31 @@ class B2bking {
 			wp_die();
 		}
 
-		$subaccount_id = sanitize_text_field($_POST['subaccountId']);
+		$subaccount_id_input = isset( $_POST['subaccountId'] ) && is_scalar( $_POST['subaccountId'] )
+			? trim( (string) wp_unslash( $_POST['subaccountId'] ) )
+			: '';
+		$subaccount_id = ctype_digit( $subaccount_id_input ) ? absint( $subaccount_id_input ) : 0;
 
-		$current_user_subaccounts = get_user_meta($current_user, 'b2bking_subaccounts_list', true);
-		$current_user_subaccounts = array_filter(explode(',', $current_user_subaccounts));
-		if (!in_array($subaccount_id, $current_user_subaccounts)) {
-			wp_send_json_error( 'Unauthorized.' );
-			wp_die();
+		$current_user_subaccounts = get_user_meta( $current_user, 'b2bking_subaccounts_list', true );
+		$current_user_subaccounts = is_string( $current_user_subaccounts ) ? array_filter( array_map( 'absint', explode( ',', $current_user_subaccounts ) ) ) : array();
+		if ( ! $subaccount_id || ! get_userdata( $subaccount_id ) || ! in_array( $subaccount_id, $current_user_subaccounts, true ) || (int) get_user_meta( $subaccount_id, 'b2bking_account_parent', true ) !== $current_user ) {
+			wp_send_json_error( 'Unauthorized.', 403 );
 		}
 
 		// Compatibility for adding subaccounts with Dokan
 		add_filter('dokan_register_nonce_check', function($val){
 			return false;
 		}, 100, 1);
-		$name = sanitize_text_field($_POST['name']);
-		$last_name = sanitize_text_field($_POST['lastName']);
-		$job_title = sanitize_text_field($_POST['jobTitle']);
-		$phone = sanitize_text_field($_POST['phone']);
+		$required_fields = array( 'name', 'lastName', 'jobTitle', 'phone' );
+		foreach ( $required_fields as $required_field ) {
+			if ( ! isset( $_POST[ $required_field ] ) || ! is_scalar( $_POST[ $required_field ] ) ) {
+				wp_send_json_error( 'Invalid subaccount data.', 400 );
+			}
+		}
+		$name = sanitize_text_field( wp_unslash( (string) $_POST['name'] ) );
+		$last_name = sanitize_text_field( wp_unslash( (string) $_POST['lastName'] ) );
+		$job_title = sanitize_text_field( wp_unslash( (string) $_POST['jobTitle'] ) );
+		$phone = sanitize_text_field( wp_unslash( (string) $_POST['phone'] ) );
 		
 		if (isset($_POST['permissionBuy'])){
 			$permission_buy = sanitize_text_field($_POST['permissionBuy']);
@@ -9174,11 +9201,14 @@ class B2bking {
 			$value = sanitize_text_field($_POST[$field_name]);
 			update_user_meta($subaccount_id, apply_filters('b2bking_custom_field_meta', $field_name), $value);
 		}
-		wp_update_user([
+		$update_result = wp_update_user([
 			'ID' => $subaccount_id,
 			'first_name' => $name,
 			'last_name' => $last_name,
 		]);
+		if ( is_wp_error( $update_result ) ) {
+			wp_send_json_error( $update_result->get_error_message(), 400 );
+		}
 		echo $subaccount_id;
 		exit();
 	}
