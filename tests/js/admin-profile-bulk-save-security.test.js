@@ -11,11 +11,13 @@ const php = fs.readFileSync(
 );
 
 function methodBody(name) {
-  const start = php.indexOf('function ' + name + '(');
+  const methodPattern = new RegExp('function\\s+' + name + '\\s*\\(');
+  const match = methodPattern.exec(php);
+  const start = match ? match.index : -1;
   assert.notEqual(start, -1, 'Missing method: ' + name);
-  const next = php.slice(start + 10).match(/\n\s*function\s+[A-Za-z0-9_]+\s*\(/);
+  const next = php.slice(start + match[0].length).match(/\\n\\s*function\\s+[A-Za-z0-9_]+\\s*\\(/);
   assert.ok(next, 'Missing next method boundary after ' + name);
-  return php.slice(start, start + 10 + next.index);
+  return php.slice(start, start + match[0].length + next.index);
 }
 
 test('user profile group changes accept only B2C or a published B2B group', () => {
@@ -68,4 +70,21 @@ test('coupon restriction save validates coupon post type, edit capability and sc
   assert.ok(handler.includes("current_user_can( 'edit_post', $post_id )"));
   assert.ok(handler.includes("is_scalar( $_POST['b2bking_customer_user_role'] )"));
   assert.ok(handler.includes("strlen( $value ) > 5000"));
+});
+
+test('category visibility saves require taxonomy capabilities and an existing product category', () => {
+  const handler = methodBody('b2bking_save_category_visibility_meta_settings');
+  assert.ok(handler.includes("get_taxonomy( 'product_cat' )"));
+  assert.ok(handler.includes("get_term( $term_id, 'product_cat' )"));
+  assert.ok(handler.includes("current_user_can( $taxonomy->cap->edit_terms )"));
+  assert.ok(handler.includes("current_user_can( 'edit_term', $term_id )"));
+  assert.ok(handler.includes("is_scalar( $_POST['action'] )"));
+});
+
+test('category visibility accepts only scalar 0/1 values and bounds the user visibility field', () => {
+  const handler = methodBody('b2bking_save_category_visibility_meta_settings');
+  assert.ok(handler.includes("is_scalar( $_POST[ $field_name ] )"));
+  assert.ok(handler.includes("array( '0', '1' )"));
+  assert.ok(handler.includes("strlen( $users_visibility ) <= 20000"));
+  assert.ok(handler.includes("b2bking_sync_wpml_category_visibility_meta"));
 });
