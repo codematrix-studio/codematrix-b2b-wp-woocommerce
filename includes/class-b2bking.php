@@ -12758,37 +12758,44 @@ class B2bking {
 		}
 
 		// Build the set of accounts whose lists the current user can manage.
-		$current_user     = get_current_user_id();
-		$allowed_accounts = explode( ',', get_user_meta( $current_user, 'b2bking_subaccounts_list', true ) );
-		$allowed_accounts = array_filter( $allowed_accounts );
+		$current_user = get_current_user_id();
+		$subaccounts_meta = get_user_meta( $current_user, 'b2bking_subaccounts_list', true );
+		$allowed_accounts = is_string( $subaccounts_meta )
+			? array_filter( array_map( 'absint', explode( ',', $subaccounts_meta ) ) )
+			: array();
 		$allowed_accounts[] = $current_user;
+		$allow_multiple_levels = apply_filters( 'b2bking_allow_multiple_subaccount_levels', false );
 
-		if ( apply_filters( 'b2bking_allow_multiple_subaccount_levels', false ) ) {
-			$allowed_accounts = array_filter( array_unique( $this->get_all_subaccounts( $current_user, array( $current_user ) ) ) );
+		if ( $allow_multiple_levels ) {
+			$all_subaccounts = $this->get_all_subaccounts( $current_user, array( $current_user ) );
+			$allowed_accounts = is_array( $all_subaccounts ) ? $all_subaccounts : array( $current_user );
 		}
 
 		$account_type = get_user_meta( $current_user, 'b2bking_account_type', true );
-		if ( $account_type === 'subaccount' ) {
-			$permission_view_all_lists = filter_var( get_user_meta( $current_user, 'b2bking_account_permission_view_lists', true ), FILTER_VALIDATE_BOOLEAN );
-			if ( $permission_view_all_lists === true ) {
-				$parent_account          = get_user_meta( $current_user, 'b2bking_account_parent', true );
-				$parent_subaccounts_list = explode( ',', get_user_meta( $parent_account, 'b2bking_subaccounts_list', true ) );
-				$parent_subaccounts_list = array_filter( $parent_subaccounts_list );
+		if ( $account_type === 'subaccount' && filter_var( get_user_meta( $current_user, 'b2bking_account_permission_view_lists', true ), FILTER_VALIDATE_BOOLEAN ) === true ) {
+			$parent_account = absint( get_user_meta( $current_user, 'b2bking_account_parent', true ) );
+			if ( $parent_account && get_userdata( $parent_account ) ) {
+				$parent_subaccounts_meta = get_user_meta( $parent_account, 'b2bking_subaccounts_list', true );
+				$parent_subaccounts_list = is_string( $parent_subaccounts_meta )
+					? array_filter( array_map( 'absint', explode( ',', $parent_subaccounts_meta ) ) )
+					: array();
 				$parent_subaccounts_list[] = $parent_account;
 				$allowed_accounts = array_merge( $allowed_accounts, $parent_subaccounts_list );
 
-				if ( apply_filters( 'b2bking_allow_multiple_subaccount_levels', false ) ) {
-					$parent_account_type = get_user_meta( $parent_account, 'b2bking_account_type', true );
-					if ( $parent_account_type === 'subaccount' ) {
-						$parent_parent_account          = get_user_meta( $parent_account, 'b2bking_account_parent', true );
-						$parent_parent_subaccounts_list = explode( ',', get_user_meta( $parent_parent_account, 'b2bking_subaccounts_list', true ) );
-						$parent_parent_subaccounts_list = array_filter( $parent_parent_subaccounts_list );
+				if ( $allow_multiple_levels && get_user_meta( $parent_account, 'b2bking_account_type', true ) === 'subaccount' ) {
+					$parent_parent_account = absint( get_user_meta( $parent_account, 'b2bking_account_parent', true ) );
+					if ( $parent_parent_account && get_userdata( $parent_parent_account ) ) {
+						$parent_parent_subaccounts_meta = get_user_meta( $parent_parent_account, 'b2bking_subaccounts_list', true );
+						$parent_parent_subaccounts_list = is_string( $parent_parent_subaccounts_meta )
+							? array_filter( array_map( 'absint', explode( ',', $parent_parent_subaccounts_meta ) ) )
+							: array();
 						$parent_parent_subaccounts_list[] = $parent_parent_account;
 						$allowed_accounts = array_merge( $allowed_accounts, $parent_parent_subaccounts_list );
 					}
 				}
 			}
 		}
+		$allowed_accounts = array_values( array_unique( array_filter( array_map( 'absint', $allowed_accounts ) ) ) );
 
 		$allowed_accounts = array_map( 'intval', $allowed_accounts );
 		if ( ! in_array( intval( $list->post_author ), $allowed_accounts, true ) ) {
@@ -12833,37 +12840,44 @@ class B2bking {
 		}
 
 		// Build the set of accounts whose lists the current user can manage.
-		$current_user     = get_current_user_id();
-		$allowed_accounts = explode( ',', get_user_meta( $current_user, 'b2bking_subaccounts_list', true ) );
-		$allowed_accounts = array_filter( $allowed_accounts );
+		$current_user = get_current_user_id();
+		$subaccounts_meta = get_user_meta( $current_user, 'b2bking_subaccounts_list', true );
+		$allowed_accounts = is_string( $subaccounts_meta )
+			? array_filter( array_map( 'absint', explode( ',', $subaccounts_meta ) ) )
+			: array();
 		$allowed_accounts[] = $current_user;
+		$allow_multiple_levels = apply_filters( 'b2bking_allow_multiple_subaccount_levels', false );
 
-		if ( apply_filters( 'b2bking_allow_multiple_subaccount_levels', false ) ) {
-			$allowed_accounts = array_filter( array_unique( $this->get_all_subaccounts( $current_user, array( $current_user ) ) ) );
+		if ( $allow_multiple_levels ) {
+			$all_subaccounts = $this->get_all_subaccounts( $current_user, array( $current_user ) );
+			$allowed_accounts = is_array( $all_subaccounts ) ? $all_subaccounts : array( $current_user );
 		}
 
 		$account_type = get_user_meta( $current_user, 'b2bking_account_type', true );
-		if ( $account_type === 'subaccount' ) {
-			$permission_view_all_lists = filter_var( get_user_meta( $current_user, 'b2bking_account_permission_view_lists', true ), FILTER_VALIDATE_BOOLEAN );
-			if ( $permission_view_all_lists === true ) {
-				$parent_account          = get_user_meta( $current_user, 'b2bking_account_parent', true );
-				$parent_subaccounts_list = explode( ',', get_user_meta( $parent_account, 'b2bking_subaccounts_list', true ) );
-				$parent_subaccounts_list = array_filter( $parent_subaccounts_list );
+		if ( $account_type === 'subaccount' && filter_var( get_user_meta( $current_user, 'b2bking_account_permission_view_lists', true ), FILTER_VALIDATE_BOOLEAN ) === true ) {
+			$parent_account = absint( get_user_meta( $current_user, 'b2bking_account_parent', true ) );
+			if ( $parent_account && get_userdata( $parent_account ) ) {
+				$parent_subaccounts_meta = get_user_meta( $parent_account, 'b2bking_subaccounts_list', true );
+				$parent_subaccounts_list = is_string( $parent_subaccounts_meta )
+					? array_filter( array_map( 'absint', explode( ',', $parent_subaccounts_meta ) ) )
+					: array();
 				$parent_subaccounts_list[] = $parent_account;
 				$allowed_accounts = array_merge( $allowed_accounts, $parent_subaccounts_list );
 
-				if ( apply_filters( 'b2bking_allow_multiple_subaccount_levels', false ) ) {
-					$parent_account_type = get_user_meta( $parent_account, 'b2bking_account_type', true );
-					if ( $parent_account_type === 'subaccount' ) {
-						$parent_parent_account          = get_user_meta( $parent_account, 'b2bking_account_parent', true );
-						$parent_parent_subaccounts_list = explode( ',', get_user_meta( $parent_parent_account, 'b2bking_subaccounts_list', true ) );
-						$parent_parent_subaccounts_list = array_filter( $parent_parent_subaccounts_list );
+				if ( $allow_multiple_levels && get_user_meta( $parent_account, 'b2bking_account_type', true ) === 'subaccount' ) {
+					$parent_parent_account = absint( get_user_meta( $parent_account, 'b2bking_account_parent', true ) );
+					if ( $parent_parent_account && get_userdata( $parent_parent_account ) ) {
+						$parent_parent_subaccounts_meta = get_user_meta( $parent_parent_account, 'b2bking_subaccounts_list', true );
+						$parent_parent_subaccounts_list = is_string( $parent_parent_subaccounts_meta )
+							? array_filter( array_map( 'absint', explode( ',', $parent_parent_subaccounts_meta ) ) )
+							: array();
 						$parent_parent_subaccounts_list[] = $parent_parent_account;
 						$allowed_accounts = array_merge( $allowed_accounts, $parent_parent_subaccounts_list );
 					}
 				}
 			}
 		}
+		$allowed_accounts = array_values( array_unique( array_filter( array_map( 'absint', $allowed_accounts ) ) ) );
 
 		$allowed_accounts = array_map( 'intval', $allowed_accounts );
 		if ( ! in_array( intval( $list->post_author ), $allowed_accounts, true ) ) {
