@@ -7654,11 +7654,31 @@ class B2bking {
 		    wp_die();
 		}
 
+		if ( ! function_exists( 'WC' ) || ! WC() || ! WC()->cart || ! function_exists( 'wc_get_product' ) ) {
+			wp_send_json_error( 'WooCommerce cart is unavailable.', 503 );
+			wp_die();
+		}
+
+		$message_input = isset( $_POST['message'] ) && is_scalar( $_POST['message'] ) ? wp_unslash( (string) $_POST['message'] ) : '';
+		$location_input = isset( $_POST['location'] ) && is_scalar( $_POST['location'] ) ? sanitize_key( wp_unslash( (string) $_POST['location'] ) ) : '';
+		$title_input = isset( $_POST['title'] ) && is_scalar( $_POST['title'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['title'] ) ) : '';
+		$type_input = isset( $_POST['type'] ) && is_scalar( $_POST['type'] ) ? sanitize_key( wp_unslash( (string) $_POST['type'] ) ) : '';
+		if ( ! in_array( $location_input, array( 'standard', 'shortcode', 'productpage' ), true ) || '' === trim( $title_input ) || '' === $type_input || strlen( $message_input ) > 20000 ) {
+			wp_send_json_error( 'Invalid quote request data.', 400 );
+			wp_die();
+		}
+		$message = sanitize_textarea_field( $message_input );
+		$location = $location_input;
+		$title = $title_input;
+		$type = $type_input;
+
 		// Cloudflare Turnstile verification
 		$b2bking_turnstile_secret = get_option('b2bking_turnstile_secret_key_setting', '');
 		if (get_option('b2bking_captcha_provider_setting', 'disabled') === 'cloudflare' && intval(get_option('b2bking_turnstile_apply_quotes_setting', 1)) === 1 && !empty($b2bking_turnstile_secret)) {
 			if (intval(get_option('b2bking_turnstile_guests_only_setting', 1)) !== 1 || !is_user_logged_in()) {
-				$token = isset($_POST['b2bking_turnstile_token']) ? sanitize_text_field($_POST['b2bking_turnstile_token']) : '';
+				$token = isset( $_POST['b2bking_turnstile_token'] ) && is_scalar( $_POST['b2bking_turnstile_token'] )
+					? sanitize_text_field( wp_unslash( (string) $_POST['b2bking_turnstile_token'] ) )
+					: '';
 				$verify = wp_remote_post('https://challenges.cloudflare.com/turnstile/v0/siteverify', array('body' => array('secret' => $b2bking_turnstile_secret, 'response' => $token)));
 				if (!is_wp_error($verify)) {
 					$result = json_decode(wp_remote_retrieve_body($verify));
@@ -7672,11 +7692,8 @@ class B2bking {
 		//File Uploading Validation
 		do_action( 'b2bking_conversation_message_start');
 
-		// If nonce verification didn't fail, run further
-		$message = sanitize_textarea_field($_POST['message']);
-		$location = sanitize_text_field($_POST['location']);
 		$messagecart = '<b>'.esc_html__('Requested items:','b2bking').' </b><br /><br />';
-		// Add cart details and quantities at the beginning of the message
+		// Add cart details and quantities at the beginning of the message.
 		$items = WC()->cart->get_cart();
 
 		do_action( 'b2bking_before_send_quote_cart', $items, $message, get_current_user_id());
@@ -7685,11 +7702,22 @@ class B2bking {
 
 		$productsstring = '';
 
-		foreach($items as $item => $values) { 
-            $product =  wc_get_product( $values['data']->get_id());
-            $name = $product->get_formatted_name();
-            $product_name = apply_filters('b2bking_filter_product_name_quote',$name,$product);
-            $messagecart .= $product_name.'  - '.esc_html__('Quantity: ','b2bking').$values['quantity'].'<br>';
+		foreach ( $items as $values ) {
+			if ( ! isset( $values['data'], $values['quantity'] ) || ! is_object( $values['data'] ) || ! method_exists( $values['data'], 'get_id' ) || ! is_numeric( $values['quantity'] ) || ! is_finite( (float) $values['quantity'] ) || (float) $values['quantity'] <= 0 ) {
+				continue;
+			}
+			$product_id = absint( $values['data']->get_id() );
+			$product = $product_id ? wc_get_product( $product_id ) : false;
+			if ( ! $product ) {
+				continue;
+			}
+			$quantity = function_exists( 'wc_stock_amount' ) ? wc_stock_amount( $values['quantity'] ) : $values['quantity'];
+			if ( ! is_numeric( $quantity ) || (float) $quantity <= 0 ) {
+				continue;
+			}
+			$name = $product->get_formatted_name();
+			$product_name = apply_filters( 'b2bking_filter_product_name_quote', $name, $product );
+			$messagecart .= $product_name . '  - ' . esc_html__( 'Quantity: ', 'b2bking' ) . $quantity . '<br>';
 
             if (strlen($product_name.'  - '.esc_html__('Quantity: ','b2bking').$values['quantity']) > 60) {
             	$messagecart .= '<br>';
@@ -7719,7 +7747,7 @@ class B2bking {
             }
 
 
-            $productsstring .= 'product_'.$values['data']->get_id().';'.$values['quantity'].';'.$product_price.'|';
+            $productsstring .= 'product_' . $product_id . ';' . $quantity . ';' . $product_price . '|';
         }
         $productsstring = substr($productsstring, 0, -1);
 
@@ -7730,8 +7758,13 @@ class B2bking {
 
         if ($location === 'productpage'){
         	// remove cart items from message when quote form shortcode (it's unrelated to cart). Add item from product page
-        	$product_id = sanitize_text_field($_POST['product']);
-        	$product = wc_get_product($product_id);
+        	$product_input = isset( $_POST['product'] ) && is_scalar( $_POST['product'] ) ? trim( (string) wp_unslash( $_POST['product'] ) ) : '';
+        	$product_id = ctype_digit( $product_input ) ? absint( $product_input ) : 0;
+        	$product = $product_id ? wc_get_product( $product_id ) : false;
+        	if ( ! $product || ! in_array( get_post_type( $product_id ), array( 'product', 'product_variation' ), true ) || 'publish' !== get_post_status( $product_id ) ) {
+        		wp_send_json_error( 'Invalid quote product.', 400 );
+        		wp_die();
+        	}
 
         	if( $product->is_on_sale() ) {
             	$product_price = $product->get_sale_price();
@@ -7766,57 +7799,84 @@ class B2bking {
 
         }
 
-        // get all other elements (custom quote fields)
-        $quotetextfields = sanitize_text_field($_POST['quotetextids']);
-        $quotecheckboxids = sanitize_text_field($_POST['quotecheckboxids']);
-        $quotefileids = sanitize_text_field($_POST['quotefileids']);
+        // Normalize custom quote field IDs and only read fields owned by supported quote field post types.
+        $parse_quote_field_ids = static function( $input ) {
+        	if ( ! is_string( $input ) || '' === trim( $input ) ) {
+        		return array();
+        	}
+        	$ids = array();
+        	foreach ( explode( ',', $input ) as $field_id_input ) {
+        		$field_id_input = trim( $field_id_input );
+        		if ( ctype_digit( $field_id_input ) && absint( $field_id_input ) > 0 ) {
+        			$field_id = absint( $field_id_input );
+        			if ( in_array( get_post_type( $field_id ), array( 'b2bking_quote_field', 'b2bking_custom_field' ), true ) ) {
+        				$ids[] = $field_id;
+        			}
+        		}
+        	}
+        	return array_values( array_unique( $ids ) );
+        };
+        $quotetextids_input = isset( $_POST['quotetextids'] ) && is_scalar( $_POST['quotetextids'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['quotetextids'] ) ) : '';
+        $quotecheckboxids_input = isset( $_POST['quotecheckboxids'] ) && is_scalar( $_POST['quotecheckboxids'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['quotecheckboxids'] ) ) : '';
+        $quotefileids_input = isset( $_POST['quotefileids'] ) && is_scalar( $_POST['quotefileids'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['quotefileids'] ) ) : '';
 
-        $quotetextfields = explode(',', $quotetextfields);
-        $quotecheckboxids = explode(',', $quotecheckboxids);
-        $quotefileids = explode(',', $quotefileids);
+        $quotetextfields = array_merge( $parse_quote_field_ids( $quotetextids_input ), $parse_quote_field_ids( $quotecheckboxids_input ) );
+        $quotefileids = $parse_quote_field_ids( $quotefileids_input );
 
-        $quotetextfields = array_merge($quotetextfields, $quotecheckboxids);
-
-        foreach ($quotetextfields as $field_id){
-        	$value = sanitize_text_field($_POST['b2bking_field_'.$field_id]);
-        	if (!empty($value)){
-        		// get label
-        		$label = get_post_meta($field_id,'b2bking_custom_field_field_label', true);
-        		$message.='<b>'.$label.': '.'</b>'.$value.'<br>';
+        foreach ( $quotetextfields as $field_id ) {
+        	$field_key = 'b2bking_field_' . $field_id;
+        	$field_input = isset( $_POST[ $field_key ] ) && is_scalar( $_POST[ $field_key ] ) ? wp_unslash( (string) $_POST[ $field_key ] ) : '';
+        	$value = sanitize_text_field( $field_input );
+        	if ( '' !== $value ) {
+        		$label = get_post_meta( $field_id, 'b2bking_custom_field_field_label', true );
+        		$message .= '<b>' . esc_html( $label ) . ': </b>' . esc_html( $value ) . '<br>';
         	}
         }
 
-        foreach ($quotefileids as $field_id){
-        	$value = sanitize_text_field($_POST['b2bking_field_'.$field_id]);
-        	if (!empty($value)){
-        		// get label
-        		$label = get_post_meta($field_id,'b2bking_custom_field_field_label', true);
-
-        		if (apply_filters('b2bking_quote_file_ids_default_message', true)){
-					$message.='<b>'.$label.': '.'</b><a href="'.esc_url($value).'" target="_blank">'.esc_html__('View File','b2bking').'</a><br>';
+        foreach ( $quotefileids as $field_id ) {
+        	$field_key = 'b2bking_field_' . $field_id;
+        	$field_input = isset( $_POST[ $field_key ] ) && is_scalar( $_POST[ $field_key ] ) ? wp_unslash( (string) $_POST[ $field_key ] ) : '';
+        	$value = esc_url_raw( sanitize_text_field( $field_input ) );
+        	if ( '' !== $value ) {
+        		$label = get_post_meta( $field_id, 'b2bking_custom_field_field_label', true );
+        		if ( apply_filters( 'b2bking_quote_file_ids_default_message', true ) ) {
+        			$message .= '<b>' . esc_html( $label ) . ': </b><a href="' . esc_url( $value ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'View File', 'b2bking' ) . '</a><br>';
         		} else {
-        			$message = apply_filters('b2bking_quote_file_ids_message', $message, $value, $field_id);
+        			$message = apply_filters( 'b2bking_quote_file_ids_message', $message, $value, $field_id );
         		}
         	}
         }
 
-        // custom quote fields finish
-		$title = apply_filters('b2bking_request_quote_title', sanitize_text_field($_POST['title']));
-		$type = sanitize_text_field($_POST['type']);
-		$currentuser = wp_get_current_user()->user_login;
+        // custom quote fields finish.
+		$title = apply_filters( 'b2bking_request_quote_title', $title );
+		$title = is_scalar( $title ) ? sanitize_text_field( (string) $title ) : '';
+		if ( '' === $title ) {
+			wp_send_json_error( 'Invalid quote title.', 400 );
+			wp_die();
+		}
+		$type = $type_input;
+		$current_user_id = get_current_user_id();
+		$current_user = get_userdata( $current_user_id );
+		$currentuser = $current_user ? $current_user->user_login : '';
 
 		$quote_received_settings = get_option( 'woocommerce_b2bking_quote_received_email_settings', array() );
 		$quote_audience          = isset( $quote_received_settings['audience'] ) ? $quote_received_settings['audience'] : 'guests';
 		$send_to_logged_in       = apply_filters( 'b2bking_send_quote_email_logged_in_users', 'all' === $quote_audience );
 
 		// if quote request is made by guest or B2C
-		if (!is_user_logged_in() || (get_user_meta(get_current_user_id(), 'b2bking_b2buser', true) !== 'yes' && get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'hybrid')){
-			$guest_name = sanitize_text_field($_POST['name']);
-			$guest_email = sanitize_text_field($_POST['email']);
-			$currentuser = esc_html__('Name: ', 'b2bking').$guest_name.' '.esc_html__(' Email: ', 'b2bking').$guest_email;
-
+		$is_guest_quote = ! is_user_logged_in() || ( get_user_meta( get_current_user_id(), 'b2bking_b2buser', true ) !== 'yes' && get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'hybrid' );
+		if ( $is_guest_quote ) {
+			$guest_name_input = isset( $_POST['name'] ) && is_scalar( $_POST['name'] ) ? wp_unslash( (string) $_POST['name'] ) : '';
+			$guest_email_input = isset( $_POST['email'] ) && is_scalar( $_POST['email'] ) ? wp_unslash( (string) $_POST['email'] ) : '';
+			$guest_name = sanitize_text_field( $guest_name_input );
+			$guest_email = sanitize_email( $guest_email_input );
+			if ( '' === $guest_name || '' === $guest_email || ! is_email( $guest_email ) ) {
+				wp_send_json_error( 'A valid name and email are required for guest quote requests.', 400 );
+				wp_die();
+			}
+			$currentuser = esc_html__( 'Name: ', 'b2bking' ) . $guest_name . ' ' . esc_html__( ' Email: ', 'b2bking' ) . $guest_email;
 			do_action( 'b2bking_quote_received', $guest_email, $message );
-			do_action('b2bking_quote_logged_out_user', $guest_email);
+			do_action( 'b2bking_quote_logged_out_user', $guest_email );
 		}
 
 		// optionally, also send email to logged in users
@@ -7834,11 +7894,16 @@ class B2bking {
 
 		// Insert post
 		$args = array(
-			'post_title' => $title, 
+			'post_title' => $title,
 			'post_type' => 'b2bking_conversation',
-			'post_status' => 'publish', 
+			'post_status' => 'publish',
+			'post_author' => $current_user_id,
 		);
-		$conversationid = wp_insert_post( $args);
+		$conversationid = wp_insert_post( $args, true );
+		if ( is_wp_error( $conversationid ) || (int) $conversationid <= 0 ) {
+			wp_send_json_error( 'Unable to create the quote request.', 500 );
+			wp_die();
+		}
 
 		if (isset($guest_email)){
 			update_post_meta($conversationid, 'b2bking_quote_requester', $guest_email);
@@ -7856,6 +7921,36 @@ class B2bking {
 		update_post_meta( $conversationid, 'b2bking_conversation_message_1_time', time() );
 		update_post_meta( $conversationid, 'b2bking_conversation_last_reply_time', time() );
 
+
+		if ( isset( $_POST['vendor'] ) ) {
+			$vendor_input = is_scalar( $_POST['vendor'] ) ? trim( (string) wp_unslash( $_POST['vendor'] ) ) : '';
+			if ( '' === $vendor_input ) {
+				unset( $_POST['vendor'] );
+			} else {
+				$vendor_user = false;
+				if ( ctype_digit( $vendor_input ) ) {
+					$vendor_user = get_userdata( absint( $vendor_input ) );
+				} else {
+					$vendor_user = get_user_by( 'login', $vendor_input );
+					if ( ! $vendor_user ) {
+						$vendor_matches = get_users( array(
+							'number' => 1,
+							'meta_query' => array(
+								'relation' => 'OR',
+								array( 'key' => 'dokan_store_name', 'value' => sanitize_text_field( $vendor_input ) ),
+								array( 'key' => 'wcfmmp_store_name', 'value' => sanitize_text_field( $vendor_input ) ),
+							),
+						) );
+						$vendor_user = ! empty( $vendor_matches ) ? $vendor_matches[0] : false;
+					}
+				}
+				if ( ! $vendor_user || empty( $vendor_user->ID ) ) {
+					wp_send_json_error( 'Invalid vendor selection.', 400 );
+					wp_die();
+				}
+				$_POST['vendor'] = (string) absint( $vendor_user->ID );
+			}
+		}
 
 		$is_dokan = false;
 
@@ -7932,16 +8027,19 @@ class B2bking {
 						$vendorobj = get_user_by('login', $vendorlogin);
 					}
 
-					update_post_meta($conversationid,'b2bking_conversation_vendor',$vendorlogin);
-					// add conversation to vendor's list of conversations
-					$list_conversations = get_user_meta($vendorobj->ID,'b2bking_wcfm_vendor_conversations_list_ids', true);
-					$list_conversations .= ','.$conversationid.',';
-					update_user_meta($vendorobj->ID, 'b2bking_wcfm_vendor_conversations_list_ids', $list_conversations);
+					if ( $vendorobj ) {
+						update_post_meta( $conversationid, 'b2bking_conversation_vendor', $vendorlogin );
+						// Add conversation to the verified vendor's list.
+						$list_conversations = get_user_meta( $vendorobj->ID, 'b2bking_wcfm_vendor_conversations_list_ids', true );
+						$list_conversations = is_string( $list_conversations ) ? $list_conversations : '';
+						$list_conversations .= ',' . $conversationid . ',';
+						update_user_meta( $vendorobj->ID, 'b2bking_wcfm_vendor_conversations_list_ids', $list_conversations );
+					}
 				}
 			}
 		}
 
-		if (defined('MARKETKINGPRO_DIR')){
+		if ( defined( 'MARKETKINGPRO_DIR' ) && function_exists( 'marketking' ) ) {
 			// Add vendor if MarketKing
 			if (isset($_POST['vendor'])){
 				$vendor_id = sanitize_text_field($_POST['vendor']);
