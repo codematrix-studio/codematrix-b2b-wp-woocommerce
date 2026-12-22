@@ -1123,7 +1123,7 @@ const userRegistrationActionsInitializer = source
 test('user registration approval, rejection, deactivation and download use immutable request references', () => {
   assert.equal((userRegistrationActionsInitializer.match(/const datavar = \{/g) || []).length, 4);
   assert.ok(!userRegistrationActionsInitializer.includes('var datavar ='));
-  assert.ok(userRegistrationActionsInitializer.includes('const attachment = $(this).val();'));
+  assert.ok(userRegistrationActionsInitializer.includes('const attachment = this.value;'));
   assert.ok(!userRegistrationActionsInitializer.includes('let attachment ='));
 });
 
