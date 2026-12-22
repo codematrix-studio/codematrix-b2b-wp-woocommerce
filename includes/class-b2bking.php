@@ -12938,7 +12938,6 @@ class B2bking {
 						b2bking()->set_user_vat_number($user_id, $field_id, $vatnumber);
 					}
 				}
-			}
 		}
 
 		b2bking()->clear_caches_transients($user_id);
