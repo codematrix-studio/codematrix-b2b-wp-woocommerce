@@ -3809,13 +3809,19 @@
 		addNativeDelegatedHandler('change', '.b2bking_user_shipping_payment_methods_container_content_override_select', updateUserShippingPayment);
 
 		function updateUserShippingPayment(){
-			const selectedValue = $('.b2bking_user_shipping_payment_methods_container_content_override_select').val();
+			const select = document.querySelector('.b2bking_user_shipping_payment_methods_container_content_override_select');
+			const selectedValue = select ? select.value : '';
+			const containers = document.querySelectorAll('.b2bking_user_payment_shipping_methods_container');
 			if (selectedValue === 'default'){
 				// hide shipping and payment methods
-				$('.b2bking_user_payment_shipping_methods_container').css('display','none');
+				containers.forEach(function(container) {
+					container.style.display = 'none';
+				});
 			} else if (selectedValue === 'manual'){
 				// show shipping and payment methods
-				$('.b2bking_user_payment_shipping_methods_container').css('display','flex');
+				containers.forEach(function(container) {
+					container.style.display = 'flex';
+				});
 			}
 		}
 
@@ -3827,12 +3833,12 @@
 		addNativeDelegatedHandler('change', '.b2bking_custom_field_settings_metabox_bottom_field_type_select', showHideUserChoices);
 
 		function showHideUserChoices(){
-			const selectedValue = $('.b2bking_custom_field_settings_metabox_bottom_field_type_select').val();
-			if (selectedValue === 'select' || selectedValue === 'checkbox' || selectedValue === 'radio'){
-				$('.b2bking_custom_field_settings_metabox_bottom_user_choices').css('display','block');
-			} else {
-				$('.b2bking_custom_field_settings_metabox_bottom_user_choices').css('display','none');
-			}
+			const select = document.querySelector('.b2bking_custom_field_settings_metabox_bottom_field_type_select');
+			const selectedValue = select ? select.value : '';
+			const display = selectedValue === 'select' || selectedValue === 'checkbox' || selectedValue === 'radio' ? 'block' : 'none';
+			document.querySelectorAll('.b2bking_custom_field_settings_metabox_bottom_user_choices').forEach(function(container) {
+				container.style.display = display;
+			});
 		}
 
 		/* USER REGISTRATION DATA - APPROVE REJECT */
@@ -3995,48 +4001,41 @@
 		addNativeDelegatedHandler('change', '#b2bking_custom_field_billing_connection_metabox_select', updateAddToBilling);
 		// Billing field connection, show add to billing only if default connection is none
 		function updateAddToBilling(){
-			const billingConnectionSelected = $('#b2bking_custom_field_billing_connection_metabox_select').val();
-			if (billingConnectionSelected === 'none' || billingConnectionSelected === 'billing_vat'){
-				$('.b2bking_add_to_billing_container').css('display', '');
-			} else {
-				$('.b2bking_add_to_billing_container').css('display', 'none');
-			}
+			const select = document.getElementById('b2bking_custom_field_billing_connection_metabox_select');
+			const billingConnectionSelected = select ? select.value : '';
+			document.querySelectorAll('.b2bking_add_to_billing_container').forEach(function(container) {
+				container.style.display = billingConnectionSelected === 'none' || billingConnectionSelected === 'billing_vat' ? '' : 'none';
+			});
 
 			// Show VAT container only if selected billing connection is VAT
-			if (billingConnectionSelected === 'billing_vat'){
-				$('.b2bking_VAT_container').css('display', 'flex');
-			} else {
-				$('.b2bking_VAT_container').css('display', 'none');
-			}
+			document.querySelectorAll('.b2bking_VAT_container').forEach(function(container) {
+				container.style.display = billingConnectionSelected === 'billing_vat' ? 'flex' : 'none';
+			});
 
-			if (billingConnectionSelected === 'custom_mapping'){
-				$('.b2bking_custom_mapping_container').css('display', 'flex');
-			}  else {
-				$('.b2bking_custom_mapping_container').css('display', 'none');
-			}
+			document.querySelectorAll('.b2bking_custom_mapping_container').forEach(function(container) {
+				container.style.display = billingConnectionSelected === 'custom_mapping' ? 'flex' : 'none';
+			});
 		}
 
 		// show hide Registration Role Automatic Approval - show only if automatic approval is selected
 		showHideAutomaticApprovalGroup();
 		addNativeDelegatedHandler('change', '.b2bking_custom_role_settings_metabox_container_element_select', showHideAutomaticApprovalGroup);
 		function showHideAutomaticApprovalGroup(){
-			const selectedValue = $('.b2bking_custom_role_settings_metabox_container_element_select').val();
-			if (selectedValue === 'automatic'){
-				$('.b2bking_automatic_approval_customer_group_container').css('display','block');
-			} else {
-				$('.b2bking_automatic_approval_customer_group_container').css('display','none');
-			}
+			const select = document.querySelector('.b2bking_custom_role_settings_metabox_container_element_select');
+			const display = select && select.value === 'automatic' ? 'block' : 'none';
+			document.querySelectorAll('.b2bking_automatic_approval_customer_group_container').forEach(function(container) {
+				container.style.display = display;
+			});
 		}
 
 		// show hide multiple roles selector
 		showHideMultipleRolesSelector();
 		addNativeDelegatedHandler('change', '.b2bking_custom_field_settings_metabox_top_column_registration_role_select', showHideMultipleRolesSelector);
 		function showHideMultipleRolesSelector(){
-			const selectedValue = $('.b2bking_custom_field_settings_metabox_top_column_registration_role_select').val();
-			if (selectedValue === 'multipleroles'){
-				$('#b2bking_select_multiple_roles_selector').css('display','block');
-			} else {
-				$('#b2bking_select_multiple_roles_selector').css('display','none');
+			const select = document.querySelector('.b2bking_custom_field_settings_metabox_top_column_registration_role_select');
+			const container = document.getElementById('b2bking_select_multiple_roles_selector');
+			if (container) {
+				container.style.display = select && select.value === 'multipleroles' ? 'block' : 'none';
 			}
 		}
 
