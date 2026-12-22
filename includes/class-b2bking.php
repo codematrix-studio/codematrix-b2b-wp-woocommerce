@@ -7544,6 +7544,11 @@ class B2bking {
 			}
 		}
 
+		if ( ! function_exists( 'wc_get_account_endpoint_url' ) ) {
+			wp_send_json_error( 'WooCommerce account endpoints are unavailable.', 503 );
+			wp_die();
+		}
+
 		do_action( 'b2bking_conversation_message_start' );
 
 		$args = array(
@@ -7603,10 +7608,6 @@ class B2bking {
 
 		do_action( 'b2bking_new_message', $recipient, $message, $current_user_id, $conversationid );
 
-		if ( ! function_exists( 'wc_get_account_endpoint_url' ) ) {
-			wp_send_json_error( 'WooCommerce account endpoints are unavailable.', 503 );
-			wp_die();
-		}
 		echo esc_url( add_query_arg( 'id', $conversationid, wc_get_account_endpoint_url( get_option( 'b2bking_conversation_endpoint_setting', 'conversation' ) ) ) );
 		exit();
 	}
