@@ -2271,7 +2271,7 @@ class B2bking_Admin{
 							}
 							$normalized_tiers[] = $quantity . ':' . $tier_price;
 						}
-						$csv[ $linekey ][ $tier_column ] = implode( ';', $normalized_tiers );
+						$csv[ $linekey ][ $tier_column ] = empty( $normalized_tiers ) ? '' : implode( ';', $normalized_tiers ) . ';';
 					}
 				}
 
