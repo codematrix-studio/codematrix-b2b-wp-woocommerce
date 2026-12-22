@@ -2531,12 +2531,20 @@
 		});
 
 		// In admin emails, modify email path for theme folder.
-		if (($('#woocommerce_b2bking_new_customer_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_your_account_approved_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_new_customer_requires_approval_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_new_message_email_enabled').val() !== undefined)){
-			const text = $('.template_html').html();
-			const newtext = text.replace("/woocommerce/", "/");
-			$('.template_html').html(newtext);
-			$('.template_html p a:nth-child(2)').remove();
-			$('.template_html a').remove();
+		const isB2BKingEmailSettingsScreen = [
+			'woocommerce_b2bking_new_customer_email_enabled',
+			'woocommerce_b2bking_your_account_approved_email_enabled',
+			'woocommerce_b2bking_new_customer_requires_approval_email_enabled',
+			'woocommerce_b2bking_new_message_email_enabled'
+		].some(function(id) {
+			return document.getElementById(id) !== null;
+		});
+		const emailTemplateHtml = document.querySelector('.template_html');
+		if (isB2BKingEmailSettingsScreen && emailTemplateHtml) {
+			emailTemplateHtml.innerHTML = emailTemplateHtml.innerHTML.replace("/woocommerce/", "/");
+			emailTemplateHtml.querySelectorAll('p a:nth-child(2), a').forEach(function(link) {
+				link.remove();
+			});
 		}
 
 		/* Special Groups: B2C Users and Guests - Payment and Shipping Methods */
