@@ -12805,6 +12805,181 @@ class B2bking {
 		exit();
 	}
 
+
+	/**
+	 * Download a purchase list as a CSV file.
+	 *
+	 * The download follows the same account-family permissions as the purchase-list
+	 * endpoint and never exposes a list owned by another account.
+	 */
+	function b2bkingdownloadpurchaselist(){
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_die( esc_html__( 'Invalid security token.', 'b2bking' ), '', array( 'response' => 403 ) );
+		}
+		if ( ! is_user_logged_in() ) {
+			wp_die( esc_html__( 'You must be logged in to download a purchase list.', 'b2bking' ), '', array( 'response' => 401 ) );
+		}
+
+		$list_input = isset( $_GET['list'] ) && is_scalar( $_GET['list'] )
+			? trim( (string) wp_unslash( $_GET['list'] ) )
+			: '';
+		$list_id = ctype_digit( $list_input ) ? absint( $list_input ) : 0;
+		$list = $list_id ? get_post( $list_id ) : null;
+		if ( ! $list || 'b2bking_list' !== $list->post_type || 'publish' !== $list->post_status ) {
+			wp_die( esc_html__( 'Purchase list not found.', 'b2bking' ), '', array( 'response' => 404 ) );
+		}
+
+		// Build the same account-family permission set used by the purchase-list screen.
+		$current_user_id = get_current_user_id();
+		$subaccounts_meta = get_user_meta( $current_user_id, 'b2bking_subaccounts_list', true );
+		$allowed_accounts = is_string( $subaccounts_meta )
+			? array_filter( array_map( 'absint', explode( ',', $subaccounts_meta ) ) )
+			: array();
+		$allowed_accounts[] = $current_user_id;
+		$allow_multiple_levels = apply_filters( 'b2bking_allow_multiple_subaccount_levels', false );
+
+		if ( $allow_multiple_levels ) {
+			$all_subaccounts = $this->get_all_subaccounts( $current_user_id, array( $current_user_id ) );
+			$allowed_accounts = is_array( $all_subaccounts ) ? $all_subaccounts : array( $current_user_id );
+		}
+
+		if ( get_user_meta( $current_user_id, 'b2bking_account_type', true ) === 'subaccount'
+			&& filter_var( get_user_meta( $current_user_id, 'b2bking_account_permission_view_lists', true ), FILTER_VALIDATE_BOOLEAN ) === true ) {
+			$parent_account = absint( get_user_meta( $current_user_id, 'b2bking_account_parent', true ) );
+			if ( $parent_account && get_userdata( $parent_account ) ) {
+				$parent_subaccounts_meta = get_user_meta( $parent_account, 'b2bking_subaccounts_list', true );
+				$parent_subaccounts = is_string( $parent_subaccounts_meta )
+					? array_filter( array_map( 'absint', explode( ',', $parent_subaccounts_meta ) ) )
+					: array();
+				$parent_subaccounts[] = $parent_account;
+				$allowed_accounts = array_merge( $allowed_accounts, $parent_subaccounts );
+
+				if ( $allow_multiple_levels && get_user_meta( $parent_account, 'b2bking_account_type', true ) === 'subaccount' ) {
+					$grandparent_id = absint( get_user_meta( $parent_account, 'b2bking_account_parent', true ) );
+					if ( $grandparent_id && get_userdata( $grandparent_id ) ) {
+						$grandparent_subaccounts_meta = get_user_meta( $grandparent_id, 'b2bking_subaccounts_list', true );
+						$grandparent_subaccounts = is_string( $grandparent_subaccounts_meta )
+							? array_filter( array_map( 'absint', explode( ',', $grandparent_subaccounts_meta ) ) )
+							: array();
+						$grandparent_subaccounts[] = $grandparent_id;
+						$allowed_accounts = array_merge( $allowed_accounts, $grandparent_subaccounts );
+					}
+				}
+			}
+		}
+
+		$allowed_accounts = array_values( array_unique( array_filter( array_map( 'absint', $allowed_accounts ) ) ) );
+		if ( ! in_array( (int) $list->post_author, $allowed_accounts, true ) ) {
+			wp_die( esc_html__( 'You are not allowed to download this purchase list.', 'b2bking' ), '', array( 'response' => 403 ) );
+		}
+
+		if ( ! function_exists( 'wc_get_product' ) ) {
+			wp_die( esc_html__( 'WooCommerce is unavailable.', 'b2bking' ), '', array( 'response' => 503 ) );
+		}
+
+		$list_details = get_post_meta( $list_id, 'b2bking_purchase_list_details', true );
+		if ( ! is_string( $list_details ) || '' === trim( $list_details ) ) {
+			wp_die( esc_html__( 'Purchase list is empty.', 'b2bking' ), '', array( 'response' => 404 ) );
+		}
+
+		$items = array_filter( explode( '|', $list_details ), 'strlen' );
+		$variation_data = get_post_meta( $list_id, 'variation_data', true );
+		$variation_data = is_array( $variation_data ) ? $variation_data : array();
+		$filename = sanitize_file_name( 'purchase-list-' . $list_id . '.csv' );
+
+		if ( headers_sent() ) {
+			wp_die( esc_html__( 'Unable to start the CSV download.', 'b2bking' ), '', array( 'response' => 500 ) );
+		}
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=UTF-8' );
+		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+		header( 'X-Content-Type-Options: nosniff' );
+
+		$output = fopen( 'php://output', 'wb' );
+		if ( false === $output ) {
+			wp_die( esc_html__( 'Unable to create the CSV download.', 'b2bking' ), '', array( 'response' => 500 ) );
+		}
+
+		// UTF-8 BOM helps spreadsheet applications detect the file encoding.
+		fwrite( $output, "\xEF\xBB\xBF" );
+		fputcsv( $output, array(
+			esc_html__( 'Product ID', 'b2bking' ),
+			esc_html__( 'SKU', 'b2bking' ),
+			esc_html__( 'Product', 'b2bking' ),
+			esc_html__( 'Quantity', 'b2bking' ),
+			esc_html__( 'Unit price', 'b2bking' ),
+			esc_html__( 'Subtotal', 'b2bking' ),
+			esc_html__( 'Product URL', 'b2bking' ),
+		) );
+
+		$exported_items = 0;
+		foreach ( $items as $index => $item_string ) {
+			$item = explode( ':', $item_string, 2 );
+			if ( count( $item ) !== 2 || ! ctype_digit( trim( $item[0] ) )
+				|| ! is_numeric( $item[1] ) || ! is_finite( (float) $item[1] ) || (float) $item[1] <= 0 ) {
+				continue;
+			}
+
+			$product_id = absint( trim( $item[0] ) );
+			$quantity = function_exists( 'wc_stock_amount' ) ? wc_stock_amount( $item[1] ) : (float) $item[1];
+			if ( ! $product_id || ! is_numeric( $quantity ) || (float) $quantity <= 0 ) {
+				continue;
+			}
+
+			$product = wc_get_product( $product_id );
+			if ( ! $product || 'trash' === $product->get_status() ) {
+				continue;
+			}
+
+			// Reapply saved open variation attributes to the exported product label.
+			if ( isset( $variation_data[ $index ] ) && is_array( $variation_data[ $index ] ) && ! empty( $variation_data[ $index ] ) ) {
+				$attributes = array();
+				foreach ( $variation_data[ $index ] as $attribute_name => $attribute_value ) {
+					if ( is_scalar( $attribute_name ) && is_scalar( $attribute_value ) ) {
+						$attributes[ preg_replace( '/^attribute_/', '', sanitize_key( (string) $attribute_name ) ) ] = sanitize_text_field( (string) $attribute_value );
+					}
+				}
+				if ( ! empty( $attributes ) && method_exists( $product, 'set_attributes' ) ) {
+					$product->set_attributes( $attributes );
+				}
+			}
+
+			$product_name = wp_strip_all_tags( $product->get_formatted_name() );
+			$sku = (string) $product->get_sku();
+			$unit_price = $product->get_price();
+			$unit_price = is_numeric( $unit_price ) && is_finite( (float) $unit_price ) ? (float) $unit_price : 0;
+			$unit_price_display = function_exists( 'b2bking' )
+				? b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $unit_price ) )
+				: $unit_price;
+			$unit_price_display = is_numeric( $unit_price_display ) && is_finite( (float) $unit_price_display ) ? (float) $unit_price_display : 0;
+
+			// Prefix formula-like text so exported product metadata is safe to open in spreadsheets.
+			foreach ( array( 'sku', 'product_name' ) as $text_field ) {
+				if ( isset( $text_field[0] ) && in_array( $text_field[0], array( '=', '+', '-', '@', "\t", "\r" ), true ) ) {
+					$text_field = "'" . $text_field;
+				}
+			}
+
+			fputcsv( $output, array(
+				$product_id,
+				$sku,
+				$product_name,
+				$quantity,
+				wc_format_decimal( $unit_price_display ),
+				wc_format_decimal( $unit_price_display * (float) $quantity ),
+				$product->get_permalink(),
+			) );
+			$exported_items++;
+		}
+
+		fclose( $output );
+		if ( 0 === $exported_items ) {
+			// Headers already started; do not attempt a JSON response after streaming.
+			exit();
+		}
+		exit();
+	}
+
 	function b2bking_bulkorder_save_list(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
