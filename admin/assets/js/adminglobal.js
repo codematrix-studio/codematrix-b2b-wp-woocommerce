@@ -1937,10 +1937,10 @@
 					const shipping_charges = data[11];
 					b2bkingReportsDataRequest = null;
 
-					$('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').html(gross_sales_wc);
-					$('.b2bking_reports_net_sales').html(net_total_wc);
-					$('.b2bking_reports_number_orders, .b2bking_number_orders_today').html(order_number);
-					$('.b2bking_reports_items_purchased').html(items_purchased);
+					document.querySelectorAll('.b2bking_reports_gross_sales, .b2bking_total_b2b_sales_today').forEach((element) => { element.innerHTML = gross_sales_wc; });
+					document.querySelectorAll('.b2bking_reports_net_sales').forEach((element) => { element.innerHTML = net_total_wc; });
+					document.querySelectorAll('.b2bking_reports_number_orders, .b2bking_number_orders_today').forEach((element) => { element.innerHTML = order_number; });
+					document.querySelectorAll('.b2bking_reports_items_purchased').forEach((element) => { element.innerHTML = items_purchased; });
 					$('.b2bking_reports_average_order_value').html(average_order_value);
 					$('.b2bking_reports_refund_amount').html(refund_amount);
 					$('.b2bking_reports_coupons_amount').html(coupons_amount);
