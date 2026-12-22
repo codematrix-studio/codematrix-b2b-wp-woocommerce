@@ -2077,11 +2077,11 @@ test('reports export loader omits print and column-visibility extensions', () =>
 
 test('admin navigation loader and timeout overlay use native DOM APIs', () => {
   const pageSwitch = source.split('window.page_switch = function(switchto, userid = 0, ruleid = 0){')[1].split('function initialize_elements')[0];
-  assert.match(source, /document\\.querySelector\\('\.toplevel_page_b2bking'\)/);
-  assert.match(source, /updateCount\\.style\\.display = 'none'/);
-  assert.match(pageSwitch, /document\\.querySelectorAll\\('#b2bking_admin_overlay, \\.b2bkingpreloader'\)/);
-  assert.match(pageSwitch, /adminContent\\.prepend\\(overlay\\)/);
-  assert.match(pageSwitch, /adminOverlay\\.innerHTML = errorHtml/);
-  assert.match(pageSwitch, /this\\.textContent = 'Disabling\\.\\.\\.'/);
-  assert.doesNotMatch(pageSwitch, /jQuery\\(this\\)\\.css\\(/);
+  assert.ok(source.includes("document.querySelector('.toplevel_page_b2bking')"));
+  assert.ok(source.includes("updateCount.style.display = 'none'"));
+  assert.ok(pageSwitch.includes("document.querySelectorAll('#b2bking_admin_overlay, .b2bkingpreloader')"));
+  assert.ok(pageSwitch.includes('adminContent.prepend(overlay)'));
+  assert.ok(pageSwitch.includes('adminOverlay.innerHTML = errorHtml'));
+  assert.ok(pageSwitch.includes("this.textContent = 'Disabling...'"));
+  assert.ok(!pageSwitch.includes('jQuery(this).css('));
 });
