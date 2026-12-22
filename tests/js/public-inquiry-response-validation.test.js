@@ -56,6 +56,9 @@ test('PHP inquiry endpoint returns JSON on nonce failure and a URL on success', 
   assert.notEqual(endpointStart, -1);
   assert.notEqual(endpointEnd, -1);
   const endpoint = php.slice(endpointStart, endpointEnd);
-  assert.ok(endpoint.includes("wp_send_json_error( 'Invalid security token sent.' )"));
-  assert.ok(endpoint.includes("echo esc_url(add_query_arg('id', $conversationid"));
+  assert.ok(endpoint.includes("check_ajax_referer( 'b2bking_security_nonce', 'security', false )"));
+  assert.ok(endpoint.includes("wp_send_json_error( 'Invalid security token sent.', 403 )"));
+  assert.ok(endpoint.includes("echo esc_url( add_query_arg( 'id', $conversationid"));
+  assert.ok(endpoint.includes("wp_send_json_error( 'Invalid vendor.', 400 )"));
+  assert.ok(endpoint.includes("wp_send_json_error( 'The selected user is not an available vendor.', 400 )"));
 });
