@@ -2056,30 +2056,33 @@
 		addNativeDelegatedHandler('click', '.b2bking_reports_link', function(){
 		   	const quicklink = jQuery(this).prop('hreflang');
 
+		   	let firstDay;
+		   	let lastDay;
+
 		   	if (quicklink === 'thismonth'){
 		   		const date = new Date(), y = date.getFullYear(), m = date.getMonth();
-		   		const firstDay = new Date(y, m, 1);
-		   		const lastDay = new Date(y, m + 1, 0);
+		   		firstDay = new Date(y, m, 1);
+		   		lastDay = new Date(y, m + 1, 0);
 
 		   	}
 
 		   	if (quicklink === 'lastmonth'){
 		   		const date = new Date(), y = date.getFullYear(), m = date.getMonth()-1;
 
-		   		const firstDay = new Date(y, m, 1);
-		   		const lastDay = new Date(y, m + 1, 0);
+		   		firstDay = new Date(y, m, 1);
+		   		lastDay = new Date(y, m + 1, 0);
 		   	}
 
 		   	if (quicklink === 'thisyear'){
 		   		const date = new Date(), y = date.getFullYear();
-		   		const firstDay = new Date(y, 0, 1);
-		   		const lastDay = new Date(y, 11, 31);
+		   		firstDay = new Date(y, 0, 1);
+		   		lastDay = new Date(y, 11, 31);
 
 		   	}
 		   	if (quicklink === 'lastyear'){
 		   		const date = new Date(), y = date.getFullYear()-1;
-		   		const firstDay = new Date(y, 0, 1);
-		   		const lastDay = new Date(y, 11, 31);
+		   		firstDay = new Date(y, 0, 1);
+		   		lastDay = new Date(y, 11, 31);
 		   	}
 
 		   	let day = firstDay.getDate();
