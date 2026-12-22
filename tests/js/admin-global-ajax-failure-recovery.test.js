@@ -225,7 +225,7 @@ test('label save failure restores the old preview and preserves the edited value
   const code = section('function save_label_text(element){', 'function show_success_toast(text){');
   assert.match(code, /\.fail\(function\(xhr, status, error\)/);
   assert.match(code, /b2bking_label_text_preview'\)\.textContent = startingtext/);
-  assert.match(code, /edittextinput\.val\(editedtext\)/);
+  assert.match(code, /edittextinput\.value = editedtext/);
   assert.match(code, /Registration field label save/);
 });
 
