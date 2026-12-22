@@ -13423,276 +13423,119 @@ class B2bking {
 	}
 
 	function b2bking_b2c_special_group_save_settings(){
-		// Check security nonce. 
-		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-		  	wp_send_json_error( 'Invalid security token sent.' );
-		    wp_die();
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_send_json_error( 'Invalid security token sent.', 403 );
+			wp_die();
 		}
-
-		// Capability check
-		if (!current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') )){
-			wp_send_json_error( 'Failed capability check.' );
+		if ( ! current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) ) ) {
+			wp_send_json_error( 'Failed capability check.', 403 );
+			wp_die();
+		}
+		if ( ! function_exists( 'WC' ) || ! WC() || ! isset( WC()->shipping ) || ! isset( WC()->payment_gateways ) ) {
+			wp_send_json_error( 'WooCommerce settings are unavailable.', 503 );
 			wp_die();
 		}
 
-		if (apply_filters('b2bking_use_zone_shipping_control', true)){
-		
-			$shipping_methods = array();
+		$save_toggle = static function( $option_name ) {
+			if ( ! isset( $_POST[ $option_name ] ) || ! is_scalar( $_POST[ $option_name ] ) ) {
+				return;
+			}
+			$value = (string) wp_unslash( $_POST[ $option_name ] );
+			if ( in_array( $value, array( '0', '1' ), true ) ) {
+				update_option( $option_name, (int) $value );
+			}
+		};
 
-			$delivery_zones = WC_Shipping_Zones::get_zones();
-	        foreach ($delivery_zones as $key => $the_zone) {
-	            foreach ($the_zone['shipping_methods'] as $value) {
-	                array_push($shipping_methods, $value);
-	            }
-	        }
-
-			foreach ($shipping_methods as $shipping_method){
-				if (isset($_POST['b2bking_b2c_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id])){
-					$user_setting = sanitize_text_field($_POST['b2bking_b2c_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id]);
-					if( intval($user_setting) === 1){
-					    update_option('b2bking_b2c_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id, 1);
-					} else if( intval($user_setting) === 0){
-						update_option('b2bking_b2c_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id, 0);
+		if ( apply_filters( 'b2bking_use_zone_shipping_control', true ) ) {
+			$delivery_zones = class_exists( 'WC_Shipping_Zones' ) ? WC_Shipping_Zones::get_zones() : array();
+			foreach ( $delivery_zones as $the_zone ) {
+				if ( empty( $the_zone['shipping_methods'] ) || ! is_array( $the_zone['shipping_methods'] ) ) {
+					continue;
+				}
+				foreach ( $the_zone['shipping_methods'] as $shipping_method ) {
+					if ( isset( $shipping_method->id, $shipping_method->instance_id ) ) {
+						$save_toggle( 'b2bking_b2c_users_shipping_method_' . $shipping_method->id . $shipping_method->instance_id );
 					}
 				}
 			}
-
 		} else {
-			// older mechanism here for cases where needed
-
-			// get all shipping methods
 			$shipping_methods = WC()->shipping->get_shipping_methods();
-			foreach ($shipping_methods as $shipping_method){
-				$user_setting = sanitize_text_field($_POST['b2bking_b2c_users_shipping_method_'.$shipping_method->id]);
-				if( intval($user_setting) === 1){
-				    update_option('b2bking_b2c_users_shipping_method_'.$shipping_method->id, 1);
-				} else if( intval($user_setting) === 0){
-					update_option('b2bking_b2c_users_shipping_method_'.$shipping_method->id, 0);
+			foreach ( $shipping_methods as $shipping_method ) {
+				if ( isset( $shipping_method->id ) ) {
+					$save_toggle( 'b2bking_b2c_users_shipping_method_' . $shipping_method->id );
 				}
 			}
 		}
 
 		$payment_methods = WC()->payment_gateways->payment_gateways();
-
-		foreach ($payment_methods as $payment_method){
-			if (isset($_POST['b2bking_b2c_users_payment_method_'.$payment_method->id])){
-				$user_setting = sanitize_text_field($_POST['b2bking_b2c_users_payment_method_'.$payment_method->id]);
-				if( intval($user_setting) === 1){
-				    update_option('b2bking_b2c_users_payment_method_'.$payment_method->id, 1);
-				} else if( intval($user_setting) === 0){
-					update_option('b2bking_b2c_users_payment_method_'.$payment_method->id, 0);
-				}
+		foreach ( $payment_methods as $payment_method ) {
+			if ( isset( $payment_method->id ) ) {
+				$save_toggle( 'b2bking_b2c_users_payment_method_' . $payment_method->id );
 			}
 		}
-		WC_Cache_Helper::get_transient_version( 'shipping', true );
-
+		if ( class_exists( 'WC_Cache_Helper' ) ) {
+			WC_Cache_Helper::get_transient_version( 'shipping', true );
+		}
 		echo 'success';
 		exit();
 	}
 
 	function b2bking_logged_out_special_group_save_settings(){
-		// Check security nonce. 
-		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-		  	wp_send_json_error( 'Invalid security token sent.' );
-		    wp_die();
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_send_json_error( 'Invalid security token sent.', 403 );
+			wp_die();
 		}
-
-		// Capability check
-		if (!current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') )){
-			wp_send_json_error( 'Failed capability check.' );
+		if ( ! current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) ) ) {
+			wp_send_json_error( 'Failed capability check.', 403 );
+			wp_die();
+		}
+		if ( ! function_exists( 'WC' ) || ! WC() || ! isset( WC()->shipping ) || ! isset( WC()->payment_gateways ) ) {
+			wp_send_json_error( 'WooCommerce settings are unavailable.', 503 );
 			wp_die();
 		}
 
-		if (apply_filters('b2bking_use_zone_shipping_control', true)){
-			// get all shipping methods
-			$shipping_methods = array();
+		$save_toggle = static function( $option_name ) {
+			if ( ! isset( $_POST[ $option_name ] ) || ! is_scalar( $_POST[ $option_name ] ) ) {
+				return;
+			}
+			$value = (string) wp_unslash( $_POST[ $option_name ] );
+			if ( in_array( $value, array( '0', '1' ), true ) ) {
+				update_option( $option_name, (int) $value );
+			}
+		};
 
-			$delivery_zones = WC_Shipping_Zones::get_zones();
-	        foreach ($delivery_zones as $key => $the_zone) {
-	            foreach ($the_zone['shipping_methods'] as $value) {
-	                array_push($shipping_methods, $value);
-	            }
-	        }
-			foreach ($shipping_methods as $shipping_method){
-				if (isset($_POST['b2bking_logged_out_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id])){
-					$user_setting = sanitize_text_field($_POST['b2bking_logged_out_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id]);
-					if( intval($user_setting) === 1){
-					    update_option('b2bking_logged_out_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id, 1);
-					} else if( intval($user_setting) === 0){
-						update_option('b2bking_logged_out_users_shipping_method_'.$shipping_method->id.$shipping_method->instance_id, 0);
+		if ( apply_filters( 'b2bking_use_zone_shipping_control', true ) ) {
+			$delivery_zones = class_exists( 'WC_Shipping_Zones' ) ? WC_Shipping_Zones::get_zones() : array();
+			foreach ( $delivery_zones as $the_zone ) {
+				if ( empty( $the_zone['shipping_methods'] ) || ! is_array( $the_zone['shipping_methods'] ) ) {
+					continue;
+				}
+				foreach ( $the_zone['shipping_methods'] as $shipping_method ) {
+					if ( isset( $shipping_method->id, $shipping_method->instance_id ) ) {
+						$save_toggle( 'b2bking_logged_out_users_shipping_method_' . $shipping_method->id . $shipping_method->instance_id );
 					}
 				}
 			}
-
 		} else {
-			// older mechanism here for cases where needed
-			// get all shipping methods
 			$shipping_methods = WC()->shipping->get_shipping_methods();
-			foreach ($shipping_methods as $shipping_method){
-				$user_setting = sanitize_text_field($_POST['b2bking_logged_out_users_shipping_method_'.$shipping_method->id]);
-				if( intval($user_setting) === 1){
-				    update_option('b2bking_logged_out_users_shipping_method_'.$shipping_method->id, 1);
-				} else if( intval($user_setting) === 0){
-					update_option('b2bking_logged_out_users_shipping_method_'.$shipping_method->id, 0);
+			foreach ( $shipping_methods as $shipping_method ) {
+				if ( isset( $shipping_method->id ) ) {
+					$save_toggle( 'b2bking_logged_out_users_shipping_method_' . $shipping_method->id );
 				}
 			}
 		}
 
 		$payment_methods = WC()->payment_gateways->payment_gateways();
-
-		foreach ($payment_methods as $payment_method){
-			if (isset($_POST['b2bking_logged_out_users_payment_method_'.$payment_method->id])){
-				$user_setting = sanitize_text_field($_POST['b2bking_logged_out_users_payment_method_'.$payment_method->id]);
-				if( intval($user_setting) === 1){
-				    update_option('b2bking_logged_out_users_payment_method_'.$payment_method->id, 1);
-				} else if( intval($user_setting) === 0){
-					update_option('b2bking_logged_out_users_payment_method_'.$payment_method->id, 0);
-				}
+		foreach ( $payment_methods as $payment_method ) {
+			if ( isset( $payment_method->id ) ) {
+				$save_toggle( 'b2bking_logged_out_users_payment_method_' . $payment_method->id );
 			}
 		}
-		WC_Cache_Helper::get_transient_version( 'shipping', true );
-
+		if ( class_exists( 'WC_Cache_Helper' ) ) {
+			WC_Cache_Helper::get_transient_version( 'shipping', true );
+		}
 		echo 'success';
 		exit();
-	}
-
-	function b2bkingdownloadpurchaselist(){
-	    // Check security nonce. 
-	    if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
-	        wp_send_json_error( 'Invalid security token sent.' );
-	        wp_die();
-	    }
-
-	    if ( ! is_user_logged_in() ) {
-	        wp_send_json_error( 'Not logged in.' );
-	        wp_die();
-	    }
-
-	    $list_input = isset( $_REQUEST['list'] ) && is_scalar( $_REQUEST['list'] ) ? trim( (string) wp_unslash( $_REQUEST['list'] ) ) : '';
-	    $listid = ctype_digit( $list_input ) ? absint( $list_input ) : 0;
-	    $list   = $listid ? get_post( $listid ) : null;
-	    if ( ! $list || $list->post_type !== 'b2bking_list' ) {
-	        wp_send_json_error( 'Unauthorized.' );
-	        wp_die();
-	    }
-
-	    // Build the set of accounts whose lists the current user can manage.
-	    $current_user = get_current_user_id();
-	    $subaccounts_meta = get_user_meta( $current_user, 'b2bking_subaccounts_list', true );
-	    $allowed_accounts = is_string( $subaccounts_meta ) ? array_filter( array_map( 'absint', explode( ',', $subaccounts_meta ) ) ) : array();
-	    $allowed_accounts[] = $current_user;
-
-	    if ( apply_filters( 'b2bking_allow_multiple_subaccount_levels', false ) ) {
-	        $allowed_accounts = array_filter( array_unique( $this->get_all_subaccounts( $current_user, array( $current_user ) ) ) );
-	    }
-
-	    $account_type = get_user_meta( $current_user, 'b2bking_account_type', true );
-	    if ( $account_type === 'subaccount' ) {
-	        $permission_view_all_lists = filter_var( get_user_meta( $current_user, 'b2bking_account_permission_view_lists', true ), FILTER_VALIDATE_BOOLEAN );
-	        if ( $permission_view_all_lists === true ) {
-	            $parent_account = absint( get_user_meta( $current_user, 'b2bking_account_parent', true ) );
-	            $parent_subaccounts_meta = $parent_account ? get_user_meta( $parent_account, 'b2bking_subaccounts_list', true ) : '';
-	            $parent_subaccounts_list = is_string( $parent_subaccounts_meta ) ? array_filter( array_map( 'absint', explode( ',', $parent_subaccounts_meta ) ) ) : array();
-	            if ( $parent_account && get_userdata( $parent_account ) ) {
-	            	$parent_subaccounts_list[] = $parent_account;
-	            }
-	            $allowed_accounts = array_merge( $allowed_accounts, $parent_subaccounts_list );
-
-	            if ( apply_filters( 'b2bking_allow_multiple_subaccount_levels', false ) ) {
-	                $parent_account_type = get_user_meta( $parent_account, 'b2bking_account_type', true );
-	                if ( $parent_account_type === 'subaccount' ) {
-	                    $parent_parent_account = absint( get_user_meta( $parent_account, 'b2bking_account_parent', true ) );
-	                    $parent_parent_subaccounts_meta = $parent_parent_account ? get_user_meta( $parent_parent_account, 'b2bking_subaccounts_list', true ) : '';
-	                    $parent_parent_subaccounts_list = is_string( $parent_parent_subaccounts_meta ) ? array_filter( array_map( 'absint', explode( ',', $parent_parent_subaccounts_meta ) ) ) : array();
-	                    if ( $parent_parent_account && get_userdata( $parent_parent_account ) ) {
-	                    	$parent_parent_subaccounts_list[] = $parent_parent_account;
-	                    }
-	                    $allowed_accounts = array_merge( $allowed_accounts, $parent_parent_subaccounts_list );
-	                }
-	            }
-	        }
-	    }
-
-	    $allowed_accounts = array_map( 'intval', $allowed_accounts );
-	    if ( ! in_array( intval( $list->post_author ), $allowed_accounts, true ) ) {
-	        wp_send_json_error( 'Unauthorized.' );
-	        wp_die();
-	    }
-
-	    $list_name = esc_html__('b2bking_purchase_list','b2bking');
-	    if ($list_name === 'b2bking_purchase_list'){
-	        $list_name = esc_html__('purchase_list','b2bking');
-	    }
-	    $list_name = apply_filters('b2bking_purchase_list_file_name', $list_name);
-	    // Sanitize filename to prevent header injection
-	    $list_name = sanitize_file_name( $list_name );
-	    header("Content-type: text/csv");
-	    header("Content-Disposition: attachment; filename=".$list_name."_".$listid.".csv");
-	    header("Pragma: no-cache");
-	    header("Expires: 0");
-	    $output = fopen("php://output", "wb");
-	    
-	    // Default delimiter
-	    $delimiter = ',';
-	    
-	    // Check if a custom delimiter has been set via filter
-	    $delimiter = apply_filters('b2bking_csv_delimiter', $delimiter);
-	    
-	    // build header
-	    $custom_header_rows = apply_filters('b2bking_purchase_list_custom_header_rows', array()); // array of arrays
-	    foreach ($custom_header_rows as $row){
-	        fputcsv($output, $row, $delimiter);
-	    }
-	    
-	    $headerrow = apply_filters('b2bking_list_download_columns_header',array(esc_html__('Name','b2bking'), esc_html__('SKU','b2bking'), esc_html__('Quantity','b2bking'), esc_html__('Price', 'b2bking')));
-	    fputcsv($output, $headerrow, $delimiter);
-	    
-	    // parse list and for each line write data
-	    $list_details = get_post_meta( $listid, 'b2bking_purchase_list_details', true );
-	    $list_items = is_string( $list_details ) ? array_filter( explode( '|', $list_details ) ) : array();
-
-	    foreach ( $list_items as $list_item ) {
-	        $item = explode( ':', $list_item, 2 );
-	        if ( count( $item ) !== 2 || ! ctype_digit( trim( $item[0] ) ) || ! is_numeric( $item[1] ) || ! is_finite( (float) $item[1] ) || (float) $item[1] <= 0 ) {
-	        	continue;
-	        }
-	        $product_id = absint( trim( $item[0] ) );
-	        $product_qty = wc_stock_amount( $item[1] );
-	        if ( ! $product_id || $product_qty <= 0 ) {
-	        	continue;
-	        }
-	        $productobj = wc_get_product( $product_id );
-	        
-	        if ($productobj){
-	            $product_title = $productobj -> get_name();
-	            $product_sku = $productobj -> get_sku();
-	            if (empty($product_sku)){
-	                $product_sku = '-';
-	            }
-
-	            if ($productobj->is_on_sale()){
-	            	$price = $productobj->get_sale_price();
-	            } else {
-	            	$price = $productobj->get_price();
-	            	$sale_price = $productobj->get_sale_price();
-	            	if ($sale_price > $price){
-	            		// we have a raise price rule
-	            		$price = $sale_price;
-	            	}
-	            }
-
-	            // apply tax
-	            $price = b2bking()->b2bking_wc_get_price_to_display( $productobj, array( 'price' => $price ) ); 
-
-
-
-	            $csv_array = apply_filters('b2bking_list_download_columns_items', array($product_title, $product_sku, $product_qty, get_woocommerce_currency().$price), $list_item);
-	            fputcsv($output, $csv_array, $delimiter); 
-	        }
-	    }
-	    
-	    fclose($output);
-	    exit();
 	}
 
 	function b2bkingbulksetvariationprices(){
