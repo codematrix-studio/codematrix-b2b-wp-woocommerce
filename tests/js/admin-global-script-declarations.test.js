@@ -1959,9 +1959,9 @@ test('admin toolbar and searchbar HTML snapshots use immutable bindings', () => 
 
 test('reports request uses immutable filter and parsed-response references', () => {
   for (const declaration of [
-    "const customers = jQuery('#b2bking_reports_days_select').val();",
-    "const firstday = jQuery('.b2bking_reports_date_input_from').val();",
-    "const lastday = jQuery('.b2bking_reports_date_input_to').val();",
+    "const customers = document.getElementById('b2bking_reports_days_select')?.value;",
+    "const firstday = document.querySelector('.b2bking_reports_date_input_from')?.value || '';",
+    "const lastday = document.querySelector('.b2bking_reports_date_input_to')?.value || '';",
     "const data = response.split('*');",
     'const parsedArrays = {};'
   ]) {
