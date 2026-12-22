@@ -1670,10 +1670,10 @@ test('initial order customer synchronization uses immutable customer and request
 
 
 const userSelectorChangeHandler = source
-  .split("$('#b2bking_user_selector').on('change', function() {")[1]
+  .split("userSelector.addEventListener('change', function() {")[1]
   .split('// Initialize content selector with AJAX search')[0];
 const contentSelectorInitializer = source
-  .split("if ($('#b2bking_content_selector').length) {")[1]
+  .split('if (contentSelector) {')[1]
   .split('// Function to initialize offer product selectors')[0];
 
 test('dynamic rule user/content selectors use immutable selected IDs and DOM references', () => {
