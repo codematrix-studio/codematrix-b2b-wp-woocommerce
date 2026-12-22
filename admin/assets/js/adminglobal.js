@@ -1873,9 +1873,9 @@
 				show_reports_preloader();
 			}
 
-			const customers = jQuery('#b2bking_reports_days_select').val();
-			const firstday = jQuery('.b2bking_reports_date_input_from').val();
-			const lastday = jQuery('.b2bking_reports_date_input_to').val();
+			const customers = document.getElementById('b2bking_reports_days_select')?.value;
+			const firstday = document.querySelector('.b2bking_reports_date_input_from')?.value || '';
+			const lastday = document.querySelector('.b2bking_reports_date_input_to')?.value || '';
 
 			// A newer filter selection supersedes the previous read-only report request.
 			if (b2bkingReportsDataRequest && typeof b2bkingReportsDataRequest.abort === 'function') {
@@ -2136,8 +2136,8 @@
 			if (last_reports_loading_time === 0 || (Date.now()-last_reports_loading_time) > 250 ){
 
 				// First, hide preloader
-				$('.b2bking_reports_icon_loader').hide();
-				$('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').css('opacity', 1);
+				document.querySelectorAll('.b2bking_reports_icon_loader').forEach(function(element) { element.style.display = 'none'; });
+				document.querySelectorAll('.ct-charts, #b2bking_reports_first_row, #b2bking_reports_second_row').forEach(function(element) { element.style.opacity = '1'; });
 
 				// Second draw chart
 				if (document.querySelector('.b2bking_reports_page_wrapper')) {
@@ -2241,7 +2241,11 @@
 		    let labelsdraw;
 		    let seriesdrawb2b;
 		    let seriesdrawb2c;
-		    $('#b2bking_dashboard_blue_button').text($('#b2bking_dashboard_days_select option:selected').text());
+		    const dashboardDaysSelect = document.getElementById('b2bking_dashboard_days_select');
+		    const dashboardDaysButton = document.getElementById('b2bking_dashboard_blue_button');
+		    if (dashboardDaysSelect && dashboardDaysButton && dashboardDaysSelect.selectedOptions.length) {
+		        dashboardDaysButton.textContent = dashboardDaysSelect.selectedOptions[0].textContent;
+		    }
 
 		    if (selectValue === 0){
 		        $('.b2bking_total_b2b_sales_seven_days,.b2bking_total_b2b_sales_thirtyone_days, .b2bking_number_orders_seven, .b2bking_number_orders_thirtyone, .b2bking_number_customers_seven, .b2bking_number_customers_thirtyone, .b2bking_net_earnings_seven, .b2bking_net_earnings_thirtyone').css('display', 'none');
