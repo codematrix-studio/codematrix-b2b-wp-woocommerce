@@ -14088,6 +14088,17 @@ class B2bking {
 		if ( ! $source_id || ! $target_id || $source_id === $target_id || ! get_userdata( $source_id ) || ! get_userdata( $target_id ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'Please select two different, valid accounts.', 'b2bking' ) ), 400 );
 		}
+		if ( user_can( $source_id, 'manage_options' ) || user_can( $source_id, 'manage_woocommerce' ) || user_can( $target_id, 'manage_options' ) || user_can( $target_id, 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Privileged store accounts cannot be used for subaccount transfers.', 'b2bking' ) ), 403 );
+		}
+		$target_account_type = get_user_meta( $target_id, 'b2bking_account_type', true );
+		if ( 'subaccount' === $target_account_type && ! apply_filters( 'b2bking_allow_multiple_subaccount_levels', false ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Multiple subaccount levels are disabled.', 'b2bking' ) ), 400 );
+		}
+		if ( get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'hybrid'
+			&& ( get_user_meta( $source_id, 'b2bking_b2buser', true ) !== 'yes' || get_user_meta( $target_id, 'b2bking_b2buser', true ) !== 'yes' ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Both accounts must be B2B accounts.', 'b2bking' ) ), 400 );
+		}
 
 		// Moving children beneath one of their own descendants would create a cycle.
 		$ancestor_id = $target_id;
@@ -14135,7 +14146,7 @@ class B2bking {
 		foreach ($subaccount_ids as $subaccount_id) {
 			$subaccount_id = intval($subaccount_id);
 			$parent_id = intval(get_user_meta($subaccount_id, 'b2bking_account_parent', true));
-			if (!$subaccount_id || $subaccount_id === $source_id || $subaccount_id === $target_id || !get_userdata($subaccount_id) || ($parent_id && $parent_id !== $source_id && $parent_id !== $target_id)) {
+			if ( ! $subaccount_id || $subaccount_id === $source_id || $subaccount_id === $target_id || ! get_userdata( $subaccount_id ) || ! $parent_id || ( $parent_id !== $source_id && $parent_id !== $target_id ) || user_can( $subaccount_id, 'manage_options' ) || user_can( $subaccount_id, 'manage_woocommerce' ) ) {
 				$skipped_count++;
 				continue;
 			}
