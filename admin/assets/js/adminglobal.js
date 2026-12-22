@@ -3579,36 +3579,41 @@
 		});
 
 		function updateConditionsHiddenField(){
-			// Clear condtions field
-			$('#b2bking_rule_select_conditions').val('');
+			// Clear conditions field
+			const conditionsField = document.getElementById('b2bking_rule_select_conditions');
+			if (conditionsField) {
+				conditionsField.value = '';
+			}
 			// For each condition, if not empty, add to field
 			let conditions = '';
 
-			$(".b2bking_dynamic_rule_condition_name").each(function (i) {
-				// get its current number
-				let currentNumber;
-				const classList = $(this).attr('class').split(/\s+/);
-				$.each(classList, function(index, item) {
-				    if (item.includes('identifier')) {
-				    	const itemArray = item.split("_");
-				    	currentNumber = parseInt(itemArray[3]);
-				    }
+			document.querySelectorAll('.b2bking_dynamic_rule_condition_name').forEach(function(nameField) {
+				const identifierClass = Array.from(nameField.classList).find(function(className) {
+					return className.indexOf('b2bking_condition_identifier_') === 0;
 				});
-
-				let numberField = $(".b2bking_dynamic_rule_condition_number.b2bking_condition_identifier_"+currentNumber).val();
-				if (numberField === undefined){
-					numberField = '';
+				if (!identifierClass) {
+					return;
 				}
 
-				if (numberField.trim() !== ''){
-					conditions+=$(this).val()+';';
-					conditions+=$(".b2bking_dynamic_rule_condition_operator.b2bking_condition_identifier_"+currentNumber).val()+';';
-					conditions+=$(".b2bking_dynamic_rule_condition_number.b2bking_condition_identifier_"+currentNumber).val()+'|';
+				const numberField = Array.from(document.querySelectorAll('.b2bking_dynamic_rule_condition_number')).find(function(field) {
+					return field.classList.contains(identifierClass);
+				});
+				if (!numberField || numberField.value.trim() === '') {
+					return;
 				}
+
+				const operatorField = Array.from(document.querySelectorAll('.b2bking_dynamic_rule_condition_operator')).find(function(field) {
+					return field.classList.contains(identifierClass);
+				});
+				conditions += nameField.value + ';';
+				conditions += (operatorField ? operatorField.value : '') + ';';
+				conditions += numberField.value + '|';
 			});
 			// remove last character
 			conditions = conditions.substring(0, conditions.length - 1);
-			$('#b2bking_rule_select_conditions').val(conditions);
+			if (conditionsField) {
+				conditionsField.value = conditions;
+			}
 		}
 
 		/* Offers */
