@@ -2819,8 +2819,9 @@
 		/* Conversations */
 		// On load conversation, scroll to conversation end
 		// if conversation exists
-		if ($('#b2bking_conversation_messages_container').length){
-			$("#b2bking_conversation_messages_container").scrollTop($("#b2bking_conversation_messages_container")[0].scrollHeight);
+		const conversationMessagesContainer = document.getElementById('b2bking_conversation_messages_container');
+		if (conversationMessagesContainer) {
+			conversationMessagesContainer.scrollTop = conversationMessagesContainer.scrollHeight;
 		}
 
 		/* Product Category Visibility */
@@ -2925,11 +2926,12 @@
 			}
 
 			// Get content and check if username already exists
-			let content = $("#b2bking_category_users_textarea").val();
+			const categoryUsersTextarea = document.getElementById('b2bking_category_users_textarea');
+			let content = categoryUsersTextarea ? categoryUsersTextarea.value : '';
 			const usersarray = content.split(',');
 			let exists = 0;
 
-			$.each( usersarray, function( i, val ) {
+			usersarray.forEach(function(val) {
 				if (val.trim() === username){
 					exists = 1;
 				}
@@ -2937,9 +2939,10 @@
 
 			if (exists === 1){
 				// Show "Username already in the list" for 3 seconds
-				$("#b2bking_category_add_user").text(b2bking.username_already_list);
+				this.textContent = b2bking.username_already_list;
+				const addUserButton = this;
 				scheduleAdminPageTimeout(function(){
-					$("#b2bking_category_add_user").text(b2bking.add_user);
+					addUserButton.textContent = b2bking.add_user;
 				}, 2000);
 
 			} else {
@@ -2951,7 +2954,9 @@
 				}
 				// add username
 				content = content + username;
-				$("#b2bking_category_users_textarea").val(content);
+				if (categoryUsersTextarea) {
+					categoryUsersTextarea.value = content;
+				}
 				// Clear the select after adding (for all Select2 instances)
 				if ($select.length && $select.hasClass('select2-hidden-accessible')) {
 					$select.val(null).trigger('change');
