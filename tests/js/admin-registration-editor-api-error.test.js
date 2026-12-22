@@ -49,8 +49,8 @@ test('placeholder API error restores preview and preserves the edited value for 
 
 test('role API error restores the previous role label and reopens the selector', () => {
   assert.match(role, /if \(response === 'success'\)[\s\S]*?show_success_toast\(\);\s*\} else \{/);
-  assert.match(role, /roleRow\.find\('\.b2bking_text'\)\.text\(previousRoleText\)\.css\('display', 'none'\)/);
-  assert.match(role, /roleSelect\.css\('display', 'block'\)/);
+  assert.match(role, /roleText\.textContent = previousRoleText;[\s\S]*?roleText\.style\.display = 'none'/);
+  assert.match(role, /roleSelect\.style\.display = 'block'/);
   assert.match(role, /showB2BKingAdminRequestError\('Registration field role save', \(response && response\.data\) \|\| b2bking\.error\)/);
 });
 
