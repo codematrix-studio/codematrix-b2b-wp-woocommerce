@@ -2519,7 +2519,16 @@
 		});
 
 		// Quote fields
-		$("body.post-type-b2bking_quote_field .wrap a.page-title-action").after('&nbsp;<a href="'+b2bking.quote_fields_link+'" class="page-title-action">'+b2bking.view_quote_fields+'</a>');
+		document.querySelectorAll('body.post-type-b2bking_quote_field .wrap a.page-title-action').forEach(function(target) {
+			if (target.nextElementSibling && target.nextElementSibling.classList.contains('b2bking_view_quote_fields_link')) {
+				return;
+			}
+			const link = document.createElement('a');
+			link.href = b2bking.quote_fields_link;
+			link.className = 'page-title-action b2bking_view_quote_fields_link';
+			link.textContent = b2bking.view_quote_fields;
+			target.insertAdjacentElement('afterend', link);
+		});
 
 		// In admin emails, modify email path for theme folder.
 		if (($('#woocommerce_b2bking_new_customer_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_your_account_approved_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_new_customer_requires_approval_email_enabled').val() !== undefined)||($('#woocommerce_b2bking_new_message_email_enabled').val() !== undefined)){
