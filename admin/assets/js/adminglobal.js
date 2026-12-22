@@ -3849,9 +3849,11 @@
 		/* USER REGISTRATION DATA - APPROVE REJECT */
 		addNativeDelegatedHandler('click', '.b2bking_user_registration_user_data_container_element_approval_button_approve', function(){
 
-			if ($('.b2bking_user_registration_user_data_container_element_select_group').val() === ''){
+			const groupSelect = document.querySelector('.b2bking_user_registration_user_data_container_element_select_group');
 
-				$('.b2bking_user_registration_user_data_container_element_select_group')[0].reportValidity();
+			if (!groupSelect || groupSelect.value === ''){
+
+				if (groupSelect) groupSelect.reportValidity();
 
 			} else {
 
@@ -3868,10 +3870,10 @@
 			  		const datavar = {
 			            action: 'b2bkingapproveuser',
 			            security: b2bking.security,
-			            chosen_group: $('.b2bking_user_registration_user_data_container_element_select_group').val(),
-			            credit: $('#b2bking_approval_credit_user').val(),
-			            salesagent: $('#salesking_assign_sales_agent').val(),
-			            user: $('#b2bking_user_registration_data_id').val(),
+			            chosen_group: document.querySelector('.b2bking_user_registration_user_data_container_element_select_group')?.value || '',
+			            credit: document.getElementById('b2bking_approval_credit_user')?.value || '',
+			            salesagent: document.getElementById('salesking_assign_sales_agent')?.value || '',
+			            user: document.getElementById('b2bking_user_registration_data_id')?.value || '',
 			        };
 
 					$.post(ajaxurl, datavar, function(response){
