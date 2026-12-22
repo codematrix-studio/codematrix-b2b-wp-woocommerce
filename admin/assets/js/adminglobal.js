@@ -5104,45 +5104,45 @@
 
 		/* registration fields on click quick edit LABEL */
 		addNativeDelegatedHandler('click', '.b2bking_edit_icon_hover_label', function(){
-			const row = $(this).parent();
-			const startingtextfield = row.find('.b2bking_text');
-			const edittextinput = row.find('.b2bking_edit_label_input');
-			const startingtext = startingtextfield.text();
+			const row = this.parentElement;
+			const startingtextfield = row.querySelector('.b2bking_text');
+			const edittextinput = row.querySelector('.b2bking_edit_label_input');
+			const startingtext = startingtextfield.textContent;
 
 			// hide field, show input edit
-			startingtextfield.css('display','none');
-			edittextinput.css('display','block');
+			startingtextfield.style.display = 'none';
+			edittextinput.style.display = 'block';
 
-			// copy text from starting to input 
-			edittextinput.val(startingtext).focus().val(startingtext); // double needed for focus
+			// copy text from starting to input
+			edittextinput.value = startingtext;
+			edittextinput.focus();
+			edittextinput.value = startingtext;
 
 			// hide edit icon, show confirm icon
-			$(this).css('display','none');
-			$(this).parent().find('.b2bking_duplicate_icon_hover_label').css('display','none');
-			row.find('.b2bking_confirm_icon_hover').css('display','flex');
+			this.style.display = 'none';
+			row.querySelector('.b2bking_duplicate_icon_hover_label').style.display = 'none';
+			row.querySelector('.b2bking_confirm_icon_hover').style.display = 'flex';
 		});
 
 
-		// save label text on focusout, eand on enter
+		// save label text on focusout, and on enter
 		addNativeDelegatedHandler('focusout', '.b2bking_edit_label_input', function(){
-			save_label_text($(this));
+			save_label_text(this);
 		});
 
 		addNativeDelegatedHandler('keypress', '.b2bking_edit_label_input', function(e) {
 		    const code = e.keyCode || e.which;
 		    if(code==13){
-		        $(this).blur();
+		        this.blur();
 		        e.preventDefault();
 		        e.stopPropagation();
 		    }
 		});
 
 		addNativeDelegatedHandler('input', '.b2bking_edit_label_input', function(){
-			const row = $(this).parent().parent();
-			const newtext = $(this).val();
-			const previewinput = row.find('.b2bking_field_preview .b2bking_label_text_preview');
-			previewinput.text(newtext);
-
+			const row = this.parentElement.parentElement;
+			const previewinput = row.querySelector('.b2bking_field_preview .b2bking_label_text_preview');
+			previewinput.textContent = this.value;
 		});
 
 		// on click duplicate
@@ -5184,52 +5184,56 @@
 		});
 
 		function save_label_text(element){
-			const row = $(element).parent();
-			const startingtextfield = row.find('.b2bking_text');
-			const edittextinput = row.find('.b2bking_edit_label_input');
-			const startingtext = startingtextfield.text();
-			const editedtext = edittextinput.val();
+			const row = element.parentElement;
+			const startingtextfield = row.querySelector('.b2bking_text');
+			const edittextinput = row.querySelector('.b2bking_edit_label_input');
+			const startingtext = startingtextfield.textContent;
+			const editedtext = edittextinput.value;
 
 			// hide field, show input edit
-			startingtextfield.css('display','block');
-			edittextinput.css('display','none');
+			startingtextfield.style.display = 'block';
+			edittextinput.style.display = 'none';
 
 			// copy text from input to starting
-			startingtextfield.text(editedtext);
+			startingtextfield.textContent = editedtext;
 
 			// hide edit icon, show confirm icon
-			$(element).css('display','none');
-			row.find('.b2bking_edit_icon_hover_label').css('display','');
-			row.find('.b2bking_duplicate_icon_hover_label').css('display','');
+			element.style.display = 'none';
+			row.querySelector('.b2bking_edit_icon_hover_label').style.display = '';
+			row.querySelector('.b2bking_duplicate_icon_hover_label').style.display = '';
 
 			// save and show "saved successfully"
 			const datavar = {
 		        action: 'b2bkingsavefieldlabel',
 		        security: b2bking.security,
-		        fieldid: $(element).parent().parent().attr('id').split('-')[1],
+		        fieldid: row.parentElement.id.split('-')[1],
 		        text: editedtext,
 		    };
-		   	
+		   
 			$.post(ajaxurl, datavar, function(response){
 				if (response === 'success'){
 
 					show_success_toast();
 				} else {
-					startingtextfield.text(startingtext).css('display', 'none');
-					edittextinput.val(editedtext).css('display', 'block');
-					row.find('.b2bking_field_preview .b2bking_label_text_preview').text(startingtext);
-					row.find('.b2bking_edit_icon_hover_label').css('display', 'none');
-					row.find('.b2bking_duplicate_icon_hover_label').css('display', 'none');
-					row.find('.b2bking_confirm_icon_hover').css('display', 'flex');
+					startingtextfield.textContent = startingtext;
+					startingtextfield.style.display = 'none';
+					edittextinput.value = editedtext;
+					edittextinput.style.display = 'block';
+					row.querySelector('.b2bking_field_preview .b2bking_label_text_preview').textContent = startingtext;
+					row.querySelector('.b2bking_edit_icon_hover_label').style.display = 'none';
+					row.querySelector('.b2bking_duplicate_icon_hover_label').style.display = 'none';
+					row.querySelector('.b2bking_confirm_icon_hover').style.display = 'flex';
 					showB2BKingAdminRequestError('Registration field label save', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
-				startingtextfield.text(startingtext).css('display', 'none');
-				edittextinput.val(editedtext).css('display', 'block');
-				row.find('.b2bking_field_preview .b2bking_label_text_preview').text(startingtext);
-				row.find('.b2bking_edit_icon_hover_label').css('display', 'none');
-				row.find('.b2bking_duplicate_icon_hover_label').css('display', 'none');
-				row.find('.b2bking_confirm_icon_hover').css('display', 'flex');
+				startingtextfield.textContent = startingtext;
+				startingtextfield.style.display = 'none';
+				edittextinput.value = editedtext;
+				edittextinput.style.display = 'block';
+				row.querySelector('.b2bking_field_preview .b2bking_label_text_preview').textContent = startingtext;
+				row.querySelector('.b2bking_edit_icon_hover_label').style.display = 'none';
+				row.querySelector('.b2bking_duplicate_icon_hover_label').style.display = 'none';
+				row.querySelector('.b2bking_confirm_icon_hover').style.display = 'flex';
 				showB2BKingAdminRequestError('Registration field label save', error || status);
 			});
 		}
