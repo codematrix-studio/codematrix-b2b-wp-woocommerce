@@ -1677,13 +1677,17 @@ const contentSelectorInitializer = source
   .split('// Function to initialize offer product selectors')[0];
 
 test('dynamic rule user/content selectors use immutable selected IDs and DOM references', () => {
-  assert.ok(userSelectorChangeHandler.includes('const selectedIds = $(this).val();'));
-  assert.ok(!userSelectorChangeHandler.includes('var selectedIds ='));
+  assert.ok(userSelectorChangeHandler.includes("userSelector.addEventListener('change', function() {"));
+  assert.ok(userSelectorChangeHandler.includes('Array.from(this.selectedOptions, function(option) {'));
+  assert.ok(userSelectorChangeHandler.includes("document.getElementById('b2bking_rule_select_who_replaced')"));
+  assert.doesNotMatch(userSelectorChangeHandler, /\\$\\(this\\)\\.val\\(\\)/);
   for (const declaration of [
     "const $rulesContainer = $('#b2bking_rule_select_applies_replaced_container');",
     "const $toggleButton = $('<button type=\"button\" class=\"b2bking-toggle-input b2bking-rules-toggle\"",
     'const searchTypes = [];',
-    'const selectedIds = $(this).val();'
+    'contentSelector.addEventListener(\'change\', function() {',
+    'Array.from(this.selectedOptions, function(option) {',
+    "document.getElementById('b2bking_rule_select_applies_replaced')"
   ]) {
     assert.ok(contentSelectorInitializer.includes(declaration));
   }
@@ -1691,7 +1695,8 @@ test('dynamic rule user/content selectors use immutable selected IDs and DOM ref
   assert.ok(!contentSelectorInitializer.includes('var $toggleButton ='));
   assert.ok(!contentSelectorInitializer.includes('var searchTypes ='));
   assert.ok(!contentSelectorInitializer.includes('var selectedIds ='));
-  assert.ok(contentSelectorInitializer.includes('function setDynamicRuleElementsVisibility(selector, isVisible) {'));
+  assert.ok(source.includes('function setDynamicRuleElementsVisibility(selector, isVisible) {'));
+  assert.ok(contentSelectorInitializer.includes("const contentSelector = document.getElementById('b2bking_content_selector');"));
   assert.ok(contentSelectorInitializer.includes("element.style.display = isVisible ? '' : 'none';"));
   assert.ok(contentSelectorInitializer.includes("this.setAttribute('title', b2bking.switch_to_text || 'Switch to text input');"));
   assert.doesNotMatch(contentSelectorInitializer, /\\$\\([^)]*\\)\\.(?:hide|show)\\(/);
