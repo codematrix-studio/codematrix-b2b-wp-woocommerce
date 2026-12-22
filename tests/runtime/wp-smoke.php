@@ -2098,6 +2098,12 @@ if ( ! function_exists( 'curl_init' ) || ! class_exists( 'CURLFile' ) ) {
 	}
 	$customer_pricing_import_output = (string) ( $customer_pricing_import_http_result['output'] ?? '' );
 	$customer_pricing_import_redirect = (string) ( $customer_pricing_import_http_result['redirect'] ?? '' );
+	// The importer runs in a separate HTTP process; invalidate this CLI process cache before asserting persisted prices.
+	clean_post_cache( $customer_pricing_import_product_id );
+	wp_cache_delete( $customer_pricing_import_product_id, 'posts' );
+	if ( function_exists( 'wc_delete_product_transients' ) ) {
+		wc_delete_product_transients( $customer_pricing_import_product_id );
+	}
 	$customer_pricing_imported_product = wc_get_product( $customer_pricing_import_product_id );
 	$customer_pricing_imported_values = array(
 		'regular' => $customer_pricing_imported_product ? $customer_pricing_imported_product->get_regular_price( 'edit' ) : '',
