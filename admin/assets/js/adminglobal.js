@@ -1341,15 +1341,6 @@
 			) {
 				insertAdminMarkup('.tablenav.top .tablenav-pages', toolbarhtml, 'before');
 			}
-			// to add toolbar, activate this code
-			/*
-			if ( ($('body').hasClass('post-type-b2bking_custom_role') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_custom_role') ){
-				jQuery(toolbarhtml).insertBefore('.tablenav.top .tablenav-pages');
-			}
-			if ( ($('body').hasClass('post-type-b2bking_custom_field') && $('body').hasClass('b2bking_page_initial')) || $('body').hasClass('b2bking_page_b2bking_custom_field') ){
-				jQuery(toolbarhtml).insertBefore('.tablenav.top .tablenav-pages');
-			}
-			*/
 
 			// searchbar
 			const searchbarhtml = b2bking.searchbarhtml;
