@@ -830,21 +830,35 @@
 
 		initialize_elements();
 
+		function insertAdminBackLink(selector, href, className) {
+			document.querySelectorAll(selector).forEach(function(target) {
+				const nextElement = target.nextElementSibling;
+				if (nextElement && nextElement.classList.contains(className)) {
+					return;
+				}
+				const link = document.createElement('a');
+				link.href = href;
+				link.className = 'page-title-action ' + className;
+				link.textContent = b2bking.goback_text;
+				target.insertAdjacentElement('afterend', link);
+			});
+		}
+
 		// Делегированная нативная обработка переходов между разделами админки.
 		document.body.addEventListener('click', function(event) {
 			const navigationActions = [
 				{ selector: '.b2bking_admin_groups_main_container_main_row_right_box_first', page: 'b2c_users' },
 				{ selector: '.b2bking_admin_groups_main_container_main_row_right_box_second', page: 'logged_out_users' },
 				{ selector: '.b2bking_above_top_title_button_right_button, .b2bking_go_groups', page: 'groups' },
-				{ selector: '.b2bking_go_edit_grules', page: 'edit_b2bking_grule', after: function() { $('.post-php.post-type-b2bking_grule .page-title-action').after(linkstext4); } },
-				{ selector: '.b2bking_go_edit_conversations', page: 'edit_b2bking_conversation', after: function() { $('.post-php.post-type-b2bking_conversation .page-title-action').after(linkstext5); } },
-				{ selector: '.b2bking_go_edit_offers', page: 'edit_b2bking_offer', after: function() { $('.post-php.post-type-b2bking_offer .page-title-action').after(linkstext6); } },
-				{ selector: '.b2bking_go_edit_rules', page: 'edit_b2bking_rule', after: function() { $('.post-php.post-type-b2bking_rule .page-title-action').after(linkstext7); } },
-				{ selector: '.b2bking_go_edit_roles', page: 'edit_b2bking_custom_role', after: function() { $('.post-php.post-type-b2bking_custom_role .page-title-action').after(linkstext8); } },
-				{ selector: '.b2bking_go_edit_fields', page: 'edit_b2bking_custom_field', after: function() { $('.post-php.post-type-b2bking_custom_field .page-title-action').after(linkstext9); } },
+				{ selector: '.b2bking_go_edit_grules', page: 'edit_b2bking_grule', after: function() { insertAdminBackLink('.post-php.post-type-b2bking_grule .page-title-action', b2bking.group_rules_link, 'b2bking_go_edit_grules'); } },
+				{ selector: '.b2bking_go_edit_conversations', page: 'edit_b2bking_conversation', after: function() { insertAdminBackLink('.post-php.post-type-b2bking_conversation .page-title-action', b2bking.conversations_link, 'b2bking_go_edit_conversations'); } },
+				{ selector: '.b2bking_go_edit_offers', page: 'edit_b2bking_offer', after: function() { insertAdminBackLink('.post-php.post-type-b2bking_offer .page-title-action', b2bking.offers_link, 'b2bking_go_edit_offers'); } },
+				{ selector: '.b2bking_go_edit_rules', page: 'edit_b2bking_rule', after: function() { insertAdminBackLink('.post-php.post-type-b2bking_rule .page-title-action', b2bking.dynamic_rules_link, 'b2bking_go_edit_rules'); } },
+				{ selector: '.b2bking_go_edit_roles', page: 'edit_b2bking_custom_role', after: function() { insertAdminBackLink('.post-php.post-type-b2bking_custom_role .page-title-action', b2bking.roles_link, 'b2bking_go_edit_roles'); } },
+				{ selector: '.b2bking_go_edit_fields', page: 'edit_b2bking_custom_field', after: function() { insertAdminBackLink('.post-php.post-type-b2bking_custom_field .page-title-action', b2bking.roles_link, 'b2bking_go_edit_fields'); } },
 				{ selector: '.b2bking_admin_groups_main_container_main_row_left_box, .b2bking_go_edit_groups', page: 'edit_b2bking_group', after: function() {
 					const backLink = '<a href="' + b2bking.groupspage + '" class="page-title-action b2bking_go_groups">' + b2bking.goback_text + '</a>';
-					setTimeout(function() { $('.page-title-action').after(backLink); }, 650);
+					setTimeout(function() { insertAdminBackLink('.page-title-action', b2bking.groupspage, 'b2bking_go_groups'); }, 650);
 				} }
 			];
 
@@ -868,49 +882,16 @@
 			}
 		});
 
-		const linkstext = '<a href="'+b2bking.groupspage+'" class="page-title-action b2bking_go_groups">'+b2bking.goback_text+'</a>';
-		setTimeout(function(){
-			$('.edit-php.post-type-b2bking_group .page-title-action').after(linkstext);
+		setTimeout(function() {
+			insertAdminBackLink('.edit-php.post-type-b2bking_group .page-title-action', b2bking.groupspage, 'b2bking_go_groups');
+			insertAdminBackLink('.post-php.post-type-b2bking_group .page-title-action', b2bking.b2bgroups_link, 'b2bking_go_edit_groups');
+			insertAdminBackLink('.post-php.post-type-b2bking_grule .page-title-action', b2bking.group_rules_link, 'b2bking_go_edit_grules');
+			insertAdminBackLink('.post-php.post-type-b2bking_conversation .page-title-action', b2bking.conversations_link, 'b2bking_go_edit_conversations');
+			insertAdminBackLink('.post-php.post-type-b2bking_offer .page-title-action', b2bking.offers_link, 'b2bking_go_edit_offers');
+			insertAdminBackLink('.post-php.post-type-b2bking_rule .page-title-action', b2bking.dynamic_rules_link, 'b2bking_go_edit_rules');
+			insertAdminBackLink('.post-php.post-type-b2bking_custom_role .page-title-action', b2bking.roles_link, 'b2bking_go_edit_roles');
+			insertAdminBackLink('.post-php.post-type-b2bking_custom_field .page-title-action', b2bking.roles_link, 'b2bking_go_edit_fields');
 		}, 650);
-
-		const linkstext3 = '<a href="'+b2bking.b2bgroups_link+'" class="page-title-action b2bking_go_edit_groups">'+b2bking.goback_text+'</a>';
-		setTimeout(function(){
-			$('.post-php.post-type-b2bking_group .page-title-action').after(linkstext3);
-		}, 650);
-
-		// Кнопка возврата из редактирования правила группы.
-		const linkstext4 = '<a href="'+b2bking.group_rules_link+'" class="page-title-action b2bking_go_edit_grules">'+b2bking.goback_text+'</a>';
-		setTimeout(function(){
-			$('.post-php.post-type-b2bking_grule .page-title-action').after(linkstext4);
-		}, 650);
-
-		// Кнопки возврата из редактирования сущностей.
-		const linkstext5 = '<a href="'+b2bking.conversations_link+'" class="page-title-action b2bking_go_edit_conversations">'+b2bking.goback_text+'</a>';
-		setTimeout(function(){
-			$('.post-php.post-type-b2bking_conversation .page-title-action').after(linkstext5);
-		}, 650);
-
-		const linkstext6 = '<a href="'+b2bking.offers_link+'" class="page-title-action b2bking_go_edit_offers">'+b2bking.goback_text+'</a>';
-		setTimeout(function(){
-			$('.post-php.post-type-b2bking_offer .page-title-action').after(linkstext6);
-		}, 650);
-
-		const linkstext7 = '<a href="'+b2bking.dynamic_rules_link+'" class="page-title-action b2bking_go_edit_rules">'+b2bking.goback_text+'</a>';
-		setTimeout(function(){
-			$('.post-php.post-type-b2bking_rule .page-title-action').after(linkstext7);
-		}, 650);
-
-		const linkstext8 = '<a href="'+b2bking.roles_link+'" class="page-title-action b2bking_go_edit_roles">'+b2bking.goback_text+'</a>';
-		setTimeout(function(){
-			$('.post-php.post-type-b2bking_custom_role .page-title-action').after(linkstext8);
-		}, 650);
-
-		const linkstext9 = '<a href="'+b2bking.roles_link+'" class="page-title-action b2bking_go_edit_fields">'+b2bking.goback_text+'</a>';
-		setTimeout(function(){
-			$('.post-php.post-type-b2bking_custom_field .page-title-action').after(linkstext9);
-		}, 650);
-
-
 
 		
 		function initialize_elements(){
