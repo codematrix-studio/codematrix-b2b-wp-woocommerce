@@ -126,3 +126,14 @@ test('bulk subaccount assignment validates IDs and prevents parent-child cycles'
   assert.match(regular, /ctype_digit\( \$subaccount_id_trimmed \)/);
   assert.match(regular, /get_userdata\( absint\( \$subaccount_id_trimmed \) \)/);
 });
+
+
+test('subaccount transfer validates scalar account IDs and blocks descendant cycles', () => {
+  const handler = methodBody('b2bkingtransfersubaccounts', 'b2bking_content_shortcode');
+  assert.match(handler, /is_scalar\( \$_POST\['option_first'\] \)/);
+  assert.match(handler, /ctype_digit\( \$source_input \)/);
+  assert.match(handler, /ctype_digit\( \$target_input \)/);
+  assert.match(handler, /while \( \$ancestor_id && ! in_array\( \$ancestor_id, \$visited_ancestors, true \) \)/);
+  assert.match(handler, /get_user_meta\( \$ancestor_id, 'b2bking_account_parent', true \)/);
+  assert.match(handler, /is_string\( \$subaccounts_list \)/);
+});
