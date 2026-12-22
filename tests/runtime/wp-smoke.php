@@ -2002,32 +2002,63 @@ fputcsv( $customer_pricing_import_stream, $customer_pricing_import_row );
 rewind( $customer_pricing_import_stream );
 $customer_pricing_import_csv = stream_get_contents( $customer_pricing_import_stream );
 fclose( $customer_pricing_import_stream );
-$customer_pricing_import_file = tempnam( sys_get_temp_dir(), 'b2bking-price-import-' );
-file_put_contents( $customer_pricing_import_file, $customer_pricing_import_csv );
-
 $customer_pricing_import_previous_user = get_current_user_id();
 $customer_pricing_import_admin_ids = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 $customer_pricing_import_admin_id = ! empty( $customer_pricing_import_admin_ids ) ? (int) $customer_pricing_import_admin_ids[0] : 1;
-wp_set_current_user( $customer_pricing_import_admin_id );
-$customer_pricing_import_previous_post = $_POST;
-$customer_pricing_import_previous_files = $_FILES;
-$_POST = array( 'security' => wp_create_nonce( 'b2bking_price_security' ) );
-$_FILES = array(
-	'b2bking_price_import_file' => array(
-		'name'     => 'customer-pricing-import.csv',
-		'type'     => 'text/csv',
-		'tmp_name' => $customer_pricing_import_file,
-		'error'    => UPLOAD_ERR_OK,
-		'size'     => strlen( $customer_pricing_import_csv ),
+$customer_pricing_import_nonce = wp_create_nonce( 'b2bking_price_security' );
+$customer_pricing_import_endpoint_name = 'codematrix-price-import-' . wp_generate_password( 16, false, false ) . '.php';
+$customer_pricing_import_endpoint_path = ABSPATH . $customer_pricing_import_endpoint_name;
+$customer_pricing_import_endpoint_code = "<?php\n";
+$customer_pricing_import_endpoint_code .= 'require_once ' . var_export( ABSPATH . 'wp-load.php', true ) . ";\n";
+$customer_pricing_import_endpoint_code .= "\$admin_id = isset( \$_POST['admin_id'] ) ? absint( \$_POST['admin_id'] ) : 0;\n";
+$customer_pricing_import_endpoint_code .= "wp_set_current_user( \$admin_id );\n";
+$customer_pricing_import_endpoint_code .= "\$redirect = '';\n";
+$customer_pricing_import_endpoint_code .= "add_filter( 'wp_redirect', static function ( \$location, \$status ) use ( &\$redirect ) { \$redirect = \$location; return \$location; }, -999999, 2 );\n";
+$customer_pricing_import_endpoint_code .= "\$output = '';\n";
+$customer_pricing_import_endpoint_code .= "try {\n";
+$customer_pricing_import_endpoint_code .= "    if ( ! class_exists( 'B2bking_Admin' ) || function_exists( 'error_handler' ) ) { throw new RuntimeException( 'Importer class unavailable or error handler already declared.' ); }\n";
+$customer_pricing_import_endpoint_code .= "    \$admin = ( new ReflectionClass( 'B2bking_Admin' ) )->newInstanceWithoutConstructor();\n";
+$customer_pricing_import_endpoint_code .= "    ob_start(); \$admin->b2bking_save_price_import(); \$output = ob_get_clean();\n";
+$customer_pricing_import_endpoint_code .= "} catch ( Throwable \$exception ) { if ( ob_get_level() > 0 ) { \$output = ob_get_clean(); } http_response_code( 500 ); \$output .= \$exception->getMessage(); }\n";
+$customer_pricing_import_endpoint_code .= "header( 'Content-Type: application/json; charset=utf-8' );\n";
+$customer_pricing_import_endpoint_code .= "echo wp_json_encode( array( 'output' => \$output, 'redirect' => \$redirect ) );\n";
+if ( false === file_put_contents( $customer_pricing_import_endpoint_path, $customer_pricing_import_endpoint_code ) ) {
+	throw new RuntimeException( 'Could not create the temporary HTTP upload endpoint.' );
+}
+$customer_pricing_import_server_port = 18080;
+$customer_pricing_import_server_process = proc_open(
+	escapeshellarg( PHP_BINARY ) . ' -S 127.0.0.1:' . (int) $customer_pricing_import_server_port . ' -t ' . escapeshellarg( ABSPATH ),
+	array(
+		0 => array( 'pipe', 'r' ),
+		1 => array( 'pipe', 'w' ),
+		2 => array( 'pipe', 'w' ),
 	),
+	$customer_pricing_import_server_pipes,
+	ABSPATH
 );
-$customer_pricing_import_redirect = '';
-$customer_pricing_capture_import_redirect = static function ( $location, $status ) use ( &$customer_pricing_import_redirect ) {
-	$customer_pricing_import_redirect = $location;
-	return $location;
-};
-add_filter( 'wp_redirect', $customer_pricing_capture_import_redirect, -999999, 2 );
+if ( ! is_resource( $customer_pricing_import_server_process ) ) {
+	throw new RuntimeException( 'Could not start the temporary PHP HTTP server for CSV upload.' );
+}
+fclose( $customer_pricing_import_server_pipes[0] );
+$customer_pricing_import_server_ready = false;
+for ( $attempt = 0; $attempt < 30; $attempt++ ) {
+	$probe = @fsockopen( '127.0.0.1', $customer_pricing_import_server_port, $probe_error, $probe_message, 1 );
+	if ( is_resource( $probe ) ) {
+		fclose( $probe );
+		$customer_pricing_import_server_ready = true;
+		break;
+	}
+	usleep( 100000 );
+}
+if ( ! $customer_pricing_import_server_ready ) {
+	throw new RuntimeException( 'Temporary PHP HTTP server did not become ready.' );
+}
+$customer_pricing_import_file = tempnam( sys_get_temp_dir(), 'b2bking-price-import-' );
+if ( false === $customer_pricing_import_file || false === file_put_contents( $customer_pricing_import_file, $customer_pricing_import_csv ) ) {
+	throw new RuntimeException( 'Could not prepare the CSV upload fixture.' );
+}
 $customer_pricing_import_output = '';
+$customer_pricing_import_redirect = '';
 $customer_pricing_import_exception = '';
 $customer_pricing_imported_values = array();
 $customer_pricing_export_stdout = '';
@@ -2035,14 +2066,34 @@ $customer_pricing_export_stderr = '';
 $customer_pricing_export_exit_code = -1;
 $customer_pricing_export_error = '';
 try {
-	if ( ! class_exists( 'B2bking_Admin' ) || function_exists( 'error_handler' ) ) {
-		throw new RuntimeException( 'B2bking_Admin is unavailable or its import error handler name is already occupied.' );
+	if ( ! function_exists( 'curl_init' ) || ! class_exists( 'CURLFile' ) ) {
+		throw new RuntimeException( 'The PHP cURL extension is required for the real multipart upload test.' );
 	}
-	$customer_pricing_admin_reflection = new ReflectionClass( 'B2bking_Admin' );
-	$customer_pricing_admin = $customer_pricing_admin_reflection->newInstanceWithoutConstructor();
-	ob_start();
-	$customer_pricing_admin->b2bking_save_price_import();
-	$customer_pricing_import_output = ob_get_clean();
+	$customer_pricing_import_curl = curl_init( 'http://127.0.0.1:' . $customer_pricing_import_server_port . '/' . rawurlencode( $customer_pricing_import_endpoint_name ) );
+	curl_setopt_array( $customer_pricing_import_curl, array(
+		CURLOPT_POST => true,
+		CURLOPT_RETURNTRANSFER => true,
+		CURLOPT_CONNECTTIMEOUT => 5,
+		CURLOPT_TIMEOUT => 30,
+		CURLOPT_POSTFIELDS => array(
+			'admin_id' => (string) $customer_pricing_import_admin_id,
+			'security' => $customer_pricing_import_nonce,
+			'b2bking_price_import_file' => new CURLFile( $customer_pricing_import_file, 'text/csv', 'customer-pricing-import.csv' ),
+		),
+	) );
+	$customer_pricing_import_http_body = curl_exec( $customer_pricing_import_curl );
+	$customer_pricing_import_http_error = curl_error( $customer_pricing_import_curl );
+	$customer_pricing_import_http_status = (int) curl_getinfo( $customer_pricing_import_curl, CURLINFO_HTTP_CODE );
+	curl_close( $customer_pricing_import_curl );
+	if ( false === $customer_pricing_import_http_body || 200 !== $customer_pricing_import_http_status ) {
+		throw new RuntimeException( 'Real multipart CSV upload failed (HTTP ' . $customer_pricing_import_http_status . '): ' . $customer_pricing_import_http_error . ' ' . (string) $customer_pricing_import_http_body );
+	}
+	$customer_pricing_import_http_result = json_decode( $customer_pricing_import_http_body, true );
+	if ( ! is_array( $customer_pricing_import_http_result ) ) {
+		throw new RuntimeException( 'The HTTP CSV importer returned invalid JSON: ' . (string) $customer_pricing_import_http_body );
+	}
+	$customer_pricing_import_output = (string) ( $customer_pricing_import_http_result['output'] ?? '' );
+	$customer_pricing_import_redirect = (string) ( $customer_pricing_import_http_result['redirect'] ?? '' );
 	$customer_pricing_imported_product = wc_get_product( $customer_pricing_import_product_id );
 	$customer_pricing_imported_values = array(
 		'regular' => $customer_pricing_imported_product ? $customer_pricing_imported_product->get_regular_price( 'edit' ) : '',
@@ -2100,7 +2151,12 @@ try {
 	}
 	$customer_pricing_import_exception = $exception->getMessage();
 } finally {
-	remove_filter( 'wp_redirect', $customer_pricing_capture_import_redirect, -999999 );
+	if ( is_string( $customer_pricing_import_file ) && file_exists( $customer_pricing_import_file ) ) { unlink( $customer_pricing_import_file ); }
+	if ( is_string( $customer_pricing_import_endpoint_path ) && file_exists( $customer_pricing_import_endpoint_path ) ) { unlink( $customer_pricing_import_endpoint_path ); }
+	if ( isset( $customer_pricing_import_server_process ) && is_resource( $customer_pricing_import_server_process ) ) { proc_terminate( $customer_pricing_import_server_process ); proc_close( $customer_pricing_import_server_process ); }
+	if ( isset( $customer_pricing_import_server_pipes[1] ) && is_resource( $customer_pricing_import_server_pipes[1] ) ) { fclose( $customer_pricing_import_server_pipes[1] ); }
+	if ( isset( $customer_pricing_import_server_pipes[2] ) && is_resource( $customer_pricing_import_server_pipes[2] ) ) { fclose( $customer_pricing_import_server_pipes[2] ); }
+	wp_set_current_user( $customer_pricing_import_previous_user );
 	$_POST = $customer_pricing_import_previous_post;
 	$_FILES = $customer_pricing_import_previous_files;
 	wp_set_current_user( $customer_pricing_import_previous_user );
