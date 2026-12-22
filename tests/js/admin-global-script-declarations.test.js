@@ -877,7 +877,8 @@ test('product and dynamic-rule visibility helpers use immutable selector snapsho
   assert.ok(productVisibilityInitializer.includes("const visibilitySelect = document.getElementById('b2bking_product_visibility_override');"));
   assert.ok(!productVisibilityInitializer.includes('let selectedValue ='));
   for (const declaration of [
-    "const selectedValue = $('#b2bking_rule_select_agents_who').val();",
+    "const agentsWhoSelect = document.getElementById('b2bking_rule_select_agents_who');",
+    "multipleAgentsSelector.style.display = agentsWhoSelect.value === 'multiple_options' ? 'block' : 'none';",
     "const selectedValue = $('#b2bking_rule_select_applies').val();",
     "const hiddenwhat = ['replace_prices_quote','set_currency_symbol','payment_method_minmax_order','payment_method_discount','rename_purchase_order'];",
     "const selectedWhat = $('#b2bking_rule_select_what').val();"
@@ -982,8 +983,10 @@ const deleteDynamicConditionHandler = source
   .split('// On Rule selector change, update dynamic rule conditions')[0];
 
 test('dynamic-rule validation and deletion handlers use immutable parsed values', () => {
-  assert.ok(valueConditionValidationHandler.includes("const value = jQuery(this).find('.b2bking_dynamic_rule_condition_number').val();"));
-  assert.ok(valueConditionValidationHandler.includes("const cond = jQuery(this).find('.b2bking_dynamic_rule_condition_name').val();"));
+  assert.ok(valueConditionValidationHandler.includes("conditionContainer.querySelector('.b2bking_dynamic_rule_condition_number')"));
+  assert.ok(valueConditionValidationHandler.includes("conditionContainer.querySelector('.b2bking_dynamic_rule_condition_name')"));
+  assert.ok(valueConditionValidationHandler.includes("document.querySelectorAll('.b2bking_rule_condition_container')"));
+  assert.doesNotMatch(valueConditionValidationHandler, /jQuery\(|\$\(/);
   assert.ok(!valueConditionValidationHandler.includes('let value ='));
   assert.ok(!valueConditionValidationHandler.includes('let cond ='));
   assert.ok(deleteDynamicConditionHandler.includes("const classList = $(this).attr('class').split(/\\s+/);"));
