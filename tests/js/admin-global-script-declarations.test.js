@@ -146,8 +146,9 @@ test('admin page navigation keeps immutable request and DOM snapshots', () => {
 
   assert.ok(pageSwitchHandler.includes('pageSwitchRequestId !== b2bkingPageSwitchRequestId'));
   assert.ok(pageSwitchHandler.includes('jQuery.post(ajaxurl, datavar, function(response)'));
-  assert.ok(pageSwitchHandler.includes("jQuery('#b2bking_admin_overlay').html(errorHtml);"));
-  assert.ok(pageSwitchHandler.includes("jQuery(disableAjaxButton).text(originalButtonText).prop('disabled', false);"));
+  assert.ok(pageSwitchHandler.includes('adminOverlay.innerHTML = errorHtml;'));
+  assert.ok(pageSwitchHandler.includes('disableAjaxButton.textContent = originalButtonText;'));
+  assert.ok(pageSwitchHandler.includes('disableAjaxButton.disabled = false;'));
 });
 
 
