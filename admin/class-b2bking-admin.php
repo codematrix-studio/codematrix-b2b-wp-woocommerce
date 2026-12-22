@@ -2186,6 +2186,50 @@ class B2bking_Admin{
 					array_push ($groups_ids_array_numerical, $id);
 				}
 
+				// Validate the complete import before changing any product or group prices.
+				foreach ( $csv as $linekey => $lineelementsarray ) {
+					if ( 0 === (int) $linekey ) {
+						continue;
+					}
+
+					if ( ! is_array( $lineelementsarray ) || count( $lineelementsarray ) !== 4 + ( count( $groups_ids_array ) * 3 ) || ! isset( $lineelementsarray[0] ) || ! is_scalar( $lineelementsarray[0] ) ) {
+						throw new Exception( esc_html__( 'Import failed: a CSV row has an unexpected number of columns or an invalid product identifier.', 'b2bking' ) );
+					}
+
+					$product_identifier = trim( (string) $lineelementsarray[0] );
+					$product_identifier = trim( explode( ':', $product_identifier, 2 )[0] );
+					$product_id         = wc_get_product_id_by_sku( $product_identifier );
+					if ( ! $product_id && ctype_digit( $product_identifier ) ) {
+						$product_id = absint( $product_identifier );
+					}
+
+					$product = $product_id ? wc_get_product( $product_id ) : false;
+					if ( ! $product || ! in_array( get_post_type( $product_id ), array( 'product', 'product_variation' ), true ) ) {
+						throw new Exception( esc_html__( 'Import failed: a product or variation from the CSV could not be found. No prices were changed.', 'b2bking' ) );
+					}
+
+					// Regular and sale prices must be empty or valid non-negative WooCommerce decimals.
+					$price_columns = array( 1, 2 );
+					for ( $group_column = 4; $group_column < count( $lineelementsarray ); $group_column += 3 ) {
+						$price_columns[] = $group_column;
+						$price_columns[] = $group_column + 1;
+					}
+
+					foreach ( $price_columns as $price_column ) {
+						if ( ! isset( $lineelementsarray[ $price_column ] ) || ! is_scalar( $lineelementsarray[ $price_column ] ) ) {
+							throw new Exception( esc_html__( 'Import failed: a price value is invalid. No prices were changed.', 'b2bking' ) );
+						}
+						$raw_price = trim( (string) $lineelementsarray[ $price_column ] );
+						if ( '' === $raw_price ) {
+							continue;
+						}
+						$normalized_price = wc_format_decimal( $raw_price );
+						if ( '' === $normalized_price || ! is_numeric( $normalized_price ) || (float) $normalized_price < 0 ) {
+							throw new Exception( esc_html__( 'Import failed: regular and sale prices must be valid non-negative numbers. No prices were changed.', 'b2bking' ) );
+						}
+					}
+				}
+
 				// parse each line
 				$resolved_product_ids = array();
 				
