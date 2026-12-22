@@ -13483,24 +13483,58 @@ class B2bking {
 			wp_die();
 		}
 
-		$groupid = sanitize_text_field($_POST['group_id']);
-		$productid = sanitize_text_field($_POST['product_id']);
-		$price = sanitize_text_field($_POST['price']);
-		$regularsale = sanitize_text_field($_POST['regular_sale']);
+		$group_input = isset( $_POST['group_id'] ) && is_scalar( $_POST['group_id'] ) ? trim( (string) wp_unslash( $_POST['group_id'] ) ) : '';
+		$product_input = isset( $_POST['product_id'] ) && is_scalar( $_POST['product_id'] ) ? trim( (string) wp_unslash( $_POST['product_id'] ) ) : '';
+		$price_input = isset( $_POST['price'] ) && is_scalar( $_POST['price'] ) ? trim( (string) wp_unslash( $_POST['price'] ) ) : null;
+		$regularsale = isset( $_POST['regular_sale'] ) && is_scalar( $_POST['regular_sale'] ) ? sanitize_key( wp_unslash( (string) $_POST['regular_sale'] ) ) : '';
 
-		$product = wc_get_product($productid);
-		$children = $product->get_children();
+		$groupid = ctype_digit( $group_input ) ? absint( $group_input ) : 0;
+		$productid = ctype_digit( $product_input ) ? absint( $product_input ) : 0;
+		if ( ! $groupid || 'b2bking_group' !== get_post_type( $groupid ) || 'publish' !== get_post_status( $groupid ) ) {
+			wp_send_json_error( 'Invalid customer group.', 400 );
+			wp_die();
+		}
+		if ( ! $productid || 'product' !== get_post_type( $productid ) || ! function_exists( 'wc_get_product' ) || null === $price_input ) {
+			wp_send_json_error( 'Invalid variable product or price.', 400 );
+			wp_die();
+		}
+		if ( ! in_array( $regularsale, array( 'regular', 'sale', 'tiered' ), true ) ) {
+			wp_send_json_error( 'Invalid price type.', 400 );
+			wp_die();
+		}
+		if ( strlen( $price_input ) > 10000 ) {
+			wp_send_json_error( 'Price value is too long.', 400 );
+			wp_die();
+		}
 
-		if ($regularsale !== 'tiered'){
-			foreach ($children as $variation_id){
-				update_post_meta($variation_id,'b2bking_'.$regularsale.'_product_price_group_'.$groupid, $price);
+		if ( 'tiered' !== $regularsale && '' !== $price_input ) {
+			if ( ! is_numeric( $price_input ) || ! is_finite( (float) $price_input ) || (float) $price_input < 0 ) {
+				wp_send_json_error( 'Invalid price value.', 400 );
+				wp_die();
 			}
+			$price = wc_format_decimal( $price_input );
 		} else {
-			foreach ($children as $variation_id){
-				update_post_meta($variation_id,'b2bking_product_pricetiers_group_'.$groupid, $price);
+			$price = sanitize_text_field( $price_input );
+		}
+
+		$product = wc_get_product( $productid );
+		if ( ! $product || ! $product->is_type( 'variable' ) ) {
+			wp_send_json_error( 'The selected product is not variable.', 400 );
+			wp_die();
+		}
+		$children = $product->get_children();
+		foreach ( $children as $variation_id ) {
+			if ( 'product_variation' !== get_post_type( $variation_id ) ) {
+				continue;
+			}
+			if ( 'tiered' !== $regularsale ) {
+				update_post_meta( $variation_id, 'b2bking_' . $regularsale . '_product_price_group_' . $groupid, $price );
+			} else {
+				update_post_meta( $variation_id, 'b2bking_product_pricetiers_group_' . $groupid, $price );
 			}
 		}
-		
+
+		b2bking()->clear_caches_transients();
 		exit();
 	}
 
