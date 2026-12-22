@@ -13611,7 +13611,12 @@ class B2bking {
 			wp_die();
 		}
 
-		$group = sanitize_text_field($_POST['chosen_group']);
+		$group_input = isset( $_POST['chosen_group'] ) && is_scalar( $_POST['chosen_group'] ) ? trim( (string) wp_unslash( $_POST['chosen_group'] ) ) : '';
+		$group = 'b2cuser' === $group_input ? 'b2cuser' : ( ctype_digit( $group_input ) ? absint( $group_input ) : 0 );
+		if ( 'b2cuser' !== $group && ( ! $group || 'b2bking_group' !== get_post_type( $group ) || 'publish' !== get_post_status( $group ) ) ) {
+			wp_send_json_error( 'Invalid customer group.', 400 );
+			wp_die();
+		}
 
 		// get users
 		$users = get_users(array(
