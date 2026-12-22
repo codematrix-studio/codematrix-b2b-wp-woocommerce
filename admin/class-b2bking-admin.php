@@ -2227,6 +2227,7 @@ class B2bking_Admin{
 						if ( '' === $normalized_price || ! is_numeric( $normalized_price ) || (float) $normalized_price < 0 ) {
 							throw new Exception( esc_html__( 'Import failed: regular and sale prices must be valid non-negative numbers. No prices were changed.', 'b2bking' ) );
 						}
+						$csv[ $linekey ][ $price_column ] = $normalized_price;
 					}
 				}
 
