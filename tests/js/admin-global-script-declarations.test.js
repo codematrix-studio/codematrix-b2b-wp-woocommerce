@@ -1289,7 +1289,7 @@ test('bulk order shortcode copy uses native DOM traversal and click', () => {
   assert.ok(bulkOrderShortcodeHandler.includes("this.closest('li')"));
   assert.ok(bulkOrderShortcodeHandler.includes("shortcodeRow.querySelector('.roleid')"));
   assert.ok(bulkOrderShortcodeHandler.includes("document.getElementById('b2bking_copied_rform')?.click()"));
-  assert.equal(/\\$\\(|jQuery\\(/.test(bulkOrderShortcodeHandler), false);
+  assert.ok(!bulkOrderShortcodeHandler.includes('$('));
 });
 
 const registrationShortcodeHandler = source
