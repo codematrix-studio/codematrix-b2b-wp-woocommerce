@@ -1281,6 +1281,20 @@ test('product tier and variation row handlers create fields with native DOM', ()
 });
 
 
+const registrationShortcodeHandler = source
+  .split("// on clicking Registration Form Shortcodes button")[1]
+  .split("// on clicking BULK ORDER Form Shortcodes button")[0];
+
+test('registration shortcode controls use native DOM traversal and values', () => {
+  assert.ok(registrationShortcodeHandler.includes("this.closest('li')"));
+  assert.ok(registrationShortcodeHandler.includes("shortcodeRow.querySelector('.roleid')"));
+  assert.ok(registrationShortcodeHandler.includes("shortcodeRow.querySelector('.b2bking_rshortcode_form')"));
+  assert.ok(registrationShortcodeHandler.includes("document.getElementById('b2bking_copied_rform')?.click()"));
+  assert.ok(registrationShortcodeHandler.includes('if (this.checked)'));
+  assert.ok(registrationShortcodeHandler.includes('shortcodeInput.value = shortcode'));
+  assert.equal(/\\$\\(|jQuery\\(/.test(registrationShortcodeHandler), false);
+});
+
 const bulkVariationPriceHandler = source
   .split("addNativeDelegatedHandler('change', '.wc-metaboxes-wrapper #field_to_edit'")[1]
   .split('// print user registration data')[0];
