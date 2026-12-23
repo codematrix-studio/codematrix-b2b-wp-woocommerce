@@ -1281,6 +1281,17 @@ test('product tier and variation row handlers create fields with native DOM', ()
 });
 
 
+const bulkOrderShortcodeHandler = source
+  .split("// on clicking BULK ORDER Form Shortcodes button")[1]
+  .split("/* registration fields on click quick edit PLACEHOLDER */")[0];
+
+test('bulk order shortcode copy uses native DOM traversal and click', () => {
+  assert.ok(bulkOrderShortcodeHandler.includes("this.closest('li')"));
+  assert.ok(bulkOrderShortcodeHandler.includes("shortcodeRow.querySelector('.roleid')"));
+  assert.ok(bulkOrderShortcodeHandler.includes("document.getElementById('b2bking_copied_rform')?.click()"));
+  assert.equal(/\\$\\(|jQuery\\(/.test(bulkOrderShortcodeHandler), false);
+});
+
 const registrationShortcodeHandler = source
   .split("// on clicking Registration Form Shortcodes button")[1]
   .split("// on clicking BULK ORDER Form Shortcodes button")[0];
