@@ -4732,9 +4732,9 @@
 					showB2BKingAdminRequestError('Registration field status toggle', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
-				checkbox.prop('checked', previousEnabled);
+				checkbox.checked = previousEnabled;
 				set_registration_fields_opacity();
-				poststate.text(previousEnabled ? b2bking.enabled : b2bking.disabled);
+				if (poststate) { poststate.textContent = previousEnabled ? b2bking.enabled : b2bking.disabled; }
 				showB2BKingAdminRequestError('Registration field status toggle', error || status);
 			});
 		});
@@ -5612,7 +5612,7 @@
 			
 			// Toggle functionality for rules
 			let isTextMode = false;
-			$toggleButton[0].addEventListener('click', function(e) {
+			toggleButton.addEventListener('click', function(e) {
 				e.preventDefault();
 				e.stopPropagation();
 				
