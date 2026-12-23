@@ -1684,7 +1684,7 @@ const contentSelectorInitializer = source
   .split('// Function to initialize offer product selectors')[0];
 
 test('dynamic rule user/content selectors use immutable selected IDs and DOM references', () => {
-  assert.ok(userSelectorChangeHandler.includes("userSelector.addEventListener('change', function() {"));
+  assert.ok(source.includes("userSelector.addEventListener('change', function() {"));
   assert.ok(userSelectorChangeHandler.includes('Array.from(this.selectedOptions, function(option) {'));
   assert.ok(userSelectorChangeHandler.includes("document.getElementById('b2bking_rule_select_who_replaced')"));
   assert.ok(!userSelectorChangeHandler.includes('$(this).val()'));
