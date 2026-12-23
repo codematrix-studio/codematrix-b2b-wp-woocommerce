@@ -4367,23 +4367,73 @@
 			});
         });
 
+        // Product pricing rows use native DOM; keep Select2 and WooCommerce integrations separate.
+        function insertB2BKingProductFieldRow(wrapperClass, fields, button) {
+            const parent = button.parentElement;
+            if (!parent) {
+                return;
+            }
+            const wrapper = document.createElement('span');
+            wrapper.className = 'wrap ' + wrapperClass;
+            fields.forEach(function(field) {
+                const input = document.createElement('input');
+                input.name = field.name;
+                input.placeholder = field.placeholder;
+                input.className = field.className;
+                input.type = field.type;
+                if (field.step !== undefined) {
+                    input.step = field.step;
+                }
+                if (field.min !== undefined) {
+                    input.min = field.min;
+                }
+                wrapper.append(input);
+            });
+            parent.before(wrapper);
+        }
+
         // on clicking "add tier" in the product page
         addNativeDelegatedHandler('click', '.b2bking_product_add_tier', function(){
-        	const groupid = $(this).parent().find('.b2bking_groupid').val();
-        	$('<span class="wrap b2bking_product_wrap"><input name="b2bking_group_'+groupid+'_pricetiers_quantity[]" placeholder="'+b2bking.min_quantity_text+'" class="b2bking_tiered_pricing_element" type="number" step="any" min="0" /><input name="b2bking_group_'+groupid+'_pricetiers_price[]" placeholder="'+b2bking.final_price_text+'" class="b2bking_tiered_pricing_element short wc_input_price" type="text"  /></span>').insertBefore($(this).parent());
+            const parent = this.parentElement;
+            const groupIdInput = parent ? parent.querySelector('.b2bking_groupid') : null;
+            if (!groupIdInput) {
+                return;
+            }
+            const groupId = groupIdInput.value;
+            insertB2BKingProductFieldRow('b2bking_product_wrap', [
+                { name: 'b2bking_group_' + groupId + '_pricetiers_quantity[]', placeholder: b2bking.min_quantity_text, className: 'b2bking_tiered_pricing_element', type: 'number', step: 'any', min: '0' },
+                { name: 'b2bking_group_' + groupId + '_pricetiers_price[]', placeholder: b2bking.final_price_text, className: 'b2bking_tiered_pricing_element short wc_input_price', type: 'text' }
+            ], this);
         });
 
         // on clicking "add row" in the product page
         addNativeDelegatedHandler('click', '.b2bking_product_add_row', function(){
-        	const groupid = $(this).parent().find('.b2bking_groupid').val();
-        	$('<span class="wrap b2bking_customrows_wrap"><input name="b2bking_group_'+groupid+'_customrows_label[]" placeholder="'+b2bking.label_text+'" class="b2bking_customrow_element" type="text" /><input name="b2bking_group_'+groupid+'_customrows_text[]" placeholder="'+b2bking.text_text+'" class="b2bking_customrow_element" type="text" /></span>').insertBefore($(this).parent());
+            const parent = this.parentElement;
+            const groupIdInput = parent ? parent.querySelector('.b2bking_groupid') : null;
+            if (!groupIdInput) {
+                return;
+            }
+            const groupId = groupIdInput.value;
+            insertB2BKingProductFieldRow('b2bking_customrows_wrap', [
+                { name: 'b2bking_group_' + groupId + '_customrows_label[]', placeholder: b2bking.label_text, className: 'b2bking_customrow_element', type: 'text' },
+                { name: 'b2bking_group_' + groupId + '_customrows_text[]', placeholder: b2bking.text_text, className: 'b2bking_customrow_element', type: 'text' }
+            ], this);
         });
 
         // on clicking "add tier" in the product variation page
-        addNativeDelegatedHandler('click', '.b2bking_product_add_tier_variation', function(event) {
-        	const groupid = $(this).parent().find('.b2bking_groupid').val();
-        	const variationid = $(this).parent().find('.b2bking_variationid').val();
-            $('<span class="wrap b2bking_product_wrap_variation"><input name="b2bking_group_'+groupid+'_'+variationid+'_pricetiers_quantity[]" placeholder="'+b2bking.min_quantity_text+'" class="b2bking_tiered_pricing_element_variation" type="number" step="any" min="0" /><input name="b2bking_group_'+groupid+'_'+variationid+'_pricetiers_price[]" placeholder="'+b2bking.final_price_text+'" class="b2bking_tiered_pricing_element_variation short wc_input_price" type="text" /></span>').insertBefore($(this).parent());
+        addNativeDelegatedHandler('click', '.b2bking_product_add_tier_variation', function() {
+            const parent = this.parentElement;
+            const groupIdInput = parent ? parent.querySelector('.b2bking_groupid') : null;
+            const variationIdInput = parent ? parent.querySelector('.b2bking_variationid') : null;
+            if (!groupIdInput || !variationIdInput) {
+                return;
+            }
+            const groupId = groupIdInput.value;
+            const variationId = variationIdInput.value;
+            insertB2BKingProductFieldRow('b2bking_product_wrap_variation', [
+                { name: 'b2bking_group_' + groupId + '_' + variationId + '_pricetiers_quantity[]', placeholder: b2bking.min_quantity_text, className: 'b2bking_tiered_pricing_element_variation', type: 'number', step: 'any', min: '0' },
+                { name: 'b2bking_group_' + groupId + '_' + variationId + '_pricetiers_price[]', placeholder: b2bking.final_price_text, className: 'b2bking_tiered_pricing_element_variation short wc_input_price', type: 'text' }
+            ], this);
         });
 
         $('#b2bking_b2b_pricing_variations').detach().insertAfter('option[value=delete_all]');
