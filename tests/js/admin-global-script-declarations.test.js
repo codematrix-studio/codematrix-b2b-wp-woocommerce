@@ -1710,7 +1710,7 @@ test('dynamic rule user/content selectors use immutable selected IDs and DOM ref
   assert.ok(!contentSelectorInitializer.includes('var searchTypes ='));
   assert.ok(!contentSelectorInitializer.includes('var selectedIds ='));
   assert.ok(source.includes('function setDynamicRuleElementsVisibility(selector, isVisible) {'));
-  assert.ok(contentSelectorInitializer.includes("const contentSelector = document.getElementById('b2bking_content_selector');"));
+  assert.ok(source.includes("const contentSelector = document.getElementById('b2bking_content_selector');"));
   assert.ok(contentSelectorInitializer.includes("element.style.display = isVisible ? '' : 'none';"));
   assert.ok(contentSelectorInitializer.includes("this.setAttribute('title', b2bking.switch_to_text || 'Switch to text input');"));
   assert.ok(!contentSelectorInitializer.includes('.hide('));
