@@ -921,6 +921,10 @@ const addDynamicConditionHandler = dynamicConditionSetup
   .split('function addNewCondition(buttonNumber = 1, type = \'user\'){')[1]
   .split('// On clicking "delete condition" in Dynamic rule')[0];
 
+const dynamicConditionDeleteHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_dynamic_rule_condition_delete_button'")[1]
+  .split('// On Rule selector change, update dynamic rule conditions')[0];
+
 test('dynamic-rule condition setup uses immutable parsed snapshots and mutable counters', () => {
   assert.ok(multipleUserSelectorInitializer.includes("const usersWhoSelect = document.getElementById('b2bking_rule_select_who');"));
   assert.ok(multipleUserSelectorInitializer.includes("multipleUsersSelector.style.display = usersWhoSelect.value === 'multiple_options' ? 'block' : 'none';"));
@@ -934,12 +938,27 @@ test('dynamic-rule condition setup uses immutable parsed snapshots and mutable c
   ]) {
     assert.ok(dynamicConditionSetup.includes(declaration));
   }
-  assert.ok(dynamicConditionSetup.includes("let conditions = $('#b2bking_rule_select_conditions').val();"));
+  assert.ok(dynamicConditionSetup.includes("const conditionsInput = document.getElementById('b2bking_rule_select_conditions');"));
+  assert.ok(dynamicConditionSetup.includes("let conditions = conditionsInput ? conditionsInput.value : '';"));
+  assert.ok(dynamicConditionSetup.includes("const conditionName = document.querySelector('.b2bking_dynamic_rule_condition_name' + conditionClass);"));
+  assert.ok(dynamicConditionSetup.includes("conditionName.value = conditionDetails[0]"));
   assert.ok(dynamicConditionSetup.includes('let i=1;'));
   assert.ok(addDynamicConditionHandler.includes('let currentNumber;'));
   assert.ok(addDynamicConditionHandler.includes('let nextNumber;'));
+  assert.ok(addDynamicConditionHandler.includes("document.createElement('select')"));
+  assert.ok(addDynamicConditionHandler.includes("document.createElement('option')"));
+  assert.ok(addDynamicConditionHandler.includes("currentContainer.after(nextContainer)"));
+  assert.ok(addDynamicConditionHandler.includes("currentAddButton.remove()"));
+  assert.ok(!addDynamicConditionHandler.includes('$('));
   assert.ok(!addDynamicConditionHandler.includes('var itemArray ='));
   assert.ok(!dynamicConditionSetup.includes('let conditionsArray ='));
+});
+
+test('dynamic-rule condition deletion uses native DOM', () => {
+  assert.ok(dynamicConditionDeleteHandler.includes('Array.from(this.classList)'));
+  assert.ok(dynamicConditionDeleteHandler.includes("document.getElementById('b2bking_condition_number_' + currentNumber)"));
+  assert.ok(dynamicConditionDeleteHandler.includes('conditionContainer.remove()'));
+  assert.ok(!dynamicConditionDeleteHandler.includes('$('));
 });
 
 
