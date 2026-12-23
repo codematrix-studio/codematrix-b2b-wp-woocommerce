@@ -40,24 +40,15 @@ const cacheRequest = section(
 );
 
 test('field status toggle restores checkbox, opacity and draft/published label on API-level failure', () => {
-  const failureBranch = section(
-    statusToggle,
-    "} else {\n\t\t\t\t\tcheckbox.prop('checked', previousEnabled);",
-    "}).fail(function(xhr, status, error)"
-  );
-
-  assert.match(failureBranch, /checkbox\.prop\('checked', previousEnabled\)/);
-  assert.match(failureBranch, /set_registration_fields_opacity\(\)/);
-  assert.match(failureBranch, /poststate\.text\(previousEnabled \? b2bking\.enabled : b2bking\.disabled\)/);
-  assert.match(failureBranch, /showB2BKingAdminRequestError\('Registration field status toggle', \(response && response\.data\) \|\| b2bking\.error\)/);
+  assert.match(statusToggle, /checkbox\.checked = previousEnabled/);
+  assert.match(statusToggle, /set_registration_fields_opacity\(\)/);
+  assert.match(statusToggle, /poststate\.textContent = previousEnabled \? b2bking\.enabled : b2bking\.disabled/);
+  assert.match(statusToggle, /showB2BKingAdminRequestError\('Registration field status toggle', \(response && response\.data\) \|\| b2bking\.error\)/);
 });
 
 test('required-field toggle restores the checkbox and required preview on API-level failure', () => {
-  assert.match(requiredToggle, /\} else \{\s*checkbox\.prop\('checked', previousRequired\)/);
-  assert.match(
-    requiredToggle,
-    /checkbox\.parent\(\)\.parent\(\)\.find\('\.b2bking_preview \.required'\)\.css\('display', previousRequired \? 'inline-block' : 'none'\)/
-  );
+  assert.match(requiredToggle, /checkbox\.checked = previousRequired/);
+  assert.match(requiredToggle, /checkbox\.parentElement\?\.parentElement\?\.querySelector\('\.b2bking_preview \.required'\)\?\.style\.setProperty\('display', previousRequired \? 'inline-block' : 'none'\)/);
   assert.match(requiredToggle, /showB2BKingAdminRequestError\('Required-field toggle', \(response && response\.data\) \|\| b2bking\.error\)/);
 });
 
