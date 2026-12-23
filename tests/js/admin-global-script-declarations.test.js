@@ -1272,7 +1272,7 @@ test('product tier and variation row handlers create fields with native DOM', ()
     .split('// on clicking "add tier" in the product page')[0];
   assert.ok(productFieldRowHelper.includes("document.createElement('span')"));
   assert.ok(productFieldRowHelper.includes("document.createElement('input')"));
-  assert.ok(productTierVariationHandlers.includes("parent.before(wrapper)"));
+  assert.ok(productFieldRowHelper.includes("parent.before(wrapper)"));
   assert.ok(productTierVariationHandlers.includes("'b2bking_group_' + groupId + '_' + variationId + '_pricetiers_quantity[]'"));
   assert.equal(/\$\(|jQuery\(/.test(productTierVariationHandlers), false);
   assert.ok(!productTierVariationHandlers.includes('var groupId ='));
@@ -1431,15 +1431,16 @@ const shortcodeModalHandlers = source
   .split('// on clicking Registration Form Shortcodes button')[1]
   .split('/* registration fields on click quick edit PLACEHOLDER */')[0];
 
-test('registration and bulk-order shortcode modals use immutable copy references', () => {
-  assert.equal((shortcodeModalHandlers.match(/const roleid =/g) || []).length, 2);
-  assert.equal((shortcodeModalHandlers.match(/const buildid =/g) || []).length, 2);
-  assert.equal((shortcodeModalHandlers.match(/const copyText = document.getElementById\(buildid\);/g) || []).length, 2);
-  assert.ok(shortcodeModalHandlers.includes("const shortcodeinput = $(this).parent().parent().find('.b2bking_rshortcode_form');"));
-  assert.ok(shortcodeModalHandlers.includes('let shortcode = shortcodeinput.val();'));
+test('registration and bulk-order shortcode modals use native copy references', () => {
+  assert.equal((shortcodeModalHandlers.match(/const roleIdInput =/g) || []).length, 2);
+  assert.equal((shortcodeModalHandlers.match(/const buildId =/g) || []).length, 2);
+  assert.equal((shortcodeModalHandlers.match(/const copyText = document.getElementById\\(buildId\\);/g) || []).length, 2);
+  assert.equal((shortcodeModalHandlers.match(/this.closest\\('li'\\)/g) || []).length, 2);
+  assert.equal((shortcodeModalHandlers.match(/document.getElementById\\('b2bking_copied_rform'\\)\\?\\.click\\(\\)/g) || []).length, 2);
+  assert.equal(/\\$\\(|jQuery\\(/.test(shortcodeModalHandlers), false);
   assert.ok(!shortcodeModalHandlers.includes('var copyText ='));
-  assert.ok(!shortcodeModalHandlers.includes('let roleid ='));
-  assert.ok(!shortcodeModalHandlers.includes('let buildid ='));
+  assert.ok(!shortcodeModalHandlers.includes('let roleIdInput ='));
+  assert.ok(!shortcodeModalHandlers.includes('let buildId ='));
 });
 
 
