@@ -4784,8 +4784,8 @@
 					showB2BKingAdminRequestError('Required-field toggle', (response && response.data) || b2bking.error);
 				}
 			}).fail(function(xhr, status, error) {
-				checkbox.prop('checked', previousRequired);
-				checkbox.parent().parent().find('.b2bking_preview .required').css('display', previousRequired ? 'inline-block' : 'none');
+				checkbox.checked = previousRequired;
+				checkbox.parentElement?.parentElement?.querySelector('.b2bking_preview .required')?.style.setProperty('display', previousRequired ? 'inline-block' : 'none');
 				showB2BKingAdminRequestError('Required-field toggle', error || status);
 			});
 		});
