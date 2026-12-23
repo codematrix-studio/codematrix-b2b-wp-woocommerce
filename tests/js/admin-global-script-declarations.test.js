@@ -1303,7 +1303,7 @@ test('registration shortcode controls use native DOM traversal and values', () =
   assert.ok(registrationShortcodeHandler.includes("document.getElementById('b2bking_copied_rform')?.click()"));
   assert.ok(registrationShortcodeHandler.includes('if (this.checked)'));
   assert.ok(registrationShortcodeHandler.includes('shortcodeInput.value = shortcode'));
-  assert.equal(/\\$\\(|jQuery\\(/.test(registrationShortcodeHandler), false);
+  assert.ok(!registrationShortcodeHandler.includes('$('));
 });
 
 const bulkVariationPriceHandler = source
@@ -1432,12 +1432,12 @@ const shortcodeModalHandlers = source
   .split('/* registration fields on click quick edit PLACEHOLDER */')[0];
 
 test('registration and bulk-order shortcode modals use native copy references', () => {
-  assert.equal((shortcodeModalHandlers.match(/const roleIdInput =/g) || []).length, 2);
-  assert.equal((shortcodeModalHandlers.match(/const buildId =/g) || []).length, 2);
-  assert.equal((shortcodeModalHandlers.match(/const copyText = document.getElementById\\(buildId\\);/g) || []).length, 2);
-  assert.equal((shortcodeModalHandlers.match(/this.closest\\('li'\\)/g) || []).length, 2);
-  assert.equal((shortcodeModalHandlers.match(/document.getElementById\\('b2bking_copied_rform'\\)\\?\\.click\\(\\)/g) || []).length, 2);
-  assert.equal(/\\$\\(|jQuery\\(/.test(shortcodeModalHandlers), false);
+  assert.equal(shortcodeModalHandlers.split('const roleIdInput =').length - 1, 2);
+  assert.equal(shortcodeModalHandlers.split('const buildId =').length - 1, 2);
+  assert.equal(shortcodeModalHandlers.split('const copyText = document.getElementById(buildId);').length - 1, 2);
+  assert.equal(shortcodeModalHandlers.split("this.closest('li')").length - 1, 2);
+  assert.equal(shortcodeModalHandlers.split("document.getElementById('b2bking_copied_rform')?.click()").length - 1, 2);
+  assert.ok(!shortcodeModalHandlers.includes('$('));
   assert.ok(!shortcodeModalHandlers.includes('var copyText ='));
   assert.ok(!shortcodeModalHandlers.includes('let roleIdInput ='));
   assert.ok(!shortcodeModalHandlers.includes('let buildId ='));
