@@ -177,7 +177,7 @@ test('bulk variation price update reports request failure', () => {
 test('required-field toggle restores checkbox and preview after request failure', () => {
   const code = section("addNativeDelegatedHandler('change', '.b2bking_switch_input_required'", '// on clicking Registration Form Shortcodes button');
   assert.match(code, /const previousRequired = !datavar\.enabled/);
-  assert.match(code, /checkbox\.prop\('checked', previousRequired\)/);
+  assert.match(code, /checkbox\.checked = previousRequired/);
   assert.match(code, /\.b2bking_preview \.required/);
   assert.match(code, /Required-field toggle/);
 });
@@ -193,7 +193,7 @@ test('registration data update reports network failure and never logs submitted 
 test('registration-field status toggle restores the old checkbox and status after failure', () => {
   const code = section("addNativeDelegatedHandler('change', '.b2bking_switch_input'", "addNativeDelegatedHandler('change', '.b2bking_switch_input_required'");
   assert.match(code, /const previousEnabled = !datavar\.enabled/);
-  assert.match(code, /checkbox\.prop\('checked', previousEnabled\)/);
+  assert.match(code, /checkbox\.checked = previousEnabled/);
   assert.match(code, /set_registration_fields_opacity\(\)/);
   assert.match(code, /Registration field status toggle/);
 });
