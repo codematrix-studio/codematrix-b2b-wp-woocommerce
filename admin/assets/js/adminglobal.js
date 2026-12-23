@@ -3078,10 +3078,8 @@
 
 		function setUpConditionsFromHidden(){
 			// get all conditions
-			let conditions = $('#b2bking_rule_select_conditions').val();
-			if (conditions === undefined) {
-				conditions = '';
-			}
+			const conditionsInput = document.getElementById('b2bking_rule_select_conditions');
+			let conditions = conditionsInput ? conditionsInput.value : '';
 
 			if(conditions.trim() !== ''){  
 				const conditionsArray = conditions.split('|');
@@ -3091,11 +3089,15 @@
 					const conditionDetails = item.split(';');
 					// if condition not empty
 					if (conditionDetails[0] !== ''){
-						$('.b2bking_dynamic_rule_condition_name.b2bking_condition_identifier_'+i).val(conditionDetails[0]);
-						$('.b2bking_dynamic_rule_condition_operator.b2bking_condition_identifier_'+i).val(conditionDetails[1]);
-						$('.b2bking_dynamic_rule_condition_number.b2bking_condition_identifier_'+i).val(conditionDetails[2]);
-						addNewCondition(i, 'programatically');
-						i++;
+						const conditionClass = '.b2bking_condition_identifier_' + i;
+						const conditionName = document.querySelector('.b2bking_dynamic_rule_condition_name' + conditionClass);
+					const conditionOperator = document.querySelector('.b2bking_dynamic_rule_condition_operator' + conditionClass);
+					const conditionNumber = document.querySelector('.b2bking_dynamic_rule_condition_number' + conditionClass);
+					if (conditionName) conditionName.value = conditionDetails[0];
+					if (conditionOperator) conditionOperator.value = conditionDetails[1];
+					if (conditionNumber) conditionNumber.value = conditionDetails[2];
+					addNewCondition(i, 'programatically');
+					i++;
 					}
 				});
 			}
@@ -3112,14 +3114,13 @@
 
 			// If condition was added by user
 			if (type === 'user'){
-				// get its current number
-				const classList = $('.b2bking_dynamic_rule_condition_add_button').attr('class').split(/\s+/);
-				$.each(classList, function(index, item) {
-				    if (item.includes('identifier')) {
-				    	const itemArray = item.split("_");
-				    	currentNumber = parseInt(itemArray[3]);
-				    }
-				});
+				const addButton = document.querySelector('.b2bking_dynamic_rule_condition_add_button');
+				const identifierClass = addButton ? Array.from(addButton.classList).find(function(item) {
+					return item.includes('identifier');
+				}) : null;
+				if (!identifierClass) return;
+				const itemArray = identifierClass.split("_");
+				currentNumber = parseInt(itemArray[3], 10);
 				// set next number
 				nextNumber = (currentNumber+1);
 			} else {
@@ -3128,30 +3129,70 @@
 				nextNumber = currentNumber+1;
 			}
 
-			// add delete button same condition
-			$('.b2bking_dynamic_rule_condition_add_button.b2bking_condition_identifier_'+currentNumber).after('<button type="button" class="b2bking_dynamic_rule_condition_delete_button b2bking_condition_identifier_'+currentNumber+'">'+b2bking.delete+'</button>');
-			// add next condition
-			$('#b2bking_condition_number_'+currentNumber).after('<div id="b2bking_condition_number_'+nextNumber+'" class="b2bking_rule_condition_container">'+
-				'<select class="b2bking_dynamic_rule_condition_name b2bking_condition_identifier_'+nextNumber+'">'+
-					'<option value="cart_total_quantity" selected="selected">'+b2bking.cart_total_quantity+'</option>'+
-					'<option value="selected_products_total_quantity">'+b2bking.applicable_products_total_quantity+'</option>'+
-					'<option value="cart_total_value">'+b2bking.cart_total_value+'</option>'+
-					'<option value="category_product_quantity">'+b2bking.category_product_quantity+'</option>'+
-					'<option value="category_product_value">'+b2bking.category_product_value+'</option>'+
-					'<option value="product_quantity">'+b2bking.product_quantity+'</option>'+
-					'<option value="product_value">'+b2bking.product_value+'</option>'+
-				'</select>'+
-				'<select class="b2bking_dynamic_rule_condition_operator b2bking_condition_identifier_'+nextNumber+'">'+
-					'<option value="greater">'+b2bking.greater+'</option>'+
-					'<option value="equal">'+b2bking.equal+'</option>'+
-					'<option value="smaller">'+b2bking.smaller+'</option>'+
-				'</select>'+
-				'<input type="number" step="0.00001" class="b2bking_dynamic_rule_condition_number b2bking_condition_identifier_'+nextNumber+'" placeholder="'+b2bking.enter_quantity_value+'">'+
-				'<button type="button" class="b2bking_dynamic_rule_condition_add_button b2bking_condition_identifier_'+nextNumber+'">'+b2bking.add_condition+'</button>'+
-			'</div>');
+			const currentClass = 'b2bking_condition_identifier_' + currentNumber;
+			const currentAddButton = document.querySelector('.b2bking_dynamic_rule_condition_add_button.' + currentClass);
+			const currentContainer = document.getElementById('b2bking_condition_number_' + currentNumber);
+			if (!currentAddButton || !currentContainer) return;
 
-			// remove self 
-			$('.b2bking_dynamic_rule_condition_add_button.b2bking_condition_identifier_'+currentNumber).remove();
+			// add delete button same condition
+			const deleteButton = document.createElement('button');
+			deleteButton.type = 'button';
+			deleteButton.className = 'b2bking_dynamic_rule_condition_delete_button ' + currentClass;
+			deleteButton.textContent = b2bking.delete;
+			currentAddButton.after(deleteButton);
+
+			// add next condition
+			const nextClass = 'b2bking_condition_identifier_' + nextNumber;
+			const nextContainer = document.createElement('div');
+			nextContainer.id = 'b2bking_condition_number_' + nextNumber;
+			nextContainer.className = 'b2bking_rule_condition_container';
+
+			const conditionName = document.createElement('select');
+			conditionName.className = 'b2bking_dynamic_rule_condition_name ' + nextClass;
+			[
+				['cart_total_quantity', b2bking.cart_total_quantity],
+				['selected_products_total_quantity', b2bking.applicable_products_total_quantity],
+				['cart_total_value', b2bking.cart_total_value],
+				['category_product_quantity', b2bking.category_product_quantity],
+				['category_product_value', b2bking.category_product_value],
+				['product_quantity', b2bking.product_quantity],
+				['product_value', b2bking.product_value]
+			].forEach(function(item, index) {
+				const option = document.createElement('option');
+				option.value = item[0];
+				option.textContent = item[1];
+				option.selected = index === 0;
+				conditionName.append(option);
+			});
+			nextContainer.append(conditionName);
+
+			const conditionOperator = document.createElement('select');
+			conditionOperator.className = 'b2bking_dynamic_rule_condition_operator ' + nextClass;
+			[['greater', b2bking.greater], ['equal', b2bking.equal], ['smaller', b2bking.smaller]].forEach(function(item) {
+				const option = document.createElement('option');
+				option.value = item[0];
+				option.textContent = item[1];
+				conditionOperator.append(option);
+			});
+			nextContainer.append(conditionOperator);
+
+			const conditionValue = document.createElement('input');
+			conditionValue.type = 'number';
+			conditionValue.step = '0.00001';
+			conditionValue.className = 'b2bking_dynamic_rule_condition_number ' + nextClass;
+			conditionValue.placeholder = b2bking.enter_quantity_value;
+			nextContainer.append(conditionValue);
+
+			const nextAddButton = document.createElement('button');
+			nextAddButton.type = 'button';
+			nextAddButton.className = 'b2bking_dynamic_rule_condition_add_button ' + nextClass;
+			nextAddButton.textContent = b2bking.add_condition;
+			nextContainer.append(nextAddButton);
+
+			currentContainer.after(nextContainer);
+
+			// remove self
+			currentAddButton.remove();
 
 			// update available options
 			updateDynamicRulesOptionsConditions();
@@ -3159,17 +3200,14 @@
 
 		// On clicking "delete condition" in Dynamic rule
 		addNativeDelegatedHandler('click', '.b2bking_dynamic_rule_condition_delete_button', function () {
-			// get its current number
-			let currentNumber;
-			const classList = $(this).attr('class').split(/\s+/);
-			$.each(classList, function(index, item) {
-			    if (item.includes('identifier')) {
-			    	const itemArray = item.split("_");
-			    	currentNumber = parseInt(itemArray[3]);
-			    }
+			const identifierClass = Array.from(this.classList).find(function(item) {
+				return item.includes('identifier');
 			});
-			// remove current element
-			$('#b2bking_condition_number_'+currentNumber).remove();
+			if (!identifierClass) return;
+			const itemArray = identifierClass.split("_");
+			const currentNumber = parseInt(itemArray[3], 10);
+			const conditionContainer = document.getElementById('b2bking_condition_number_' + currentNumber);
+			if (conditionContainer) conditionContainer.remove();
 
 			// update conditions hidden field
 			updateConditionsHiddenField();
