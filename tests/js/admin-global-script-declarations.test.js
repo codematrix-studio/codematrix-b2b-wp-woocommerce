@@ -1267,8 +1267,11 @@ test('product tier and variation row handlers create fields with native DOM', ()
   assert.equal((productTierVariationHandlers.match(/const groupId =/g) || []).length, 3);
   assert.ok(productTierVariationHandlers.includes("parent.querySelector('.b2bking_groupid')"));
   assert.ok(productTierVariationHandlers.includes("parent.querySelector('.b2bking_variationid')"));
-  assert.ok(productTierVariationHandlers.includes("document.createElement('span')"));
-  assert.ok(productTierVariationHandlers.includes("document.createElement('input')"));
+  const productFieldRowHelper = source
+    .split('function insertB2BKingProductFieldRow')[1]
+    .split('// on clicking "add tier" in the product page')[0];
+  assert.ok(productFieldRowHelper.includes("document.createElement('span')"));
+  assert.ok(productFieldRowHelper.includes("document.createElement('input')"));
   assert.ok(productTierVariationHandlers.includes("parent.before(wrapper)"));
   assert.ok(productTierVariationHandlers.includes("'b2bking_group_' + groupId + '_' + variationId + '_pricetiers_quantity[]'"));
   assert.equal(/\$\(|jQuery\(/.test(productTierVariationHandlers), false);
