@@ -4961,16 +4961,22 @@
 		    	icon.addEventListener('click', function(){
 
 		    		// get current id
-		    		const roleid = $(this).parent().parent().find('.roleid').val();
-		    		const buildid = 'b2bking_rshortcode_form_'+roleid;
-
-		    		const copyText = document.getElementById(buildid);
+		    		const shortcodeRow = this.closest('li');
+		    		const roleIdInput = shortcodeRow ? shortcodeRow.querySelector('.roleid') : null;
+		    		if (!roleIdInput) {
+		    			return;
+		    		}
+		    		const buildId = 'b2bking_rshortcode_form_' + roleIdInput.value;
+		    		const copyText = document.getElementById(buildId);
+		    		if (!copyText) {
+		    			return;
+		    		}
 		    		copyText.select();
 		    		copyText.setSelectionRange(0, 99999); /* For mobile devices */
 
 		    		/* Copy the text inside the text field */
 		    		document.execCommand("copy");
-		    		$('#b2bking_copied_rform').click();
+		    		document.getElementById('b2bking_copied_rform')?.click();
 
 		    	});
 		    });
