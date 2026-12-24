@@ -4668,19 +4668,35 @@
  	
  		// on click Select all
  		addNativeDelegatedHandler('click', '.b2bking_select_all_products_backend', function(){
- 		    $('select[name="b2bking_select_multiple_product_categories_selector_select[]"]').select2('destroy').find('optgroup:nth-child(3) option').prop('selected', 'selected').end().select2();
+ 		    document.querySelectorAll('select[name="b2bking_select_multiple_product_categories_selector_select[]"]').forEach(function(select) {
+                jQuery(select).select2('destroy');
+                select.querySelectorAll('optgroup:nth-child(3) option').forEach(function(option) { option.selected = true; });
+                jQuery(select).select2();
+            });
  		});
 
  		// all simple products
  		addNativeDelegatedHandler('click', '.b2bking_select_simple_products_backend', function(){
- 		    $('.b2bking_select_multiple_product_categories_selector_select').select2('destroy').find('optgroup:nth-child(3) option[data-type="simple"]').prop('selected', 'selected').end().select2();
+ 		    document.querySelectorAll('.b2bking_select_multiple_product_categories_selector_select').forEach(function(select) {
+                jQuery(select).select2('destroy');
+                select.querySelectorAll('optgroup:nth-child(3) option[data-type="simple"]').forEach(function(option) { option.selected = true; });
+                jQuery(select).select2();
+            });
  		});
 
  		addNativeDelegatedHandler('click', '.b2bking_select_all_variations_backend', function(){
- 		    $('.b2bking_select_multiple_product_categories_selector_select').select2('destroy').find('optgroup:nth-child(4) option').prop('selected', 'selected').end().select2();
+ 		    document.querySelectorAll('.b2bking_select_multiple_product_categories_selector_select').forEach(function(select) {
+                jQuery(select).select2('destroy');
+                select.querySelectorAll('optgroup:nth-child(4) option').forEach(function(option) { option.selected = true; });
+                jQuery(select).select2();
+            });
  		});
  		addNativeDelegatedHandler('click', '.b2bking_select_all_categories_backend', function(){
- 		    $('select[name="b2bking_select_multiple_product_categories_selector_select[]"]').select2('destroy').find('optgroup:nth-child(2) option').prop('selected', 'selected').end().select2();
+ 		    document.querySelectorAll('select[name="b2bking_select_multiple_product_categories_selector_select[]"]').forEach(function(select) {
+                jQuery(select).select2('destroy');
+                select.querySelectorAll('optgroup:nth-child(2) option').forEach(function(option) { option.selected = true; });
+                jQuery(select).select2();
+            });
  		});
  		addNativeDelegatedHandler('click', '.b2bking_unselect_all_products_backend', function(){
  		    $('select[name="b2bking_select_multiple_product_categories_selector_select[]"]').val(null).trigger("change");
