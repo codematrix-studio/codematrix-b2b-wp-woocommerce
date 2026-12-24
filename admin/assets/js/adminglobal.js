@@ -4555,10 +4555,14 @@
             ], this);
         });
 
-        $('#b2bking_b2b_pricing_variations').detach().insertAfter('option[value=delete_all]');
+        const b2bPricingVariations = document.getElementById('b2bking_b2b_pricing_variations');
+        const deleteAllOption = document.querySelector('option[value="delete_all"]');
+        if (b2bPricingVariations && deleteAllOption) {
+            deleteAllOption.after(b2bPricingVariations);
+        }
         // bulk edit variations
         addNativeDelegatedHandler('change', '.wc-metaboxes-wrapper #field_to_edit', function(){
-        	const do_variation_action = $( 'select.variation_actions' ).val();
+        	const do_variation_action = document.querySelector('select.variation_actions')?.value || '';
         	if (do_variation_action.startsWith('b2bking')){
         		const value = prompt(woocommerce_admin_meta_boxes_variations.i18n_enter_a_value);
         		const values = do_variation_action.split('_');
@@ -4619,10 +4623,10 @@
 
  		// product and variation ID(s)
  		addNativeDelegatedHandler('click', '.b2bking_select_all_products_variations_backend', function(){
- 		    $('#b2bking_rule_select_applies_replaced').val($('#b2bking_all_products_variations').val());
+ 		    document.getElementById('b2bking_rule_select_applies_replaced').value = document.getElementById('b2bking_all_products_variations').value;
  		});
  		addNativeDelegatedHandler('click', '.b2bking_select_all_simple_products_variations_backend', function(){
- 		    $('#b2bking_rule_select_applies_replaced').val($('#b2bking_all_simple_products_variations').val());
+ 		    document.getElementById('b2bking_rule_select_applies_replaced').value = document.getElementById('b2bking_all_simple_products_variations').value;
  		});
  		addNativeDelegatedHandler('click', '.b2bking_select_all_variations_variations_backend', function(){
  		    $('#b2bking_rule_select_applies_replaced').val($('#b2bking_all_variations_variations').val());
