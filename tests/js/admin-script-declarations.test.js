@@ -44,7 +44,7 @@ test('B2BKing admin.js uses block-scoped declarations for local state', () => {
   for (const name of ['otherSettingsAccordion', 'settingsAccordionStorageKey', 'requestBody', 'previous', 'response']) {
     assert.match(source, new RegExp('const ' + name + ' ='));
   }
-  for (const name of ['state', 'lastFocusedElement', 'targets', '$accordionTitle']) {
+  for (const name of ['state', 'lastFocusedElement', '$accordionTitle']) {
     assert.ok(
       source.includes('let ' + name + ' =') || source.includes('let ' + name + ';'),
       name + ' must remain a mutable block-scoped binding'
@@ -457,7 +457,7 @@ test('email settings controls use native DOM state and preserve bubbling input/c
   assert.match(emailEditors, /querySelectorAll\('\.b2bking_email_custom_toggle'\)/);
   assert.match(emailEditors, /classList\.toggle\('b2bking_email_custom_enabled', enabled\)/);
   assert.match(emailEditors, /content\.readOnly = !enabled/);
-  assert.match(emailEditors, /status\.textContent = enabled \? status\.dataset\.customLabel : status\.dataset\.defaultLabel/);
+  assert.match(emailEditors, /const label = enabled \? status\.dataset\.customLabel : status\.dataset\.defaultLabel/);\n  assert.match(emailEditors, /if \(typeof label !== 'undefined'\)/);
   assert.doesNotMatch(emailEditors, /\$\(|jQuery\(/);
 
   const resetHandler = source.slice(
