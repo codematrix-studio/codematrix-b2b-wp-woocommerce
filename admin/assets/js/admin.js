@@ -446,20 +446,27 @@
 
 
 		function showHideVisibilitySettings(){
-			let selectedValue = jQuery("input[name=b2bking_all_products_visible_all_users_setting]").is(':checked');
-			const advancedTitle = otherSettingsAccordion.children('.title.b2bking_advanced_visibility');
-			const advancedContent = otherSettingsAccordion.children('.content.b2bking_advanced_visibility');
-			if(selectedValue) {
-		      	$("input[name=b2bking_hidden_has_priority_setting], input[name=b2bking_product_visibility_cache_setting]").parent().parent().parent().hide();
-		      	$('.b2bking_visibility_instructions_message').hide();
-		      	advancedTitle.removeClass('active').hide();
-		      	advancedContent.removeClass('active').hide();
-
-		   	} else {
-		   		$("input[name=b2bking_hidden_has_priority_setting], input[name=b2bking_product_visibility_cache_setting]").parent().parent().parent().show();
-		   		$('.b2bking_visibility_instructions_message').show();
-		   		advancedTitle.show();
-		   		advancedContent.hide();
+			const selectedValue = document.querySelector('input[name="b2bking_all_products_visible_all_users_setting"]')?.checked ?? false;
+			const visibilityRows = document.querySelectorAll('input[name="b2bking_hidden_has_priority_setting"], input[name="b2bking_product_visibility_cache_setting"]');
+			visibilityRows.forEach(function(input) {
+				const row = input.parentElement?.parentElement?.parentElement;
+				if (row) {
+					row.style.display = selectedValue ? 'none' : '';
+				}
+			});
+			document.querySelectorAll('.b2bking_visibility_instructions_message').forEach(function(message) {
+				message.style.display = selectedValue ? 'none' : '';
+			});
+			const accordionElement = otherSettingsAccordion[0];
+			const advancedTitle = accordionElement?.querySelector('.title.b2bking_advanced_visibility');
+			const advancedContent = accordionElement?.querySelector('.content.b2bking_advanced_visibility');
+			if (advancedTitle) {
+				advancedTitle.classList.remove('active');
+				advancedTitle.style.display = selectedValue ? 'none' : '';
+			}
+			if (advancedContent) {
+				advancedContent.classList.remove('active');
+				advancedContent.style.display = 'none';
 			}
 			updateOtherSettingsAccordionButton();
 		}
@@ -673,12 +680,10 @@
 		jQuery('#b2bking_existing_users_apply_warning_row').append(jQuery('.b2bking_existing_users_apply_warning').detach());
 		
 		function showHideExistingWarning(){
-			let selectedValue = jQuery("input[name=b2bking_registration_loggedin_setting]").is(':checked');
-			if(selectedValue) {
-		      	$('#b2bking_existing_users_apply_warning_row, .b2bking_existing_users_apply_warning').show();
-		   	} else {
-		      	$('#b2bking_existing_users_apply_warning_row, .b2bking_existing_users_apply_warning').hide();
-			}
+			const selectedValue = document.querySelector('input[name="b2bking_registration_loggedin_setting"]')?.checked ?? false;
+			document.querySelectorAll('#b2bking_existing_users_apply_warning_row, .b2bking_existing_users_apply_warning').forEach(function(element) {
+				element.style.display = selectedValue ? '' : 'none';
+			});
 		}
 		showHideExistingWarning();
 		document.querySelectorAll('input[name="b2bking_registration_loggedin_setting"]').forEach(function(input) {
