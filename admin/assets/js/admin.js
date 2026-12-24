@@ -370,11 +370,10 @@
 
 		// Checks the selected Product Visibility option and hides or shows Automatic / Manual visibility options
 		function hideShowForceLogin(){
-			let selectedValue = $("input[name=b2bking_guest_access_restriction_setting]:checked").val();
-			if(selectedValue === "hide_website") {
-		      	$("#b2bking_access_restriction_force_redirect").css("display","block");
-		   	} else {
-				$("#b2bking_access_restriction_force_redirect").css("display","none");
+			const selectedInput = document.querySelector('input[name="b2bking_guest_access_restriction_setting"]:checked');
+			const forceRedirect = document.getElementById('b2bking_access_restriction_force_redirect');
+			if (forceRedirect) {
+				forceRedirect.style.display = selectedInput && selectedInput.value === 'hide_website' ? 'block' : 'none';
 			}
 		}
 
@@ -423,19 +422,19 @@
 		}
 
 		function showHideCreamSetting(){
-			let setting = $('#b2bking_order_form_theme_setting_select').val();
-			if (setting === 'cream'){
-				$('#b2bking_order_form_creme_cart_button_setting_select').parent().parent().css('display','table-row');
-				$('#b2bking_order_form_cream_multiselect_container').parent().parent().css('display','table-row');
-			} else {
-				$('#b2bking_order_form_creme_cart_button_setting_select').parent().parent().css('display','none');
-				$('#b2bking_order_form_cream_multiselect_container').parent().parent().css('display','none');
-			}
-
-			if (setting === 'cream' || setting === 'indigo'){
-				$('#b2bking_order_form_sortby_setting_select').parent().parent().css('display','table-row');
-			} else {
-				$('#b2bking_order_form_sortby_setting_select').parent().parent().css('display','none');
+			const setting = document.getElementById('b2bking_order_form_theme_setting_select')?.value;
+			const creamRows = [
+				document.getElementById('b2bking_order_form_creme_cart_button_setting_select')?.parentElement?.parentElement,
+				document.getElementById('b2bking_order_form_cream_multiselect_container')?.parentElement?.parentElement
+			];
+			creamRows.forEach(function(row) {
+				if (row) {
+					row.style.display = setting === 'cream' ? 'table-row' : 'none';
+				}
+			});
+			const sortByRow = document.getElementById('b2bking_order_form_sortby_setting_select')?.parentElement?.parentElement;
+			if (sortByRow) {
+				sortByRow.style.display = setting === 'cream' || setting === 'indigo' ? 'table-row' : 'none';
 			}
 		}
 
@@ -471,11 +470,10 @@
 		});
 
 		function showHideTurnstileFields(){
-			let selectedValue = $('#b2bking_captcha_provider_setting_select').val();
-			if (selectedValue === 'cloudflare'){
-				$('#b2bking_captcha_cloudflare_fields').removeClass('b2bking_hidden');
-			} else {
-				$('#b2bking_captcha_cloudflare_fields').addClass('b2bking_hidden');
+			const selectedValue = document.getElementById('b2bking_captcha_provider_setting_select')?.value;
+			const cloudflareFields = document.getElementById('b2bking_captcha_cloudflare_fields');
+			if (cloudflareFields) {
+				cloudflareFields.classList.toggle('b2bking_hidden', selectedValue !== 'cloudflare');
 			}
 		}
 		showHideTurnstileFields();
