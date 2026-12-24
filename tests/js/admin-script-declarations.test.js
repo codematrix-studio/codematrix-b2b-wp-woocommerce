@@ -417,3 +417,23 @@ test('admin conditional settings use native DOM access and updates', () => {
   assert.match(turnstileSettings, /classList\.toggle\('b2bking_hidden'/);
   assert.doesNotMatch(turnstileSettings, /\$\(|jQuery\(/);
 });
+
+
+test('admin visibility and registration warning toggles use native DOM APIs', () => {
+  const visibility = source.slice(
+    source.indexOf('function showHideVisibilitySettings()'),
+    source.indexOf('showHideVisibilitySettings();', source.indexOf('function showHideVisibilitySettings()'))
+  );
+  assert.match(visibility, /querySelector\('input\[name="b2bking_all_products_visible_all_users_setting"\]'\)/);
+  assert.match(visibility, /visibilityRows\.forEach/);
+  assert.match(visibility, /classList\.remove\('active'\)/);
+  assert.doesNotMatch(visibility, /\$\(|jQuery\(/);
+
+  const warning = source.slice(
+    source.indexOf('function showHideExistingWarning()'),
+    source.indexOf('showHideExistingWarning();', source.indexOf('function showHideExistingWarning()'))
+  );
+  assert.match(warning, /querySelector\('input\[name="b2bking_registration_loggedin_setting"\]'\)/);
+  assert.match(warning, /querySelectorAll\('#b2bking_existing_users_apply_warning_row/);
+  assert.doesNotMatch(warning, /\$\(|jQuery\(/);
+});
