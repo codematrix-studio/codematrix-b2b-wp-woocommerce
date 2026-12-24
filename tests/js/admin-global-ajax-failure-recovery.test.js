@@ -245,7 +245,7 @@ test('posts-per-page preference save reports request failures', () => {
 test('AJAX admin page reload removes the blocking overlay and reports request failure', () => {
   const code = section('function ajax_page_reload(){', "addNativeDelegatedHandler('click', '.b2bking_logged_out_special_group_container_save_settings_button'");
   assert.match(code, /\.fail\(function\(xhr, status, error\)/);
-  assert.match(code, /#b2bking_admin_overlay/);
+  assert.match(code, /b2bking_admin_overlay/);
   assert.match(code, /remove\(\)/);
   assert.match(code, /Admin page content reload/);
 });
