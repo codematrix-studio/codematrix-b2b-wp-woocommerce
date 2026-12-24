@@ -36,7 +36,7 @@ const phpHandler = section(
 
 test('AJAX page reload rejects WordPress JSON errors before replacing page content', () => {
   const validationStart = reload.indexOf("if (typeof response !== 'string' || response.trim() === '')");
-  const htmlUpdate = reload.indexOf("jQuery('#wpbody-content').html(response)");
+  const htmlUpdate = reload.indexOf('adminContent.replaceChildren(pageTemplate.content.cloneNode(true))');
   assert.ok(validationStart !== -1 && htmlUpdate !== -1 && validationStart < htmlUpdate);
 
   const errorBranch = section(
@@ -44,7 +44,7 @@ test('AJAX page reload rejects WordPress JSON errors before replacing page conte
     "if (typeof response !== 'string' || response.trim() === '')",
     '// response is the HTML content of the page'
   );
-  assert.match(errorBranch, /jQuery\('#b2bking_admin_overlay'\)\.remove\(\)/);
+  assert.match(errorBranch, /document\.getElementById\('b2bking_admin_overlay'\)\?\.remove\(\)/);
   assert.match(errorBranch, /showB2BKingAdminRequestError\(/);
   assert.match(errorBranch, /'Admin page content reload'/);
   assert.match(errorBranch, /\(response && response\.data\) \|\| b2bking\.error/);
@@ -77,7 +77,7 @@ test('transport failures still remove the blocking overlay and report the page r
   assert.match(reload, /\.fail\(function\(xhr, status, error\)/);
   assert.match(
     reload,
-    /\.fail\(function\(xhr, status, error\)\s*\{\s*jQuery\('#b2bking_admin_overlay'\)\.remove\(\)/
+    /\.fail\(function\(xhr, status, error\)\s*\{\s*document\.getElementById\('b2bking_admin_overlay'\)\?\.remove\(\)/
   );
   assert.match(
     reload,
