@@ -58,7 +58,7 @@ test('superseded page-switch responses cannot render or initialize a previous pa
   const block = extractPageSwitch();
   const responseGuard = block.indexOf('if (pageSwitchRequestId !== b2bkingPageSwitchRequestId)');
   const oldPageMutation = block.indexOf('old_page_slug = page_slug;');
-  const pageContentRendering = block.indexOf("jQuery('#wpbody-content').html(preloaderhtml)");
+  const pageContentRendering = block.indexOf('adminContent.replaceChildren(dashboardPreloaderTemplate.content.cloneNode(true))');
 
   assert.notEqual(responseGuard, -1);
   assert.notEqual(oldPageMutation, -1);
