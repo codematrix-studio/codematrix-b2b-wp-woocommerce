@@ -4426,7 +4426,7 @@
 			        		if (checkboxInputs.length !== 0) {
 			        			const values = {};
 			        			checkboxInputs.forEach(function(input) {
-			        				values[this.dataset.optionIndex] = this.value;
+			        				values[input.dataset.optionIndex] = input.value;
 			        			});
 			        			datavar[key] = values;
 			        			return;
