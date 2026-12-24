@@ -1018,7 +1018,8 @@ const select2AllProductsExceptFilter = source
   .split('function updateDynamicRulesOptionsConditions()')[0];
 
 test('All Products Except Select2 filter uses immutable rule snapshots', () => {
-  assert.ok(select2AllProductsExceptFilter.includes("const selectedWhat = $('#b2bking_rule_select_what').val();"));
+  assert.ok(select2AllProductsExceptFilter.includes("const whatSelect = document.getElementById('b2bking_rule_select_what');"));
+  assert.ok(select2AllProductsExceptFilter.includes("const selectedWhat = whatSelect ? whatSelect.value : '';"));
   assert.ok(select2AllProductsExceptFilter.includes('const hideForRuleTypes = ['));
   assert.ok(!select2AllProductsExceptFilter.includes('var selectedWhat ='));
   assert.ok(!select2AllProductsExceptFilter.includes('var hideForRuleTypes ='));
