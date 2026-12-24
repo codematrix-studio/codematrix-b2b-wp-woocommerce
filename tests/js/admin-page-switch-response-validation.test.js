@@ -47,9 +47,9 @@ test('page switch ignores superseded responses before checking their payload', (
 test('page switch rejects JSON errors and empty responses before replacing page content', () => {
   const responseGuard = pageSwitch.indexOf("if (typeof response !== 'string' || response.trim() === '')");
   const pageStateUpdate = pageSwitch.indexOf('old_page_slug = page_slug;');
-  const directHtmlInsert = pageSwitch.indexOf("jQuery('#wpbody-content').html(response);");
-  const dashboardInsert = pageSwitch.indexOf("jQuery('.b2bkingpreloader').after(response)");
-  const hiddenContentInsert = pageSwitch.indexOf("'<div id=\"b2bking_admin_overlay\"><img class=\"b2bking_loader_icon_button\" src=\"'+b2bking.loaderurl+'\"></div><div style=\"display:none\">'+response+'</div>'");
+  const directHtmlInsert = pageSwitch.indexOf('adminContent.replaceChildren(pageTemplate.content.cloneNode(true))');
+  const dashboardInsert = pageSwitch.indexOf('dashboardPreloader.after(dashboardPageTemplate.content.cloneNode(true))');
+  const hiddenContentInsert = pageSwitch.indexOf("pageTemplate.innerHTML = '<div id=\\\"b2bking_admin_overlay\\\"");
 
   assert.ok(responseGuard !== -1 && pageStateUpdate > responseGuard);
   assert.ok(directHtmlInsert > responseGuard);
