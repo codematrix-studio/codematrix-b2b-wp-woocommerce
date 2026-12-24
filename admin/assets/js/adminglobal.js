@@ -2072,7 +2072,7 @@
 		}
 
 		addNativeDelegatedHandler('click', '.b2bking_reports_link', function(){
-		   	const quicklink = jQuery(this).prop('hreflang');
+		   	const quicklink = this.hreflang;
 
 		   	let firstDay;
 		   	let lastDay;
