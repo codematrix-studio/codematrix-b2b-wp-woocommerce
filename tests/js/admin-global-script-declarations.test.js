@@ -2521,3 +2521,22 @@ test('offer access metabox detection uses native DOM', () => {
   assert.ok(source.includes("document.getElementById('b2bking_offer_access_metabox')"));
   assert.ok(!source.includes("$('#b2bking_offer_access_metabox').length"));
 });
+
+
+test('customer DataTables empty state and toolbar use native DOM', () => {
+  assert.ok(source.includes("const customersTableElement = document.getElementById('b2bking_admin_customers_table');"));
+  assert.ok(source.includes("customersTableElement.getAttribute('data-noproducts-img')"));
+  assert.ok(source.includes("const emptyCell = customersTableElement.querySelector('tbody td.dataTables_empty');"));
+  assert.ok(source.includes('emptyCell.replaceChildren()'));
+  assert.ok(source.includes('emptyCell.append(emptyImage, emptyText)'));
+  assert.ok(source.includes("lengthSelect.id = 'b2bking_dt_length_select'"));
+  assert.ok(source.includes('customersTableInfo.prepend(lengthWrapper)'));
+  assert.ok(!source.includes("const $lengthSelect = $('<select id=\"b2bking_dt_length_select\""));
+});
+test('customer DataTables column visibility menu uses native DOM', () => {
+  assert.ok(source.includes("const menu = document.getElementById('b2bking_dt_colvis_menu');"));
+  assert.ok(source.includes('const title = col.header().textContent.trim();'));
+  assert.ok(source.includes("const item = document.createElement('button');"));
+  assert.ok(source.includes('menu.append(item)'));
+  assert.ok(!source.includes("const $menu = $('#b2bking_dt_colvis_menu').empty()"));
+});
