@@ -1313,11 +1313,11 @@ const registrationDataUpdateHandler = source
 
 test('registration data update uses immutable form and checkbox references', () => {
   for (const declaration of [
-    "const fields = $('#b2bking_admin_user_fields_string').val();",
+    "const fields = document.getElementById('b2bking_admin_user_fields_string')?.value || '';",
     "const fieldsArray = fields.split(',');",
     'const datavar = {',
     "const key = 'field_' + item;",
-    'const checkboxInputs = $(\'input[name="b2bking_custom_field_\' + item + \'[]"]\');'
+    "const checkboxInputs = document.querySelectorAll('input[name=\"b2bking_custom_field_' + item + '[]\"]');"
   ]) {
     assert.ok(registrationDataUpdateHandler.includes(declaration));
   }
@@ -2008,10 +2008,10 @@ test('group pricing state restoration uses native DOM and preserves the WooComme
 
 test('registration profile fields distinguish mutable values from immutable input references', () => {
   assert.ok(registrationDataUpdateHandler.includes('const values = {};'));
-  assert.ok(registrationDataUpdateHandler.includes('values[$(this).data(\'option-index\')] = $(this).val();'));
+  assert.ok(registrationDataUpdateHandler.includes('values[input.dataset.optionIndex] = input.value;'));
   assert.ok(registrationDataUpdateHandler.includes('let value;'));
-  assert.ok(registrationDataUpdateHandler.includes("const input = $('input[name=b2bking_custom_field_' + item + ']');"));
-  assert.ok(registrationDataUpdateHandler.includes("const textarea = $('textarea[name=b2bking_custom_field_' + item + ']');"));
+  assert.ok(registrationDataUpdateHandler.includes("const input = document.querySelector('input[name=\"b2bking_custom_field_' + item + '\"]');"));
+  assert.ok(registrationDataUpdateHandler.includes("const textarea = document.querySelector('textarea[name=\"b2bking_custom_field_' + item + '\"]');"));
   assert.ok(registrationDataUpdateHandler.includes("let errordetails = response.length > 9 ? response.slice(9).slice(0, -7) : '';"));
   assert.ok(!registrationDataUpdateHandler.includes('var values ='));
   assert.ok(!registrationDataUpdateHandler.includes('var value;'));
