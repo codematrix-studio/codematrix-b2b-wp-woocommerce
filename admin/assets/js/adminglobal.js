@@ -3882,7 +3882,7 @@
 			if (offerItemsCounter > 1){
 				const lastOfferRow = document.getElementById('b2bking_offer_number_' + offerItemsCounter);
 				if (lastOfferRow){
-					lastOfferRow.remove();
+					jQuery(lastOfferRow).remove(); // Preserve jQuery cleanup for Select2 data and handlers.
 				}
 			}
 		}
