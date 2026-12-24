@@ -142,7 +142,10 @@
 				}
 				const status = box.querySelector('.b2bking_email_custom_status');
 				if (status) {
-					status.textContent = enabled ? status.dataset.customLabel : status.dataset.defaultLabel;
+					const label = enabled ? status.dataset.customLabel : status.dataset.defaultLabel;
+					if (typeof label !== 'undefined') {
+						status.textContent = label;
+					}
 				}
 			});
 		}
@@ -162,7 +165,10 @@
 			const box = resetButton.closest('.b2bking_email_custom_box');
 			const textarea = box?.querySelector('.b2bking_email_custom_content');
 			if (textarea) {
-				textarea.value = textarea.getAttribute('data-default-content') || '';
+				const defaultContent = textarea.getAttribute('data-default-content');
+				if (defaultContent !== null) {
+					textarea.value = defaultContent;
+				}
 				textarea.dispatchEvent(new Event('input', { bubbles: true }));
 			}
 		});
@@ -245,6 +251,9 @@
 				return;
 			}
 			const emailId = input.getAttribute('data-email-id');
+			if (emailId === null) {
+				return;
+			}
 			document.querySelectorAll('.b2bking_email_panel_enabled').forEach(function(panelInput) {
 				if (panelInput.getAttribute('data-email-id') === emailId) {
 					panelInput.checked = input.checked;
@@ -258,6 +267,9 @@
 				return;
 			}
 			const emailId = input.getAttribute('data-email-id');
+			if (emailId === null) {
+				return;
+			}
 			document.querySelectorAll('.b2bking_email_title_enabled').forEach(function(titleInput) {
 				if (titleInput.getAttribute('data-email-id') === emailId) {
 					titleInput.checked = input.checked;
