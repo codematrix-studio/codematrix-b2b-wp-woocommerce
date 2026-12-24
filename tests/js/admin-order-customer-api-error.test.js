@@ -40,7 +40,7 @@ const phpHandler = section(
 );
 
 test('changing the order customer reports WordPress JSON errors', () => {
-  assert.match(customerChange, /customerUserSelect\.addEventListener\('change'/);
+  assert.match(customerChange, /customerUserSelect\.addEventListener\(['"]change['"]/);
   assert.match(customerChange, /const customer = this\.value/);
   assert.match(customerChange, /action: 'b2bkingsaveordercustomer'/);
   assert.match(customerChange, /if \(response && response\.success === false\)/);
