@@ -933,7 +933,7 @@ test('dynamic-rule condition setup uses immutable parsed snapshots and mutable c
   for (const declaration of [
     "const conditionsArray = conditions.split('|');",
     "const conditionDetails = item.split(';');",
-    "const classList = $('.b2bking_dynamic_rule_condition_add_button').attr('class').split(/\\s+/);",
+    "const identifierClass = addButton ? Array.from(addButton.classList).find(function(item) {",
     'const itemArray = item.split("_");'
   ]) {
     assert.ok(dynamicConditionSetup.includes(declaration));
@@ -968,11 +968,13 @@ const oneTimeFeeVisibilityInitializer = source
 
 test('one-time fee visibility uses immutable rule and DOM references', () => {
   for (const declaration of [
-    "const selectedWhat = $('#b2bking_rule_select_what').val();",
-    "const oneTimeOption = $('#b2bking_one_time');",
-    "const taxOptgroup = $('#b2bking_tax_options_optgroup');",
-    "const appliesSelect = $('#b2bking_rule_select_applies');",
-    "const cartOptgroup = $('#b2bking_cart_total_optgroup');"
+    "const selectedWhat = document.getElementById('b2bking_rule_select_what')?.value;",
+    "const oneTimeOption = document.getElementById('b2bking_one_time');",
+    "const taxOptgroup = document.getElementById('b2bking_tax_options_optgroup');",
+    "const cartOptgroup = document.getElementById('b2bking_cart_total_optgroup');",
+    "document.createElement('optgroup')",
+    "document.createElement('option')",
+    "cartOptgroup.insertAdjacentElement('afterend', taxOptgroupElement)"
   ]) {
     assert.ok(oneTimeFeeVisibilityInitializer.includes(declaration));
   }
@@ -981,6 +983,8 @@ test('one-time fee visibility uses immutable rule and DOM references', () => {
   assert.ok(!oneTimeFeeVisibilityInitializer.includes('var taxOptgroup ='));
   assert.ok(!oneTimeFeeVisibilityInitializer.includes('var appliesSelect ='));
   assert.ok(!oneTimeFeeVisibilityInitializer.includes('var cartOptgroup ='));
+  assert.ok(!oneTimeFeeVisibilityInitializer.includes('$('));
+  assert.ok(oneTimeFeeVisibilityInitializer.includes('taxOptgroup.remove()'));
 });
 
 
@@ -990,9 +994,9 @@ const allProductsExceptVisibilityInitializer = source
 
 test('All Products Except visibility uses immutable rule and DOM references', () => {
   for (const declaration of [
-    "const selectedWhat = $('#b2bking_rule_select_what').val();",
-    "const appliesSelect = $('#b2bking_rule_select_applies');",
-    "const allProductsExceptOption = $('#b2bking_excluding_multiple_options');",
+    "const selectedWhat = document.getElementById('b2bking_rule_select_what')?.value;",
+    "const appliesSelect = document.getElementById('b2bking_rule_select_applies');",
+    "const allProductsExceptOption = document.getElementById('b2bking_excluding_multiple_options');",
     'const hideForRuleTypes = ['
   ]) {
     assert.ok(allProductsExceptVisibilityInitializer.includes(declaration));
@@ -1001,6 +1005,10 @@ test('All Products Except visibility uses immutable rule and DOM references', ()
   assert.ok(!allProductsExceptVisibilityInitializer.includes('var appliesSelect ='));
   assert.ok(!allProductsExceptVisibilityInitializer.includes('var allProductsExceptOption ='));
   assert.ok(!allProductsExceptVisibilityInitializer.includes('var hideForRuleTypes ='));
+  assert.ok(allProductsExceptVisibilityInitializer.includes("allProductsExceptOption.hidden = true;"));
+  assert.ok(allProductsExceptVisibilityInitializer.includes("allProductsExceptOption.classList.add('b2bking-hide-except-option')"));
+  assert.ok(allProductsExceptVisibilityInitializer.includes("jQuery(appliesSelect).trigger('change')"));
+  assert.ok(!allProductsExceptVisibilityInitializer.includes("$('#b2bking"));
 });
 
 
@@ -1030,7 +1038,7 @@ test('dynamic-rule validation and deletion handlers use immutable parsed values'
   assert.doesNotMatch(valueConditionValidationHandler, /jQuery\(|\$\(/);
   assert.ok(!valueConditionValidationHandler.includes('let value ='));
   assert.ok(!valueConditionValidationHandler.includes('let cond ='));
-  assert.ok(deleteDynamicConditionHandler.includes("const classList = $(this).attr('class').split(/\\s+/);"));
+  assert.ok(deleteDynamicConditionHandler.includes('Array.from(this.classList).find(function(item) {'));
   assert.ok(deleteDynamicConditionHandler.includes('const itemArray = item.split("_");'));
   assert.ok(!deleteDynamicConditionHandler.includes('var itemArray ='));
   assert.ok(!deleteDynamicConditionHandler.includes('let classList ='));
