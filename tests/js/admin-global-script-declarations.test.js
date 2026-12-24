@@ -2544,3 +2544,21 @@ test('customer DataTables column visibility menu uses native DOM', () => {
   assert.ok(source.includes('menu.append(item)'));
   assert.ok(!source.includes("const $menu = $('#b2bking_dt_colvis_menu').empty()"));
 });
+
+test('AJAX admin page rendering uses native DOM insertion and visibility updates', () => {
+  const pageSwitch = source
+    .split('window.page_switch = function(switchto, userid = 0, ruleid = 0){')[1]
+    .split('function initialize_elements')[0];
+
+  assert.ok(pageSwitch.includes("document.getElementById('wpbody-content')"));
+  assert.ok(pageSwitch.includes("document.createElement('template')"));
+  assert.ok(pageSwitch.includes('adminContent.replaceChildren('));
+  assert.ok(pageSwitch.includes('customersPageTemplate.content.cloneNode(true)'));
+  assert.ok(pageSwitch.includes('dashboardPreloader.after(dashboardPageTemplate.content.cloneNode(true))'));
+  assert.ok(pageSwitch.includes("document.getElementById('b2bking_admin_overlay')?.remove()"));
+  assert.ok(pageSwitch.includes("element.removeAttribute('style')"));
+  assert.ok(pageSwitch.includes("jQuery(document).trigger('b2bking_ajax_page_loaded')"));
+  assert.doesNotMatch(pageSwitch, /jQuery\('#wpbody-content'\)\.(?:html|prepend)/);
+  assert.doesNotMatch(pageSwitch, /jQuery\('#b2bking_admin_overlay'\)\.remove\(\)/);
+  assert.doesNotMatch(pageSwitch, /jQuery\('\.b2bkingpreloader'\)\.after/);
+});
