@@ -910,7 +910,11 @@
 			}
 
 			// Move header to top of page
-			jQuery('#wpbody-content').prepend(jQuery('#b2bking_admin_header_bar').detach());
+			const adminHeaderBar = document.getElementById('b2bking_admin_header_bar');
+			const wpBodyContent = document.getElementById('wpbody-content');
+			if (adminHeaderBar && wpBodyContent) {
+				wpBodyContent.prepend(adminHeaderBar);
+			}
 
 
 			/* Customers */
@@ -2054,10 +2058,10 @@
 			
 
 			if (format === 'csv'){
-				$('.buttons-csv').click();
+				document.querySelector('.buttons-csv')?.click();
 			}
 			if (format === 'pdf'){
-				$('.buttons-pdf').click();
+				document.querySelector('.buttons-pdf')?.click();
 			}
 
 			
@@ -3674,7 +3678,7 @@
 
 		/* Offers */
 
-		if (b2bking.current_post_type === 'b2bking_offer' || $('#b2bking_offer_access_metabox').length){
+		if (b2bking.current_post_type === 'b2bking_offer' || document.getElementById('b2bking_offer_access_metabox')){
 			// On load, retrieve offers
 			let offerItemsCounter = 1;
 			offerRetrieveHiddenField();
