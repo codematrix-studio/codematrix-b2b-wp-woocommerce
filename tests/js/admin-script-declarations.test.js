@@ -447,3 +447,37 @@ test('hybrid plugin status resets guest restriction with native checkbox state',
   assert.match(handler, /input\.checked = true/);
   assert.doesNotMatch(handler, /\$\(|jQuery\(/);
 });
+
+
+test('email settings controls use native DOM state and preserve bubbling input/change events', () => {
+  const emailEditors = source.slice(
+    source.indexOf('function updateB2BKingEmailCustomEditors()'),
+    source.indexOf('document.addEventListener(\'change\'', source.indexOf('function updateB2BKingEmailCustomEditors()'))
+  );
+  assert.match(emailEditors, /querySelectorAll\('\.b2bking_email_custom_toggle'\)/);
+  assert.match(emailEditors, /classList\.toggle\('b2bking_email_custom_enabled', enabled\)/);
+  assert.match(emailEditors, /content\.readOnly = !enabled/);
+  assert.match(emailEditors, /status\.textContent = enabled \? status\.dataset\.customLabel : status\.dataset\.defaultLabel/);
+  assert.doesNotMatch(emailEditors, /\$\(|jQuery\(/);
+
+  const resetHandler = source.slice(
+    source.indexOf("document.addEventListener('click', function(event) {", source.indexOf('updateB2BKingEmailCustomEditors();')),
+    source.indexOf("document.addEventListener('click', async function(event)")
+  );
+  assert.match(resetHandler, /getAttribute\('data-default-content'\)/);
+  assert.match(resetHandler, /new Event\('input', \{ bubbles: true \}\)/);
+  assert.doesNotMatch(resetHandler, /\$\(|jQuery\(/);
+
+  const titleToggle = source.slice(
+    source.indexOf('const emailTitleToggleStates = new WeakMap()'),
+    source.indexOf('//Whitelabel Logo')
+  );
+  assert.match(titleToggle, /emailTitleToggleStates\.set\(titleToggle/);
+  assert.match(titleToggle, /emailTitleToggleStates\.has\(this\)/);
+  assert.match(titleToggle, /input\.checked = !wasChecked/);
+  assert.match(titleToggle, /new Event\('change', \{ bubbles: true \}\)/);
+  assert.match(titleToggle, /getAttribute\('data-email-id'\)/);
+  assert.match(titleToggle, /querySelectorAll\('\.b2bking_email_panel_enabled'\)/);
+  assert.match(titleToggle, /querySelectorAll\('\.b2bking_email_title_enabled'\)/);
+  assert.doesNotMatch(titleToggle, /\$\(|jQuery\(/);
+});
