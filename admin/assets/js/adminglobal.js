@@ -3360,255 +3360,255 @@
 			if (selectedWhat === 'discount_amount' || selectedWhat === 'discount_percentage'){
 				// if select Cart: cart_total_quantity and cart_total_value
 				if (selectedApplies === 'cart_total'){
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value]', 'block');
 				} else if (selectedApplies.startsWith("category") || selectedApplies.startsWith("tag")){
 				// if select Category also have: category_product_quantity and category_product_value
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_value]', 'block');
 				} else if (selectedApplies.startsWith("product")){
 				// if select Product also have: product_quantity and product_value  
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_value]', 'block');
 				} else if (selectedApplies === 'multiple_options' || selectedApplies === 'excluding_multiple_options' || selectedApplies === 'replace_ids'){
-					$('.b2bking_dynamic_rule_condition_name option').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option', 'block');
 					// conditions box text
-					$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_multiselect);
+					setDynamicRuleText('b2bking_rule_conditions_information_box_text', b2bking.conditions_multiselect);
 				}
 				// Show discount everywhere checkbox
-				$('.b2bking_dynamic_rule_discount_show_everywhere_checkbox_container, .b2bking_discount_options_information_box').css('display','flex');
-				$('.b2bking_rule_label_discount').css('display','block');
-				$('#b2bking_container_discountname').css('display','inline-block');
+				setDynamicRuleDisplay('.b2bking_dynamic_rule_discount_show_everywhere_checkbox_container, .b2bking_discount_options_information_box', 'flex');
+				setDynamicRuleDisplay('.b2bking_rule_label_discount', 'block');
+				setDynamicRuleDisplay('#b2bking_container_discountname', 'inline-block');
 
-				$('#b2bking_container_rulepriority').css('display','block');
+				setDynamicRuleDisplay('#b2bking_container_rulepriority', 'block');
 
 			} else if (selectedWhat === 'fixed_price'){
 				if (selectedApplies === 'cart_total'){
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value]', 'block');
 				} else if (selectedApplies.startsWith("category") || selectedApplies.startsWith("tag")){
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity]', 'block');
 				} else if (selectedApplies.startsWith("product")){
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=product_quantity]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=product_quantity]', 'block');
 				} else if (selectedApplies === 'multiple_options' || selectedApplies === 'replace_ids'){
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_quantity]').css('display','block');
-					$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_multiselect);
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_quantity]', 'block');
+					setDynamicRuleText('b2bking_rule_conditions_information_box_text', b2bking.conditions_multiselect);
 				}
 
-				$('#b2bking_container_rulepriority').css('display','block');
+				setDynamicRuleDisplay('#b2bking_container_rulepriority', 'block');
 
 			} else if (selectedWhat === 'free_shipping'){
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_howmuch', 'none');
 				// if select Cart: cart_total_quantity and cart_total_value
 				if (selectedApplies === 'cart_total'){
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value]', 'block');
 				} else if (selectedApplies.startsWith("category") || selectedApplies.startsWith("tag")){
 				// if select Category also have: category_product_quantity and category_product_value
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_value]', 'block');
 				} else if (selectedApplies.startsWith("product")){
 				// if select Product also have: product_quantity and product_value 
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_value]').css('display','block'); 
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_value]', 'block'); 
 				} else if (selectedApplies === 'multiple_options' || selectedApplies === 'replace_ids'){
-					$('.b2bking_dynamic_rule_condition_name option').css('display','block');
-					$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_multiselect);
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option', 'block');
+					setDynamicRuleText('b2bking_rule_conditions_information_box_text', b2bking.conditions_multiselect);
 				}
 			} else if (selectedWhat === 'tiered_price'){
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch').css('display','none');
-				$('#b2bking_container_tiered_price').css('display','block');
+				setDynamicRuleDisplay('#b2bking_container_howmuch', 'none');
+				setDynamicRuleDisplay('#b2bking_container_tiered_price', 'block');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
 
 
 			} else if (selectedWhat === 'info_table'){
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch').css('display','none');
-				$('#b2bking_container_info_table').css('display','block');
+				setDynamicRuleDisplay('#b2bking_container_howmuch', 'none');
+				setDynamicRuleDisplay('#b2bking_container_info_table', 'block');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
 
 
 			} else if (selectedWhat === 'hidden_price'){
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_howmuch', 'none');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
 
 			} else if (selectedWhat === 'quotes_products'){
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_howmuch', 'none');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
 
-				$('.b2bking_dynamic_rule_quotes_checkbox_container, .b2bking_quotes_options_information_box').css('display','flex');
-				$('.b2bking_rule_label_quotes').css('display','block');
+				setDynamicRuleDisplay('.b2bking_dynamic_rule_quotes_checkbox_container, .b2bking_quotes_options_information_box', 'flex');
+				setDynamicRuleDisplay('.b2bking_rule_label_quotes', 'block');
 
 			} else if (selectedWhat === 'unpurchasable'){
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_howmuch', 'none');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
 
 			} else if (selectedWhat === 'required_multiple'){
 
 				// Show discount everywhere checkbox
-				$('.b2bking_dynamic_rule_minimum_all_checkbox_container, .b2bking_minimum_options_information_box').css('display','flex');
-				$('.b2bking_rule_label_minimum').css('display','block');
+				setDynamicRuleDisplay('.b2bking_dynamic_rule_minimum_all_checkbox_container, .b2bking_minimum_options_information_box', 'flex');
+				setDynamicRuleDisplay('.b2bking_rule_label_minimum', 'block');
 
 				// if select Cart: cart_total_quantity and cart_total_value
 				if (selectedApplies === 'cart_total'){
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value]', 'block');
 				} else if (selectedApplies.startsWith("category") || selectedApplies.startsWith("tag")){
 				// if select Category also have: category_product_quantity and category_product_value
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_value]', 'block');
 				} else if (selectedApplies.startsWith("product")){
 				// if select Product also have: product_quantity and product_value  
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_value]', 'block');
 				} else if (selectedApplies === 'multiple_options' || selectedApplies === 'replace_ids'){
-					$('.b2bking_dynamic_rule_condition_name option').css('display','block');
-					$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_multiselect);
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option', 'block');
+					setDynamicRuleText('b2bking_rule_conditions_information_box_text', b2bking.conditions_multiselect);
 				}
 
-				$('#b2bking_container_rulepriority').css('display','block');
+				setDynamicRuleDisplay('#b2bking_container_rulepriority', 'block');
 
 
 			} else if (selectedWhat === 'minimum_order' || selectedWhat === 'maximum_order' ) {
 				// show Quantity/value
-				$('#b2bking_container_quantity_value').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_container_quantity_value', 'inline-block');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
 
 				// Show discount everywhere checkbox
-				$('.b2bking_dynamic_rule_minimum_all_checkbox_container, .b2bking_minimum_options_information_box').css('display','flex');
-				$('.b2bking_rule_label_minimum').css('display','block');
+				setDynamicRuleDisplay('.b2bking_dynamic_rule_minimum_all_checkbox_container, .b2bking_minimum_options_information_box', 'flex');
+				setDynamicRuleDisplay('.b2bking_rule_label_minimum', 'block');
 
-				$('#b2bking_container_rulepriority').css('display','block');
+				setDynamicRuleDisplay('#b2bking_container_rulepriority', 'block');
 
 			} else if (selectedWhat === 'tax_exemption' ) {
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_howmuch', 'none');
 				// show countries and requires
-				$('#b2bking_container_countries, #b2bking_container_requires').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_container_countries, #b2bking_container_requires', 'inline-block');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
 			} else if (selectedWhat === 'tax_exemption_user' ) {
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_howmuch', 'none');
 				// Applies does not apply - hide
-				$('#b2bking_container_applies').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_applies', 'none');
 				// show countries and requires
-				$('#b2bking_container_countries, #b2bking_container_requires, #b2bking_container_showtax').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_container_countries, #b2bking_container_requires, #b2bking_container_showtax', 'inline-block');
 				if ($('#b2bking_rule_select_showtax').val() === 'display_only'){
-					$('#b2bking_container_tax_shipping').css('display','inline-block');
+					setDynamicRuleDisplay('#b2bking_container_tax_shipping', 'inline-block');
 					if ($('#b2bking_rule_select_tax_shipping').val() === 'yes'){
-						$('#b2bking_container_tax_shipping_rate').css('display', 'inline-block');
+						setDynamicRuleDisplay('#b2bking_container_tax_shipping_rate', 'inline-block');
 					}
 				}
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
 			} else if (selectedWhat === 'add_tax_amount' || selectedWhat === 'add_tax_percentage' ) {
 				// show one time
-				$('#b2bking_one_time').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_one_time', 'inline-block');
 				// show tax name
-				$('#b2bking_container_taxname').css('display','inline-block');
-				$('#b2bking_container_tax_taxable').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_container_taxname', 'inline-block');
+				setDynamicRuleDisplay('#b2bking_container_tax_taxable', 'inline-block');
 
 				if (selectedApplies === 'one_time' && selectedWhat === 'add_tax_percentage'){
-					$('#b2bking_container_tax_shipping').css('display','inline-block');
+					setDynamicRuleDisplay('#b2bking_container_tax_shipping', 'inline-block');
 				}
 				// if select Cart: cart_total_quantity and cart_total_value
 				if (selectedApplies === 'cart_total' || selectedApplies === 'one_time'){
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value]', 'block');
 				} else if (selectedApplies.startsWith("category") || selectedApplies.startsWith("tag")){
 				// if select Category also have: category_product_quantity and category_product_value
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_value]', 'block');
 				} else if (selectedApplies.startsWith("product")){
 				// if select Product also have: product_quantity and product_value  
-					$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_value]').css('display','block');
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_value]', 'block');
 				} else if (selectedApplies === 'multiple_options' || selectedApplies === 'replace_ids'){
-					$('.b2bking_dynamic_rule_condition_name option').css('display','block');
-					$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_multiselect);
+					setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option', 'block');
+					setDynamicRuleText('b2bking_rule_conditions_information_box_text', b2bking.conditions_multiselect);
 				}
 
-				$('#b2bking_container_rulepriority').css('display','block');
+				setDynamicRuleDisplay('#b2bking_container_rulepriority', 'block');
 
 			} else if (selectedWhat === 'replace_prices_quote'){
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch, #b2bking_container_applies').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_howmuch, #b2bking_container_applies', 'none');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
 			} else if (selectedWhat === 'rename_purchase_order'){
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch, #b2bking_container_applies').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_howmuch, #b2bking_container_applies', 'none');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
-				$('#b2bking_container_taxname').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
+				setDynamicRuleDisplay('#b2bking_container_taxname', 'inline-block');
 
-				$('#b2bking_container_paymentmethods').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_container_paymentmethods', 'inline-block');
 
 			} else if (selectedWhat === 'set_currency_symbol'){
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch, #b2bking_container_applies').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_howmuch, #b2bking_container_applies', 'none');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
-				$('#b2bking_container_currency').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
+				setDynamicRuleDisplay('#b2bking_container_currency', 'inline-block');
 			} else if (selectedWhat === 'payment_method_minmax_order'){
 				// How much does not apply - hide
-				$('#b2bking_container_applies').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_applies', 'none');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
-				$('#b2bking_container_paymentmethods, #b2bking_container_paymentmethods_minmax').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
+				setDynamicRuleDisplay('#b2bking_container_paymentmethods, #b2bking_container_paymentmethods_minmax', 'inline-block');
 			} else if (selectedWhat === 'payment_method_restriction'){
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch').css('display','none');
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
-				$('#b2bking_container_paymentmethods').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_container_howmuch', 'none');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
+				setDynamicRuleDisplay('#b2bking_container_paymentmethods', 'inline-block');
 
 			} else if (selectedWhat === 'shipping_method_restriction'){
 				// How much does not apply - hide
-				$('#b2bking_container_howmuch').css('display','none');
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
-				$('#b2bking_container_shippingmethods').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_container_howmuch', 'none');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
+				setDynamicRuleDisplay('#b2bking_container_shippingmethods', 'inline-block');
 
 			} else if (selectedWhat === 'payment_method_discount'){
 				// How much does not apply - hide
-				$('#b2bking_container_applies').css('display','none');
+				setDynamicRuleDisplay('#b2bking_container_applies', 'none');
 				// hide Conditions input and available conditions text
-				$('#b2bking_rule_select_conditions_container').css('display','none');
-				$('.b2bking_rule_conditions_information_box').css('display','none');
-				$('#b2bking_container_paymentmethods, #b2bking_container_paymentmethods_percentamount').css('display','inline-block');
+				setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'none');
+				setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'none');
+				setDynamicRuleDisplay('#b2bking_container_paymentmethods, #b2bking_container_paymentmethods_percentamount', 'inline-block');
 			}  else if (selectedWhat === 'bogo_discount'){
-				$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_value]').css('display','block');
-				$('.b2bking_dynamic_rule_condition_name option[value=product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_value]').css('display','block');
-				$('#b2bking_container_rulepriority').css('display','block');
+				setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=cart_total_value], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_value]', 'block');
+				setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_value]', 'block');
+				setDynamicRuleDisplay('#b2bking_container_rulepriority', 'block');
 			} else if (selectedWhat === 'raise_price'){
-				$('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_quantity]').css('display','block');
+				setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=cart_total_quantity], .b2bking_dynamic_rule_condition_name option[value=category_product_quantity], .b2bking_dynamic_rule_condition_name option[value=product_quantity]', 'block');
 
-				$('#b2bking_container_rulepriority').css('display','block');
+				setDynamicRuleDisplay('#b2bking_container_rulepriority', 'block');
 			}
 
 			if (selectedApplies === 'replace_ids' && selectedWhat !== 'tax_exemption_user'){
-				$('#b2bking_rule_select_applies_replaced_container').css('display','block');
+				setDynamicRuleDisplay('#b2bking_rule_select_applies_replaced_container', 'block');
 			}
 
 			if (selectedWho === 'replace_ids'){
-				$('#b2bking_rule_select_who_replaced_container').css('display','block');
+				setDynamicRuleDisplay('#b2bking_rule_select_who_replaced_container', 'block');
 			}
 
 			// This complete-scope condition is valid for every rule type that supports conditions.
 			if ($('#b2bking_rule_select_conditions_container').is(':visible')){
-				$('.b2bking_dynamic_rule_condition_name option[value=selected_products_total_quantity]').css('display','block');
+				setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=selected_products_total_quantity]', 'block');
 			}
 
 			// Check all conditions. If selected condition what is display none, change to Cart Total Quantity (available for all)
