@@ -1715,7 +1715,9 @@ test('toolbar counts and order preference requests use immutable snapshots', () 
   assert.ok(dashboardRefreshHandler.includes('const datavar = {'));
   assert.ok(!postsPerPagePreferenceHandler.includes('var datavar ='));
   assert.ok(!dashboardRefreshHandler.includes('var datavar ='));
-  assert.ok(customerChangeHandler.includes('customerUserSelect.addEventListener(\'change\', function(){'));\n  assert.ok(customerChangeHandler.includes('const customer = this.value;'));\n  assert.ok(!customerChangeHandler.includes('$(this).val()'));
+  assert.ok(customerChangeHandler.includes('customerUserSelect.addEventListener(\'change\', function(){'));
+  assert.ok(customerChangeHandler.includes('const customer = this.value;'));
+  assert.ok(!customerChangeHandler.includes('$(this).val()'));
   assert.ok(customerChangeHandler.includes('const datavar = {'));
   assert.ok(!customerChangeHandler.includes('let customer ='));
   assert.ok(!customerChangeHandler.includes('var datavar ='));
@@ -1728,7 +1730,8 @@ const initialOrderCustomerSync = source
   .split('// Initialize user selector with AJAX search')[0];
 
 test('initial order customer synchronization uses immutable customer and request snapshots', () => {
-  assert.ok(initialOrderCustomerSync.includes('const customeruser = customerUserSelect && customerUserSelect.classList.contains(\'wc-customer-search\')'));\n  assert.ok(initialOrderCustomerSync.includes('? customerUserSelect.value'));
+  assert.ok(initialOrderCustomerSync.includes('const customeruser = customerUserSelect && customerUserSelect.classList.contains(\'wc-customer-search\')'));
+  assert.ok(initialOrderCustomerSync.includes('? customerUserSelect.value'));
   assert.ok(initialOrderCustomerSync.includes('const datavar = {'));
   assert.ok(!initialOrderCustomerSync.includes('var customeruser ='));
   assert.ok(!initialOrderCustomerSync.includes('var datavar ='));
