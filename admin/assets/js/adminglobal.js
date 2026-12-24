@@ -3884,11 +3884,7 @@
 				if (lastOfferRow){
 					lastOfferRow.remove();
 				}
-				offerItemsCounter--;
 			}
-			// recalculate totals after restoring all offer rows
-			offerCalculateTotals();
-			offerSetHiddenField();
 		}
 		/* USER SHIPPING AND PAYMENT METHODS PANEL */
 
