@@ -2504,3 +2504,20 @@ test('registration-field status refresh detects rule rows with native DOM', () =
   assert.ok(source.includes("if (document.querySelector('.type-b2bking_rule')){"));
   assert.ok(!source.includes("jQuery('.type-b2bking_rule').length"));
 });
+
+
+test('admin header relocation uses native DOM', () => {
+  assert.ok(source.includes("const adminHeaderBar = document.getElementById('b2bking_admin_header_bar');"));
+  assert.ok(source.includes('wpBodyContent.prepend(adminHeaderBar)'));
+  assert.ok(!source.includes("jQuery('#wpbody-content').prepend(jQuery('#b2bking_admin_header_bar').detach())"));
+});
+test('report export buttons are activated with native DOM clicks', () => {
+  assert.ok(source.includes("document.querySelector('.buttons-csv')?.click()"));
+  assert.ok(source.includes("document.querySelector('.buttons-pdf')?.click()"));
+  assert.ok(!source.includes("$('.buttons-csv').click()"));
+  assert.ok(!source.includes("$('.buttons-pdf').click()"));
+});
+test('offer access metabox detection uses native DOM', () => {
+  assert.ok(source.includes("document.getElementById('b2bking_offer_access_metabox')"));
+  assert.ok(!source.includes("$('#b2bking_offer_access_metabox').length"));
+});
