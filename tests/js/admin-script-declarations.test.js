@@ -457,7 +457,8 @@ test('email settings controls use native DOM state and preserve bubbling input/c
   assert.match(emailEditors, /querySelectorAll\('\.b2bking_email_custom_toggle'\)/);
   assert.match(emailEditors, /classList\.toggle\('b2bking_email_custom_enabled', enabled\)/);
   assert.match(emailEditors, /content\.readOnly = !enabled/);
-  assert.match(emailEditors, /const label = enabled \? status\.dataset\.customLabel : status\.dataset\.defaultLabel/);\n  assert.match(emailEditors, /if \(typeof label !== 'undefined'\)/);
+  assert.match(emailEditors, /const label = enabled \? status\.dataset\.customLabel : status\.dataset\.defaultLabel/);
+  assert.match(emailEditors, /if \(typeof label !== 'undefined'\)/);
   assert.doesNotMatch(emailEditors, /\$\(|jQuery\(/);
 
   const resetHandler = source.slice(
