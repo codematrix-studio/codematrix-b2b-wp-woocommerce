@@ -523,157 +523,125 @@
 
 		// Settings search
 		(function(){
-			const searchInput = $('#b2bking_settings_search');
+			const searchInput = document.getElementById('b2bking_settings_search');
 			let lastFocusedElement = null;
 
-			if (!searchInput.length){
+			if (!searchInput) {
 				return;
 			}
 
-			function normalizeText(text){
-				return $.trim(String(text || '').toLowerCase().replace(/\s+/g, ' '));
+			function normalizeText(text) {
+				return String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
 			}
 
-			function getSearchText($element){
-				const text = $element.text() || '';
-				$element.find('[data-tip]').each(function(){
-					text += ' ' + ($(this).attr('data-tip') || '');
+			function getSearchText(element) {
+				let text = element.textContent || '';
+				element.querySelectorAll('[data-tip]').forEach(function(tip) {
+					text += ' ' + (tip.getAttribute('data-tip') || '');
 				});
 				return normalizeText(text);
 			}
 
-				function getSearchTargets(){
-					let targets = [];
-
-					$('#b2bking_tabs_wrapper .ui.tab.segment').each(function(){
-						const $tab = $(this);
-
-					$tab.find('table.form-table tr').each(function(){
-						targets.push({
-							$element: $(this),
-							$tab: $tab
-						});
+			function getSearchTargets() {
+				const targets = [];
+				document.querySelectorAll('#b2bking_tabs_wrapper .ui.tab.segment').forEach(function(tab) {
+					tab.querySelectorAll('table.form-table tr, .ui.large.form.b2bking_plugin_status_container, .b2bking_settings_accordion > .title, .b2bking_color_design_intro, .b2bking_color_design_group_header, .b2bking_color_design_row').forEach(function(element) {
+						targets.push({ element: element, tab: tab });
 					});
-
-					$tab.find('.ui.large.form.b2bking_plugin_status_container').each(function(){
-						targets.push({
-							$element: $(this),
-							$tab: $tab
-						});
-					});
-
-						$tab.find('.b2bking_settings_accordion > .title').each(function(){
-							targets.push({
-								$element: $(this),
-								$tab: $tab
-							});
-						});
-
-						$tab.find('.b2bking_color_design_intro, .b2bking_color_design_group_header, .b2bking_color_design_row').each(function(){
-							targets.push({
-								$element: $(this),
-								$tab: $tab
-							});
-						});
-					});
-
-					return targets;
-				}
-
-			function clearHighlights(){
-				$('.b2bking_settings_search_match').removeClass('b2bking_settings_search_match');
-				$('.b2bking_menu_item_search_match').removeClass('b2bking_menu_item_search_match');
+				});
+				return targets;
 			}
 
-			function focusFirstMatch(firstMatch){
-				const $tab = firstMatch.$tab;
-				const tabName = $tab.data('tab');
-				const $menuItem = $('#b2bking_admin_menu .item[data-tab="' + tabName + '"]');
-				const $element = firstMatch.$element;
-				let $accordionTitle = $element.hasClass('title') ? $element : $element.closest('.b2bking_settings_accordion > .content').prev('.title');
+			function clearHighlights() {
+				document.querySelectorAll('.b2bking_settings_search_match, .b2bking_menu_item_search_match').forEach(function(element) {
+					element.classList.remove('b2bking_settings_search_match', 'b2bking_menu_item_search_match');
+				});
+			}
 
-				if ($menuItem.length){
-					$menuItem.trigger('click');
+			function focusFirstMatch(firstMatch) {
+				const tabName = firstMatch.tab.getAttribute('data-tab');
+				const menuItem = tabName === null ? null : document.querySelector('#b2bking_admin_menu .item[data-tab="' + tabName + '"]');
+				const accordionTitle = firstMatch.element.matches('.b2bking_settings_accordion > .title')
+					? firstMatch.element
+					: firstMatch.element.closest('.b2bking_settings_accordion > .content')?.previousElementSibling;
+
+				if (menuItem) {
+					menuItem.click();
 				}
 
-				setTimeout(function(){
-					if ($tab.data('tab') === 'othersettings' && $accordionTitle.length){
-						otherSettingsAccordion.children('.title.active').not($accordionTitle).trigger('click');
-						if (!$accordionTitle.hasClass('active')){
-							$accordionTitle.trigger('click');
+				setTimeout(function() {
+					if (tabName === 'othersettings' && accordionTitle) {
+						otherSettingsAccordion.children('.title.active').not(jQuery(accordionTitle)).trigger('click');
+						if (!accordionTitle.classList.contains('active')) {
+							accordionTitle.click();
 						}
 						updateOtherSettingsAccordionButton();
 					}
 
-					if ($element.length){
-						$element[0].scrollIntoView({
-							behavior: 'smooth',
-							block: 'center'
-						});
-					}
+					firstMatch.element.scrollIntoView({
+						behavior: 'smooth',
+						block: 'center'
+					});
 				}, 190);
 			}
 
-				function applySearch(term){
-					const normalizedTerm = normalizeText(term);
-					let targets;
-					const matches = [];
-					const tabsWithMatches = {};
+			function applySearch(term) {
+				const normalizedTerm = normalizeText(term);
+				const matches = [];
+				const tabsWithMatches = new Set();
 
-						clearHighlights();
-
-						if (normalizedTerm.length < 3){
-							lastFocusedElement = null;
-							return;
-						}
-
-					targets = getSearchTargets();
-
-						targets.forEach(function(target){
-							let $accordionTitle;
-
-							if (getSearchText(target.$element).indexOf(normalizedTerm) === -1){
-							return;
-						}
-
-						target.$element.addClass('b2bking_settings_search_match');
-						$accordionTitle = target.$element.hasClass('title') ? target.$element : target.$element.closest('.b2bking_settings_accordion > .content').prev('.title');
-						if ($accordionTitle.length){
-							$accordionTitle.addClass('b2bking_settings_search_match');
-						}
-						matches.push(target);
-
-						if (target.$tab && target.$tab.length){
-							tabsWithMatches[target.$tab.data('tab')] = true;
-						}
-				});
-
-				Object.keys(tabsWithMatches).forEach(function(tabName){
-						$('#b2bking_admin_menu .item[data-tab="' + tabName + '"]').addClass('b2bking_menu_item_search_match');
-					});
-
-					if (matches.length){
-						if (lastFocusedElement !== matches[0].$element[0]){
-							focusFirstMatch(matches[0]);
-							lastFocusedElement = matches[0].$element[0];
-						}
-					} else {
-						lastFocusedElement = null;
-					}
+				clearHighlights();
+				if (normalizedTerm.length < 3) {
+					lastFocusedElement = null;
+					return;
 				}
 
-			searchInput[0].addEventListener('keydown', function(event) {
+				getSearchTargets().forEach(function(target) {
+					if (getSearchText(target.element).indexOf(normalizedTerm) === -1) {
+						return;
+					}
+
+					target.element.classList.add('b2bking_settings_search_match');
+					const accordionTitle = target.element.matches('.b2bking_settings_accordion > .title')
+						? target.element
+						: target.element.closest('.b2bking_settings_accordion > .content')?.previousElementSibling;
+					if (accordionTitle) {
+						accordionTitle.classList.add('b2bking_settings_search_match');
+					}
+					matches.push(target);
+					const tabName = target.tab.getAttribute('data-tab');
+					if (tabName !== null) {
+						tabsWithMatches.add(tabName);
+					}
+				});
+
+				tabsWithMatches.forEach(function(tabName) {
+					const menuItem = document.querySelector('#b2bking_admin_menu .item[data-tab="' + tabName + '"]');
+					if (menuItem) {
+						menuItem.classList.add('b2bking_menu_item_search_match');
+					}
+				});
+
+				if (matches.length) {
+					if (lastFocusedElement !== matches[0].element) {
+						focusFirstMatch(matches[0]);
+						lastFocusedElement = matches[0].element;
+					}
+				} else {
+					lastFocusedElement = null;
+				}
+			}
+
+			searchInput.addEventListener('keydown', function(event) {
 				if (event.key === 'Enter') {
 					event.preventDefault();
 				}
 			});
 
-			searchInput[0].addEventListener('input', function() {
+			searchInput.addEventListener('input', function() {
 				applySearch(this.value);
 			});
 		})();
-
-
 
 		// settings block
 		document.addEventListener('click', function(event) {
