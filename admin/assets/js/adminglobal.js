@@ -3856,28 +3856,40 @@
 
 		function offerRetrieveHiddenField(){
 			// get field;
-			const field = $('#b2bking_admin_offer_textarea').val();
+			const fieldElement = document.getElementById('b2bking_admin_offer_textarea');
+			const field = fieldElement ? fieldElement.value : '';
 			const itemsArray = field.split('|');
 			// foreach condition, add condition, add new item
 			itemsArray.forEach(function(item){
 				const itemDetails = item.split(';');
 				if (itemDetails[0] !== undefined && itemDetails[0] !== ''){
-					$('#b2bking_offer_number_'+offerItemsCounter+' .b2bking_offer_item_name').val(itemDetails[0]);
-					$('#b2bking_offer_number_'+offerItemsCounter+' .b2bking_offer_item_quantity').val(itemDetails[1]);
-					$('#b2bking_offer_number_'+offerItemsCounter+' .b2bking_offer_item_price').val(itemDetails[2]);
+					const offerRow = document.getElementById('b2bking_offer_number_' + offerItemsCounter);
+					if (offerRow){
+						const nameInput = offerRow.querySelector('.b2bking_offer_item_name');
+						const quantityInput = offerRow.querySelector('.b2bking_offer_item_quantity');
+						const priceInput = offerRow.querySelector('.b2bking_offer_item_price');
+						if (nameInput){ nameInput.value = itemDetails[0]; }
+						if (quantityInput){ quantityInput.value = itemDetails[1]; }
+						if (priceInput){ priceInput.value = itemDetails[2]; }
+					}
 
-					// fire: custom event 
-					$('#b2bking_offer_number_'+offerItemsCounter+' .b2bking_offer_product_selector').trigger('b2bking_offer_item_initiated');
+					// Keep the jQuery custom event: external integrations may listen for it.
+					jQuery('#b2bking_offer_number_' + offerItemsCounter + ' .b2bking_offer_product_selector').trigger('b2bking_offer_item_initiated');
 					addNewOfferItem();
 				}
 			});
 			// at the end, remove the last Item added
 			if (offerItemsCounter > 1){
-				$('#b2bking_offer_number_'+offerItemsCounter).remove();
+				const lastOfferRow = document.getElementById('b2bking_offer_number_' + offerItemsCounter);
+				if (lastOfferRow){
+					lastOfferRow.remove();
+				}
+				offerItemsCounter--;
 			}
-
+			// recalculate totals after restoring all offer rows
+			offerCalculateTotals();
+			offerSetHiddenField();
 		}
-
 		/* USER SHIPPING AND PAYMENT METHODS PANEL */
 
 		// On load, update 
