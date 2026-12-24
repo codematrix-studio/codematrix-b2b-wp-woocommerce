@@ -3702,17 +3702,25 @@
 			offerItemsCounter++;
 			
 			// Clone the first row but remove the modern product selector
-			const $clonedRow = $('#b2bking_offer_number_1').clone().attr('id', 'b2bking_offer_number_'+nextItem);
+			const sourceRow = document.getElementById('b2bking_offer_number_1');
+			const clonedRow = sourceRow ? sourceRow.cloneNode(true) : null;
+			if (!clonedRow){
+				return;
+			}
+			clonedRow.id = 'b2bking_offer_number_' + nextItem;
 			
 			// Remove the modern product selector from the cloned row
-			$clonedRow.find('.b2bking_offer_product_selector_modern').remove();
-			$clonedRow.find('.b2bking_offer_product_selector_container').remove();
+			clonedRow.querySelectorAll('.b2bking_offer_product_selector_modern').forEach(function(selector){ selector.remove(); });
+			clonedRow.querySelectorAll('.b2bking_offer_product_selector_container').forEach(function(container){ container.remove(); });
 			
 			// Insert the cloned row
-			$clonedRow.insertBefore('#b2bking_addbefore_offer_spacer');
+			const offerSpacer = document.getElementById('b2bking_addbefore_offer_spacer');
+			if (offerSpacer && offerSpacer.parentNode){
+				offerSpacer.parentNode.insertBefore(clonedRow, offerSpacer);
+			}
 			
 			// Clear values from clone
-			$('#b2bking_offer_number_'+nextItem+' .b2bking_offer_text_input').val('');
+			clonedRow.querySelectorAll('.b2bking_offer_text_input').forEach(function(input){ input.value = ''; });
 			$('#b2bking_offer_number_'+nextItem+' .b2bking_offer_product_selector').val('').trigger('change');
 			
 			if (parseInt(b2bking.offers_disable_ajax) === 0){
@@ -3749,9 +3757,19 @@
 				});
 			}
 
-			$('#b2bking_offer_number_'+nextItem+' .b2bking_item_subtotal').text(b2bking.currency_symbol+'0');
+			const subtotal = clonedRow.querySelector('.b2bking_item_subtotal');
+			if (subtotal){
+				subtotal.textContent = b2bking.currency_symbol + '0';
+			}
 			// add delete button to new item
-			$('<button type="button" class="secondary-button button b2bking_offer_delete_item_button">'+b2bking.delete+'</button>').insertAfter('#b2bking_offer_number_'+nextItem+' .b2bking_offer_add_item_button');
+			const addItemButton = clonedRow.querySelector('.b2bking_offer_add_item_button');
+			if (addItemButton && addItemButton.parentNode){
+				const deleteButton = document.createElement('button');
+				deleteButton.type = 'button';
+				deleteButton.className = 'secondary-button button b2bking_offer_delete_item_button';
+				deleteButton.textContent = b2bking.delete;
+				addItemButton.parentNode.insertBefore(deleteButton, addItemButton.nextSibling);
+			}
 			
 			//reinitialize select2
 			$('.b2bking_offer_product_selector').select2();
