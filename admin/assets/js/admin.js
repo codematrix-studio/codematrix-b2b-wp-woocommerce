@@ -446,7 +446,7 @@
 
 
 		function showHideVisibilitySettings(){
-			const selectedValue = document.querySelector('input[name="b2bking_all_products_visible_all_users_setting"]')?.checked ?? false;
+			const selectedValue = document.querySelector('input[name="b2bking_all_products_visible_all_users_setting"]:checked') !== null;
 			const visibilityRows = document.querySelectorAll('input[name="b2bking_hidden_has_priority_setting"], input[name="b2bking_product_visibility_cache_setting"]');
 			visibilityRows.forEach(function(input) {
 				const row = input.parentElement?.parentElement?.parentElement;
@@ -680,7 +680,7 @@
 		jQuery('#b2bking_existing_users_apply_warning_row').append(jQuery('.b2bking_existing_users_apply_warning').detach());
 		
 		function showHideExistingWarning(){
-			const selectedValue = document.querySelector('input[name="b2bking_registration_loggedin_setting"]')?.checked ?? false;
+			const selectedValue = document.querySelector('input[name="b2bking_registration_loggedin_setting"]:checked') !== null;
 			document.querySelectorAll('#b2bking_existing_users_apply_warning_row, .b2bking_existing_users_apply_warning').forEach(function(element) {
 				element.style.display = selectedValue ? '' : 'none';
 			});
