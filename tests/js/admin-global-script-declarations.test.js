@@ -1140,7 +1140,10 @@ test('offer modern selector row bindings and selected price are immutable snapsh
   ]) {
     assert.ok(offerItemsInitializer.includes(declaration));
   }
-  assert.ok(offerProductPriceHandler.includes("const price = jQuery(this).find('option:selected').data('price');"));
+  assert.ok(offerProductPriceHandler.includes('const selectedOption = this.selectedOptions && this.selectedOptions[0];'));
+  assert.ok(offerProductPriceHandler.includes("const price = selectedOption ? selectedOption.dataset.price : undefined;"));
+  assert.ok(offerProductPriceHandler.includes("const priceInput = row.querySelector('.b2bking_offer_item_price');"));
+  assert.ok(!offerProductPriceHandler.includes('jQuery(this).find'));
   assert.ok(offerItemsInitializer.includes('let isTextMode = false;'));
   assert.ok(!offerItemsInitializer.includes('$modernSelectorHtml'));
   assert.ok(!offerItemsInitializer.includes('$container'));
