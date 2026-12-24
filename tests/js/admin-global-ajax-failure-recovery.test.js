@@ -269,7 +269,8 @@ test('dashboard refresh reports request failure instead of silently keeping stal
 });
 
 test('backend order customer changes report failure and do not log customer identifiers', () => {
-  const code = section("$('#customer_user.wc-customer-search').on('change'", '// on document load, also get and set the current customer');
+  const code = section("const customerUserSelect = document.getElementById('customer_user');", '// on document load, also get and set the current customer');
+  assert.match(code, /customerUserSelect\.addEventListener\('change'/);
   assert.match(code, /\.fail\(function\(xhr, status, error\)/);
   assert.match(code, /Order customer save/);
   assert.doesNotMatch(code, /console\.log\(['"]customer/);
