@@ -2455,3 +2455,25 @@ test('subaccount bulk-action request values use native DOM reads', () => {
   assert.ok(!source.includes("option_first: $('#b2bking_transfer_subaccounts_from').val()"));
   assert.ok(!source.includes("option_second: $('#b2bking_transfer_subaccounts_to').val()"));
 });
+
+
+test('registration custom-field payload uses native DOM controls', () => {
+  const handler = source
+    .split("addNativeDelegatedHandler('click', '#b2bking_update_registration_data_button'")[1]
+    .split("addNativeDelegatedHandler('click', '#b2bking_print_user_data'")[0];
+  for (const declaration of [
+    "const fields = document.getElementById('b2bking_admin_user_fields_string')?.value || '';",
+    "userid: document.getElementById('b2bking_admin_user_id')?.value || '',",
+    "group: document.getElementById('b2bking_customergroup')?.value || ''",
+    "const checkboxInputs = document.querySelectorAll('input[name=\"b2bking_custom_field_' + item + '[]\"]');",
+    "values[this.dataset.optionIndex] = this.value;",
+    "const input = document.querySelector('input[name=\"b2bking_custom_field_' + item + '\"]');",
+    "const textarea = document.querySelector('textarea[name=\"b2bking_custom_field_' + item + '\"]');",
+    "value = input.value;",
+    "value = textarea.value;"
+  ]) {
+    assert.ok(handler.includes(declaration), declaration);
+  }
+  assert.ok(handler.includes('checkboxInputs.forEach(function(input)'));
+  assert.ok(!/\$\(|jQuery\(/.test(handler));
+});
