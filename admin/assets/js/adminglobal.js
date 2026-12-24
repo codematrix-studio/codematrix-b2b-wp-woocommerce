@@ -590,14 +590,19 @@
 				// Customers table styles are loaded on demand for AJAX navigation.
 				if (switchto === 'customers') {
 					const preloaderhtml = '<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="' + b2bking.loaderurl + '"></div>';
-					jQuery('#wpbody-content').html(preloaderhtml + '<div style="display:none">' + response + '</div>');
+					const adminContent = document.getElementById('wpbody-content');
+					const customersPageTemplate = document.createElement('template');
+					customersPageTemplate.innerHTML = preloaderhtml + '<div style="display:none">' + response + '</div>';
+					adminContent.replaceChildren(customersPageTemplate.content.cloneNode(true));
 
 					const renderCustomersAjaxPage = function() {
 						if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
 							return;
 						}
-						jQuery('#b2bking_admin_overlay').remove();
-						jQuery('#wpbody-content div[style*="display:none"]').show().removeAttr('style');
+						document.getElementById('b2bking_admin_overlay')?.remove();
+						adminContent.querySelectorAll('div[style*="display:none"]').forEach(function(element) {
+							element.removeAttribute('style');
+						});
 						jQuery(document).trigger('b2bking_ajax_page_loaded');
 					};
 
@@ -611,7 +616,10 @@
 					});
 				} else if (switchto === 'dashboard' || switchto === 'reports'){
 					const preloaderhtml = '<div class="b2bkingpreloader"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'"></div>';
-					jQuery('#wpbody-content').html(preloaderhtml);
+					const adminContent = document.getElementById('wpbody-content');
+					const dashboardPreloaderTemplate = document.createElement('template');
+					dashboardPreloaderTemplate.innerHTML = preloaderhtml;
+					adminContent.replaceChildren(dashboardPreloaderTemplate.content.cloneNode(true));
 
 					const renderAjaxAdminPage = function() {
 						if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
@@ -622,7 +630,12 @@
 						if (pageSwitchRequestId !== b2bkingPageSwitchRequestId) {
 							return;
 						}
-						jQuery('.b2bkingpreloader').after(response);
+						const dashboardPreloader = document.querySelector('.b2bkingpreloader');
+						if (dashboardPreloader) {
+							const dashboardPageTemplate = document.createElement('template');
+							dashboardPageTemplate.innerHTML = response;
+							dashboardPreloader.after(dashboardPageTemplate.content.cloneNode(true));
+						}
 						// Notify editor modules after AJAX content has replaced the previous page.
 						jQuery(document).trigger('b2bking_ajax_page_loaded');
 					}, 10);
@@ -645,7 +658,10 @@
 					if (pages_have_assets.includes(switchto)){
 
 						// show content with overlay until assets load
-						jQuery('#wpbody-content').html('<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'"></div><div style="display:none">'+response+'</div>');
+						const adminContent = document.getElementById('wpbody-content');
+						const pageTemplate = document.createElement('template');
+						pageTemplate.innerHTML = '<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="' + b2bking.loaderurl + '"></div><div style="display:none">' + response + '</div>';
+						adminContent.replaceChildren(pageTemplate.content.cloneNode(true));
 						
 						// Poll for CSS to load
 						const checkCSS = function() {
@@ -659,8 +675,10 @@
 							
 							if (cssLoaded) {
 								// CSS ready, remove overlay and show content
-								jQuery('#b2bking_admin_overlay').remove();
-								jQuery('#wpbody-content div[style*="display:none"]').show().removeAttr('style');
+								document.getElementById('b2bking_admin_overlay')?.remove();
+								adminContent.querySelectorAll('div[style*="display:none"]').forEach(function(element) {
+									element.removeAttribute('style');
+								});
 								// CSS is ready and the new page markup is visible; release the previous editor instance.
 								jQuery(document).trigger('b2bking_ajax_page_loaded');
 								
@@ -676,7 +694,10 @@
 						checkCSS();
 					} else {
 						// no assets, show page directly
-						jQuery('#wpbody-content').html(response);
+						const adminContent = document.getElementById('wpbody-content');
+						const pageTemplate = document.createElement('template');
+						pageTemplate.innerHTML = response;
+						adminContent.replaceChildren(pageTemplate.content.cloneNode(true));
 						jQuery(document).trigger('b2bking_ajax_page_loaded');
 					}
 				}
