@@ -4629,7 +4629,7 @@
  		    document.getElementById('b2bking_rule_select_applies_replaced').value = document.getElementById('b2bking_all_simple_products_variations').value;
  		});
  		addNativeDelegatedHandler('click', '.b2bking_select_all_variations_variations_backend', function(){
- 		    $('#b2bking_rule_select_applies_replaced').val($('#b2bking_all_variations_variations').val());
+ 		    document.getElementById('b2bking_rule_select_applies_replaced').value = document.getElementById('b2bking_all_variations_variations').value;
  		});
  		addNativeDelegatedHandler('click', '.b2bking_unselect_all_products_variations_backend', function(){
  		    $("#b2bking_rule_select_applies_replaced").val(null).trigger("change");
