@@ -653,7 +653,7 @@ test('settings change indicators use native DOM APIs', () => {
 });
 
 test('reports quick-link selector is immutable', () => {
-  assert.ok(reportsQuickLinksHandler.includes("const quicklink = jQuery(this).prop('hreflang');"));
+  assert.ok(reportsQuickLinksHandler.includes('const quicklink = this.hreflang;'));
   assert.ok(!reportsQuickLinksHandler.includes("let quicklink ="));
   assert.ok(!reportsQuickLinksHandler.includes("var quicklink ="));
 });
