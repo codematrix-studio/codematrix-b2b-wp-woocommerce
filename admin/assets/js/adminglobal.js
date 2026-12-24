@@ -4406,15 +4406,15 @@
 			  confirmButtonText: b2bking.yes_confirm
 			}).then((result) => {
 			  if (result.isConfirmed) {
-			  		const fields = $('#b2bking_admin_user_fields_string').val();
+			  		const fields = document.getElementById('b2bking_admin_user_fields_string')?.value || '';
 		    		const fieldsArray = fields.split(',');
 
 					const datavar = {
 			            action: 'b2bkingupdateuserdata',
 			            security: b2bking.security,
-			            userid: $('#b2bking_admin_user_id').val(),
+			            userid: document.getElementById('b2bking_admin_user_id')?.value || '',
 			            field_strings: fields,
-			            group: $('#b2bking_customergroup').val()
+			            group: document.getElementById('b2bking_customergroup')?.value || ''
 			        };
 
 			        fieldsArray.forEach(myFunction);
@@ -4422,23 +4422,23 @@
 			        function myFunction(item, index) {
 			        	if (item.length !== 0) {
 			        		const key = 'field_' + item;
-			        		const checkboxInputs = $('input[name="b2bking_custom_field_' + item + '[]"]');
+			        		const checkboxInputs = document.querySelectorAll('input[name="b2bking_custom_field_' + item + '[]"]');
 			        		if (checkboxInputs.length !== 0) {
 			        			const values = {};
-			        			checkboxInputs.each(function() {
-			        				values[$(this).data('option-index')] = $(this).val();
+			        			checkboxInputs.forEach(function(input) {
+			        				values[this.dataset.optionIndex] = this.value;
 			        			});
 			        			datavar[key] = values;
 			        			return;
 			        		}
 
 			        		let value;
-			        		const input = $('input[name=b2bking_custom_field_' + item + ']');
-			        		const textarea = $('textarea[name=b2bking_custom_field_' + item + ']');
-			        		if (input.length !== 0) {
-			        			value = input.val();
-			        		} else if (textarea.length !== 0) {
-			        			value = textarea.val();
+			        		const input = document.querySelector('input[name="b2bking_custom_field_' + item + '"]');
+			        		const textarea = document.querySelector('textarea[name="b2bking_custom_field_' + item + '"]');
+			        		if (input) {
+			        			value = input.value;
+			        		} else if (textarea) {
+			        			value = textarea.value;
 			        		}
 			        		if (typeof value !== 'undefined' && value !== null) {
 			        			datavar[key] = value;
