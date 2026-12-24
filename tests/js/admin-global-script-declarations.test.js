@@ -2562,3 +2562,18 @@ test('AJAX admin page rendering uses native DOM insertion and visibility updates
   assert.doesNotMatch(pageSwitch, /jQuery\('#b2bking_admin_overlay'\)\.remove\(\)/);
   assert.doesNotMatch(pageSwitch, /jQuery\('\.b2bkingpreloader'\)\.after/);
 });
+
+test('admin AJAX content reload uses native DOM for overlay and page replacement', () => {
+  const reload = source
+    .split('function ajax_page_reload(){')[1]
+    .split("addNativeDelegatedHandler('click', '.b2bking_logged_out_special_group_container_save_settings_button'")[0];
+
+  assert.ok(reload.includes("document.getElementById('wpbody-content')"));
+  assert.ok(reload.includes("document.createElement('template')"));
+  assert.ok(reload.includes('adminContent.prepend(overlayTemplate.content.cloneNode(true))'));
+  assert.ok(reload.includes('adminContent.replaceChildren(pageTemplate.content.cloneNode(true))'));
+  assert.ok(reload.includes("document.getElementById('b2bking_admin_overlay')?.remove()"));
+  assert.ok(reload.includes("jQuery(document).trigger('b2bking_ajax_page_loaded')"));
+  assert.doesNotMatch(reload, /jQuery\('#wpbody-content'\)\.(?:prepend|html)/);
+  assert.doesNotMatch(reload, /jQuery\('#b2bking_admin_overlay'\)\.remove\(\)/);
+});
