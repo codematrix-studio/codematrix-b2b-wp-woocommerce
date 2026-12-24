@@ -501,3 +501,16 @@ test('settings search uses native DOM for matching, highlighting and input handl
   assert.doesNotMatch(search, /\$\(/);
   assert.equal((search.match(/jQuery\(/g) || []).length, 1, 'jQuery should remain only for the Semantic UI accordion integration');
 });
+
+
+test('settings presets use native DOM for active-state classes and retain jQuery change notifications', () => {
+  const start = source.indexOf('// settings block');
+  const end = source.indexOf('// if user switches from B2B', start);
+  const preset = source.slice(start, end);
+  assert.match(preset, /settingBlock\.classList\.add\('active'\)/);
+  assert.match(preset, /querySelectorAll\('\.b2bking_setting_block'\)/);
+  assert.match(preset, /block\.getAttribute\('data-setting'\)/);
+  assert.match(preset, /block\.classList\.remove\('active'\)/);
+  assert.match(preset, /jQuery\('#' \+ setting\)\.val\(val\)\.trigger\('change'\)/);
+  assert.match(preset, /jQuery\('input\[name="' \+ setting \+ '"\]'\)\.prop\('checked', check\)\.trigger\('change'\)/);
+});
