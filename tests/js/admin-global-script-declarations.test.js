@@ -2531,6 +2531,7 @@ test('customer DataTables empty state and toolbar use native DOM', () => {
   assert.ok(source.includes('emptyCell.append(emptyImage, emptyText)'));
   assert.ok(source.includes("lengthSelect.id = 'b2bking_dt_length_select'"));
   assert.ok(source.includes('customersTableInfo.prepend(lengthWrapper)'));
+  assert.ok(source.includes("jQuery(customersTableElement).one('init.dt'"));
   assert.ok(!source.includes("const $lengthSelect = $('<select id=\"b2bking_dt_length_select\""));
 });
 test('customer DataTables column visibility menu uses native DOM', () => {
