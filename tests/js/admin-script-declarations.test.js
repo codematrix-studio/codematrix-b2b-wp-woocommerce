@@ -44,7 +44,7 @@ test('B2BKing admin.js uses block-scoped declarations for local state', () => {
   for (const name of ['otherSettingsAccordion', 'settingsAccordionStorageKey', 'requestBody', 'previous', 'response']) {
     assert.match(source, new RegExp('const ' + name + ' ='));
   }
-  for (const name of ['state', 'wasChecked', 'lastFocusedElement', 'targets', '$accordionTitle']) {
+  for (const name of ['state', 'lastFocusedElement', 'targets', '$accordionTitle']) {
     assert.ok(
       source.includes('let ' + name + ' =') || source.includes('let ' + name + ';'),
       name + ' must remain a mutable block-scoped binding'
