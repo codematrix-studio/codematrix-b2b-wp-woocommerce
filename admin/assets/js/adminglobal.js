@@ -4024,7 +4024,7 @@
   				const datavar = {
   		            action: 'b2bkingrejectuser',
   		            security: b2bking.security,
-  		            user: $('#b2bking_user_registration_data_id').val(),
+  		            user: document.getElementById('b2bking_user_registration_data_id')?.value || '',
   		        };
 
   				$.post(ajaxurl, datavar, function(response){
@@ -4059,7 +4059,7 @@
 					const datavar = {
 			            action: 'b2bkingdeactivateuser',
 			            security: b2bking.security,
-			            user: $('#b2bking_user_registration_data_id').val(),
+			            user: document.getElementById('b2bking_user_registration_data_id')?.value || '',
 			        };
 
 					$.post(ajaxurl, datavar, function(response){
@@ -4212,7 +4212,7 @@
 		  			const datavar = {
 		  	            action: 'b2bkingbulksetusers',
 		  	            security: b2bking.security,
-		  	            chosen_group: $('#b2bking_customergroup').val(),
+		  	            chosen_group: document.getElementById('b2bking_customergroup')?.value || '',
 		  	        };
 
 		  						$.post(ajaxurl, datavar, function(response){
@@ -4253,7 +4253,7 @@
   	    			const datavar = {
   	    	            action: 'b2bkingbulksetcategory',
   	    	            security: b2bking.security,
-  	    	            chosen_option: $('#b2bking_categorybulk').val(),
+  	    	            chosen_option: document.getElementById('b2bking_categorybulk')?.value || '',
   	    	        };
 
   	    						$.post(ajaxurl, datavar, function(response){
@@ -4293,7 +4293,7 @@
 		  			const datavar = {
 		  	            action: 'b2bkingbulksetsubaccounts',
 		  	            security: b2bking.security,
-		  	            option_first: $('#b2bking_set_user_subaccounts_first').val(),
+		  	            option_first: document.getElementById('b2bking_set_user_subaccounts_first')?.value || '',
 		  	            option_second: $('#b2bking_set_user_subaccounts_second').val(),
 		  	        };
 
