@@ -41,10 +41,10 @@ const chartistVendorSource = fs.readFileSync(
 
 test('B2BKing admin.js uses block-scoped declarations for local state', () => {
   assert.doesNotMatch(source, /\bvar\s+[A-Za-z_$][\w$]*/);
-  for (const name of ['otherSettingsAccordion', 'settingsAccordionStorageKey', 'requestBody', 'previous', 'response']) {
+  for (const name of ['otherSettingsAccordion', 'settingsAccordionStorageKey', 'requestBody', 'previous', 'response', 'accordionTitle']) {
     assert.match(source, new RegExp('const ' + name + ' ='));
   }
-  for (const name of ['state', 'lastFocusedElement', '$accordionTitle']) {
+  for (const name of ['state', 'lastFocusedElement']) {
     assert.ok(
       source.includes('let ' + name + ' =') || source.includes('let ' + name + ';'),
       name + ' must remain a mutable block-scoped binding'
