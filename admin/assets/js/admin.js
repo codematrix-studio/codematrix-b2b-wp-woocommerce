@@ -558,12 +558,19 @@
 				});
 			}
 
+			function getAccordionTitle(element) {
+				if (element.matches('.b2bking_settings_accordion > .title')) {
+					return element;
+				}
+				const content = element.closest('.b2bking_settings_accordion > .content');
+				const previous = content?.previousElementSibling;
+				return previous?.matches('.b2bking_settings_accordion > .title') ? previous : null;
+			}
+
 			function focusFirstMatch(firstMatch) {
 				const tabName = firstMatch.tab.getAttribute('data-tab');
 				const menuItem = tabName === null ? null : document.querySelector('#b2bking_admin_menu .item[data-tab="' + tabName + '"]');
-				const accordionTitle = firstMatch.element.matches('.b2bking_settings_accordion > .title')
-					? firstMatch.element
-					: firstMatch.element.closest('.b2bking_settings_accordion > .content')?.previousElementSibling;
+				const accordionTitle = getAccordionTitle(firstMatch.element);
 
 				if (menuItem) {
 					menuItem.click();
@@ -602,9 +609,7 @@
 					}
 
 					target.element.classList.add('b2bking_settings_search_match');
-					const accordionTitle = target.element.matches('.b2bking_settings_accordion > .title')
-						? target.element
-						: target.element.closest('.b2bking_settings_accordion > .content')?.previousElementSibling;
+					const accordionTitle = getAccordionTitle(target.element);
 					if (accordionTitle) {
 						accordionTitle.classList.add('b2bking_settings_search_match');
 					}
