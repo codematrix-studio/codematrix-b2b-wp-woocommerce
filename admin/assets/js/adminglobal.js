@@ -3234,32 +3234,35 @@
 		updateAllProductsExceptVisibility();
 
 		function updateOneTimeFeeVisibility() {
-			const selectedWhat = $('#b2bking_rule_select_what').val();
-			const oneTimeOption = $('#b2bking_one_time');
-			const taxOptgroup = $('#b2bking_tax_options_optgroup');
-			const appliesSelect = $('#b2bking_rule_select_applies');
-			const cartOptgroup = $('#b2bking_cart_total_optgroup');
-			
-			// Check if it's a tax rule
+			const selectedWhat = document.getElementById('b2bking_rule_select_what')?.value;
+			const oneTimeOption = document.getElementById('b2bking_one_time');
+			const taxOptgroup = document.getElementById('b2bking_tax_options_optgroup');
+			const cartOptgroup = document.getElementById('b2bking_cart_total_optgroup');
+
+			// Check if it's a tax rule.
 			if (selectedWhat === 'add_tax_percentage' || selectedWhat === 'add_tax_amount') {
-				// Show the option if it doesn't exist
-				if (oneTimeOption.length === 0) {
-					// Add the optgroup with option right after the Cart optgroup
-					const taxOptgroupHtml = '<optgroup label="Tax Options" id="b2bking_tax_options_optgroup"><option id="b2bking_one_time" value="one_time">One Time Fee / Tax</option></optgroup>';
-					cartOptgroup.after(taxOptgroupHtml);
+				if (!oneTimeOption && !taxOptgroup && cartOptgroup) {
+					const taxOptgroupElement = document.createElement('optgroup');
+					taxOptgroupElement.id = 'b2bking_tax_options_optgroup';
+					taxOptgroupElement.label = 'Tax Options';
+
+					const oneTimeOptionElement = document.createElement('option');
+					oneTimeOptionElement.id = 'b2bking_one_time';
+					oneTimeOptionElement.value = 'one_time';
+					oneTimeOptionElement.textContent = 'One Time Fee / Tax';
+
+					taxOptgroupElement.appendChild(oneTimeOptionElement);
+					cartOptgroup.insertAdjacentElement('afterend', taxOptgroupElement);
 				}
-			} else {
-				// Hide the optgroup if it exists
-				if (taxOptgroup.length > 0) {
-					taxOptgroup.remove();
-				}
+			} else if (taxOptgroup) {
+				taxOptgroup.remove();
 			}
 		}
 
 		function updateAllProductsExceptVisibility() {
-			const selectedWhat = $('#b2bking_rule_select_what').val();
-			const appliesSelect = $('#b2bking_rule_select_applies');
-			const allProductsExceptOption = $('#b2bking_excluding_multiple_options');
+			const selectedWhat = document.getElementById('b2bking_rule_select_what')?.value;
+			const appliesSelect = document.getElementById('b2bking_rule_select_applies');
+			const allProductsExceptOption = document.getElementById('b2bking_excluding_multiple_options');
 			
 			// Rule types that should hide the "All products except..." option
 			const hideForRuleTypes = [
@@ -3272,23 +3275,20 @@
 			
 			// Check if the current rule type should hide the "All products except..." option
 			if (hideForRuleTypes.indexOf(selectedWhat) !== -1) {
-				// If currently selected option is 'all products except', force switch to cart_total
-				if (appliesSelect.val() === 'excluding_multiple_options') {
-					appliesSelect.val('cart_total').trigger('change');
+				// If currently selected option is 'all products except', switch to cart_total.
+				if (appliesSelect && appliesSelect.value === 'excluding_multiple_options') {
+					appliesSelect.value = 'cart_total';
+					// Keep the jQuery change event for Select2 and existing integrations.
+					jQuery(appliesSelect).trigger('change');
 				}
-				
-				// Hide the option in the original select
-				allProductsExceptOption.hide();
-				
-				// Add CSS class to hide the option when Select2 renders it
-				allProductsExceptOption.addClass('b2bking-hide-except-option');
-				
-			} else {
-				// Show the option in the original select
-				allProductsExceptOption.show();
-				
-				// Remove CSS class to show the option when Select2 renders it
-				allProductsExceptOption.removeClass('b2bking-hide-except-option');
+
+				if (allProductsExceptOption) {
+					allProductsExceptOption.hidden = true;
+					allProductsExceptOption.classList.add('b2bking-hide-except-option');
+				}
+			} else if (allProductsExceptOption) {
+				allProductsExceptOption.hidden = false;
+				allProductsExceptOption.classList.remove('b2bking-hide-except-option');
 			}
 		}
 
