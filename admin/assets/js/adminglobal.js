@@ -3324,6 +3324,9 @@
 				const element = document.getElementById(id);
 				return element ? element.value : undefined;
 			};
+			const isDynamicRuleElementVisible = function(element){
+				return Boolean(element && element.getClientRects().length && window.getComputedStyle(element).visibility !== 'hidden');
+			};
 
 			setDynamicRuleDisplay('#b2bking_rule_select_applies_replaced_container, #b2bking_rule_select_who_replaced_container', 'none');
 			// Hide all condition options
@@ -3502,9 +3505,9 @@
 				setDynamicRuleDisplay('#b2bking_container_applies', 'none');
 				// show countries and requires
 				setDynamicRuleDisplay('#b2bking_container_countries, #b2bking_container_requires, #b2bking_container_showtax', 'inline-block');
-				if ($('#b2bking_rule_select_showtax').val() === 'display_only'){
+				if (getDynamicRuleValue('b2bking_rule_select_showtax') === 'display_only'){
 					setDynamicRuleDisplay('#b2bking_container_tax_shipping', 'inline-block');
-					if ($('#b2bking_rule_select_tax_shipping').val() === 'yes'){
+					if (getDynamicRuleValue('b2bking_rule_select_tax_shipping') === 'yes'){
 						setDynamicRuleDisplay('#b2bking_container_tax_shipping_rate', 'inline-block');
 					}
 				}
@@ -3607,16 +3610,18 @@
 			}
 
 			// This complete-scope condition is valid for every rule type that supports conditions.
-			if ($('#b2bking_rule_select_conditions_container').is(':visible')){
+			if (isDynamicRuleElementVisible(document.getElementById('b2bking_rule_select_conditions_container'))){
 				setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option[value=selected_products_total_quantity]', 'block');
 			}
 
 			// Check all conditions. If selected condition what is display none, change to Cart Total Quantity (available for all)
-			$(".b2bking_dynamic_rule_condition_name").each(function (i) {
-				const selected = $(this).val();
-				const selectedOption = $(this).find("option[value="+selected+"]");
-				if (selectedOption.css('display')==='none'){
-					$(this).val('cart_total_quantity');
+			document.querySelectorAll('.b2bking_dynamic_rule_condition_name').forEach(function(select){
+				const selected = select.value;
+				const selectedOption = Array.from(select.options).find(function(option){
+					return option.value === selected;
+				});
+				if (selectedOption && selectedOption.style.display === 'none'){
+					select.value = 'cart_total_quantity';
 				}
 			});
 
