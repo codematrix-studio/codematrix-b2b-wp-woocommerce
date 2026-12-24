@@ -492,6 +492,7 @@ test('settings search uses native DOM for matching, highlighting and input handl
   assert.match(search, /querySelectorAll\('\[data-tip\]'\)/);
   assert.match(search, /textContent/);
   assert.match(search, /querySelectorAll\('#b2bking_tabs_wrapper \.ui\.tab\.segment'\)/);
+  assert.match(search, /'table\.form-table tr',[\s\S]*'\.ui\.large\.form\.b2bking_plugin_status_container',[\s\S]*'\.b2bking_settings_accordion > \.title'/, 'search targets must retain their established priority order');
   assert.match(search, /classList\.remove\('b2bking_settings_search_match', 'b2bking_menu_item_search_match'\)/);
   assert.match(search, /classList\.add\('b2bking_settings_search_match'\)/);
   assert.match(search, /getAccordionTitle\(target\.element\)/);
