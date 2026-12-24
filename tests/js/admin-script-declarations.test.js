@@ -498,5 +498,6 @@ test('settings search uses native DOM for matching, highlighting and input handl
   assert.match(search, /menuItem\.click\(\)/);
   assert.match(search, /accordionTitle\.click\(\)/);
   assert.match(search, /addEventListener\('input'/);
-  assert.doesNotMatch(search, /\$\(|jQuery\(/);
+  assert.doesNotMatch(search, /\$\(/);
+  assert.equal((search.match(/jQuery\(/g) || []).length, 1, 'jQuery should remain only for the Semantic UI accordion integration');
 });
