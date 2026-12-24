@@ -1348,7 +1348,7 @@ test('product tier and variation row handlers create fields with native DOM', ()
   assert.ok(productTierVariationHandlers.includes("'b2bking_group_' + groupId + '_' + variationId + '_pricetiers_quantity[]'"));
   assert.ok(!productTierVariationHandlers.includes('var groupId ='));
   assert.ok(!productTierVariationHandlers.includes('var variationId ='));
-  assert.ok(productTierVariationHandlers.includes("const do_variation_action = $( 'select.variation_actions' ).val();"));
+  assert.ok(productTierVariationHandlers.includes("const do_variation_action = document.querySelector('select.variation_actions')?.value || '';"));
 });
 
 
@@ -2491,7 +2491,8 @@ test('variation bulk-edit reads and pricing-row placement use native DOM', () =>
 test('product and variation rule shortcuts copy values with native DOM', () => {
   for (const id of [
     'b2bking_all_products_variations',
-    'b2bking_all_simple_products_variations'
+    'b2bking_all_simple_products_variations',
+    'b2bking_all_variations_variations'
   ]) {
     assert.ok(source.includes("document.getElementById('b2bking_rule_select_applies_replaced').value = document.getElementById('" + id + "').value;"));
   }
