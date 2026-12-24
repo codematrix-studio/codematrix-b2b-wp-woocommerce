@@ -1128,6 +1128,16 @@ const offerProductPriceHandler = source
   .split(".off('change.b2bkingOfferProductSelector'")[1]
   .split('// On click "delete"')[0];
 
+const offerDeleteHandler = source
+  .split("addNativeDelegatedHandler('click', '.b2bking_offer_delete_item_button'")[1]
+  .split("addNativeDelegatedHandler('input', '.b2bking_offer_item_quantity")[0];
+
+test('offer row deletion uses native traversal and preserves Select2 cleanup', () => {
+  assert.ok(offerDeleteHandler.includes('const row = this.parentElement && this.parentElement.parentElement;'));
+  assert.ok(offerDeleteHandler.includes('jQuery(row).remove();'));
+  assert.ok(!offerDeleteHandler.includes('$(this).parent()'));
+});
+
 test('offer modern selector row bindings and selected price are immutable snapshots', () => {
   for (const declaration of [
     "const textInput = clonedRow.querySelector('.b2bking_offer_item_name');",
