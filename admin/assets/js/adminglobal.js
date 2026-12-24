@@ -3725,36 +3725,45 @@
 			
 			if (parseInt(b2bking.offers_disable_ajax) === 0){
 				// Add a fresh, empty modern product selector
-				const $textInput = $('#b2bking_offer_number_'+nextItem+' .b2bking_offer_item_name');
-				const $modernSelectorHtml = '<div class="b2bking_offer_product_selector_container"><select class="b2bking_offer_product_selector_modern" multiple="multiple" style="width: 100%;display:none"></select></div>';
-				$textInput.after($modernSelectorHtml);
+				const textInput = clonedRow.querySelector('.b2bking_offer_item_name');
+				if (textInput){
+					textInput.insertAdjacentHTML('afterend', '<div class="b2bking_offer_product_selector_container"><select class="b2bking_offer_product_selector_modern" multiple="multiple" style="width: 100%;display:none"></select></div>');
+				}
 				
 				// Add toggle button for new row
-				const $container = $('#b2bking_offer_number_'+nextItem+' .b2bking_offer_product_selector_container');
-				const $inputContainer = $container.closest('.b2bking_offer_input_container');
-				const $toggleButton = $('<button type="button" class="b2bking-toggle-input" title="'+b2bking.switch_to_text+'" style="position: absolute; left: 210px; top: 9px; transform: translateY(-50%); background: none; border: none; color: #666; font-size: 12px; cursor: pointer; z-index: 10; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M18 10L21 7M21 7L18 4M21 7H7M6 14L3 17M3 17L6 20M3 17H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> </g></svg></button>');
-				$inputContainer.append($toggleButton);
-				
-				// Toggle functionality for new row
-				let isTextMode = false;
-				toggleButton.addEventListener('click', function(e) {
-					e.preventDefault();
-					e.stopPropagation();
+				const container = clonedRow.querySelector('.b2bking_offer_product_selector_container');
+				const inputContainer = container ? container.closest('.b2bking_offer_input_container') : null;
+				if (inputContainer){
+					const toggleButton = document.createElement('button');
+					toggleButton.type = 'button';
+					toggleButton.className = 'b2bking-toggle-input';
+					toggleButton.title = b2bking.switch_to_text;
+					toggleButton.style.cssText = 'position: absolute; left: 210px; top: 9px; transform: translateY(-50%); background: none; border: none; color: #666; font-size: 12px; cursor: pointer; z-index: 10; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;';
+					toggleButton.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><path d="M18 10L21 7M21 7L18 4M21 7H7M6 14L3 17M3 17L6 20M3 17H17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></g></svg>';
+					inputContainer.appendChild(toggleButton);
 					
-					if (isTextMode) {
-						// Switch to dropdown mode
-						$textInput.hide();
-						$container.find('.b2bking_offer_product_selector_modern').show();
-						$container.find('.select2-container').show();
-						isTextMode = false;
-					} else {
-						// Switch to text mode
-						$container.find('.b2bking_offer_product_selector_modern').hide();
-						$container.find('.select2-container').hide();
-						$textInput.show();
-						isTextMode = true;
-					}
-				});
+					// Toggle functionality for new row
+					let isTextMode = false;
+					toggleButton.addEventListener('click', function(e) {
+						e.preventDefault();
+						e.stopPropagation();
+						const modernSelector = container.querySelector('.b2bking_offer_product_selector_modern');
+						const select2Containers = container.querySelectorAll('.select2-container');
+						if (isTextMode) {
+							// Switch to dropdown mode
+							if (textInput){ textInput.style.display = 'none'; }
+							if (modernSelector){ modernSelector.style.display = ''; }
+							select2Containers.forEach(function(select2Container){ select2Container.style.display = ''; });
+							isTextMode = false;
+						} else {
+							// Switch to text mode
+							if (modernSelector){ modernSelector.style.display = 'none'; }
+							select2Containers.forEach(function(select2Container){ select2Container.style.display = 'none'; });
+							if (textInput){ textInput.style.display = ''; }
+							isTextMode = true;
+						}
+					});
+				}
 			}
 
 			const subtotal = clonedRow.querySelector('.b2bking_item_subtotal');
