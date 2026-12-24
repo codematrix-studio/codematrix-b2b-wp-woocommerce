@@ -1174,12 +1174,16 @@ const registrationFieldChoicesInitializer = source
 
 test('offer retrieval and user settings use immutable input snapshots', () => {
   for (const declaration of [
-    "const field = $('#b2bking_admin_offer_textarea').val();",
+    "const field = fieldElement ? fieldElement.value : '';",
     "const itemsArray = field.split('|');",
-    "const itemDetails = item.split(';');"
+    "const itemDetails = item.split(';');",
+    "const nameInput = offerRow.querySelector('.b2bking_offer_item_name');",
+    "nameInput.value = itemDetails[0];",
+    "lastOfferRow.remove();"
   ]) {
     assert.ok(offerRetrieveHiddenFieldInitializer.includes(declaration));
   }
+  assert.ok(offerRetrieveHiddenFieldInitializer.includes("jQuery('#b2bking_offer_number_' + offerItemsCounter + ' .b2bking_offer_product_selector').trigger('b2bking_offer_item_initiated');"));
   assert.ok(offerRetrieveHiddenFieldInitializer.includes('addNewOfferItem();'));
   assert.ok(source.includes('offerItemsCounter++;'));
   assert.ok(userShippingPaymentInitializer.includes("const select = document.querySelector('.b2bking_user_shipping_payment_methods_container_content_override_select');"));
