@@ -1051,14 +1051,17 @@ const dynamicRulesOptionsInitializer = source
   .split('function updateDynamicRulesOptionsConditions(){')[1]
   .split('function updateConditionsHiddenField(')[0];
 
-test('dynamic-rule option rendering uses immutable selected selector snapshots', () => {
+test('dynamic-rule option rendering uses native DOM for initial visibility and selector snapshots', () => {
   for (const declaration of [
-    'const selectedWhat = $("#b2bking_rule_select_what").val();',
-    'const selectedWho = $("#b2bking_rule_select_who").val();',
-    'const selectedApplies = $("#b2bking_rule_select_applies").val();'
+    "const selectedWhat = getDynamicRuleValue('b2bking_rule_select_what');",
+    "const selectedWho = getDynamicRuleValue('b2bking_rule_select_who');",
+    "const selectedApplies = getDynamicRuleValue('b2bking_rule_select_applies');"
   ]) {
     assert.ok(dynamicRulesOptionsInitializer.includes(declaration));
   }
+  assert.ok(dynamicRulesOptionsInitializer.includes('document.querySelectorAll(selector).forEach(function(element)'));
+  assert.ok(dynamicRulesOptionsInitializer.includes('element.style.display = display;'));
+  assert.ok(dynamicRulesOptionsInitializer.includes("setDynamicRuleText('b2bking_rule_conditions_information_box_text', b2bking.conditions_apply_cumulatively);"));
   assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedWhat ='));
   assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedWho ='));
   assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedApplies ='));
