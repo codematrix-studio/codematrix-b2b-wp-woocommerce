@@ -1192,7 +1192,8 @@
 					lengthLabel.className = 'b2bking-dt-length-label';
 					lengthLabel.textContent = 'Rows:';
 					lengthWrapper.append(lengthLabel, lengthSelect);
-					customersTableElement.addEventListener('init.dt', function() {
+					// DataTables emits init.dt through jQuery; retain its event API, not jQuery DOM operations.
+					jQuery(customersTableElement).one('init.dt', function() {
 						lengthSelect.value = String(customersTable.page.len());
 						const customersTableInfo = document.getElementById('b2bking_admin_customers_table_info');
 						if (customersTableInfo) {
