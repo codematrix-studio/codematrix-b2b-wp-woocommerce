@@ -1179,7 +1179,7 @@ test('offer retrieval and user settings use immutable input snapshots', () => {
     "const itemDetails = item.split(';');",
     "const nameInput = offerRow.querySelector('.b2bking_offer_item_name');",
     "nameInput.value = itemDetails[0];",
-    "lastOfferRow.remove();"
+    "jQuery(lastOfferRow).remove();"
   ]) {
     assert.ok(offerRetrieveHiddenFieldInitializer.includes(declaration));
   }
