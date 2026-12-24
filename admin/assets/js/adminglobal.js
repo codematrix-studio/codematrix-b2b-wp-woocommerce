@@ -3816,7 +3816,10 @@
 
 		// On click "delete"
 		addNativeDelegatedHandler('click', '.b2bking_offer_delete_item_button', function(){
-			$(this).parent().parent().remove();
+			const row = this.parentElement && this.parentElement.parentElement;
+			if (row){
+				jQuery(row).remove(); // Preserve Select2 cleanup for row descendants.
+			}
 			offerCalculateTotals();
 			offerSetHiddenField();
 		});
