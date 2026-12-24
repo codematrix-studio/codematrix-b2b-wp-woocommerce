@@ -515,3 +515,16 @@ test('settings presets use native DOM for active-state classes and retain jQuery
   assert.match(preset, /jQuery\('#' \+ setting\)\.val\(val\)\.trigger\('change'\)/);
   assert.match(preset, /jQuery\('input\[name="' \+ setting \+ '"\]'\)\.prop\('checked', check\)\.trigger\('change'\)/);
 });
+
+
+test('existing-user registration warning is moved with native DOM without replacing its node', () => {
+  const start = source.indexOf('// existing users apply warning');
+  const end = source.indexOf('function showHideExistingWarning()', start);
+  const warning = source.slice(start, end);
+  assert.match(warning, /querySelector\('input\[name="b2bking_registration_loggedin_setting"\]'\)/);
+  assert.match(warning, /createElement\('tr'\)/);
+  assert.match(warning, /insertAdjacentElement\('afterend', warningRow\)/);
+  assert.match(warning, /querySelector\('\.b2bking_existing_users_apply_warning'\)/);
+  assert.match(warning, /warningContainer\.appendChild\(existingUsersWarning\)/);
+  assert.doesNotMatch(warning, /\$\(|jQuery\(/);
+});
