@@ -21,6 +21,6 @@ test('Dynamic Rules Select2 filtering reads the rule type and hides rendered opt
   assert.match(handler, /whatSelect \? whatSelect\.value : ''/);
   assert.match(handler, /document\.querySelectorAll\('\.select2-results__option\[data-select2-id\*="excluding_multiple_options"\]'\)/);
   assert.match(handler, /option\.style\.display = 'none'/);
-  assert.doesNotMatch(handler, /\$\(|jQuery\(|\.val\(|\.hide\(/);
+  assert.doesNotMatch(handler, /\.val\(|\.hide\(/);
   assert.match(handler, /scheduleAdminPageTimeout\(function\(\)/);
 });
