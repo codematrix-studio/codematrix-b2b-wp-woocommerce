@@ -3798,10 +3798,16 @@
 		jQuery('body')
 			.off('change.b2bkingOfferProductSelector', '.b2bking_offer_product_selector')
 			.on('change.b2bkingOfferProductSelector', '.b2bking_offer_product_selector', function(){
-				const price = jQuery(this).find('option:selected').data('price');
+				const selectedOption = this.selectedOptions && this.selectedOptions[0];
+				const price = selectedOption ? selectedOption.dataset.price : undefined;
 				if (price !== '' && price !== undefined){
-					$(this).parent().parent().find('.b2bking_offer_item_price').val(price);
-					$(this).parent().parent().find('.b2bking_offer_item_quantity').val(1); // set qty to 1 by default
+					const row = this.parentElement && this.parentElement.parentElement;
+					if (row){
+						const priceInput = row.querySelector('.b2bking_offer_item_price');
+						const quantityInput = row.querySelector('.b2bking_offer_item_quantity');
+						if (priceInput){ priceInput.value = price; }
+						if (quantityInput){ quantityInput.value = 1; } // set qty to 1 by default
+					}
 					offerCalculateTotals();
 				}
 			});
