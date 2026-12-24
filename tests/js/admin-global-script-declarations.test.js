@@ -1144,16 +1144,21 @@ const offerTotalsAndHiddenFieldInitializer = source
   .split('function offerCalculateTotals(){')[1]
   .split('function offerRetrieveHiddenField(){')[0];
 
-test('offer totals use a mutable currency symbol and immutable quantity/price snapshots', () => {
+test('offer totals and serialization use native DOM snapshots', () => {
   assert.ok(offerTotalsAndHiddenFieldInitializer.includes('let currency_symbol_used = b2bking.currency_symbol;'));
   assert.ok(offerTotalsAndHiddenFieldInitializer.includes('currency_symbol_used = b2bking.modified_currency_symbol;'));
   assert.ok(!offerTotalsAndHiddenFieldInitializer.includes('var currency_symbol_used ='));
-  assert.equal((offerTotalsAndHiddenFieldInitializer.match(/const quantity = \$\(this\)\.val\(\);/g) || []).length, 2);
-  assert.equal((offerTotalsAndHiddenFieldInitializer.match(/const price = \$\(this\)\.parent\(\)\.parent\(\)\.find\('\.b2bking_offer_item_price'\)\.val\(\);/g) || []).length, 2);
+  assert.equal((offerTotalsAndHiddenFieldInitializer.match(/const quantity = quantityInput\.value;/g) || []).length, 2);
+  assert.equal((offerTotalsAndHiddenFieldInitializer.match(/const price = priceInput \? priceInput\.value : undefined;/g) || []).length, 2);
+  assert.ok(offerTotalsAndHiddenFieldInitializer.includes("document.querySelectorAll('.b2bking_offer_item_quantity').forEach(function(quantityInput)"));
+  assert.ok(offerTotalsAndHiddenFieldInitializer.includes("subtotal.textContent = currency_symbol_used + Number((price * quantity).toFixed(4));"));
+  assert.ok(offerTotalsAndHiddenFieldInitializer.includes("field += name + ';' + quantity + ';' + price + '|';"));
+  assert.ok(offerTotalsAndHiddenFieldInitializer.includes("textarea.value = field;"));
   assert.ok(!offerTotalsAndHiddenFieldInitializer.includes('let quantity ='));
   assert.ok(!offerTotalsAndHiddenFieldInitializer.includes('let price ='));
   assert.ok(offerTotalsAndHiddenFieldInitializer.includes("let field = '';"));
-  assert.ok(offerTotalsAndHiddenFieldInitializer.includes("let name = $(this).parent().parent().find('.b2bking_offer_item_name').val();"));
+  assert.ok(!offerTotalsAndHiddenFieldInitializer.includes('jQuery('));
+  assert.ok(!offerTotalsAndHiddenFieldInitializer.includes('$('));
 });
 
 
