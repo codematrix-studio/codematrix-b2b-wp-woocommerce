@@ -545,8 +545,15 @@
 			function getSearchTargets() {
 				const targets = [];
 				document.querySelectorAll('#b2bking_tabs_wrapper .ui.tab.segment').forEach(function(tab) {
-					tab.querySelectorAll('table.form-table tr, .ui.large.form.b2bking_plugin_status_container, .b2bking_settings_accordion > .title, .b2bking_color_design_intro, .b2bking_color_design_group_header, .b2bking_color_design_row').forEach(function(element) {
-						targets.push({ element: element, tab: tab });
+					[
+						'table.form-table tr',
+						'.ui.large.form.b2bking_plugin_status_container',
+						'.b2bking_settings_accordion > .title',
+						'.b2bking_color_design_intro, .b2bking_color_design_group_header, .b2bking_color_design_row'
+					].forEach(function(selector) {
+						tab.querySelectorAll(selector).forEach(function(element) {
+							targets.push({ element: element, tab: tab });
+						});
 					});
 				});
 				return targets;
