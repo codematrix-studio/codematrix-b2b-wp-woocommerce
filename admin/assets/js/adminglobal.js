@@ -3330,7 +3330,8 @@
 
 		// Add Select2 event handler to filter out the "All products except..." option
 		$('#b2bking_rule_select_applies').on('select2:open', function() {
-			const selectedWhat = $('#b2bking_rule_select_what').val();
+			const whatSelect = document.getElementById('b2bking_rule_select_what');
+			const selectedWhat = whatSelect ? whatSelect.value : '';
 			const hideForRuleTypes = [
 				'minimum_order', 'maximum_order', 'free_shipping', 
 				'required_multiple', 'tax_exemption'
@@ -3339,7 +3340,9 @@
 			if (hideForRuleTypes.indexOf(selectedWhat) !== -1) {
 				// Hide the Select2 option after a short delay to ensure it's rendered
 				scheduleAdminPageTimeout(function() {
-					$('.select2-results__option[data-select2-id*="excluding_multiple_options"]').hide();
+						document.querySelectorAll('.select2-results__option[data-select2-id*="excluding_multiple_options"]').forEach(function(option) {
+						option.style.display = 'none';
+					});
 				}, 10);
 			}
 		});
