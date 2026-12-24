@@ -129,13 +129,21 @@
 		updateOtherSettingsAccordionButton();
 
 		function updateB2BKingEmailCustomEditors(){
-			$('.b2bking_email_custom_toggle').each(function(){
-				const enabled = $(this).is(':checked');
-				const box = $(this).closest('.b2bking_email_custom_box');
-				box.toggleClass('b2bking_email_custom_enabled', enabled);
-				box.find('.b2bking_email_custom_content').prop('readonly', !enabled);
-				const status = box.find('.b2bking_email_custom_status');
-				status.text(enabled ? status.data('custom-label') : status.data('default-label'));
+			document.querySelectorAll('.b2bking_email_custom_toggle').forEach(function(toggle) {
+				const enabled = toggle.checked;
+				const box = toggle.closest('.b2bking_email_custom_box');
+				if (!box) {
+					return;
+				}
+				box.classList.toggle('b2bking_email_custom_enabled', enabled);
+				const content = box.querySelector('.b2bking_email_custom_content');
+				if (content) {
+					content.readOnly = !enabled;
+				}
+				const status = box.querySelector('.b2bking_email_custom_status');
+				if (status) {
+					status.textContent = enabled ? status.dataset.customLabel : status.dataset.defaultLabel;
+				}
 			});
 		}
 
@@ -151,8 +159,12 @@
 			if (!resetButton) {
 				return;
 			}
-			const textarea = $(resetButton).closest('.b2bking_email_custom_box').find('.b2bking_email_custom_content');
-			textarea.val(textarea.attr('data-default-content')).trigger('input');
+			const box = resetButton.closest('.b2bking_email_custom_box');
+			const textarea = box?.querySelector('.b2bking_email_custom_content');
+			if (textarea) {
+				textarea.value = textarea.getAttribute('data-default-content') || '';
+				textarea.dispatchEvent(new Event('input', { bubbles: true }));
+			}
 		});
 
 		document.addEventListener('click', async function(event){
@@ -205,10 +217,11 @@
 			}
 		});
 
+		const emailTitleToggleStates = new WeakMap();
 		document.addEventListener('mousedown', function(event) {
-			const titleToggle = event.target.closest('.b2bking_email_title_toggle');
+			const titleToggle = event.target instanceof Element ? event.target.closest('.b2bking_email_title_toggle') : null;
 			if (titleToggle) {
-				$(titleToggle).data('b2bking-was-checked', $(titleToggle).find('.b2bking_email_title_enabled').is(':checked'));
+				emailTitleToggleStates.set(titleToggle, titleToggle.querySelector('.b2bking_email_title_enabled')?.checked ?? false);
 			}
 		});
 
@@ -217,15 +230,11 @@
 				event.preventDefault();
 				event.stopPropagation();
 
-				const input = $(this).find('.b2bking_email_title_enabled');
-				let wasChecked = $(this).data('b2bking-was-checked');
-				if (typeof wasChecked === 'undefined') {
-					wasChecked = input.is(':checked');
-				}
-
-				if (input.length) {
-					input.prop('checked', !wasChecked);
-					input[0].dispatchEvent(new Event('change', { bubbles: true }));
+				const input = this.querySelector('.b2bking_email_title_enabled');
+				if (input) {
+					const wasChecked = emailTitleToggleStates.has(this) ? emailTitleToggleStates.get(this) : input.checked;
+					input.checked = !wasChecked;
+					input.dispatchEvent(new Event('change', { bubbles: true }));
 				}
 			});
 		});
@@ -235,9 +244,12 @@
 			if (!input) {
 				return;
 			}
-			const emailId = $(input).data('email-id');
-			const checked = $(input).is(':checked');
-			$('.b2bking_email_panel_enabled[data-email-id="' + emailId + '"]').prop('checked', checked);
+			const emailId = input.getAttribute('data-email-id');
+			document.querySelectorAll('.b2bking_email_panel_enabled').forEach(function(panelInput) {
+				if (panelInput.getAttribute('data-email-id') === emailId) {
+					panelInput.checked = input.checked;
+				}
+			});
 		});
 
 		document.addEventListener('change', function(event) {
@@ -245,9 +257,12 @@
 			if (!input) {
 				return;
 			}
-			const emailId = $(input).data('email-id');
-			const checked = $(input).is(':checked');
-			$('.b2bking_email_title_enabled[data-email-id="' + emailId + '"]').prop('checked', checked);
+			const emailId = input.getAttribute('data-email-id');
+			document.querySelectorAll('.b2bking_email_title_enabled').forEach(function(titleInput) {
+				if (titleInput.getAttribute('data-email-id') === emailId) {
+					titleInput.checked = input.checked;
+				}
+			});
 		});
 
 		//Whitelabel Logo
