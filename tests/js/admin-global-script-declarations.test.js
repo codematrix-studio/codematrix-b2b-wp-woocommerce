@@ -2460,7 +2460,7 @@ test('subaccount bulk-action request values use native DOM reads', () => {
 test('registration custom-field payload uses native DOM controls', () => {
   const handler = source
     .split("addNativeDelegatedHandler('click', '#b2bking_update_registration_data_button'")[1]
-    .split("addNativeDelegatedHandler('click', '#b2bking_print_user_data'")[0];
+    .split('// on clicking "add tier" in the product page')[0];
   for (const declaration of [
     "const fields = document.getElementById('b2bking_admin_user_fields_string')?.value || '';",
     "userid: document.getElementById('b2bking_admin_user_id')?.value || '',",
