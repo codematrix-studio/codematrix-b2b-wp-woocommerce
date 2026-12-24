@@ -4294,7 +4294,7 @@
 		  	            action: 'b2bkingbulksetsubaccounts',
 		  	            security: b2bking.security,
 		  	            option_first: document.getElementById('b2bking_set_user_subaccounts_first')?.value || '',
-		  	            option_second: $('#b2bking_set_user_subaccounts_second').val(),
+		  	            option_second: document.getElementById('b2bking_set_user_subaccounts_second')?.value || '',
 		  	        };
 
 		  						$.post(ajaxurl, datavar, function(response){
@@ -4335,7 +4335,7 @@
 		  			const datavar = {
 		  	            action: 'b2bkingbulksetsubaccountsregular',
 		  	            security: b2bking.security,
-		  	            option_first: $('#b2bking_set_subaccounts_regular_input').val(),
+		  	            option_first: document.getElementById('b2bking_set_subaccounts_regular_input')?.value || '',
 		  	        };
 
 		  						$.post(ajaxurl, datavar, function(response){
@@ -4375,8 +4375,8 @@
 		  			const datavar = {
 		  	            action: 'b2bkingtransfersubaccounts',
 		  	            security: b2bking.security,
-		  	            option_first: $('#b2bking_transfer_subaccounts_from').val(),
-		  	            option_second: $('#b2bking_transfer_subaccounts_to').val(),
+		  	            option_first: document.getElementById('b2bking_transfer_subaccounts_from')?.value || '',
+		  	            option_second: document.getElementById('b2bking_transfer_subaccounts_to')?.value || '',
 		  	        };
 
 		  			$.post(ajaxurl, datavar, function(response){
