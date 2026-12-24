@@ -688,9 +688,19 @@
 			});
 		});
 
-		// existing users apply wanring, move first
-		jQuery('input[name="b2bking_registration_loggedin_setting"]').parent().parent().parent().after('<tr><td colspan="2" id="b2bking_existing_users_apply_warning_row"></td></tr>');
-		jQuery('#b2bking_existing_users_apply_warning_row').append(jQuery('.b2bking_existing_users_apply_warning').detach());
+		// existing users apply warning, move first
+		const registrationLoggedInInput = document.querySelector('input[name="b2bking_registration_loggedin_setting"]');
+		const registrationSettingRow = registrationLoggedInInput?.parentElement?.parentElement?.parentElement;
+		if (registrationSettingRow) {
+			const warningRow = document.createElement('tr');
+			warningRow.innerHTML = '<td colspan="2" id="b2bking_existing_users_apply_warning_row"></td>';
+			registrationSettingRow.insertAdjacentElement('afterend', warningRow);
+			const warningContainer = warningRow.querySelector('#b2bking_existing_users_apply_warning_row');
+			const existingUsersWarning = document.querySelector('.b2bking_existing_users_apply_warning');
+			if (warningContainer && existingUsersWarning) {
+				warningContainer.appendChild(existingUsersWarning);
+			}
+		}
 		
 		function showHideExistingWarning(){
 			const selectedValue = document.querySelector('input[name="b2bking_registration_loggedin_setting"]:checked') !== null;
