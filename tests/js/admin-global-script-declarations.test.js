@@ -1072,9 +1072,15 @@ const conditionsHiddenFieldInitializer = source
   .split('function updateConditionsHiddenField(){')[1]
   .split('/* Offers */')[0];
 
-test('dynamic-rule condition serialization keeps mutable buffers and immutable parsed references distinct', () => {
-  assert.ok(dynamicRulesOptionsInitializer.includes('const selected = $(this).val();'));
-  assert.ok(dynamicRulesOptionsInitializer.includes('const selectedOption = $(this).find("option[value="+selected+"]");'));
+test('dynamic-rule condition traversal uses native select values and visible option state', () => {
+  assert.ok(dynamicRulesOptionsInitializer.includes("const selected = select.value;"));
+  assert.ok(dynamicRulesOptionsInitializer.includes("Array.from(select.options).find(function(option)"));
+  assert.ok(dynamicRulesOptionsInitializer.includes("selectedOption.style.display === 'none'"));
+  assert.ok(dynamicRulesOptionsInitializer.includes("select.value = 'cart_total_quantity';"));
+  assert.ok(dynamicRulesOptionsInitializer.includes("getDynamicRuleValue('b2bking_rule_select_showtax')"));
+  assert.ok(dynamicRulesOptionsInitializer.includes("getDynamicRuleValue('b2bking_rule_select_tax_shipping')"));
+  assert.ok(dynamicRulesOptionsInitializer.includes("isDynamicRuleElementVisible(document.getElementById('b2bking_rule_select_conditions_container'))"));
+  assert.doesNotMatch(dynamicRulesOptionsInitializer, /jQuery\\(|\\$\\(/);
   assert.ok(!dynamicRulesOptionsInitializer.includes('let selected ='));
   assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedOption ='));
   assert.ok(conditionsHiddenFieldInitializer.includes("const conditionsField = document.getElementById('b2bking_rule_select_conditions');"));
