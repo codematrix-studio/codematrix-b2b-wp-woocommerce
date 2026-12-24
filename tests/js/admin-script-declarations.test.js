@@ -437,3 +437,13 @@ test('admin visibility and registration warning toggles use native DOM APIs', ()
   assert.match(warning, /querySelectorAll\('#b2bking_existing_users_apply_warning_row/);
   assert.doesNotMatch(warning, /\$\(|jQuery\(/);
 });
+
+
+test('hybrid plugin status resets guest restriction with native checkbox state', () => {
+  const handlerStart = source.indexOf("if (this.value === 'hybrid')");
+  const handlerEnd = source.indexOf('\n\t\t\t});', handlerStart);
+  const handler = source.slice(handlerStart, handlerEnd);
+  assert.match(handler, /querySelectorAll\('input\[name="b2bking_guest_access_restriction_setting"\]\[value="none"\]'\)/);
+  assert.match(handler, /input\.checked = true/);
+  assert.doesNotMatch(handler, /\$\(|jQuery\(/);
+});
