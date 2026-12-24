@@ -1199,7 +1199,7 @@
 						if (customersTableInfo) {
 							customersTableInfo.prepend(lengthWrapper);
 						}
-					}, { once: true });
+					});
 
 					// Export and column-visibility dropdown interactions use one native document listener.
 					document.addEventListener('click', function(event) {
