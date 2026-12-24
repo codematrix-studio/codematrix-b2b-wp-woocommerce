@@ -934,7 +934,7 @@ test('dynamic-rule condition setup uses immutable parsed snapshots and mutable c
     "const conditionsArray = conditions.split('|');",
     "const conditionDetails = item.split(';');",
     "const identifierClass = addButton ? Array.from(addButton.classList).find(function(item) {",
-    'const itemArray = item.split("_");'
+    'const itemArray = identifierClass.split("_");'
   ]) {
     assert.ok(dynamicConditionSetup.includes(declaration));
   }
@@ -1039,11 +1039,11 @@ test('dynamic-rule validation and deletion handlers use immutable parsed values'
   assert.ok(!valueConditionValidationHandler.includes('let value ='));
   assert.ok(!valueConditionValidationHandler.includes('let cond ='));
   assert.ok(deleteDynamicConditionHandler.includes('Array.from(this.classList).find(function(item) {'));
-  assert.ok(deleteDynamicConditionHandler.includes('const itemArray = item.split("_");'));
+  assert.ok(deleteDynamicConditionHandler.includes('const itemArray = identifierClass.split("_");'));
   assert.ok(!deleteDynamicConditionHandler.includes('var itemArray ='));
   assert.ok(!deleteDynamicConditionHandler.includes('let classList ='));
-  assert.ok(oneTimeFeeVisibilityInitializer.includes("const taxOptgroupHtml = '<optgroup label=\"Tax Options\""));
-  assert.ok(!oneTimeFeeVisibilityInitializer.includes('var taxOptgroupHtml ='));
+  assert.ok(oneTimeFeeVisibilityInitializer.includes("const taxOptgroupElement = document.createElement('optgroup');"));
+  assert.ok(!oneTimeFeeVisibilityInitializer.includes('taxOptgroupHtml'));
 });
 
 
