@@ -2423,3 +2423,19 @@ test('quote field quick link is inserted with native DOM and duplicate protectio
   assert.ok(quoteLink.includes('b2bking_view_quote_fields_link'));
   assert.ok(!quoteLink.includes('.after('));
 });
+
+
+test('registration and bulk-action request values use native DOM reads', () => {
+  for (const declaration of [
+    "user: document.getElementById('b2bking_user_registration_data_id')?.value || '',",
+    "chosen_group: document.getElementById('b2bking_customergroup')?.value || '',",
+    "chosen_option: document.getElementById('b2bking_categorybulk')?.value || '',",
+    "option_first: document.getElementById('b2bking_set_user_subaccounts_first')?.value || '',"
+  ]) {
+    assert.ok(source.includes(declaration));
+  }
+  assert.ok(!source.includes("user: $('#b2bking_user_registration_data_id').val()"));
+  assert.ok(!source.includes("chosen_group: $('#b2bking_customergroup').val()"));
+  assert.ok(!source.includes("chosen_option: $('#b2bking_categorybulk').val()"));
+  assert.ok(!source.includes("option_first: $('#b2bking_set_user_subaccounts_first').val()"));
+});
