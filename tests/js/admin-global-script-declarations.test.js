@@ -2477,3 +2477,23 @@ test('registration custom-field payload uses native DOM controls', () => {
   assert.ok(handler.includes('checkboxInputs.forEach(function(input)'));
   assert.ok(!/\$\(|jQuery\(/.test(handler));
 });
+
+
+test('variation bulk-edit reads and pricing-row placement use native DOM', () => {
+  const variationHandlers = source
+    .split("// bulk edit variations")[1]
+    .split("// print user registration data")[0];
+  assert.ok(variationHandlers.includes("document.querySelector('select.variation_actions')?.value || ''"));
+  assert.ok(!variationHandlers.includes("$( 'select.variation_actions' ).val()"));
+  assert.ok(source.includes("const b2bPricingVariations = document.getElementById('b2bking_b2b_pricing_variations');"));
+  assert.ok(source.includes("deleteAllOption.after(b2bPricingVariations)"));
+});
+test('product and variation rule shortcuts copy values with native DOM', () => {
+  for (const id of [
+    'b2bking_all_products_variations',
+    'b2bking_all_simple_products_variations'
+  ]) {
+    assert.ok(source.includes("document.getElementById('b2bking_rule_select_applies_replaced').value = document.getElementById('" + id + "').value;"));
+  }
+  assert.ok(!source.includes("$('#b2bking_rule_select_applies_replaced').val("));
+});
