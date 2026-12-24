@@ -1080,7 +1080,8 @@ test('dynamic-rule condition traversal uses native select values and visible opt
   assert.ok(dynamicRulesOptionsInitializer.includes("getDynamicRuleValue('b2bking_rule_select_showtax')"));
   assert.ok(dynamicRulesOptionsInitializer.includes("getDynamicRuleValue('b2bking_rule_select_tax_shipping')"));
   assert.ok(dynamicRulesOptionsInitializer.includes("isDynamicRuleElementVisible(document.getElementById('b2bking_rule_select_conditions_container'))"));
-  assert.doesNotMatch(dynamicRulesOptionsInitializer, /jQuery\\(|\\$\\(/);
+  assert.ok(!dynamicRulesOptionsInitializer.includes('jQuery('));
+  assert.ok(!dynamicRulesOptionsInitializer.includes('$('));
   assert.ok(!dynamicRulesOptionsInitializer.includes('let selected ='));
   assert.ok(!dynamicRulesOptionsInitializer.includes('let selectedOption ='));
   assert.ok(conditionsHiddenFieldInitializer.includes("const conditionsField = document.getElementById('b2bking_rule_select_conditions');"));
