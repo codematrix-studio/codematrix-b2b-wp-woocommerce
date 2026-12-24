@@ -481,3 +481,22 @@ test('email settings controls use native DOM state and preserve bubbling input/c
   assert.match(titleToggle, /querySelectorAll\('\.b2bking_email_title_enabled'\)/);
   assert.doesNotMatch(titleToggle, /\$\(|jQuery\(/);
 });
+
+
+test('settings search uses native DOM for matching, highlighting and input handling', () => {
+  const start = source.indexOf('// Settings search');
+  const end = source.indexOf('// settings block', start);
+  const search = source.slice(start, end);
+  assert.ok(start !== -1 && end > start, 'settings search block must be present');
+  assert.match(search, /getElementById\('b2bking_settings_search'\)/);
+  assert.match(search, /querySelectorAll\('\[data-tip\]'\)/);
+  assert.match(search, /textContent/);
+  assert.match(search, /querySelectorAll\('#b2bking_tabs_wrapper \.ui\.tab\.segment'\)/);
+  assert.match(search, /classList\.remove\('b2bking_settings_search_match', 'b2bking_menu_item_search_match'\)/);
+  assert.match(search, /classList\.add\('b2bking_settings_search_match'\)/);
+  assert.match(search, /getAccordionTitle\(target\.element\)/);
+  assert.match(search, /menuItem\.click\(\)/);
+  assert.match(search, /accordionTitle\.click\(\)/);
+  assert.match(search, /addEventListener\('input'/);
+  assert.doesNotMatch(search, /\$\(|jQuery\(/);
+});
