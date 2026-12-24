@@ -1130,16 +1130,22 @@ const offerProductPriceHandler = source
 
 test('offer modern selector row bindings and selected price are immutable snapshots', () => {
   for (const declaration of [
-    "const $modernSelectorHtml = '<div class=\"b2bking_offer_product_selector_container\"><select class=\"b2bking_offer_product_selector_modern\"",
-    "const $container = $('#b2bking_offer_number_'+nextItem+' .b2bking_offer_product_selector_container');",
-    "const $inputContainer = $container.closest('.b2bking_offer_input_container');",
-    "const $toggleButton = $('<button type=\"button\" class=\"b2bking-toggle-input\""
+    "const textInput = clonedRow.querySelector('.b2bking_offer_item_name');",
+    "textInput.insertAdjacentHTML('afterend', '<div class=\"b2bking_offer_product_selector_container\"><select class=\"b2bking_offer_product_selector_modern\"",
+    "const container = clonedRow.querySelector('.b2bking_offer_product_selector_container');",
+    "const inputContainer = container ? container.closest('.b2bking_offer_input_container') : null;",
+    "const toggleButton = document.createElement('button');",
+    "toggleButton.innerHTML = '<svg width=\"28\" height=\"28\"",
+    "const select2Containers = container.querySelectorAll('.select2-container');"
   ]) {
     assert.ok(offerItemsInitializer.includes(declaration));
   }
   assert.ok(offerProductPriceHandler.includes("const price = jQuery(this).find('option:selected').data('price');"));
   assert.ok(offerItemsInitializer.includes('let isTextMode = false;'));
-  assert.ok(!offerItemsInitializer.includes('let $modernSelectorHtml ='));
+  assert.ok(!offerItemsInitializer.includes('$modernSelectorHtml'));
+  assert.ok(!offerItemsInitializer.includes('$container'));
+  assert.ok(!offerItemsInitializer.includes('$inputContainer'));
+  assert.ok(!offerItemsInitializer.includes('$toggleButton'));
   assert.ok(!offerItemsInitializer.includes('let $container ='));
   assert.ok(!offerItemsInitializer.includes('let $inputContainer ='));
   assert.ok(!offerItemsInitializer.includes('let $toggleButton ='));
