@@ -1104,15 +1104,22 @@ test('offer item creation keeps the counter mutable and row snapshots immutable'
   for (const declaration of [
     'const currentItem = offerItemsCounter;',
     'const nextItem = currentItem+1;',
-    "const $clonedRow = $('#b2bking_offer_number_1').clone().attr('id', 'b2bking_offer_number_'+nextItem);",
-    "const $textInput = $('#b2bking_offer_number_'+nextItem+' .b2bking_offer_item_name');"
+    "const sourceRow = document.getElementById('b2bking_offer_number_1');",
+    "const clonedRow = sourceRow ? sourceRow.cloneNode(true) : null;",
+    "clonedRow.id = 'b2bking_offer_number_' + nextItem;",
+    "const offerSpacer = document.getElementById('b2bking_addbefore_offer_spacer');",
+    "clonedRow.querySelectorAll('.b2bking_offer_text_input').forEach(function(input){ input.value = ''; });",
+    "const subtotal = clonedRow.querySelector('.b2bking_item_subtotal');",
+    "deleteButton.textContent = b2bking.delete;"
+
   ]) {
     assert.ok(offerItemsInitializer.includes(declaration));
   }
   assert.ok(offerItemsInitializer.includes('let isTextMode = false;'));
   assert.ok(!offerItemsInitializer.includes('let currentItem ='));
   assert.ok(!offerItemsInitializer.includes('let nextItem ='));
-  assert.ok(!offerItemsInitializer.includes('let $clonedRow ='));
+  assert.ok(!offerItemsInitializer.includes('$clonedRow'));
+  assert.ok(!offerItemsInitializer.includes('let clonedRow ='));
   assert.ok(!offerItemsInitializer.includes('let $textInput ='));
 });
 
