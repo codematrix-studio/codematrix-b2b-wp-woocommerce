@@ -1042,7 +1042,8 @@
 				}
 
 				// Custom toolbar bindings for customers table
-				if ($('#b2bking_admin_customers_table').length) {
+				const customersTableElement = document.getElementById('b2bking_admin_customers_table');
+				if (customersTableElement) {
 					const customersTable = $('#b2bking_admin_customers_table').DataTable();
 
 					// Clear any saved search state on page load
@@ -1054,17 +1055,26 @@
 
 					// Replace empty-table message with image on each draw;
 					// also re-inject the length wrapper inside dataTables_info (DT overwrites it on draw)
-					const noProductsImg = $('#b2bking_admin_customers_table').data('noproducts-img');
+					const noProductsImg = customersTableElement.getAttribute('data-noproducts-img') || '';
 					// Keep one namespaced draw handler when AJAX navigation reuses the DataTable instance.
 					customersTable.off('draw.dt.b2bkingCustomers');
 					customersTable.on('draw.dt.b2bkingCustomers', function() {
-						const $empty = $('#b2bking_admin_customers_table tbody td.dataTables_empty');
-						if ($empty.length) {
-							$empty.html('<img src="' + noProductsImg + '" class="b2bking-dt-noresults-img" alt=""><span class="b2bking-dt-noresults-text">' + b2bking.no_customers_found + '</span>');
+						const emptyCell = customersTableElement.querySelector('tbody td.dataTables_empty');
+						if (emptyCell) {
+							emptyCell.replaceChildren();
+							const emptyImage = document.createElement('img');
+							emptyImage.src = noProductsImg;
+							emptyImage.className = 'b2bking-dt-noresults-img';
+							emptyImage.alt = '';
+							const emptyText = document.createElement('span');
+							emptyText.className = 'b2bking-dt-noresults-text';
+							emptyText.textContent = b2bking.no_customers_found;
+							emptyCell.append(emptyImage, emptyText);
 						}
-						// Re-prepend the length wrapper if DT wiped it
-						if (!$('#b2bking_dt_length_wrapper').parent().is('#b2bking_admin_customers_table_info')) {
-							$('#b2bking_admin_customers_table_info').prepend($lengthWrapper);
+						// Re-prepend the length wrapper if DT wiped it.
+						const customersTableInfo = document.getElementById('b2bking_admin_customers_table_info');
+						if (customersTableInfo && $lengthWrapper.parentElement !== customersTableInfo) {
+							customersTableInfo.prepend($lengthWrapper);
 						}
 					});
 
@@ -1166,14 +1176,29 @@
 					}, { signal: b2bkingAdminEventsController.signal });
 
 					// Length select — injected before the info text once DataTables signals fully ready.
-					const $lengthSelect = $('<select id="b2bking_dt_length_select" class="b2bking-dt-toolbar-select"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>');
-					const $lengthWrapper = $('<div id="b2bking_dt_length_wrapper" class="b2bking-dt-length-wrapper"></div>')
-						.append($('<span class="b2bking-dt-length-label">Rows:</span>'))
-						.append($lengthSelect);
-					$('#b2bking_admin_customers_table').one('init.dt', function() {
-						$lengthSelect.val(customersTable.page.len());
-						$('#b2bking_admin_customers_table_info').prepend($lengthWrapper);
+					const lengthSelect = document.createElement('select');
+					lengthSelect.id = 'b2bking_dt_length_select';
+					lengthSelect.className = 'b2bking-dt-toolbar-select';
+					[10, 25, 50, 100].forEach(function(length) {
+						const option = document.createElement('option');
+						option.value = String(length);
+						option.textContent = String(length);
+						lengthSelect.append(option);
 					});
+					const lengthWrapper = document.createElement('div');
+					lengthWrapper.id = 'b2bking_dt_length_wrapper';
+					lengthWrapper.className = 'b2bking-dt-length-wrapper';
+					const lengthLabel = document.createElement('span');
+					lengthLabel.className = 'b2bking-dt-length-label';
+					lengthLabel.textContent = 'Rows:';
+					lengthWrapper.append(lengthLabel, lengthSelect);
+					customersTableElement.addEventListener('init.dt', function() {
+						lengthSelect.value = String(customersTable.page.len());
+						const customersTableInfo = document.getElementById('b2bking_admin_customers_table_info');
+						if (customersTableInfo) {
+							customersTableInfo.prepend(lengthWrapper);
+						}
+					}, { once: true });
 
 					// Export and column-visibility dropdown interactions use one native document listener.
 					document.addEventListener('click', function(event) {
@@ -1225,19 +1250,25 @@
 
 					// Column visibility — custom dropdown using DataTables column API.
 					function bkBuildColvisMenu() {
-						const $menu = $('#b2bking_dt_colvis_menu').empty();
+						const menu = document.getElementById('b2bking_dt_colvis_menu');
+						if (!menu) {
+							return;
+						}
+						menu.replaceChildren();
 						customersTable.columns().every(function() {
 							const col = this;
-							const title = $(col.header()).text().trim();
-							const item = $('<button class="b2bking-dt-dropdown-item b2bking-dt-colvis-item">')
-								.toggleClass('b2bking-dt-colvis-active', col.visible())
-								.text(title);
-							item[0].addEventListener('click', function(event) {
+							const title = col.header().textContent.trim();
+							const item = document.createElement('button');
+							item.type = 'button';
+							item.className = 'b2bking-dt-dropdown-item b2bking-dt-colvis-item';
+							item.classList.toggle('b2bking-dt-colvis-active', col.visible());
+							item.textContent = title;
+							item.addEventListener('click', function(event) {
 								event.stopPropagation();
 								col.visible(!col.visible());
 								this.classList.toggle('b2bking-dt-colvis-active', col.visible());
 							});
-							item.appendTo($menu);
+							menu.append(item);
 						});
 					}
 				}
