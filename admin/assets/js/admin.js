@@ -461,11 +461,15 @@
 			const advancedTitle = accordionElement?.querySelector('.title.b2bking_advanced_visibility');
 			const advancedContent = accordionElement?.querySelector('.content.b2bking_advanced_visibility');
 			if (advancedTitle) {
-				advancedTitle.classList.remove('active');
+				if (selectedValue) {
+					advancedTitle.classList.remove('active');
+				}
 				advancedTitle.style.display = selectedValue ? 'none' : '';
 			}
 			if (advancedContent) {
-				advancedContent.classList.remove('active');
+				if (selectedValue) {
+					advancedContent.classList.remove('active');
+				}
 				advancedContent.style.display = 'none';
 			}
 			updateOtherSettingsAccordionButton();
