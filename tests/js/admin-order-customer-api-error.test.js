@@ -25,7 +25,7 @@ function section(source, startMarker, endMarker) {
 
 const customerChange = section(
   adminSource,
-  "$('#customer_user.wc-customer-search').on('change'",
+  "const customerUserSelect = document.getElementById('customer_user');",
   '// on document load, also get and set the current customer'
 );
 const initialSync = section(
@@ -40,7 +40,7 @@ const phpHandler = section(
 );
 
 test('changing the order customer reports WordPress JSON errors', () => {
-  assert.match(customerChange, /action: 'b2bkingsaveordercustomer'/);
+  assert.match(customerChange, /customerUserSelect\.addEventListener\('change'/);\n  assert.match(customerChange, /const customer = this\.value/);\n  assert.match(customerChange, /action: 'b2bkingsaveordercustomer'/);
   assert.match(customerChange, /if \(response && response\.success === false\)/);
   assert.match(customerChange, /showB2BKingAdminRequestError\(/);
   assert.match(customerChange, /'Order customer save'/);
