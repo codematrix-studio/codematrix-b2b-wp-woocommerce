@@ -5598,26 +5598,31 @@
 		});
 
 		// backend pricing save customer when searching in backend orders
-		$('#customer_user.wc-customer-search').on('change', function(){
-			const customer = $(this).val();
-			const datavar = {
-	            action: 'b2bkingsaveordercustomer',
-	            security: b2bking.security,
-	            customer: customer
-	        };
-			$.post(ajaxurl, datavar, function(response){
-				if (response && response.success === false) {
-					showB2BKingAdminRequestError(
-						'Order customer save',
-						response.data || b2bking.error
-					);
-				}
-			}).fail(function(xhr, status, error) {
-				showB2BKingAdminRequestError('Order customer save', error || status);
+		const customerUserSelect = document.getElementById('customer_user');
+		if (customerUserSelect && customerUserSelect.classList.contains('wc-customer-search')) {
+			customerUserSelect.addEventListener('change', function(){
+				const customer = this.value;
+				const datavar = {
+					action: 'b2bkingsaveordercustomer',
+					security: b2bking.security,
+					customer: customer
+				};
+				$.post(ajaxurl, datavar, function(response){
+					if (response && response.success === false) {
+						showB2BKingAdminRequestError(
+							'Order customer save',
+							response.data || b2bking.error
+						);
+					}
+				}).fail(function(xhr, status, error) {
+					showB2BKingAdminRequestError('Order customer save', error || status);
+				});
 			});
-		});
+		}
 		// on document load, also get and set the current customer (useful for editing existing orders)
-		const customeruser = jQuery('#customer_user.wc-customer-search').val();
+		const customeruser = customerUserSelect && customerUserSelect.classList.contains('wc-customer-search')
+			? customerUserSelect.value
+			: undefined;
 		if (customeruser !== undefined){
 			const datavar = {
 	            action: 'b2bkingsaveordercustomer',
