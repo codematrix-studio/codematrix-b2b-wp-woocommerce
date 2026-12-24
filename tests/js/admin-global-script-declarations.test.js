@@ -192,7 +192,7 @@ const customerTableColvisHelper = source
   .split('// Dashboard / Reports may also be injected through the B2BKing AJAX page switch.')[0];
 
 test('customer table column-visibility helper uses immutable menu and column snapshots', () => {
-  for (const name of ['$menu', 'col', 'title', 'item']) {
+  for (const name of ['menu', 'col', 'title', 'item']) {
     assert.ok(customerTableColvisHelper.includes('const ' + name + ' ='));
     assert.ok(!customerTableColvisHelper.includes('var ' + name + ' ='));
     assert.ok(!customerTableColvisHelper.includes('let ' + name + ' ='));
@@ -200,7 +200,8 @@ test('customer table column-visibility helper uses immutable menu and column sna
 
   assert.ok(customerTableColvisHelper.includes("customersTable.columns().every(function()"));
   assert.ok(customerTableColvisHelper.includes("col.visible(!col.visible())"));
-  assert.ok(customerTableColvisHelper.includes("item.appendTo($menu)"));
+  assert.ok(customerTableColvisHelper.includes('menu.append(item)'));
+  assert.ok(customerTableColvisHelper.includes('menu.replaceChildren()'));
 });
 
 
@@ -627,7 +628,7 @@ const customerTableInitializer = source
   .split('// Dashboard / Reports may also be injected through the B2BKing AJAX page switch.')[0];
 
 test('customer table handlers use immutable DOM and CRM references', () => {
-  for (const name of ['customersTable', 'noProductsImg', '$empty', 'userId', 'crmPopup', 'responseMessage', 'searchToggle', 'searchInput', 'exportItem', 'colvisButton', '$lengthSelect', '$lengthWrapper', 'colvisMenu']) {
+  for (const name of ['customersTableElement', 'customersTable', 'noProductsImg', 'emptyCell', 'userId', 'crmPopup', 'responseMessage', 'searchToggle', 'searchInput', 'exportItem', 'colvisButton', 'lengthSelect', 'lengthWrapper', 'colvisMenu']) {
     assert.ok(customerTableInitializer.includes('const ' + name + ' ='));
     assert.ok(!customerTableInitializer.includes('var ' + name + ' ='));
   }
