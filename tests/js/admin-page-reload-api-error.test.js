@@ -54,7 +54,7 @@ test('AJAX page reload rejects WordPress JSON errors before replacing page conte
 
 test('valid non-empty HTML is inserted only after response validation and then page scripts are reinitialized', () => {
   const guard = reload.indexOf("if (typeof response !== 'string' || response.trim() === '')");
-  const update = reload.indexOf("jQuery('#wpbody-content').html(response)");
+  const update = reload.indexOf('adminContent.replaceChildren(pageTemplate.content.cloneNode(true))');
   const event = reload.indexOf("jQuery(document).trigger('b2bking_ajax_page_loaded')");
   const initialize = reload.indexOf('initialize_elements();');
   const initializePage = reload.indexOf('initialize_on_b2bking_page_load();');
