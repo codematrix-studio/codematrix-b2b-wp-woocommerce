@@ -674,7 +674,9 @@
 			input.addEventListener('change', function() {
 				// При выборе гибридного режима ограничение доступа гостей сбрасывается.
 				if (this.value === 'hybrid') {
-					$('input[name="b2bking_guest_access_restriction_setting"][value="none"]').prop('checked', true);
+					document.querySelectorAll('input[name="b2bking_guest_access_restriction_setting"][value="none"]').forEach(function(input) {
+						input.checked = true;
+					});
 				}
 			});
 		});
