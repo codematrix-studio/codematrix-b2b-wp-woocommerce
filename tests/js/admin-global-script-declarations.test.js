@@ -2497,3 +2497,9 @@ test('product and variation rule shortcuts copy values with native DOM', () => {
   }
   assert.ok(!source.includes("$('#b2bking_rule_select_applies_replaced').val("));
 });
+
+
+test('registration-field status refresh detects rule rows with native DOM', () => {
+  assert.ok(source.includes("if (document.querySelector('.type-b2bking_rule')){"));
+  assert.ok(!source.includes("jQuery('.type-b2bking_rule').length"));
+});
