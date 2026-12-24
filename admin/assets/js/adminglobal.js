@@ -1073,8 +1073,8 @@
 						}
 						// Re-prepend the length wrapper if DT wiped it.
 						const customersTableInfo = document.getElementById('b2bking_admin_customers_table_info');
-						if (customersTableInfo && $lengthWrapper.parentElement !== customersTableInfo) {
-							customersTableInfo.prepend($lengthWrapper);
+						if (customersTableInfo && lengthWrapper.parentElement !== customersTableInfo) {
+							customersTableInfo.prepend(lengthWrapper);
 						}
 					});
 
