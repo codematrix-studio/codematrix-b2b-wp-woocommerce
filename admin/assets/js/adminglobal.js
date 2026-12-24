@@ -2774,7 +2774,10 @@
 		function ajax_page_reload(){
 			// 1. Replace current page content with loader
 			// add overlay and loader
-			jQuery('#wpbody-content').prepend('<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="'+b2bking.loaderurl+'">');
+			const adminContent = document.getElementById('wpbody-content');
+			const overlayTemplate = document.createElement('template');
+			overlayTemplate.innerHTML = '<div id="b2bking_admin_overlay"><img class="b2bking_loader_icon_button" src="' + b2bking.loaderurl + '"></div>';
+			adminContent.prepend(overlayTemplate.content.cloneNode(true));
 
 			// if pageslug contains user, remove it
 			const slugsplit = window.location.href.split('&user=');
@@ -2794,7 +2797,7 @@
 
 			jQuery.post(ajaxurl, datavar, function(response){
 				if (typeof response !== 'string' || response.trim() === '') {
-					jQuery('#b2bking_admin_overlay').remove();
+					document.getElementById('b2bking_admin_overlay')?.remove();
 					showB2BKingAdminRequestError(
 						'Admin page content reload',
 						(response && response.data) || b2bking.error
@@ -2803,7 +2806,9 @@
 				}
 
 				// response is the HTML content of the page
-				jQuery('#wpbody-content').html(response);
+				const pageTemplate = document.createElement('template');
+				pageTemplate.innerHTML = response;
+				adminContent.replaceChildren(pageTemplate.content.cloneNode(true));
 				jQuery(document).trigger('b2bking_ajax_page_loaded');
 
 				// initialize JS
@@ -2811,7 +2816,7 @@
 
 				initialize_on_b2bking_page_load();
 			}).fail(function(xhr, status, error) {
-				jQuery('#b2bking_admin_overlay').remove();
+				document.getElementById('b2bking_admin_overlay')?.remove();
 				showB2BKingAdminRequestError('Admin page content reload', error || status);
 			});
 		}
