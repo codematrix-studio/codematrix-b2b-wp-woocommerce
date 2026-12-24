@@ -661,10 +661,10 @@
 			const check = val === 'enabled';
 			jQuery('input[name="' + setting + '"]').prop('checked', check).trigger('change');
 
-			jQuery(settingBlock).addClass('active');
-			$('.b2bking_setting_block').each(function() {
-				if ($(this).attr('data-setting') === setting && $(this).attr('data-value') !== val) {
-					$(this).removeClass('active');
+			settingBlock.classList.add('active');
+			document.querySelectorAll('.b2bking_setting_block').forEach(function(block) {
+				if (block.getAttribute('data-setting') === setting && block.getAttribute('data-value') !== val) {
+					block.classList.remove('active');
 				}
 			});
 		});
