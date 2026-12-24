@@ -2439,3 +2439,19 @@ test('registration and bulk-action request values use native DOM reads', () => {
   assert.ok(!source.includes("chosen_option: $('#b2bking_categorybulk').val()"));
   assert.ok(!source.includes("option_first: $('#b2bking_set_user_subaccounts_first').val()"));
 });
+
+
+test('subaccount bulk-action request values use native DOM reads', () => {
+  for (const declaration of [
+    "option_second: document.getElementById('b2bking_set_user_subaccounts_second')?.value || '',",
+    "option_first: document.getElementById('b2bking_set_subaccounts_regular_input')?.value || '',",
+    "option_first: document.getElementById('b2bking_transfer_subaccounts_from')?.value || '',",
+    "option_second: document.getElementById('b2bking_transfer_subaccounts_to')?.value || '',"
+  ]) {
+    assert.ok(source.includes(declaration));
+  }
+  assert.ok(!source.includes("option_second: $('#b2bking_set_user_subaccounts_second').val()"));
+  assert.ok(!source.includes("option_first: $('#b2bking_set_subaccounts_regular_input').val()"));
+  assert.ok(!source.includes("option_first: $('#b2bking_transfer_subaccounts_from').val()"));
+  assert.ok(!source.includes("option_second: $('#b2bking_transfer_subaccounts_to').val()"));
+});
