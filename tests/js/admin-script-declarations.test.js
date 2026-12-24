@@ -390,3 +390,30 @@ test('DataTables HTML5 exports do not load JSZip unless an extension opts in', (
   assert.ok(reportsExportConfig.includes("extend: 'pdfHtml5'"));
   assert.equal(reportsExportConfig.includes("extend: 'excelHtml5'"), false);
 });
+
+
+test('admin conditional settings use native DOM access and updates', () => {
+  const forceLogin = source.slice(
+    source.indexOf('function hideShowForceLogin()'),
+    source.indexOf('// On Submit (Save Settings)', source.indexOf('function hideShowForceLogin()'))
+  );
+  assert.match(forceLogin, /document\.querySelector\('input\[name="b2bking_guest_access_restriction_setting"\]:checked'\)/);
+  assert.match(forceLogin, /forceRedirect\.style\.display/);
+  assert.doesNotMatch(forceLogin, /\$\(|jQuery\(/);
+
+  const creamSettings = source.slice(
+    source.indexOf('function showHideCreamSetting()'),
+    source.indexOf('showHideCreamSetting();', source.indexOf('function showHideCreamSetting()'))
+  );
+  assert.match(creamSettings, /getElementById\('b2bking_order_form_theme_setting_select'\)/);
+  assert.match(creamSettings, /row\.style\.display/);
+  assert.doesNotMatch(creamSettings, /\$\(|jQuery\(/);
+
+  const turnstileSettings = source.slice(
+    source.indexOf('function showHideTurnstileFields()'),
+    source.indexOf('showHideTurnstileFields();', source.indexOf('function showHideTurnstileFields()'))
+  );
+  assert.match(turnstileSettings, /getElementById\('b2bking_captcha_provider_setting_select'\)/);
+  assert.match(turnstileSettings, /classList\.toggle\('b2bking_hidden'/);
+  assert.doesNotMatch(turnstileSettings, /\$\(|jQuery\(/);
+});
