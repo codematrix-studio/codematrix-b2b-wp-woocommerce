@@ -3801,41 +3801,57 @@
 			}
 			let total = 0;
 			// foreach item calculate subtotal
-			$('.b2bking_offer_item_quantity').each(function(){
-				const quantity = $(this).val();
-				const price = $(this).parent().parent().find('.b2bking_offer_item_price').val();
+			document.querySelectorAll('.b2bking_offer_item_quantity').forEach(function(quantityInput){
+				const quantity = quantityInput.value;
+				const row = quantityInput.parentElement && quantityInput.parentElement.parentElement;
+				const priceInput = row ? row.querySelector('.b2bking_offer_item_price') : null;
+				const price = priceInput ? priceInput.value : undefined;
 				if (quantity !== undefined && price !== undefined){
 					// set subtotal
-					total+=price*quantity;
-					$(this).parent().parent().find('.b2bking_item_subtotal').text(currency_symbol_used+Number((price*quantity).toFixed(4)));
+					total += price * quantity;
+					const subtotal = row.querySelector('.b2bking_item_subtotal');
+					if (subtotal){
+						subtotal.textContent = currency_symbol_used + Number((price * quantity).toFixed(4));
+					}
 				}
 			});
 
 			// finished, add up subtotals to get total
-			$('#b2bking_offer_total_text_number').text(currency_symbol_used+Number((total).toFixed(4)));
+			const totalElement = document.getElementById('b2bking_offer_total_text_number');
+			if (totalElement){
+				totalElement.textContent = currency_symbol_used + Number(total.toFixed(4));
+			}
 		}
 
 		function offerSetHiddenField(){
 			let field = '';
 			// clear textarea
-			$('#b2bking_admin_offer_textarea').val('');
+			const textarea = document.getElementById('b2bking_admin_offer_textarea');
+			if (textarea){
+				textarea.value = '';
+			}
 			// go through all items and list them IF they have PRICE AND QUANTITY
-			$('.b2bking_offer_item_quantity').each(function(){
-				const quantity = $(this).val();
-				const price = $(this).parent().parent().find('.b2bking_offer_item_price').val();
+			document.querySelectorAll('.b2bking_offer_item_quantity').forEach(function(quantityInput){
+				const quantity = quantityInput.value;
+				const row = quantityInput.parentElement && quantityInput.parentElement.parentElement;
+				const priceInput = row ? row.querySelector('.b2bking_offer_item_price') : null;
+				const price = priceInput ? priceInput.value : undefined;
 				if (quantity !== undefined && price !== undefined && quantity !== null && price !== null && quantity !== '' && price !== ''){
 					// Add it to string
-					let name = $(this).parent().parent().find('.b2bking_offer_item_name').val();
+					const nameInput = row.querySelector('.b2bking_offer_item_name');
+					let name = nameInput ? nameInput.value : undefined;
 					if (name === undefined || name === ''){
 						name = '(no title)';
 					}
-					field+= name+';'+quantity+';'+price+'|';
+					field += name + ';' + quantity + ';' + price + '|';
 				}
 			});
 
 			// at the end, remove last character
 			field = field.substring(0, field.length - 1);
-			$('#b2bking_admin_offer_textarea').val(field);
+			if (textarea){
+				textarea.value = field;
+			}
 		}
 
 		function offerRetrieveHiddenField(){
