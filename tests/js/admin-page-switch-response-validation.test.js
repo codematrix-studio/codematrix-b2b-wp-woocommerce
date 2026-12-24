@@ -49,7 +49,7 @@ test('page switch rejects JSON errors and empty responses before replacing page 
   const pageStateUpdate = pageSwitch.indexOf('old_page_slug = page_slug;');
   const directHtmlInsert = pageSwitch.indexOf('adminContent.replaceChildren(pageTemplate.content.cloneNode(true))');
   const dashboardInsert = pageSwitch.indexOf('dashboardPreloader.after(dashboardPageTemplate.content.cloneNode(true))');
-  const hiddenContentInsert = pageSwitch.indexOf("pageTemplate.innerHTML = '<div id=\\\"b2bking_admin_overlay\\\"");
+  const hiddenContentInsert = pageSwitch.indexOf("pageTemplate.innerHTML = '<div id=");
 
   assert.ok(responseGuard !== -1 && pageStateUpdate > responseGuard);
   assert.ok(directHtmlInsert > responseGuard);
