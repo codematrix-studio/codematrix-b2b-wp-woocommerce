@@ -4822,7 +4822,7 @@
 				if (response === 'success'){
 
 					// if rules, delay further to also clear rule caches, clear cache only once
-					if (jQuery('.type-b2bking_rule').length > 0){
+					if (document.querySelector('.type-b2bking_rule')){
 
 						// rules page, must clear cache
 						rules_in_queue--; // one less rule in queue
