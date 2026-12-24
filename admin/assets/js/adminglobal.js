@@ -3309,37 +3309,53 @@
 		});
 
 		function updateDynamicRulesOptionsConditions(){
-			$('#b2bking_rule_select_applies_replaced_container, #b2bking_rule_select_who_replaced_container').css('display','none');
+			const setDynamicRuleDisplay = function(selector, display){
+				document.querySelectorAll(selector).forEach(function(element){
+					element.style.display = display;
+				});
+			};
+			const setDynamicRuleText = function(id, value){
+				const element = document.getElementById(id);
+				if (element){
+					element.textContent = value;
+				}
+			};
+			const getDynamicRuleValue = function(id){
+				const element = document.getElementById(id);
+				return element ? element.value : undefined;
+			};
+
+			setDynamicRuleDisplay('#b2bking_rule_select_applies_replaced_container, #b2bking_rule_select_who_replaced_container', 'none');
 			// Hide all condition options
-			$('.b2bking_dynamic_rule_condition_name option').css('display','none');
+			setDynamicRuleDisplay('.b2bking_dynamic_rule_condition_name option', 'none');
 			// Hide quantity/value
-			$('#b2bking_container_quantity_value').css('display','none');
+			setDynamicRuleDisplay('#b2bking_container_quantity_value', 'none');
 			// Hide currency
-			$('#b2bking_container_currency').css('display','none');
+			setDynamicRuleDisplay('#b2bking_container_currency', 'none');
 			// Hide payment methods
-			$('#b2bking_container_shippingmethods, #b2bking_container_paymentmethods, #b2bking_container_paymentmethods_minmax, #b2bking_container_paymentmethods_percentamount').css('display','none');
+			setDynamicRuleDisplay('#b2bking_container_shippingmethods, #b2bking_container_paymentmethods, #b2bking_container_paymentmethods_minmax, #b2bking_container_paymentmethods_percentamount', 'none');
 			// Hide countries and requires
-			$('#b2bking_container_countries, #b2bking_container_requires, #b2bking_container_showtax').css('display','none');
+			setDynamicRuleDisplay('#b2bking_container_countries, #b2bking_container_requires, #b2bking_container_showtax', 'none');
 			// Hide tax name
-			$('#b2bking_container_taxname, #b2bking_container_tax_taxable, #b2bking_container_tax_shipping, #b2bking_container_tax_shipping_rate, #b2bking_container_tiered_price, #b2bking_container_info_table, #b2bking_container_rulepriority').css('display','none');
+			setDynamicRuleDisplay('#b2bking_container_taxname, #b2bking_container_tax_taxable, #b2bking_container_tax_shipping, #b2bking_container_tax_shipping_rate, #b2bking_container_tiered_price, #b2bking_container_info_table, #b2bking_container_rulepriority', 'none');
 			// Hide discount checkbox
-			$('.b2bking_dynamic_rule_minimum_all_checkbox_container, .b2bking_dynamic_rule_discount_show_everywhere_checkbox_container, .b2bking_dynamic_rule_quotes_checkbox_container, .b2bking_discount_options_information_box, .b2bking_minimum_options_information_box').css('display','none');
-			$('#b2bking_container_discountname').css('display','none');
-			$('.b2bking_rule_label_discount, .b2bking_rule_label_minimum, .b2bking_rule_label_quotes').css('display','none');
+			setDynamicRuleDisplay('.b2bking_dynamic_rule_minimum_all_checkbox_container, .b2bking_dynamic_rule_discount_show_everywhere_checkbox_container, .b2bking_dynamic_rule_quotes_checkbox_container, .b2bking_discount_options_information_box, .b2bking_minimum_options_information_box', 'none');
+			setDynamicRuleDisplay('#b2bking_container_discountname', 'none');
+			setDynamicRuleDisplay('.b2bking_rule_label_discount, .b2bking_rule_label_minimum, .b2bking_rule_label_quotes', 'none');
 
 			// conditions box text
-			$('#b2bking_rule_conditions_information_box_text').text(b2bking.conditions_apply_cumulatively);
+			setDynamicRuleText('b2bking_rule_conditions_information_box_text', b2bking.conditions_apply_cumulatively);
 
 			// Show all options
-			$("#b2bking_container_howmuch").css('display','inline-block');
-			$('#b2bking_container_applies').css('display','inline-block');
+			setDynamicRuleDisplay('#b2bking_container_howmuch', 'inline-block');
+			setDynamicRuleDisplay('#b2bking_container_applies', 'inline-block');
 			// Show conditions + conditions info box
-			$('#b2bking_rule_select_conditions_container').css('display','inline-block');
-			$('.b2bking_rule_conditions_information_box').css('display','flex');
+			setDynamicRuleDisplay('#b2bking_rule_select_conditions_container', 'inline-block');
+			setDynamicRuleDisplay('.b2bking_rule_conditions_information_box', 'flex');
 
-			const selectedWhat = $("#b2bking_rule_select_what").val();
-			const selectedWho = $("#b2bking_rule_select_who").val();
-			const selectedApplies = $("#b2bking_rule_select_applies").val();
+			const selectedWhat = getDynamicRuleValue('b2bking_rule_select_what');
+			const selectedWho = getDynamicRuleValue('b2bking_rule_select_who');
+			const selectedApplies = getDynamicRuleValue('b2bking_rule_select_applies');
 			// Select Discount Amount or Percentage
 			if (selectedWhat === 'discount_amount' || selectedWhat === 'discount_percentage'){
 				// if select Cart: cart_total_quantity and cart_total_value
