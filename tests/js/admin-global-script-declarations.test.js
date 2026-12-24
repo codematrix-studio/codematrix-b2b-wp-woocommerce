@@ -2466,7 +2466,7 @@ test('registration custom-field payload uses native DOM controls', () => {
     "userid: document.getElementById('b2bking_admin_user_id')?.value || '',",
     "group: document.getElementById('b2bking_customergroup')?.value || ''",
     "const checkboxInputs = document.querySelectorAll('input[name=\"b2bking_custom_field_' + item + '[]\"]');",
-    "values[this.dataset.optionIndex] = this.value;",
+    "values[input.dataset.optionIndex] = input.value;",
     "const input = document.querySelector('input[name=\"b2bking_custom_field_' + item + '\"]');",
     "const textarea = document.querySelector('textarea[name=\"b2bking_custom_field_' + item + '\"]');",
     "value = input.value;",
