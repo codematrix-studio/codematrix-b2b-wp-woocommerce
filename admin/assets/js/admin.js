@@ -381,9 +381,11 @@
 		$('.b2bking_purchase_lists_language_setting').dropdown('set selected', b2bking.purchase_lists_language_option);
 	
 		document.addEventListener('click', function(event) {
-			const closeButton = event.target.closest('.message .close');
-			if (closeButton) {
-				$(closeButton).closest('.message').transition('fade');
+			const eventTarget = event.target instanceof Element ? event.target : null;
+			const closeButton = eventTarget ? eventTarget.closest('.message .close') : null;
+			const message = closeButton ? closeButton.closest('.message') : null;
+			if (message) {
+				$(message).transition('fade');
 			}
 		});
 
