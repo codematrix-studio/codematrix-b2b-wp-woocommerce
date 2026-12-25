@@ -23,3 +23,17 @@ test('settings accordion toggle controls use native DOM operations', () => {
   assert.match(block, /title\.click\(\)/);
   assert.doesNotMatch(block, /\.children\(|\.filter\(|\.not\(|\.text\(|\.data\(/);
 });
+
+test('settings accordion persistence uses native DOM and keeps Semantic UI open API', () => {
+  const start = source.indexOf('function rememberB2BKingSettingsAccordionState()');
+  const end = source.indexOf('\n\t\tfunction getVisibleOtherSettingsAccordionTitles()', start);
+  assert.notEqual(start, -1, 'Missing accordion persistence functions');
+  assert.notEqual(end, -1, 'Missing end of accordion persistence functions');
+  const block = source.slice(start, end);
+
+  assert.match(block, /Array\.from\(otherSettingsAccordion\)/);
+  assert.match(block, /title\.previousElementSibling/);
+  assert.match(block, /child\.matches\('\.title'\)/);
+  assert.match(block, /jQuery\(accordion\)\.accordion\('open', index\)/);
+  assert.doesNotMatch(block, /\.each\(|\.children\(|\.prevAll\(|\.eq\(/);
+});
