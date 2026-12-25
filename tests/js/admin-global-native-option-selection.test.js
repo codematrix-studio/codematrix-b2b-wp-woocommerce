@@ -21,7 +21,7 @@ test('bulk product/category selectors use native option selection and retain Sel
   for (const [handler, optionSelector] of cases) {
     const start = source.indexOf("addNativeDelegatedHandler('click', '" + handler + "'");
     assert.notEqual(start, -1, 'Missing handler: ' + handler);
-    const end = source.indexOf('\\n \\t\\t});', start);', start);
+    const end = source.indexOf('\n \t\t});', start);
     assert.notEqual(end, -1, 'Missing handler end: ' + handler);
     const block = source.slice(start, end);
 
