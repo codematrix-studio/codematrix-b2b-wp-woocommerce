@@ -45,17 +45,26 @@
 		}
 
 		function rememberB2BKingSettingsAccordionState(){
-			let state = [];
-
-			otherSettingsAccordion.each(function(){
-				const accordion = $(this);
+			const state = Array.from(otherSettingsAccordion).map(function(accordion) {
 				const openPanels = [];
 
-				accordion.children('.title.active').each(function(){
-					openPanels.push($(this).prevAll('.title').length);
+				Array.from(accordion.children).forEach(function(title) {
+					if (!title.matches('.title.active')) {
+						return;
+					}
+
+					let titleIndex = 0;
+					let previous = title.previousElementSibling;
+					while (previous) {
+						if (previous.matches('.title')) {
+							titleIndex++;
+						}
+						previous = previous.previousElementSibling;
+					}
+					openPanels.push(titleIndex);
 				});
 
-				state.push(openPanels);
+				return openPanels;
 			});
 
 			setB2BKingSessionStorageItem(settingsAccordionStorageKey, JSON.stringify(state));
@@ -72,17 +81,20 @@
 				return;
 			}
 
-			otherSettingsAccordion.each(function(accordionIndex){
-				const accordion = $(this);
+			Array.from(otherSettingsAccordion).forEach(function(accordion, accordionIndex) {
 				const openPanels = state[accordionIndex];
 
 				if (!Array.isArray(openPanels)){
 					return;
 				}
 
+				const titles = Array.from(accordion.children).filter(function(child) {
+					return child.matches('.title');
+				});
+
 				openPanels.forEach(function(index){
-					if (accordion.children('.title').eq(index).length){
-						accordion.accordion('open', index);
+					if (Number.isInteger(index) && titles[index]) {
+						jQuery(accordion).accordion('open', index);
 					}
 				});
 			});
