@@ -25,5 +25,11 @@ test('sortable row rollback uses native DOM while retaining jQuery UI serializat
   assert.match(block, /tbodyElement\.appendChild\(rowsFragment\)/);
   assert.match(block, /previousSortRowsByTbody\.delete\(tbodyElement\)/);
   assert.match(block, /jQuery\('#the-list'\)\.sortable\('serialize'\)/);
+  assert.match(block, /document\.createElement\('tr'\)/);
+  assert.match(block, /document\.createElement\('td'\)/);
+  assert.match(block, /placeholderCell\.colSpan = cols/);
+  assert.match(block, /placeholderCell\.textContent = '\\u00a0'/);
+  assert.match(block, /placeholderRow\.appendChild\(placeholderCell\)/);
+  assert.doesNotMatch(block, /jQuery\('<tr class=\\"ui-sortable-placeholder/);
   assert.doesNotMatch(block, /\.data\(|\.removeData\(|\$tbody\.append\(/);
 });
