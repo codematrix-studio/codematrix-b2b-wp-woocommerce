@@ -3024,7 +3024,7 @@
 				// Clear the select after adding (for all Select2 instances)
 				if (categoryUsersSelect && categoryUsersSelect.classList.contains('select2-hidden-accessible')) {
 					jQuery(categoryUsersSelect).val(null).trigger('change');
-					selectedUserLogins.delete(selectElement);
+					selectedUserLogins.delete(categoryUsersSelect);
 				}
 			}
 		});
