@@ -1425,7 +1425,7 @@ test('admin list sorting uses immutable row, table and request snapshots', () =>
   for (const declaration of [
     "const cols    =   jQuery(currentItem).children('td:visible').length + 1;",
     'const post_type           =   type;',
-    'const $tbody = jQuery(this);',
+    'const tbodyElement = this;',
     "const order               =   jQuery('#the-list').sortable('serialize');",
     'const queryString = { "action": "b2bking_update_sort_menu_order", "security": b2bking.security, "post_type" : post_type, "order" : order};'
   ]) {
@@ -1436,7 +1436,7 @@ test('admin list sorting uses immutable row, table and request snapshots', () =>
   assert.ok(!sortableTypeInitializer.includes('var $tbody'));
   assert.ok(!sortableTypeInitializer.includes('var order'));
   assert.ok(!sortableTypeInitializer.includes('var queryString'));
-  assert.ok(sortableTypeInitializer.includes('const previousRows = $tbody.data'));
+  assert.ok(sortableTypeInitializer.includes('const previousRows = previousSortRowsByTbody.get(tbodyElement) || [];'));
   assert.ok(!sortableTypeInitializer.includes('var previousRows ='));
 });
 
@@ -1449,9 +1449,11 @@ const registrationFieldOpacityInitializer = source
   .split("addNativeDelegatedHandler('change', '.b2bking_switch_input'")[0];
 
 test('admin sorting recovery and registration opacity use immutable DOM snapshots', () => {
-  assert.ok(sortableRecoveryInitializer.includes("const previousRows = $tbody.data('b2bkingPreviousSortRows') || [];"));
+  assert.ok(sortableRecoveryInitializer.includes('const previousRows = previousSortRowsByTbody.get(tbodyElement) || [];'));
   assert.ok(!sortableRecoveryInitializer.includes('var previousRows ='));
   assert.ok(sortableRecoveryInitializer.includes('previousRows.forEach(function(row)'));
+  assert.ok(sortableRecoveryInitializer.includes('rowsFragment.appendChild(row)'));
+  assert.ok(sortableRecoveryInitializer.includes('tbodyElement.appendChild(rowsFragment)'));
   assert.ok(registrationFieldOpacityInitializer.includes("document.querySelectorAll('tr.type-b2bking_custom_field"));
   assert.ok(registrationFieldOpacityInitializer.includes("row.querySelector('.b2bking_status .b2bking_switch_input')"));
   assert.ok(registrationFieldOpacityInitializer.includes("row.style.opacity = checkbox && checkbox.checked ? '1' : '0.45';"));
