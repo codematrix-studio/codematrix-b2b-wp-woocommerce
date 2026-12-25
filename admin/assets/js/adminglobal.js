@@ -2965,8 +2965,8 @@
 			
 			// Check if Select2 is initialized (all instances now use Select2)
 			if (categoryUsersSelect && categoryUsersSelect.classList.contains('select2-hidden-accessible')) {
-				// Use Select2 - get user_login from stored data attribute
-				username = categoryUsersSelect ? (selectedUserLogins.get(categoryUsersSelect) || '') : '';
+				// Use the WeakMap value captured from the Select2 selection event
+				username = selectedUserLogins.get(categoryUsersSelect) || '';
 				if (!username && categoryUsersSelect) {
 					// Fallback: try to get from Select2 data
 					const selectedData = jQuery(categoryUsersSelect).select2('data');
