@@ -371,7 +371,7 @@
    	   	});
 		
 		// Tab transition effect
-		const previous = $('.ui.tab.segment.active');
+		let previous = $('.ui.tab.segment.active');
 	    $(".menu .item").tab({
 	        onVisible: function (e) {
 	            const current = $('.ui.tab.segment.active');
