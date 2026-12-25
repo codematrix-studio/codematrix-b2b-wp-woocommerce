@@ -4718,6 +4718,8 @@
 
  		/* sort drag drop backend */
 
+ 		const previousSortRowsByTbody = new WeakMap();
+
  		function enable_sortable_type(type){
  			jQuery('.post-type-b2bking_custom_field .wp-list-table tbody, .b2bking_page_b2bking_custom_field .wp-list-table tbody, .post-type-b2bking_quote_field .wp-list-table tbody,  .b2bking_page_b2bking_quote_field .wp-list-table tbody, .post-type-b2bking_custom_role .wp-list-table tbody,  .b2bking_page_b2bking_custom_role .wp-list-table tbody').sortable({
  			    placeholder: {
@@ -4734,12 +4736,14 @@
  			    'handle': ".b2bking_sort",
  			    'axis': 'y',
  			    'start': function() {
- 					jQuery(this).data('b2bkingPreviousSortRows', jQuery(this).children('tr').toArray());
+ 					previousSortRowsByTbody.set(this, Array.from(this.children).filter(function(row) {
+ 						return row.matches('tr');
+ 					}));
  			    },
  			    'update' : function(e, ui) {
  			       
  			        const post_type           =   type;
- 				const $tbody = jQuery(this);
+ 				const tbodyElement = this;
  			        const order               =   jQuery('#the-list').sortable('serialize');
  			        const queryString = { "action": "b2bking_update_sort_menu_order", "security": b2bking.security, "post_type" : post_type, "order" : order};
  			        //send the data through ajax
@@ -4750,7 +4754,7 @@
  			          cache: false,
  			          dataType: "html",
  			          success: function(data){
- 						$tbody.removeData('b2bkingPreviousSortRows');
+ 						previousSortRowsByTbody.delete(tbodyElement);
  						const Toast = Swal.mixin({
 		        		  toast: true,
 		        		  position: 'bottom-end',
@@ -4768,13 +4772,15 @@
 	        			});
  			          },
  			          error: function(xhr, status, error){
- 							const previousRows = $tbody.data('b2bkingPreviousSortRows') || [];
+ 							const previousRows = previousSortRowsByTbody.get(tbodyElement) || [];
  							if (previousRows.length) {
+ 								const rowsFragment = document.createDocumentFragment();
  								previousRows.forEach(function(row) {
- 									$tbody.append(row);
+ 									rowsFragment.appendChild(row);
  								});
- 								$tbody.removeData('b2bkingPreviousSortRows');
+ 								tbodyElement.appendChild(rowsFragment);
  							}
+ 							previousSortRowsByTbody.delete(tbodyElement);
  							showB2BKingAdminRequestError('Admin list ordering save', error || status);
  			              }
  			        });
