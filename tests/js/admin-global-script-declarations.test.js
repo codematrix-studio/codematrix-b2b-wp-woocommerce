@@ -838,7 +838,7 @@ test('logged-out group settings save uses an immutable request reference', () =>
 
 
 const userSearchDropdownInitializer = source
-  .split('function initializeUserSearchDropdown($select, placeholder) {')[1]
+  .split('function initializeUserSearchDropdown(selectElement, placeholder) {')[1]
   .split('// Initialize Select2 for all instances of b2bking_all_users_dropdown')[0];
 const categoryAddUserHandler = source
   .split("addNativeDelegatedHandler('click', '#b2bking_category_add_user'")[1]
@@ -861,7 +861,7 @@ test('user search and category visibility handlers use immutable response and DO
   assert.ok(!userSearchDropdownInitializer.includes('var data ='));
   assert.ok(categoryAddUserHandler.includes("const categoryUsersContainer = this.closest('.b2bking_category_users_textarea_buttons_container');"));
   assert.ok(categoryAddUserHandler.includes("const categoryUsersSelect = categoryUsersContainer ? categoryUsersContainer.querySelector('#b2bking_all_users_dropdown') : null;"));
-  assert.ok(categoryAddUserHandler.includes('const $select = categoryUsersSelect ? $(categoryUsersSelect) : $();'));
+  assert.ok(categoryAddUserHandler.includes('selectedUserLogins.get(categoryUsersSelect)'));
   assert.ok(categoryAddUserHandler.includes("categoryUsersSelect.classList.contains('select2-hidden-accessible')"));
   assert.ok(categoryAddUserHandler.includes("document.getElementById('b2bking_offer_access_metabox')"));
   assert.ok(!categoryAddUserHandler.includes('const $button ='));
@@ -870,7 +870,7 @@ test('user search and category visibility handlers use immutable response and DO
 
 
 test('category add-user handler keeps only genuinely mutable values writable', () => {
-  assert.ok(categoryAddUserHandler.includes("const selectedData = $select.select2('data');"));
+  assert.ok(categoryAddUserHandler.includes("const selectedData = jQuery(categoryUsersSelect).select2('data');"));
   assert.ok(categoryAddUserHandler.includes("const usersarray = content.split(',');"));
   assert.ok(categoryAddUserHandler.includes('let username = "";'));
   assert.ok(categoryAddUserHandler.includes("const categoryUsersTextarea = document.getElementById('b2bking_category_users_textarea');"));
