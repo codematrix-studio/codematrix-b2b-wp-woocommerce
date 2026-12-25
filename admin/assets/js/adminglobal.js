@@ -2888,8 +2888,11 @@
 
 		/* Product Category Visibility */
 		// Initialize Select2 for all user search dropdowns (AJAX search)
-		function initializeUserSearchDropdown($select, placeholder) {
-			if ($select.length && !$select.hasClass('select2-hidden-accessible')) {
+		const selectedUserLogins = new WeakMap();
+
+		function initializeUserSearchDropdown(selectElement, placeholder) {
+			if (selectElement && !selectElement.classList.contains('select2-hidden-accessible')) {
+				const $select = jQuery(selectElement);
 				$select.select2({
 					ajax: {
 						url: ajaxurl,
@@ -2933,41 +2936,40 @@
 				$select.on('select2:select', function (e) {
 					const data = e.params.data;
 					if (data && data.user_login) {
-						$select.data('selected-user-login', data.user_login);
+						selectedUserLogins.set(selectElement, data.user_login);
 					}
 				});
 				
 				// Clear stored user_login when selection is cleared
 				$select.on('select2:clear', function () {
-					$select.removeData('selected-user-login');
+					selectedUserLogins.delete(selectElement);
 				});
 			}
 		}
 		
 		// Initialize Select2 for all instances of b2bking_all_users_dropdown
-		$('#b2bking_all_users_dropdown').each(function() {
-			initializeUserSearchDropdown($(this));
+		document.querySelectorAll('#b2bking_all_users_dropdown').forEach(function(selectElement) {
+			initializeUserSearchDropdown(selectElement);
 		});
-		initializeUserSearchDropdown($('#b2bking_transfer_subaccounts_from'), b2bking.transfer_subaccounts_from_placeholder);
-		initializeUserSearchDropdown($('#b2bking_transfer_subaccounts_to'), b2bking.transfer_subaccounts_to_placeholder);
+		initializeUserSearchDropdown(document.getElementById('b2bking_transfer_subaccounts_from'), b2bking.transfer_subaccounts_from_placeholder);
+		initializeUserSearchDropdown(document.getElementById('b2bking_transfer_subaccounts_to'), b2bking.transfer_subaccounts_to_placeholder);
 
 		// On clicking the "Add user button in the Product Category User Visibility table"
 		addNativeDelegatedHandler('click', '#b2bking_category_add_user', function(){
 			// Find the closest dropdown relative to this button
 			const categoryUsersContainer = this.closest('.b2bking_category_users_textarea_buttons_container');
 			const categoryUsersSelect = categoryUsersContainer ? categoryUsersContainer.querySelector('#b2bking_all_users_dropdown') : null;
-			const $select = categoryUsersSelect ? $(categoryUsersSelect) : $();
-			
+						
 			// Get username
 			let username = "";
 			
 			// Check if Select2 is initialized (all instances now use Select2)
 			if (categoryUsersSelect && categoryUsersSelect.classList.contains('select2-hidden-accessible')) {
 				// Use Select2 - get user_login from stored data attribute
-				username = $select.data('selected-user-login');
-				if (!username) {
+				username = categoryUsersSelect ? (selectedUserLogins.get(categoryUsersSelect) || '') : '';
+				if (!username && categoryUsersSelect) {
 					// Fallback: try to get from Select2 data
-					const selectedData = $select.select2('data');
+					const selectedData = jQuery(categoryUsersSelect).select2('data');
 					if (selectedData && selectedData.length > 0 && selectedData[0].user_login) {
 						username = selectedData[0].user_login;
 					}
@@ -3020,9 +3022,9 @@
 					categoryUsersTextarea.value = content;
 				}
 				// Clear the select after adding (for all Select2 instances)
-				if ($select.length && $select.hasClass('select2-hidden-accessible')) {
-					$select.val(null).trigger('change');
-					$select.removeData('selected-user-login');
+				if (categoryUsersSelect && categoryUsersSelect.classList.contains('select2-hidden-accessible')) {
+					jQuery(categoryUsersSelect).val(null).trigger('change');
+					selectedUserLogins.delete(selectElement);
 				}
 			}
 		});
