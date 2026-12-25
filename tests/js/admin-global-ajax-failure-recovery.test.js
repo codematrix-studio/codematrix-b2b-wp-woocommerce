@@ -315,7 +315,7 @@ test('Select2 transport ignores deliberate aborts instead of showing a false net
 });
 
 test('category and transfer user dropdown search reports real transport errors', () => {
-  const code = section('function initializeUserSearchDropdown($select, placeholder) {', '// Initialize Select2 for all instances of b2bking_all_users_dropdown');
+  const code = section('function initializeUserSearchDropdown(selectElement, placeholder) {', '// Initialize Select2 for all instances of b2bking_all_users_dropdown');
   assert.match(code, /b2bkingAdminSelect2Transport\(params, success, failure, 'Admin user search'\)/);
 });
 
