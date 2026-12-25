@@ -4727,7 +4727,13 @@
  			    placeholder: {
  			        element: function(currentItem) {
  			            const cols    =   jQuery(currentItem).children('td:visible').length + 1;
- 			            return jQuery('<tr class="ui-sortable-placeholder"><td colspan="' + cols + '">&nbsp;</td></tr>')[0];
+ 			            const placeholderRow = document.createElement('tr');
+							const placeholderCell = document.createElement('td');
+							placeholderRow.className = 'ui-sortable-placeholder';
+							placeholderCell.colSpan = cols;
+							placeholderCell.textContent = '\u00a0';
+							placeholderRow.appendChild(placeholderCell);
+							return placeholderRow;
  			        },
  			        update: function(container, p) {
  			            return;
