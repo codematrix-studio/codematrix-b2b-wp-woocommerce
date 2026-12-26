@@ -4170,9 +4170,7 @@ const datavar = {
 				const currentTarget = event.target.closest('.b2bking_orderform_cart');
 				if (!currentTarget) return;
 
-				const mainthisparent = $(currentTarget).parent().parent().parent();
-
-				if (!$(mainthisparent).find('.b2bking_orderform_cart').hasClass('b2bking_orderform_cart_inactive')){
+if (!currentTarget.classList.contains('b2bking_orderform_cart_inactive')) {
 					window.location = b2bking_display_settings.carturl;
 				}
 			});
@@ -4181,9 +4179,7 @@ const datavar = {
 				const currentTarget = event.target.closest('.b2bking_orderform_carticon');
 				if (!currentTarget) return;
 
-				const mainthisparent = $(currentTarget).parent().parent().parent();
-
-				if (!$(mainthisparent).find('.b2bking_orderform_carticon').hasClass('b2bking_orderform_carticon_inactive')){
+if (!currentTarget.classList.contains('b2bking_orderform_carticon_inactive')) {
 					window.location = b2bking_display_settings.carturl;
 				}
 			});
@@ -4192,9 +4188,7 @@ const datavar = {
 				const currentTarget = event.target.closest('.b2bking_orderform_checkout');
 				if (!currentTarget) return;
 
-				const mainthisparent = $(currentTarget).parent().parent().parent();
-
-				if (!$(mainthisparent).find('.b2bking_orderform_checkout').hasClass('b2bking_orderform_checkout_inactive')){
+if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 					window.location = b2bking_display_settings.checkouturl;
 				}
 
