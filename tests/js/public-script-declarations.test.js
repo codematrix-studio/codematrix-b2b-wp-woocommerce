@@ -1584,7 +1584,7 @@ test('Purchase Lists batch product lookup uses immutable request and response re
   assert.ok(purchaseListBatchSearchHandler.includes("stock[index] = resultsObject[index];"));
 
   const inputValueBindings = purchaseListBatchSearchHandler.split('\n').filter(line => line.trim().startsWith("const inputValue = textinput.value.split(' (')[0];"));
-  assert.equal(inputValueBindings.length, 1);
+  assert.equal(inputValueBindings.length, 2);
   assert.equal(purchaseListBatchSearchHandler.includes('$(textinput).val()'), false);
   assert.doesNotMatch(purchaseListBatchSearchHandler, /\\blet\\s+inputValue\\s*=/);
 
@@ -1592,8 +1592,14 @@ test('Purchase Lists batch product lookup uses immutable request and response re
   assert.ok(!purchaseListBatchSearchHandler.includes('var productID = 0;'));
   assert.ok(purchaseListBatchSearchHandler.includes("productID = item.split('_')[4];"));
 
-  assert.ok(purchaseListBatchSearchHandler.includes("const classList = $(textinput).attr('class').split(/\\s+/);"));
-  assert.ok(!purchaseListBatchSearchHandler.includes("var classList = $(textinput).attr('class').split(/\\s+/);"));
+  assert.ok(purchaseListBatchSearchHandler.includes('const classList = Array.from(textinput.classList);'));
+  assert.ok(purchaseListBatchSearchHandler.includes('classList.forEach(function(item)'));
+  assert.ok(purchaseListBatchSearchHandler.includes("document.getElementById('b2bking_purchase_list_quantity_rules')"));
+  assert.ok(purchaseListBatchSearchHandler.includes("textinput.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')"));
+  assert.ok(purchaseListBatchSearchHandler.includes("quantityField.setAttribute('max', stock[productID+'B2BKINGSTOCK'])"));
+  assert.ok(purchaseListBatchSearchHandler.includes('currentline = textInputs[textInputs.length - 1].parentElement;'));
+  assert.equal(purchaseListBatchSearchHandler.includes('$(textinput)'), false);
+  assert.equal(purchaseListBatchSearchHandler.includes("$('#b2bking_purchase_list_quantity_rules')"), false);
 });
 
 
