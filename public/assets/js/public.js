@@ -3717,13 +3717,18 @@ const datavar = {
 					additions.forEach(function(pair) {
 
 						const thisbutton = pair.thisbutton;
+						const buttonElement = thisbutton && thisbutton[0] ? thisbutton[0] : thisbutton;
 						const qtyaddable = pair.qtyaddable;
 						const qty = pair.productqty;
 
-						thisbutton.classList.remove('b2bking_low_in_stock', 'b2bking_none_in_stock');
+						if (!buttonElement) {
+							return;
+						}
+
+						buttonElement.classList.remove('b2bking_low_in_stock', 'b2bking_none_in_stock');
 
 						// update product qty icon
-						const productRow = thisbutton.parentElement.parentElement.parentElement;
+						const productRow = buttonElement.parentElement.parentElement.parentElement;
 						const productQuantityIcon = productRow.querySelector('.b2bking_cream_product_nr_icon');
 						let currentqty = parseInt(productQuantityIcon ? productQuantityIcon.textContent : '', 10);
 						let newqty = parseInt(qty, 10)+currentqty;
