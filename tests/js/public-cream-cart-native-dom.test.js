@@ -1,0 +1,33 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const source = fs.readFileSync(
+  path.resolve(__dirname, '../../public/assets/js/public.js'),
+  'utf8'
+);
+
+test('cream multi-add cart counters and states use native DOM', () => {
+  const start = source.indexOf('const productQuantityIcon = productRow.querySelector');
+  const end = source.indexOf('// deselect checkboxes', start);
+  assert.notEqual(start, -1, 'Missing cream multi-add product update block');
+  assert.notEqual(end, -1, 'Missing end of cream multi-add product update block');
+
+  const block = source.slice(start, end);
+
+  assert.match(block, /document\.querySelector\('\.b2bking_cream_cart_button_items_qty'\)/);
+  assert.match(block, /creamCartQuantityElement\.textContent/);
+  assert.match(block, /document\.querySelectorAll\('\.b2bking_cream_cart_button_price'\)/);
+  assert.match(block, /priceElement\.innerHTML = subtotal/);
+  assert.match(block, /document\.querySelectorAll\('\.b2bking_cream_cart_button_items_qty'\)/);
+  assert.match(block, /quantityElement\.textContent = newcurrentqtycorner/);
+  assert.match(block, /cartElement\.classList\.remove\('b2bking_orderform_cart_inactive'\)/);
+  assert.match(block, /cartIcon\.classList\.remove\('b2bking_orderform_carticon_inactive'\)/);
+  assert.match(block, /checkoutElement\.classList\.remove\('b2bking_orderform_checkout_inactive'\)/);
+
+  assert.doesNotMatch(block, /\$\(['"]\.b2bking_cream_cart_button/);
+  assert.doesNotMatch(block, /\$\(['"]\.b2bking_orderform_(?:cart|carticon|checkout)/);
+});
