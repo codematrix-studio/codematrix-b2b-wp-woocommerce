@@ -3720,20 +3720,23 @@ const datavar = {
 						const qtyaddable = pair.qtyaddable;
 						const qty = pair.productqty;
 
-						$(thisbutton).removeClass('b2bking_low_in_stock');
-						$(thisbutton).removeClass('b2bking_none_in_stock');
+						thisbutton.classList.remove('b2bking_low_in_stock', 'b2bking_none_in_stock');
 
 						// update product qty icon
-						let currentqty = parseInt($(thisbutton).parent().parent().parent().find('.b2bking_cream_product_nr_icon').text());
-						let newqty = parseInt(qty)+currentqty;
-						if (parseInt(b2bking_display_settings.force_step_1) !== 1){
-							currentqty = parseFloat($(thisbutton).parent().parent().parent().find('.b2bking_cream_product_nr_icon').text());
+						const productRow = thisbutton.parentElement.parentElement.parentElement;
+						const productQuantityIcon = productRow.querySelector('.b2bking_cream_product_nr_icon');
+						let currentqty = parseInt(productQuantityIcon ? productQuantityIcon.textContent : '', 10);
+						let newqty = parseInt(qty, 10)+currentqty;
+						if (parseInt(b2bking_display_settings.force_step_1, 10) !== 1){
+							currentqty = parseFloat(productQuantityIcon ? productQuantityIcon.textContent : '');
 							newqty = parseFloat(qty)+currentqty;
 							newqty = newqty.toFixed(b2bking_display_settings.woo_price_decimals);
 						}
 
-						$(thisbutton).parent().parent().parent().find('.b2bking_cream_product_nr_icon').text(newqty);
-						$(thisbutton).parent().parent().parent().find('.b2bking_cream_product_nr_icon').removeClass('b2bking_cream_product_nr_icon_hidden');
+						if (productQuantityIcon) {
+							productQuantityIcon.textContent = newqty;
+							productQuantityIcon.classList.remove('b2bking_cream_product_nr_icon_hidden');
+						}
 
 						if (b2bking_display_settings.cream_form_cart_button === 'cart'){
 							let currentqtycorner = parseInt($('.b2bking_cream_cart_button_items_qty').text());
