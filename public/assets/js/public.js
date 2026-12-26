@@ -5334,19 +5334,21 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 
 
 		// if this is a purchase list
-		let isPurchaseList = $('#b2bking_purchase_list_page').val();
+		const purchaseListPageField = document.getElementById('b2bking_purchase_list_page');
+		const isPurchaseList = purchaseListPageField ? purchaseListPageField.value : undefined;
 		if (isPurchaseList !== undefined){
 			// add "selected" style to list items
-			$('.b2bking_bulkorder_form_container_content_line_product').css('color', b2bking_display_settings.colorsetting);
-
-			$('.b2bking_bulkorder_form_container_content_line_product').css('font-weight', 'bold' );
+			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(product) {
+				product.style.color = b2bking_display_settings.colorsetting;
+				product.style.fontWeight = 'bold';
+			});
 			// get pricing details that will allow to calculate subtotals - OPTIMIZED BATCH CALL
 			// Collect all search terms first
 			const searchTerms = [];
 			const textInputs = document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product');
 			
 			textInputs.forEach(function(textinput) {
-				const inputValue = $(textinput).val().split(' (')[0];
+				const inputValue = textinput.value.split(' (')[0];
 				searchTerms.push(inputValue);
 			});
 			
