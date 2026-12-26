@@ -1098,9 +1098,9 @@ test('Cream clear-all selection only clears checkboxes in the clicked form', () 
 test('Cream floating add-selected buttons are checked independently per form', () => {
   const handler = source.split('function checkButtonVisibility(bulkOrderScope){')[1]
     .split('// END float add selected button END')[0];
-  assert.ok(handler.includes("jQuery(scope).find('#b2bking_cream_add_selected')"));
-  assert.ok(handler.includes("jQuery(scope).find('.b2bking_bulkorder_form_container_bottom')"));
-  assert.ok(handler.includes("jQuery(scope).find('.b2bking_bulkorder_form_container')"));
+  assert.ok(handler.includes("scope.querySelector('#b2bking_cream_add_selected')"));
+  assert.ok(handler.includes("scope.querySelector('.b2bking_bulkorder_form_container_bottom')"));
+  assert.ok(handler.includes("scope.querySelector('.b2bking_bulkorder_form_container')"));
   assert.ok(handler.includes("document.querySelectorAll('.b2bking_bulkorder_container_final').forEach(function(container){"));
   assert.equal(handler.includes("$('#b2bking_cream_add_selected')"), false);
 });
@@ -2177,13 +2177,13 @@ test('tiered pricing quantity listeners use immutable event and threshold snapsh
 test('Cream multiselect counts and totals are scoped to the active bulk-order form', () => {
   for (const helper of [creamActiveItemsCountHelper, creamActiveItemsTotalHelper]) {
     assert.ok(helper.includes('const scope = bulkOrderScope || document;'));
-    assert.ok(helper.includes("jQuery(scope).find('.b2bking_cream_select_checkbox').each(function (index) {"));
+    assert.ok(helper.includes("scope.querySelectorAll('.b2bking_cream_select_checkbox').forEach(function(checkbox) {"));
     assert.equal(helper.includes("jQuery('.b2bking_cream_select_checkbox')"), false);
     assert.ok(helper.includes('let total = 0;'));
     assert.ok(!helper.includes('var total = 0;'));
   }
   assert.ok(creamActiveItemsCountHelper.includes('const scope = bulkOrderScope || document;'));
-  assert.ok(creamActiveItemsCountHelper.includes("jQuery(scope).find('.b2bking_cream_select_checkbox').each(function (index) {"));
+  assert.ok(creamActiveItemsCountHelper.includes("scope.querySelectorAll('.b2bking_cream_select_checkbox').forEach(function(checkbox) {"));
   assert.ok(creamActiveItemsCountHelper.includes('const quantity = Number.parseFloat('));
   assert.ok(creamActiveItemsCountHelper.includes('Number.isFinite(quantity) && quantity > 0'));
   assert.ok(creamActiveItemsCountHelper.includes('total += quantity;'));
@@ -2201,10 +2201,10 @@ test('Cream multiselect counts and totals are scoped to the active bulk-order fo
 
   const activation = source.split('function activate_multiselect(bulkOrderScope){')[1].split('function set_cream_bottom_totals(bulkOrderScope)')[0];
   for (const declaration of [
-    "const activeButton = jQuery(scope).find('#b2bking_cream_add_selected');",
-    "const autoAddToggle = jQuery(scope).find('.b2bking_auto_add_to_cart');",
-    "const activeItemsLabel = jQuery(scope).find('.b2bking_cream_add_selected_number');",
-    "const viewCartButton = jQuery(scope).find('#b2bking_cream_view_cart');",
+    "const activeButton = scope.querySelector('#b2bking_cream_add_selected');",
+    "const autoAddToggle = scope.querySelector('.b2bking_auto_add_to_cart');",
+    "const activeItemsLabel = scope.querySelector('.b2bking_cream_add_selected_number');",
+    "const viewCartButton = scope.querySelector('#b2bking_cream_view_cart');",
     'const activenr = get_cream_active_items_nr(scope);',
     'checkButtonVisibility(scope);',
     'get_cream_active_items_total(scope)'
@@ -2214,7 +2214,7 @@ test('Cream multiselect counts and totals are scoped to the active bulk-order fo
 
   const bottomTotals = source.split('function set_cream_bottom_totals(bulkOrderScope)')[1].split("document.body.addEventListener('click', function(event){")[0];
   assert.ok(bottomTotals.includes("scope.querySelector('.b2bking_bulkorder_bottom_total_value')"));
-  assert.ok(bottomTotals.includes("jQuery(scope).find('.b2bking_bulkorder_bottom_total').toggleClass"));
+  assert.ok(bottomTotals.includes("bottomTotal.classList.toggle('inactive', !(total > 0))"));
 });
 
 
