@@ -495,7 +495,7 @@ test('Cream single-item cart add dispatches a native input event after deselecti
     .split('// cream order form go cart')[0];
   assert.ok(handler);
   assert.ok(handler.includes("const checkbox = $(thisbutton).parent().parent().parent().find('.b2bking_cream_select_checkbox')[0];"));
-  assert.ok(handler.includes("checkbox.dispatchEvent(new Event('input', {bubbles: true}));"));
+  assert.ok(handler.includes("checkbox.dispatchEvent(new Event('input', {bubbles:true}));"));
   assert.equal(handler.includes(".find('.b2bking_cream_select_checkbox').prop('checked', false).trigger('input')"), false);
 });
 
@@ -2020,7 +2020,7 @@ test('bulk variation visibility helper scopes selected attributes and row state'
   assert.ok(bulkVariationVisibilityHelper.includes("showRow = false;"));
   assert.ok(bulkVariationVisibilityHelper.includes("const checkbox = row.querySelector('.b2bking_cream_select_checkbox');"));
   assert.ok(bulkVariationVisibilityHelper.includes('if (checkbox && checkbox.checked) {'));
-  assert.ok(bulkVariationVisibilityHelper.includes("checkbox.dispatchEvent(new Event('input', {bubbles:true}));"));
+  assert.ok(bulkVariationVisibilityHelper.includes("checkbox.dispatchEvent(new Event('input', {bubbles: true}));"));
   assert.equal(bulkVariationVisibilityHelper.includes("prop('checked', false).trigger('input')"), false);
 
   assert.ok(bulkVariationVisibilityHelper.includes('let showRow = true;'));
