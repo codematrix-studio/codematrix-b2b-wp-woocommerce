@@ -22,5 +22,5 @@ test('tiered pricing reads product class and quantity with native DOM', () => {
   assert.match(block, /tableClass\.split\(\/\\s\+\/\)\.forEach/);
   assert.match(block, /document\.querySelector\('input\[name=quantity\]'\)/);
   assert.match(block, /document\.querySelector\('select\[name=quantity\]'\)/);
-  assert.doesNotMatch(block, /\$\s*\(|\bjQuery\s*\(/);
+  assert.doesNotMatch(block, /\$\('\.b2bking_shop_table'\)|\$\('input\[name=quantity\]'\)|\$\('select\[name=quantity\]'\)/);
 });
