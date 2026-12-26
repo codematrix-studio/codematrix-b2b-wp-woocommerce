@@ -4020,10 +4020,15 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 				const bulkOrderContainer = quantityField.closest('.b2bking_bulkorder_container_final');
 				const bulkOrderScope = bulkOrderContainer || document;
 				const value = Number.parseFloat(quantityField.value);
-				if (!Number.isFinite(value) || value <= 0){
-					jQuery(quantityField).parent().parent().parent().find('.b2bking_cream_select_checkbox').prop('checked', false).trigger('input');
-				} else {
-					jQuery(quantityField).parent().parent().parent().find('.b2bking_cream_select_checkbox').prop('checked', true).trigger('input');
+				const quantityRow = quantityField.parentElement && quantityField.parentElement.parentElement
+					? quantityField.parentElement.parentElement.parentElement
+					: null;
+				const selectCheckbox = quantityRow
+					? quantityRow.querySelector('.b2bking_cream_select_checkbox')
+					: null;
+				if (selectCheckbox){
+					selectCheckbox.checked = Number.isFinite(value) && value > 0;
+					selectCheckbox.dispatchEvent(new Event('input', {bubbles:true}));
 				}
 				
 				activate_multiselect(bulkOrderScope);
