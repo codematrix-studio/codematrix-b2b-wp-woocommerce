@@ -3825,8 +3825,7 @@ const datavar = {
 
 
 					// deselect checkboxes
-					$(addSelectedScope).find('.b2bking_cream_select_checkbox').each(function () {
-						const checkbox = this;
+					addSelectedScope.querySelectorAll('.b2bking_cream_select_checkbox').forEach(function (checkbox) {
 						if (!checkbox.checked) return;
 						checkbox.checked = false;
 						checkbox.dispatchEvent(new Event('input', {bubbles:true}));
@@ -3840,7 +3839,9 @@ const datavar = {
 					// show viewcart button
 					const viewCartButton = addSelectedScope.querySelector('#b2bking_cream_view_cart');
 					if (viewCartButton) viewCartButton.classList.remove('hidden');
-					$(addSelectedScope).find('.b2bking_cream_view_cart_price').html(subtotal);
+					addSelectedScope.querySelectorAll('.b2bking_cream_view_cart_price').forEach(function (priceElement) {
+						priceElement.innerHTML = subtotal;
+					});
 
 				})
 				.catch(function(error) {
