@@ -2885,7 +2885,8 @@ const datavar = {
 		let addCartClear = 'yes';
 
 		// let's populate prices initially from the html value
-		const initialhtmlprices = $('#b2bking_initial_prices').val();
+		const initialPricesField = document.getElementById('b2bking_initial_prices');
+		const initialhtmlprices = initialPricesField ? initialPricesField.value : undefined;
 		if (initialhtmlprices !== undefined){
 			const htmlprices = initialhtmlprices.split('|');
 			htmlprices.forEach(function(textinput) {
