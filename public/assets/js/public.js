@@ -3405,7 +3405,9 @@ const datavar = {
 				if (bottomTotalElement){
 					bottomTotalElement.textContent = b2bking_display_settings.currency_symbol+total;
 				} else if (!currentBulkOrderForm){
-					$('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount').text(b2bking_display_settings.currency_symbol+total);
+					document.querySelectorAll('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount').forEach(function(element) {
+						element.textContent = b2bking_display_settings.currency_symbol+total;
+					});
 				}
 			}
 
