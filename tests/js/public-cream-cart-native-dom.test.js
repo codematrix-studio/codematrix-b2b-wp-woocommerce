@@ -31,11 +31,11 @@ test('cream multi-add cart counters and states use native DOM', () => {
   assert.doesNotMatch(block, /\$\(['"]\.b2bking_cream_cart_button/);
   assert.doesNotMatch(block, /\$\(['"]\.b2bking_orderform_(?:cart|carticon|checkout)/);
 
-  assert.match(block, /const buttonRow = buttonElement\\.parentElement/);
-  assert.match(block, /buttonRow\\.querySelector\\('\.b2bking_bulkorder_form_container_content_line_qty'\)/);
-  assert.match(block, /buttonElement\\.innerHTML = b2bking_display_settings\\.add_more_indigo/);
-  assert.match(block, /buttonElement\\.classList\\.add\('b2bking_add_more_button'\)/);
-  assert.match(block, /quantityInput\\.value = newqtyaddable/);
-  assert.match(block, /quantityInput\\.setAttribute\('max', 0\)/);
-  assert.doesNotMatch(block, /\\$\\(thisbutton\\)/);
+  assert.ok(block.includes('const buttonRow = buttonElement.parentElement'));
+  assert.ok(block.includes("buttonRow.querySelector('.b2bking_bulkorder_form_container_content_line_qty')"));
+  assert.ok(block.includes('buttonElement.innerHTML = b2bking_display_settings.add_more_indigo'));
+  assert.ok(block.includes("buttonElement.classList.add('b2bking_add_more_button')"));
+  assert.ok(block.includes('quantityInput.value = newqtyaddable'));
+  assert.ok(block.includes("quantityInput.setAttribute('max', 0)"));
+  assert.ok(!block.includes('$(thisbutton)'));
 });
