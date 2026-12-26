@@ -5687,23 +5687,24 @@ const datavar = {
 			document.querySelectorAll('.b2bking_has_color').forEach(function(cell) {
 				cell.classList.remove('b2bking_has_color');
 			});
-			const tableClass = $('.b2bking_shop_table').attr('class');
+			const shopTable = document.querySelector('.b2bking_shop_table');
+			const tableClass = shopTable ? shopTable.className : undefined;
 			if (tableClass !== undefined){
 				let productid = 0;
-				$.each(tableClass.split(/\s+/), function(index, item) {
+				tableClass.split(/\s+/).forEach(function(item) {
 					if (item.includes('b2bking_productid_')) {
 						productid = parseInt(item.split('_')[2]);
 					}
 				});
 
 				let inputQuantity = 0;
-				const inputValue = $('input[name=quantity]').val();
-				if (inputValue !== undefined){
-					inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(inputValue, 0);
+				const quantityInput = document.querySelector('input[name=quantity]');
+				if (quantityInput){
+					inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(quantityInput.value, 0);
 				} else {
-					const selectValue = $('select[name=quantity]').val();
-					if (selectValue !== undefined){
-						inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(selectValue, 0);
+					const quantitySelect = document.querySelector('select[name=quantity]');
+					if (quantitySelect){
+						inputQuantity = window.B2bkingTieredPricingUtils.parseQuantity(quantitySelect.value, 0);
 					}
 				}
 				if (quantity !== 'no'){
