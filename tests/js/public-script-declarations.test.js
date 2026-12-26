@@ -97,7 +97,7 @@ const indigoImageMouseleaveHandler = source
 const bulkVariationVisibilityHelper = source
   .split('function set_table_visible_variations()')[1]
   .split("if (b2bking_display_settings.bulkorder_is_product === 'yes')")[0];
-const creamBulkOrderQuantityIndicator = source.split('const thisbutton = pair.thisbutton;')[1].split('const newqtyaddable = qtyaddable-qty;')[0];
+const creamBulkOrderQuantityIndicator = source.split('const thisbutton = pair.thisbutton;')[0].split('function orderformaddmultiple(additions, addSelectedButton)')[1].split('const newqtyaddable = qtyaddable-qty;')[0];
 const creamFilterPanelToggleHelper = source
   .split('function toggleCreamFilterPanel(button, type){')[1]
   .split("document.body.addEventListener('click', function(event){")[0];
