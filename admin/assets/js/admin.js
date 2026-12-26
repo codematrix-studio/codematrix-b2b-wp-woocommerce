@@ -605,7 +605,13 @@
 
 				setTimeout(function() {
 					if (tabName === 'othersettings' && accordionTitle) {
-						otherSettingsAccordion.children('.title.active').not(jQuery(accordionTitle)).trigger('click');
+						Array.from(otherSettingsAccordion).forEach(function(accordion) {
+							Array.from(accordion.children).forEach(function(title) {
+								if (title.matches('.title.active') && title !== accordionTitle) {
+									jQuery(title).trigger('click');
+								}
+							});
+						});
 						if (!accordionTitle.classList.contains('active')) {
 							accordionTitle.click();
 						}
