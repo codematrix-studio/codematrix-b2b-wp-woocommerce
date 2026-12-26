@@ -63,3 +63,18 @@ test('cream quantity input synchronizes its checkbox with native DOM', () => {
   assert.ok(block.includes("selectCheckbox.dispatchEvent(new Event('input', {bubbles:true}))"));
   assert.doesNotMatch(block, /jQuery\(|\$\(/);
 });
+
+test('bulk-order quantity parsing uses native DOM APIs', () => {
+  const start = source.indexOf("document.body.addEventListener('input', function(event){");
+  const end = source.indexOf('if (parseInt(b2bking_display_settings.quotes_enabled) !== 1)', start);
+  assert.notEqual(start, -1, 'Missing bulk-order quantity input handler');
+  assert.notEqual(end, -1, 'Missing bulk-order quantity handler boundary');
+
+  const block = source.slice(start, end);
+  assert.ok(block.includes("quantityField.getAttribute('max')"));
+  assert.ok(block.includes("quantityField.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_product')"));
+  assert.ok(block.includes('Array.from(textinput.classList)'));
+  assert.ok(block.includes('classList.forEach(function(item)'));
+  assert.ok(block.includes('parseQuantity(quantityField.value, 0)'));
+  assert.doesNotMatch(block, /\$\(quantityField\)|\$\(textinput\)|\$\.each/);
+});
