@@ -2238,3 +2238,11 @@ test('public DataTables enqueue is scoped to purchase-lists surfaces by default'
   assert.ok(enqueueBlock.includes("apply_filters('b2bking_load_datatables', $should_load_datatables)"));
   assert.equal(enqueueBlock.includes("apply_filters('b2bking_load_datatables', true)"), false);
 });
+
+
+test('bulk-order bottom total fallback updates matching elements with native DOM', () => {
+  const fallback = source.split("} else if (!currentBulkOrderForm){")[1].split("\n\t\t\t\t}")[0];
+  assert.ok(fallback.includes("document.querySelectorAll('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount')"));
+  assert.ok(fallback.includes('element.textContent = b2bking_display_settings.currency_symbol+total;'));
+  assert.equal(fallback.includes("$('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount').text("), false);
+});
