@@ -2003,9 +2003,11 @@ test('Indigo bulk-order image preview mouseleave uses immutable DOM references',
 test('bulk variation visibility helper scopes selected attributes and row state', () => {
   assert.ok(bulkVariationVisibilityHelper.includes('const selectedAttributes = {};'));
   assert.ok(bulkVariationVisibilityHelper.includes('let visibleVariations = 0;'));
-  assert.ok(bulkVariationVisibilityHelper.includes("const attributeName = $(this).attr('id');"));
-  assert.ok(bulkVariationVisibilityHelper.includes("let selectedValue = $(this).val();"));
-  assert.ok(bulkVariationVisibilityHelper.includes("const $row = $(this);"));
+  assert.ok(bulkVariationVisibilityHelper.includes("document.querySelectorAll('.variations select').forEach(function(select) {"));
+  assert.ok(bulkVariationVisibilityHelper.includes('const attributeName = select.id;'));
+  assert.ok(bulkVariationVisibilityHelper.includes('let selectedValue = select.value;'));
+  assert.ok(bulkVariationVisibilityHelper.includes("document.querySelectorAll('.b2bking_bulkorder_form_container_content_line').forEach(function(row) {"));
+  assert.ok(bulkVariationVisibilityHelper.includes('if (!row.classList.contains(attributeClass) && !row.classList.contains(anyClass))'));
   for (const name of ['selectedAttributes', '$row', 'attributeName']) {
     assert.ok(!bulkVariationVisibilityHelper.includes('var ' + name + ' ='));
   }
@@ -2015,7 +2017,7 @@ test('bulk variation visibility helper scopes selected attributes and row state'
   assert.ok(bulkVariationVisibilityHelper.includes('selectedAttributes[attributeName] = selectedValue;'));
   assert.ok(bulkVariationVisibilityHelper.includes('visibleVariations++;'));
   assert.ok(bulkVariationVisibilityHelper.includes("showRow = false;"));
-  assert.ok(bulkVariationVisibilityHelper.includes("const checkbox = $row.find('.b2bking_cream_select_checkbox')[0];"));
+  assert.ok(bulkVariationVisibilityHelper.includes("const checkbox = row.querySelector('.b2bking_cream_select_checkbox');"));
   assert.ok(bulkVariationVisibilityHelper.includes('if (checkbox && checkbox.checked){'));
   assert.ok(bulkVariationVisibilityHelper.includes("checkbox.dispatchEvent(new Event('input', {bubbles:true}));"));
   assert.equal(bulkVariationVisibilityHelper.includes("prop('checked', false).trigger('input')"), false);
@@ -2028,7 +2030,7 @@ test('bulk variation visibility helper scopes selected attributes and row state'
   assert.ok(bulkVariationVisibilityHelper.includes("const anyClass = attribute + '_any';"));
   assert.ok(!bulkVariationVisibilityHelper.includes('var attributeClass ='));
   assert.ok(!bulkVariationVisibilityHelper.includes('var anyClass ='));
-  assert.ok(bulkVariationVisibilityHelper.includes('if (!$row.hasClass(attributeClass) && !$row.hasClass(anyClass))'));
+  assert.ok(bulkVariationVisibilityHelper.includes("container.classList.add('b2bking_visible_variations_count_' + visibleVariations);"));
 });
 
 
