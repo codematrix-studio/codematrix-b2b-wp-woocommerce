@@ -3126,28 +3126,33 @@ const datavar = {
 			if (!event.target.matches('.b2bking_bulkorder_form_container_content_line_qty')) return;
 			const quantityField = event.target;
 			// enforce max (stock)
-			const max = window.B2bkingTieredPricingUtils.parseQuantity($(quantityField).attr('max'), -1);
+			const max = window.B2bkingTieredPricingUtils.parseQuantity(quantityField.getAttribute('max'), -1);
 
 
-			let textinput = $(quantityField).parent().find('.b2bking_bulkorder_form_container_content_line_product');
-			let classes = $(textinput).attr('class');
+			let textinput = quantityField.parentElement
+				? quantityField.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_product')
+				: null;
 			let theme = '';
-			if (classes === undefined){
-				textinput = $(quantityField).parent().parent().parent().find('.b2bking_bulkorder_form_container_content_line_product');
-				classes = $(textinput).attr('class');
+			if (!textinput){
+				const creamProductRow = quantityField.parentElement && quantityField.parentElement.parentElement
+					? quantityField.parentElement.parentElement.parentElement
+					: null;
+				textinput = creamProductRow
+					? creamProductRow.querySelector('.b2bking_bulkorder_form_container_content_line_product')
+					: null;
 				theme = 'cream';
 			}
 
 			let productID = 0;
-			const classList = classes.split(/\s+/);
-			$.each(classList, function(index, item) {
+			const classList = textinput ? Array.from(textinput.classList) : [];
+			classList.forEach(function(item) {
 				// foreach line if it has selected class, get selected product ID 
 			    if (item.includes('b2bking_selected_product_id_')) {
 			    	productID = item.split('_')[4];
 			    }
 			});
 
-			let totalQuantity = window.B2bkingTieredPricingUtils.parseQuantity($(quantityField).val(), 0);
+			let totalQuantity = window.B2bkingTieredPricingUtils.parseQuantity(quantityField.value, 0);
 			let cartQuantity = 0;
 
 			if (b2bking_display_settings.cart_quantities[productID] !== undefined){
