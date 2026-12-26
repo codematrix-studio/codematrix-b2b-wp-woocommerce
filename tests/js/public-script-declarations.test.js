@@ -95,6 +95,7 @@ const indigoImageMouseleaveHandler = source
   .split('// Capture нужен, потому что mouseleave не всплывает до document.')[1]
   .split('// bulk variations table hide show variations')[0];
 const bulkVariationVisibilityHelper = source
+const creamBulkOrderQuantityIndicator = source.split('const thisbutton = pair.thisbutton;')[1].split('const newqtyaddable = qtyaddable-qty;')[0];
   .split('function set_table_visible_variations()')[1]
   .split("if (b2bking_display_settings.bulkorder_is_product === 'yes')")[0];
 const creamFilterPanelToggleHelper = source
@@ -2245,4 +2246,13 @@ test('bulk-order bottom total fallback updates matching elements with native DOM
   assert.ok(fallback.includes("document.querySelectorAll('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount')"));
   assert.ok(fallback.includes('element.textContent = b2bking_display_settings.currency_symbol+total;'));
   assert.equal(fallback.includes("$('.b2bking_bulkorder_form_container_bottom_total .woocommerce-Price-amount').text("), false);
+});
+
+
+test('bulk-order quantity indicator updates through native DOM', () => {
+  assert.ok(creamBulkOrderQuantityIndicator.includes("thisbutton.classList.remove('b2bking_low_in_stock', 'b2bking_none_in_stock')"));
+  assert.ok(creamBulkOrderQuantityIndicator.includes("productRow.querySelector('.b2bking_cream_product_nr_icon')"));
+  assert.ok(creamBulkOrderQuantityIndicator.includes('productQuantityIcon.textContent = newqty;'));
+  assert.ok(creamBulkOrderQuantityIndicator.includes("productQuantityIcon.classList.remove('b2bking_cream_product_nr_icon_hidden')"));
+  assert.equal(creamBulkOrderQuantityIndicator.includes('$(thisbutton)'), false);
 });
