@@ -5364,7 +5364,7 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 					searchType: 'purchaseListLoading',
 					dataType: 'json',
 					is_product: b2bking_display_settings.bulkorder_is_product,
-					nonadaptive: jQuery('.b2bking_bulkorder_form_container').hasClass('nonadaptive') ? 1 : 0
+					nonadaptive: document.querySelector('.b2bking_bulkorder_form_container')?.classList.contains('nonadaptive') ? 1 : 0
 				};
 				
 				fetch(b2bking_display_settings.ajaxurl, {
