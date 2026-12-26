@@ -3790,22 +3790,26 @@ const datavar = {
 
 						const newqtyaddable = qtyaddable-qty;
 				
+						const buttonRow = buttonElement.parentElement && buttonElement.parentElement.parentElement;
+						const quantityInput = buttonRow ? buttonRow.querySelector('.b2bking_bulkorder_form_container_content_line_qty') : null;
+
 						if (newqtyaddable > 0){
 							// set button to 'Add more'
-							$(thisbutton).html(b2bking_display_settings.add_more_indigo);
-							$(thisbutton).addClass('b2bking_add_more_button');
+							buttonElement.innerHTML = b2bking_display_settings.add_more_indigo;
+							buttonElement.classList.add('b2bking_add_more_button');
 
 							// if quantity left is lower than the quantity set in qty, lower qty to the qty left
-							if (newqtyaddable < qty){
-								$(thisbutton).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val(newqtyaddable);
+							if (newqtyaddable < qty && quantityInput){
+								quantityInput.value = newqtyaddable;
 							}
 						} else {
 							// 0 left in stock, permanently grey button
-							$(thisbutton).addClass('b2bking_none_in_stock');
-							$(thisbutton).html('0 ' + b2bking_display_settings.left_in_stock);
-							$(thisbutton).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val(0);
-							$(thisbutton).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').attr('max', 0);
-
+							buttonElement.classList.add('b2bking_none_in_stock');
+							buttonElement.innerHTML = '0 ' + b2bking_display_settings.left_in_stock;
+							if (quantityInput) {
+								quantityInput.value = 0;
+								quantityInput.setAttribute('max', 0);
+							}
 						}
 					});
 
