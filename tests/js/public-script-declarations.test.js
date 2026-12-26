@@ -1221,7 +1221,7 @@ test('Cream multi-add cart submission uses immutable request and response snapsh
 
   assert.ok(bulkOrderAddMultipleCartHandler.includes('let currentqty = parseInt('));
   assert.ok(bulkOrderAddMultipleCartHandler.includes('currentqty = parseFloat('));
-  assert.ok(bulkOrderAddMultipleCartHandler.includes('let newqty = parseInt(qty)+currentqty;'));
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('let newqty = parseInt(qty, 10)+currentqty;'));
   assert.ok(bulkOrderAddMultipleCartHandler.includes('newqty = parseFloat(qty)+currentqty;'));
   assert.equal(bulkOrderAddMultipleCartHandler.split('let currentqtycorner = parseInt(').length - 1, 2);
   const currentQuantityCornerRecalculations = bulkOrderAddMultipleCartHandler.split('\n').filter(line => line.trim().startsWith('currentqtycorner = parseFloat('));
