@@ -3421,7 +3421,7 @@ const datavar = {
 			// add "selected" style to list items
 			// get pricing details that will allow to calculate subtotals
 			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line_product').forEach(function(textinput) {
-				let inputValue = $(textinput).val().split(' (')[0];
+				const inputValue = textinput.value.split(' (')[0];
 				const datavar = {
 		            action: 'b2bking_ajax_search', vat: b2bking_get_vat(),
 		            security: b2bking_display_settings.security,
@@ -3429,7 +3429,7 @@ const datavar = {
 		            searchType: 'purchaseListLoading',
 		            dataType: 'json',
 		            is_product: b2bking_display_settings.bulkorder_is_product,
-		            nonadaptive: jQuery('.b2bking_bulkorder_form_container').hasClass('nonadaptive') ? 1 : 0
+		            nonadaptive: document.querySelector('.b2bking_bulkorder_form_container')?.classList.contains('nonadaptive') ? 1 : 0
 		        };
 
 				const requestBody = new URLSearchParams(datavar);
@@ -3472,11 +3472,11 @@ const datavar = {
 							console.warn('CodeMatrix B2B: purchase-list product data lookup failed.', error);
 						});
 				let productID = 0;
-				const classList = $(textinput).attr('class').split(/\s+/);
-				$.each(classList, function(index, item) {
-				    if (item.includes('b2bking_selected_product_id_')) {
-				    	productID = item.split('_')[4];
-				    }
+				const classList = Array.from(textinput.classList);
+				classList.forEach(function(item) {
+					if (item.includes('b2bking_selected_product_id_')) {
+						productID = item.split('_')[4];
+					}
 				});
 
 				// Set max stock on item
@@ -3487,7 +3487,7 @@ const datavar = {
 							}
 				}
 
-				currentline = $(textinput).parent();
+				currentline = textinput.parentElement;
 				if (parseInt(b2bking_display_settings.quotes_enabled) !== 1){
 					calculateBulkOrderTotals();
 				}
