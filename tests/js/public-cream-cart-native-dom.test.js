@@ -25,7 +25,7 @@ test('cream multi-add cart counters and states use native DOM', () => {
   assert.match(block, /document\.querySelectorAll\('\.b2bking_cream_cart_button_items_qty'\)/);
   assert.match(block, /quantityElement\.textContent = newcurrentqtycorner/);
   assert.match(block, /cartElement\.classList\.remove\('b2bking_orderform_cart_inactive'\)/);
-  assert.match(block, /cartIcon\.classList\.remove\('b2bking_orderform_carticon_inactive'\)/);
+  assert.match(block, /cartIconElement\.classList\.remove\('b2bking_orderform_carticon_inactive'\)/);
   assert.match(block, /checkoutElement\.classList\.remove\('b2bking_orderform_checkout_inactive'\)/);
 
   assert.doesNotMatch(block, /\$\(['"]\.b2bking_cream_cart_button/);
