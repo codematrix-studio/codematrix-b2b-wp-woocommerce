@@ -3752,11 +3752,12 @@ const datavar = {
 						}
 
 						if (b2bking_display_settings.cream_form_cart_button === 'cart'){
+							const creamCartQuantityElement = document.querySelector('.b2bking_cream_cart_button_items_qty');
 							const cartQuantityElements = document.querySelectorAll('.b2bking_cream_cart_button_items_qty');
-							let currentqtycorner = parseInt(cartQuantityElements.length ? cartQuantityElements[0].textContent : '', 10);
+							let currentqtycorner = parseInt(creamCartQuantityElement ? creamCartQuantityElement.textContent : '', 10);
 							let newcurrentqtycorner = parseInt(qty)+currentqtycorner;
 							if (parseInt(b2bking_display_settings.force_step_1) !== 1){
-								currentqtycorner = parseFloat(cartQuantityElements.length ? cartQuantityElements[0].textContent : '');
+								currentqtycorner = parseFloat(creamCartQuantityElement ? creamCartQuantityElement.textContent : '');
 								newcurrentqtycorner = parseFloat(qty)+currentqtycorner;
 								newcurrentqtycorner = newcurrentqtycorner.toFixed(b2bking_display_settings.woo_price_decimals);
 							}
