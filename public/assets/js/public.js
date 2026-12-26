@@ -6165,55 +6165,54 @@ const datavar = {
 
 	    // bulk variations table hide show variations
 	       	function set_table_visible_variations() {
-	       	    const selectedAttributes = {};
-	       	    let visibleVariations = 0;
-       	    
-       	    // Collect all selected attribute values
-       	    $('.variations select').each(function() {
-       	        const attributeName = $(this).attr('id');
-       	        let selectedValue = $(this).val();
-       	        
-       	        if (selectedValue) {
-       	            // Apply the same transformation to match the class names
-       	            selectedValue = selectedValue.replace('"', 'in');
-       	            selectedAttributes[attributeName] = selectedValue;
-       	        }
-       	    });
-       	    
-       	    // Show/hide rows based on selected attributes
-       	    $('.b2bking_bulkorder_form_container_content_line').each(function() {
-       	        const $row = $(this);
-       	        let showRow = true;
-       	        
-       	        $.each(selectedAttributes, function(attribute, value) {
-       	            const attributeClass = attribute + '_' + value;
-       	            const anyClass = attribute + '_any';
-       	            
-       	            if (!$row.hasClass(attributeClass) && !$row.hasClass(anyClass)) {
-       	                showRow = false;
-       	                return false; // Break the loop
-       	            }
-       	        });
-       	        
-	       	        if (showRow) {
-	       	            if (!$row.hasClass('b2bking_bulkorder_form_container_content_line_cream_view_options')) {
-	       	                visibleVariations++;
-	       	                $row.attr('style', 'display: flex !important');
-	       	            }
-	       	        } else {
-	       	            $row.attr('style', 'display: none !important');
-	       	            const checkbox = $row.find('.b2bking_cream_select_checkbox')[0];
-	       	            if (checkbox && checkbox.checked){
-	       	                checkbox.checked = false;
-	       	                checkbox.dispatchEvent(new Event('input', {bubbles:true}));
-	       	            }
-	       	        }
-	       	    });
+			const selectedAttributes = {};
+			let visibleVariations = 0;
 
-	       	    $('.b2bking_bulkorder_form_cream_main_container_content').removeClass(function(index, className) {
-	       	        return (className.match(/(^|\s)b2bking_visible_variations_count_\d+/g) || []).join(' ');
-	       	    }).addClass('b2bking_visible_variations_count_' + visibleVariations);
-	       	}
+			// Collect all selected attribute values.
+			document.querySelectorAll('.variations select').forEach(function(select) {
+				const attributeName = select.id;
+				let selectedValue = select.value;
+				if (selectedValue) {
+					selectedValue = selectedValue.replace('"', 'in');
+					selectedAttributes[attributeName] = selectedValue;
+				}
+			});
+
+			// Show/hide rows based on selected attributes.
+			document.querySelectorAll('.b2bking_bulkorder_form_container_content_line').forEach(function(row) {
+				let showRow = true;
+				for (const [attribute, value] of Object.entries(selectedAttributes)) {
+					const attributeClass = attribute + '_' + value;
+					const anyClass = attribute + '_any';
+					if (!row.classList.contains(attributeClass) && !row.classList.contains(anyClass)) {
+						showRow = false;
+						break;
+					}
+				}
+				if (showRow) {
+					if (!row.classList.contains('b2bking_bulkorder_form_container_content_line_cream_view_options')) {
+						visibleVariations++;
+						row.setAttribute('style', 'display: flex !important');
+					}
+				} else {
+					row.setAttribute('style', 'display: none !important');
+					const checkbox = row.querySelector('.b2bking_cream_select_checkbox');
+					if (checkbox && checkbox.checked) {
+						checkbox.checked = false;
+						checkbox.dispatchEvent(new Event('input', {bubbles: true}));
+					}
+				}
+			});
+
+			document.querySelectorAll('.b2bking_bulkorder_form_cream_main_container_content').forEach(function(container) {
+				Array.from(container.classList).forEach(function(className) {
+					if (/^b2bking_visible_variations_count_\\d+$/.test(className)) {
+						container.classList.remove(className);
+					}
+				});
+				container.classList.add('b2bking_visible_variations_count_' + visibleVariations);
+			});
+		}
        	
        	if (b2bking_display_settings.bulkorder_is_product === 'yes'){
 	       	document.body.addEventListener('change', function(event){
