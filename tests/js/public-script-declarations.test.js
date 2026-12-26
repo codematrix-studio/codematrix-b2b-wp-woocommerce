@@ -1294,12 +1294,15 @@ test('cart and checkout navigation handlers use immutable target snapshots', () 
     "const currentTarget = event.target.closest('.b2bking_orderform_cart');",
     "const currentTarget = event.target.closest('.b2bking_orderform_carticon');",
     "const currentTarget = event.target.closest('.b2bking_orderform_checkout');",
-    'const mainthisparent = $(currentTarget).parent().parent().parent();'
+    "if (!currentTarget.classList.contains('b2bking_orderform_cart_inactive')) {",
+    "if (!currentTarget.classList.contains('b2bking_orderform_carticon_inactive')) {",
+    "if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {"
   ]) {
     assert.ok(bulkOrderCartNavigationHandlers.includes(declaration));
   }
   assert.equal(bulkOrderCartNavigationHandlers.split('const currentTarget = event.target.closest(').length - 1, 3);
-  assert.equal(bulkOrderCartNavigationHandlers.split('const mainthisparent = $(currentTarget)').length - 1, 3);
+  assert.equal(bulkOrderCartNavigationHandlers.includes('$(currentTarget)'), false);
+  assert.equal(bulkOrderCartNavigationHandlers.includes('$(mainthisparent)'), false);
   assert.ok(bulkOrderCartNavigationHandlers.includes('window.location = b2bking_display_settings.carturl;'));
   assert.ok(bulkOrderCartNavigationHandlers.includes('window.location = b2bking_display_settings.checkouturl;'));
 
