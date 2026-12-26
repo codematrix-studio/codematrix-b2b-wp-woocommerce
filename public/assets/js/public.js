@@ -5414,7 +5414,10 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 
 						if (!document.getElementById('b2bking_purchase_list_quantity_rules') && stock[productID+'B2BKINGSTOCK'] !== null){
 							// Set max stock on item
-							$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').attr('max', stock[productID+'B2BKINGSTOCK']);
+							const quantityField = textinput.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty');
+							if (quantityField) {
+								quantityField.setAttribute('max', stock[productID+'B2BKINGSTOCK']);
+							}
 						}
 					});
 					
