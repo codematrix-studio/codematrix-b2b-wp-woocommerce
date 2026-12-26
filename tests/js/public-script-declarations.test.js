@@ -2249,10 +2249,12 @@ test('bulk-order bottom total fallback updates matching elements with native DOM
 });
 
 
-test('bulk-order quantity indicator updates through native DOM', () => {
-  assert.ok(creamBulkOrderQuantityIndicator.includes("thisbutton.classList.remove('b2bking_low_in_stock', 'b2bking_none_in_stock')"));
+test('bulk-order quantity indicator unwraps the jQuery button before native DOM updates', () => {
+  assert.ok(creamBulkOrderQuantityIndicator.includes('const buttonElement = thisbutton && thisbutton[0] ? thisbutton[0] : thisbutton;'));
+  assert.ok(creamBulkOrderQuantityIndicator.includes('if (!buttonElement) {'));
+  assert.ok(creamBulkOrderQuantityIndicator.includes("buttonElement.classList.remove('b2bking_low_in_stock', 'b2bking_none_in_stock')"));
+  assert.ok(creamBulkOrderQuantityIndicator.includes('const productRow = buttonElement.parentElement.parentElement.parentElement;'));
   assert.ok(creamBulkOrderQuantityIndicator.includes("productRow.querySelector('.b2bking_cream_product_nr_icon')"));
   assert.ok(creamBulkOrderQuantityIndicator.includes('productQuantityIcon.textContent = newqty;'));
   assert.ok(creamBulkOrderQuantityIndicator.includes("productQuantityIcon.classList.remove('b2bking_cream_product_nr_icon_hidden')"));
-  assert.equal(creamBulkOrderQuantityIndicator.includes('$(thisbutton)'), false);
 });
