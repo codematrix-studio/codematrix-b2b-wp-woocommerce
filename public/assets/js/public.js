@@ -3752,10 +3752,11 @@ const datavar = {
 						}
 
 						if (b2bking_display_settings.cream_form_cart_button === 'cart'){
-							let currentqtycorner = parseInt($('.b2bking_cream_cart_button_items_qty').text());
+							const cartQuantityElements = document.querySelectorAll('.b2bking_cream_cart_button_items_qty');
+							let currentqtycorner = parseInt(cartQuantityElements.length ? cartQuantityElements[0].textContent : '', 10);
 							let newcurrentqtycorner = parseInt(qty)+currentqtycorner;
 							if (parseInt(b2bking_display_settings.force_step_1) !== 1){
-								currentqtycorner = parseFloat($('.b2bking_cream_cart_button_items_qty').text());
+								currentqtycorner = parseFloat(cartQuantityElements.length ? cartQuantityElements[0].textContent : '');
 								newcurrentqtycorner = parseFloat(qty)+currentqtycorner;
 								newcurrentqtycorner = newcurrentqtycorner.toFixed(b2bking_display_settings.woo_price_decimals);
 							}
@@ -3779,26 +3780,34 @@ const datavar = {
 						}
 
 						if (b2bking_display_settings.cream_form_cart_button === 'checkout'){
-							$('.b2bking_orderform_checkout').removeClass('b2bking_orderform_checkout_inactive');
+							document.querySelectorAll('.b2bking_orderform_checkout').forEach(function (checkoutElement) {
+								checkoutElement.classList.remove('b2bking_orderform_checkout_inactive');
+							});
 						}
 
 						const newqtyaddable = qtyaddable-qty;
 				
 						if (newqtyaddable > 0){
 							// set button to 'Add more'
-							$(thisbutton).html(b2bking_display_settings.add_more_indigo);
-							$(thisbutton).addClass('b2bking_add_more_button');
+							buttonElement.innerHTML = b2bking_display_settings.add_more_indigo;
+							buttonElement.classList.add('b2bking_add_more_button');
 
 							// if quantity left is lower than the quantity set in qty, lower qty to the qty left
-							if (newqtyaddable < qty){
-								$(thisbutton).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val(newqtyaddable);
+							const buttonRow = buttonElement.parentElement && buttonElement.parentElement.parentElement;
+							const quantityInput = buttonRow ? buttonRow.querySelector('.b2bking_bulkorder_form_container_content_line_qty') : null;
+							if (newqtyaddable < qty && quantityInput){
+								quantityInput.value = newqtyaddable;
 							}
 						} else {
 							// 0 left in stock, permanently grey button
-							$(thisbutton).addClass('b2bking_none_in_stock');
-							$(thisbutton).html('0 ' + b2bking_display_settings.left_in_stock);
-							$(thisbutton).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val(0);
-							$(thisbutton).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').attr('max', 0);
+							buttonElement.classList.add('b2bking_none_in_stock');
+							buttonElement.innerHTML = '0 ' + b2bking_display_settings.left_in_stock;
+							const buttonRow = buttonElement.parentElement && buttonElement.parentElement.parentElement;
+							const quantityInput = buttonRow ? buttonRow.querySelector('.b2bking_bulkorder_form_container_content_line_qty') : null;
+							if (quantityInput) {
+								quantityInput.value = 0;
+								quantityInput.setAttribute('max', 0);
+							}
 
 						}
 					});
@@ -4102,15 +4111,19 @@ const datavar = {
 								newcurrentqtycorner = newcurrentqtycorner.toFixed(b2bking_display_settings.woo_price_decimals);
 							}
 
-						    $('.b2bking_cream_cart_button_price').html(subtotal);
-						    $('.b2bking_cream_cart_button_items_qty').text(newcurrentqtycorner);
-						    $('.b2bking_orderform_cart').removeClass('b2bking_orderform_cart_inactive');
+							document.querySelectorAll('.b2bking_cream_cart_button_price').forEach(function (priceElement) {
+								priceElement.innerHTML = subtotal;
+							});
+							cartQuantityElements.forEach(function (quantityElement) {
+								quantityElement.textContent = newcurrentqtycorner;
+							});
+							document.querySelectorAll('.b2bking_orderform_cart').forEach(function (cartElement) {
+								cartElement.classList.remove('b2bking_orderform_cart_inactive');
+							});
 						}
 
 						if (b2bking_display_settings.cream_form_cart_button === 'carticon'){
-							const creamBulkOrderScope = thisbutton[0]
-								? thisbutton[0].closest('.b2bking_bulkorder_container_final')
-								: null;
+							const creamBulkOrderScope = buttonElement.closest('.b2bking_bulkorder_container_final');
 							let currentqtycorner = parseInt(get_cream_cart_icon_count(creamBulkOrderScope), 10);
 							let newcurrentqtycorner = parseInt(qty, 10)+currentqtycorner;
 							if (parseInt(b2bking_display_settings.force_step_1) !== 1){
@@ -4120,8 +4133,12 @@ const datavar = {
 							}
 
 							set_cream_cart_icon_count(newcurrentqtycorner);
-							$('.b2bking_orderform_cart').removeClass('b2bking_orderform_cart_inactive');
-							$('.b2bking_orderform_carticon').removeClass('b2bking_orderform_carticon_inactive');
+							document.querySelectorAll('.b2bking_orderform_cart').forEach(function (cartElement) {
+								cartElement.classList.remove('b2bking_orderform_cart_inactive');
+							});
+							document.querySelectorAll('.b2bking_orderform_carticon').forEach(function (cartIconElement) {
+								cartIconElement.classList.remove('b2bking_orderform_carticon_inactive');
+							});
 						}
 
 						if (b2bking_display_settings.cream_form_cart_button === 'checkout'){
