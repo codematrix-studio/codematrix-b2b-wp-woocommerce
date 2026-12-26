@@ -53,6 +53,9 @@ const purchaseListsClickHandlers = source
 const purchaseListBatchSearchHandler = source
   .split('// if this is a purchase list')[1]
   .split("document.body.addEventListener('click', function(event) {")[0];
+const indigoPurchaseListLoadingHandler = source
+  .split('// if this is indigo order form')[1]
+  .split('// if this is a purchase list')[0];
 const tieredTableClickHandler = source
   .split('// Выбор диапазона ступенчатой цены устанавливает количество в форме товара.')[1]
   .split('function setHoverColorTable')[0];
@@ -1603,6 +1606,17 @@ test('Purchase Lists batch product lookup uses immutable request and response re
 });
 
 
+
+test('Indigo purchase-list loading reads product and quantity state through native DOM', () => {
+  assert.ok(indigoPurchaseListLoadingHandler.includes("textinput.value.split(' (')[0]"));
+  assert.ok(indigoPurchaseListLoadingHandler.includes("document.querySelector('.b2bking_bulkorder_form_container')?.classList.contains('nonadaptive')"));
+  assert.ok(indigoPurchaseListLoadingHandler.includes('const classList = Array.from(textinput.classList);'));
+  assert.ok(indigoPurchaseListLoadingHandler.includes('classList.forEach(function(item)'));
+  assert.ok(indigoPurchaseListLoadingHandler.includes("textinput.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')"));
+  assert.ok(indigoPurchaseListLoadingHandler.includes('currentline = textinput.parentElement;'));
+  assert.equal(indigoPurchaseListLoadingHandler.includes('$(textinput)'), false);
+  assert.equal(indigoPurchaseListLoadingHandler.includes('jQuery('), false);
+});
 test('product-page purchase-list state helper uses immutable DOM snapshots', () => {
   for (const declaration of [
     "const select = wrap.querySelector('.b2bking_purchaselist_productpage_select');",
