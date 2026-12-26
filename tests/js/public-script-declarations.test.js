@@ -371,7 +371,8 @@ test('bulk order shared state and initial price values use block scope', () => {
   assert.ok(bulkOrderSection.includes("addCartClear = 'no';"));
   assert.ok(bulkOrderSection.includes("addCartClear = 'yes';"));
   for (const declaration of [
-    "const initialhtmlprices = $('#b2bking_initial_prices').val();",
+    "const initialPricesField = document.getElementById('b2bking_initial_prices');",
+    'const initialhtmlprices = initialPricesField ? initialPricesField.value : undefined;',
     "const htmlprices = initialhtmlprices.split('|');",
     "const idprice = textinput.split('-');"
   ]) {
