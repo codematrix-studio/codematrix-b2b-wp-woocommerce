@@ -4383,15 +4383,21 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 			function get_cream_active_items_nr(bulkOrderScope){
 				const scope = bulkOrderScope || document;
 				let total = 0;
-				jQuery(scope).find('.b2bking_cream_select_checkbox').each(function (index) {
-					if(jQuery(this).prop('checked')){
-						const quantity = Number.parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
+				scope.querySelectorAll('.b2bking_cream_select_checkbox').forEach(function(checkbox) {
+					const row = checkbox.parentElement && checkbox.parentElement.parentElement
+						? checkbox.parentElement.parentElement.parentElement
+						: null;
+					if (checkbox.checked){
+						const quantityField = checkbox.parentElement && checkbox.parentElement.parentElement
+							? checkbox.parentElement.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')
+							: null;
+						const quantity = Number.parseFloat(quantityField ? quantityField.value : '0');
 						if (Number.isFinite(quantity) && quantity > 0){
 							total += quantity;
 						}
-						jQuery(this).parent().parent().parent().addClass('b2bking_multiselected_row');
-					} else {
-						jQuery(this).parent().parent().parent().removeClass('b2bking_multiselected_row');
+						if (row) row.classList.add('b2bking_multiselected_row');
+					} else if (row) {
+						row.classList.remove('b2bking_multiselected_row');
 					}
 				});
 				return total;
@@ -4399,10 +4405,15 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 			function get_cream_active_items_total(bulkOrderScope){
 				const scope = bulkOrderScope || document;
 				let total = 0;
-				jQuery(scope).find('.b2bking_cream_select_checkbox').each(function (index) {
-					if(jQuery(this).prop('checked')){
-						const qty = Number.parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
-						const subtotal = Number.parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_subtotal_cream').attr('data-value'));
+				scope.querySelectorAll('.b2bking_cream_select_checkbox').forEach(function(checkbox) {
+					if (checkbox.checked){
+						const productLine = checkbox.parentElement && checkbox.parentElement.parentElement
+							? checkbox.parentElement.parentElement
+							: null;
+						const quantityField = productLine ? productLine.querySelector('.b2bking_bulkorder_form_container_content_line_qty') : null;
+						const subtotalElement = productLine ? productLine.querySelector('.b2bking_bulkorder_form_container_content_line_subtotal_cream') : null;
+						const qty = Number.parseFloat(quantityField ? quantityField.value : '0');
+						const subtotal = Number.parseFloat(subtotalElement ? subtotalElement.getAttribute('data-value') : 'NaN');
 						if (Number.isFinite(qty) && qty > 0 && Number.isFinite(subtotal)){
 							total += subtotal;
 						}
@@ -4412,26 +4423,27 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 			}
 			function activate_multiselect(bulkOrderScope){
 				const scope = bulkOrderScope || document;
-				const activeButton = jQuery(scope).find('#b2bking_cream_add_selected');
-				const autoAddToggle = jQuery(scope).find('.b2bking_auto_add_to_cart');
-				const activeItemsLabel = jQuery(scope).find('.b2bking_cream_add_selected_number');
-				const viewCartButton = jQuery(scope).find('#b2bking_cream_view_cart');
+				const activeButton = scope.querySelector('#b2bking_cream_add_selected');
+				const autoAddToggle = scope.querySelector('.b2bking_auto_add_to_cart');
+				const activeItemsLabel = scope.querySelector('.b2bking_cream_add_selected_number');
+				const viewCartButton = scope.querySelector('#b2bking_cream_view_cart');
 				const activenr = get_cream_active_items_nr(scope);
 				if (activenr > 0){
-					activeButton.add(autoAddToggle).addClass('active');
+					if (activeButton) activeButton.classList.add('active');
+					if (autoAddToggle) autoAddToggle.classList.add('active');
 					if (b2bking_display_settings.cream_multiselect_total === 'number'){
-						activeItemsLabel.html('&nbsp;('+activenr+')');
+						if (activeItemsLabel) activeItemsLabel.innerHTML = '&nbsp;('+activenr+')';
 					} else if (b2bking_display_settings.cream_multiselect_total === 'total'){
-						activeItemsLabel.html('&nbsp;('+b2bking_display_settings.currency_symbol+get_cream_active_items_total(scope).toFixed(b2bking_display_settings.woo_price_decimals)+')');
+						if (activeItemsLabel) activeItemsLabel.innerHTML = '&nbsp;('+b2bking_display_settings.currency_symbol+get_cream_active_items_total(scope).toFixed(b2bking_display_settings.woo_price_decimals)+')';
 					}
 					checkButtonVisibility(scope);
-					viewCartButton.addClass('hidden');
+					if (viewCartButton) viewCartButton.classList.add('hidden');
 				} else {
-					activeButton.removeClass('active floating');
-					autoAddToggle.removeClass('active');
-					activeItemsLabel.html('');
+					if (activeButton) activeButton.classList.remove('active', 'floating');
+					if (autoAddToggle) autoAddToggle.classList.remove('active');
+					if (activeItemsLabel) activeItemsLabel.innerHTML = '';
 				}
-				if (jQuery(scope).find('.b2bking_bulkorder_bottom_total_value').length >= 1){
+				if (scope.querySelector('.b2bking_bulkorder_bottom_total_value')){
 					set_cream_bottom_totals(scope);
 					window.setTimeout(function(){
 						if (scope === document || scope.isConnected){
@@ -4456,9 +4468,9 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 				} else if (creamBottomTotalElement){
 					creamBottomTotalElement.innerHTML = b2bking_display_settings.currency_symbol + totalval;
 				}
-				jQuery(scope).find('.b2bking_bulkorder_bottom_total').toggleClass('inactive', !(total > 0));
+				const bottomTotal = scope.querySelector('.b2bking_bulkorder_bottom_total');
+				if (bottomTotal) bottomTotal.classList.toggle('inactive', !(total > 0));
 			}
-
 			function get_cream_cart_icon_count(bulkOrderScope){
 				const scopedCounter = bulkOrderScope && typeof bulkOrderScope.querySelector === 'function'
 					? bulkOrderScope.querySelector('[id="b2bking_bulkorder_cream_filter_cart_text"]')
