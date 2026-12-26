@@ -4522,20 +4522,21 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 
 	        function checkButtonVisibility(bulkOrderScope){
 				const scope = bulkOrderScope || document;
-				const button = jQuery(scope).find('#b2bking_cream_add_selected');
-				const check = jQuery(scope).find('.b2bking_bulkorder_form_container_bottom');
-				const formContainer = jQuery(scope).find('.b2bking_bulkorder_form_container');
-				if (!button.length || !check.length || !formContainer.length || !button.hasClass('active')) return;
-				const rect = check[0].getBoundingClientRect();
-				const rectForm = formContainer[0].getBoundingClientRect();
+				const button = scope.querySelector('#b2bking_cream_add_selected');
+				const check = scope.querySelector('.b2bking_bulkorder_form_container_bottom');
+				const formContainer = scope.querySelector('.b2bking_bulkorder_form_container');
+				if (!button || !check || !formContainer || !button.classList.contains('active')) return;
+				const rect = check.getBoundingClientRect();
+				const rectForm = formContainer.getBoundingClientRect();
 				if ((rect.top < 0 || rect.top > window.innerHeight) && rectForm.top < window.innerHeight) {
-					if (jQuery(window).scrollTop() < rect.top + jQuery(document).scrollTop()) {
-						button.addClass('floating');
+					const scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+					if (scrollTop < rect.top + scrollTop) {
+						button.classList.add('floating');
 					} else {
-						button.removeClass('floating');
+						button.classList.remove('floating');
 					}
 				} else {
-					button.removeClass('floating');
+					button.classList.remove('floating');
 				}
 			}
 
