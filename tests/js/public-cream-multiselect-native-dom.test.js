@@ -31,7 +31,7 @@ test('cream multiselect calculations and state updates use native DOM APIs', () 
   assert.ok(helpers.includes("subtotalElement.getAttribute('data-value')"));
   assert.ok(helpers.includes("row.classList.add('b2bking_multiselected_row')"));
   assert.ok(helpers.includes("row.classList.remove('b2bking_multiselected_row')"));
-  assert.ok(helpers.includes("scope.querySelector('.b2bking_cream_add_selected')"));
+  assert.ok(helpers.includes("scope.querySelector('#b2bking_cream_add_selected')"));
   assert.ok(helpers.includes("bottomTotal.classList.toggle('inactive', !(total > 0))"));
   assert.equal(helpers.includes('$('), false);
   assert.equal(helpers.includes('jQuery('), false);
