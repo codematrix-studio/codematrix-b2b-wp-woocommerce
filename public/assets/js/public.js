@@ -3481,7 +3481,10 @@ const datavar = {
 
 				// Set max stock on item
 				if (stock[productID+'B2BKINGSTOCK'] !== null){
-					$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').attr('max', stock[productID+'B2BKINGSTOCK']);
+					const quantityField = textinput.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty');
+							if (quantityField) {
+								quantityField.setAttribute('max', stock[productID+'B2BKINGSTOCK']);
+							}
 				}
 
 				currentline = $(textinput).parent();
@@ -5377,7 +5380,7 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 				.then(function(response){
 					// Process each result
 					textInputs.forEach(function(textinput, index) {
-						const inputValue = $(textinput).val().split(' (')[0];
+						const inputValue = textinput.value.split(' (')[0];
 						const results = response[inputValue];
 						
 						if (results && results !== '"empty"'){
@@ -5402,14 +5405,14 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 						}
 
 						let productID = 0;
-						const classList = $(textinput).attr('class').split(/\s+/);
-						$.each(classList, function(index, item) {
-						    if (item.includes('b2bking_selected_product_id_')) {
-						    	productID = item.split('_')[4];
-						    }
+						const classList = Array.from(textinput.classList);
+						classList.forEach(function(item) {
+							if (item.includes('b2bking_selected_product_id_')) {
+								productID = item.split('_')[4];
+							}
 						});
 
-						if (!$('#b2bking_purchase_list_quantity_rules').length && stock[productID+'B2BKINGSTOCK'] !== null){
+						if (!document.getElementById('b2bking_purchase_list_quantity_rules') && stock[productID+'B2BKINGSTOCK'] !== null){
 							// Set max stock on item
 							$(textinput).parent().find('.b2bking_bulkorder_form_container_content_line_qty').attr('max', stock[productID+'B2BKINGSTOCK']);
 						}
@@ -5417,7 +5420,7 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 					
 					// Set currentline to the last processed item before calculating totals
 					if (textInputs.length > 0) {
-						currentline = $(textInputs[textInputs.length - 1]).parent();
+						currentline = textInputs[textInputs.length - 1].parentElement;
 					}
 					
 					// Calculate totals once after all results have been processed
