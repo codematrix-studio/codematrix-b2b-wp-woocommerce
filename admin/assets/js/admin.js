@@ -134,12 +134,17 @@
 			});
 		});
 
-		otherSettingsAccordion.children('.title').each(function() {
-			this.addEventListener('click', function() {
-				setTimeout(function() {
-					updateOtherSettingsAccordionButton();
-					rememberB2BKingSettingsAccordionState();
-				}, 10);
+		Array.from(otherSettingsAccordion).forEach(function(accordion) {
+			Array.from(accordion.children).forEach(function(title) {
+				if (!title.matches('.title')) {
+					return;
+				}
+				title.addEventListener('click', function() {
+					setTimeout(function() {
+						updateOtherSettingsAccordionButton();
+						rememberB2BKingSettingsAccordionState();
+					}, 10);
+				});
 			});
 		});
 
