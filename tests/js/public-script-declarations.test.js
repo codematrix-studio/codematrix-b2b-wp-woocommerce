@@ -54,8 +54,8 @@ const purchaseListBatchSearchHandler = source
   .split('// if this is a purchase list')[1]
   .split("document.body.addEventListener('click', function(event) {")[0];
 const indigoPurchaseListLoadingHandler = source
-  .split('// if this is indigo order form')[1]
-  .split('// if this is a purchase list')[0];
+  .split('if (isIndigo !== undefined){')[1]
+  .split('// Plus/minus controls use native DOM and preserve the input event contract.')[0];
 const tieredTableClickHandler = source
   .split('// Выбор диапазона ступенчатой цены устанавливает количество в форме товара.')[1]
   .split('function setHoverColorTable')[0];
@@ -1177,8 +1177,8 @@ test('bulk-order purchase-list lookup and cream step controls use scoped binding
   assert.ok(bulkOrderPurchaseListProductDataHandler.includes("productID = item.split('_')[4];"));
   assert.ok(bulkOrderPurchaseListProductDataHandler.includes("stock[productID+'B2BKINGSTOCK']"));
 
-  assert.ok(bulkOrderPurchaseListProductDataHandler.includes("const classList = $(textinput).attr('class').split(/\\s+/);"));
-  assert.ok(!bulkOrderPurchaseListProductDataHandler.includes("var classList = $(textinput).attr('class').split(/\\s+/);"));
+  assert.ok(bulkOrderPurchaseListProductDataHandler.includes('const classList = Array.from(textinput.classList);'));
+  assert.ok(bulkOrderPurchaseListProductDataHandler.includes('classList.forEach(function(item)'));
 
   for (const declaration of [
     "const plusButton = event.target.closest('.b2bking_cream_input_plus_button');",
