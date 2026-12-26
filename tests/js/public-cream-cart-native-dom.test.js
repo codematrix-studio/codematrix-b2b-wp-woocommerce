@@ -31,6 +31,16 @@ test('cream multi-add cart counters and states use native DOM', () => {
   assert.doesNotMatch(block, /\$\(['"]\.b2bking_cream_cart_button/);
   assert.doesNotMatch(block, /\$\(['"]\.b2bking_orderform_(?:cart|carticon|checkout)/);
 
+  const completionStart = source.indexOf('// deselect checkboxes');
+  const completionEnd = source.indexOf('.catch(function(error)', completionStart);
+  assert.notEqual(completionStart, -1, 'Missing multi-add completion UI');
+  assert.notEqual(completionEnd, -1, 'Missing multi-add completion boundary');
+  const completionBlock = source.slice(completionStart, completionEnd);
+  assert.ok(completionBlock.includes("addSelectedScope.querySelectorAll('.b2bking_cream_select_checkbox')"));
+  assert.ok(completionBlock.includes("addSelectedScope.querySelectorAll('.b2bking_cream_view_cart_price')"));
+  assert.ok(completionBlock.includes('priceElement.innerHTML = subtotal'));
+  assert.ok(!completionBlock.includes('$(addSelectedScope)'));
+
   assert.ok(block.includes('const buttonRow = buttonElement.parentElement'));
   assert.ok(block.includes("buttonRow.querySelector('.b2bking_bulkorder_form_container_content_line_qty')"));
   assert.ok(block.includes('buttonElement.innerHTML = b2bking_display_settings.add_more_indigo'));
