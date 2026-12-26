@@ -73,3 +73,17 @@ test('cream single-add success updates use native DOM', () => {
   assert.doesNotMatch(block, /\$\(thisbutton\)/);
   assert.doesNotMatch(block, /\$\(['"]\.b2bking_(?:cream_cart_button|orderform_)/);
 });
+
+test('cream quantity input synchronizes its checkbox with native DOM', () => {
+  const start = source.indexOf("if (!event.target.matches('.b2bking_bulkorder_form_container_content_line_qty_cream')) return;");
+  const end = source.indexOf('activate_multiselect(bulkOrderScope);', start);
+  assert.notEqual(start, -1, 'Missing cream quantity input handler');
+  assert.notEqual(end, -1, 'Missing cream quantity handler boundary');
+
+  const block = source.slice(start, end);
+  assert.ok(block.includes('const quantityRow = quantityField.parentElement'));
+  assert.ok(block.includes("quantityRow.querySelector('.b2bking_cream_select_checkbox')"));
+  assert.ok(block.includes('selectCheckbox.checked = Number.isFinite(value) && value > 0'));
+  assert.ok(block.includes("selectCheckbox.dispatchEvent(new Event('input', {bubbles:true}))"));
+  assert.doesNotMatch(block, /jQuery\(|\$\(/);
+});
