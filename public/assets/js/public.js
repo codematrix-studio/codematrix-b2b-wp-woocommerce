@@ -5684,7 +5684,9 @@ const datavar = {
 
 		function setHoverColorTable(quantity = 'no'){
 
-			$('.b2bking_has_color').removeClass('b2bking_has_color');
+			document.querySelectorAll('.b2bking_has_color').forEach(function(cell) {
+				cell.classList.remove('b2bking_has_color');
+			});
 			const tableClass = $('.b2bking_shop_table').attr('class');
 			if (tableClass !== undefined){
 				let productid = 0;
