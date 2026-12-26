@@ -21,7 +21,7 @@ test('settings accordion toggle controls use native DOM operations', () => {
   assert.match(block, /title\.getClientRects\(\)\.length > 0/);
   assert.match(block, /toggle\.textContent = expanded \? toggle\.dataset\.collapseLabel : toggle\.dataset\.expandLabel/);
   assert.match(block, /title\.click\(\)/);
-  assert.doesNotMatch(block, /\.children\(|\.filter\(|\.not\(|\.text\(|\.data\(/);
+  assert.doesNotMatch(block, /\bjQuery\s*\(|\$\s*\(/);
 });
 
 test('settings accordion persistence uses native DOM and keeps Semantic UI open API', () => {
