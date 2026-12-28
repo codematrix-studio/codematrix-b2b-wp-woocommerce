@@ -70,7 +70,13 @@ test('quote attachments must belong to the same verified ticket and user', () =>
   assert.match(request, /get_transient\( \$file_key \)/);
   assert.match(request, /\(int\) \$file_post->post_author !== get_current_user_id\(\)/);
   assert.match(request, /_b2bking_rf_quote_linked/);
+  assert.match(request, /_b2bking_rf_quote_conversation/);
   assert.ok(request.indexOf("b2bking_conversation_message_1', $message") < request.indexOf("_b2bking_rf_quote_linked"), 'submitted files are marked linked only after the quote message is stored');
+  const deleteHandler = registrationFiles.slice(registrationFiles.indexOf('public static function before_delete_post('), registrationFiles.indexOf('/**\n\t * Serves a shared file', registrationFiles.indexOf('public static function before_delete_post(')));
+  assert.match(deleteHandler, /'b2bking_conversation' !== \$post->post_type/);
+  assert.match(deleteHandler, /_b2bking_rf_quote_conversation/);
+  assert.match(deleteHandler, /wp_delete_attachment\( \(int\) \$file_id, true \)/);
+  assert.match(deleteHandler, /wp_delete_post\( \(int\) \$file_id, true \)/);
   assert.match(request, /delete_transient\( \$file_key \)/);
   assert.match(request, /A quote attachment was not uploaded in this verified session/);
 });
