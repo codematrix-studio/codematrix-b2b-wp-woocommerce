@@ -4059,6 +4059,7 @@ const datavar = {
 				
 
 			function orderformadd(datavar, thisbutton, qty, qtyaddable){
+				const buttonElement = thisbutton && thisbutton[0] ? thisbutton[0] : thisbutton;
 
 				if (addCartClear === 'yes'){
 					addCartClear = 'no';
@@ -4138,7 +4139,9 @@ const datavar = {
 						}
 
 						if (b2bking_display_settings.cream_form_cart_button === 'carticon'){
-							const creamBulkOrderScope = buttonElement.closest('.b2bking_bulkorder_container_final');
+							const creamBulkOrderScope = buttonElement
+								? buttonElement.closest('.b2bking_bulkorder_container_final')
+								: null;
 							let currentqtycorner = parseInt(get_cream_cart_icon_count(creamBulkOrderScope), 10);
 							let newcurrentqtycorner = parseInt(qty, 10)+currentqtycorner;
 							if (parseInt(b2bking_display_settings.force_step_1) !== 1){
