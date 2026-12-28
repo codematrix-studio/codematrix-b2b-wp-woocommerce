@@ -95,7 +95,7 @@ test('product-page quote payload keeps its product identifier', () => {
 
 function extractCheckboxQuotePayload() {
   const startMarker = 'quotecheckboxidssplit.forEach(function(item){';
-  const endMarker = "if (quotefileids !== ''){";
+  const endMarker = 'if (selectedQuoteFileIds.length > 0){';
   const start = source.indexOf(startMarker);
   assert.notEqual(start, -1, 'Native quote checkbox payload loop must exist');
   const end = source.indexOf(endMarker, start);
