@@ -1,0 +1,56 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const php = fs.readFileSync(
+  path.resolve(__dirname, '../../includes/class-b2bking.php'),
+  'utf8'
+);
+const js = fs.readFileSync(
+  path.resolve(__dirname, '../../public/assets/js/public.js'),
+  'utf8'
+);
+
+function methodBody(name, nextName) {
+  const start = php.indexOf('function ' + name + '(');
+  const end = php.indexOf('function ' + nextName + '(', start + 1);
+  assert.notEqual(start, -1, 'Missing method: ' + name);
+  assert.notEqual(end, -1, 'Missing next method: ' + nextName);
+  return php.slice(start, end);
+}
+
+test('quote Turnstile verification fails closed and issues a short-lived ticket', () => {
+  const handler = methodBody('b2bkingquoteverify', 'b2bkingquoteupload');
+  assert.match(php, /wp_ajax_b2bkingquoteverify/);
+  assert.match(handler, /check_ajax_referer\( 'b2bking_security_nonce', 'security', false \)/);
+  assert.match(handler, /is_wp_error\( \$verification \)/);
+  assert.match(handler, /wp_remote_retrieve_response_code\( \$verification \)/);
+  assert.match(handler, /true !== \$result->success/);
+  assert.match(handler, /random_bytes\( 32 \)/);
+  assert.match(handler, /set_transient\( 'b2bking_quote_ticket_'/);
+  assert.doesNotMatch(handler, /if \(!is_wp_error\(\$verification\)\)/);
+});
+
+test('quote file uploads require a valid quote ticket when Turnstile is enabled', () => {
+  const handler = methodBody('b2bkingquoteupload', 'b2bkingrequestquotecart');
+  assert.match(handler, /b2bking_validate_quote_ticket\(\)/);
+  assert.match(handler, /quote security session is missing or expired/);
+});
+
+test('final quote requests consume the same ticket after challenge verification', () => {
+  const handler = methodBody('b2bkingrequestquotecart', 'b2bkingvalidatevat');
+  assert.match(handler, /b2bking_validate_quote_ticket\( true \)/);
+  assert.doesNotMatch(handler, /Cloudflare Turnstile verification/);
+});
+
+test('frontend verifies Turnstile once and forwards the ticket to uploads and final submission', () => {
+  assert.match(js, /action', 'b2bkingquoteverify'/);
+  assert.match(js, /cf-turnstile-response/);
+  assert.match(js, /await b2bking_verify_quote_challenge\(\)/);
+  assert.match(js, /datavar\.quote_ticket = await/);
+  assert.match(js, /fd\.append\('quote_ticket', datavar\.quote_ticket \|\| ''\)/);
+  assert.match(js, /b2bking_serialize_quote_request_data\(datavar\)/);
+});
