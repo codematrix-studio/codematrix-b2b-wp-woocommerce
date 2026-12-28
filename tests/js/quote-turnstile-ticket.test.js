@@ -13,6 +13,10 @@ const js = fs.readFileSync(
   path.resolve(__dirname, '../../public/assets/js/public.js'),
   'utf8'
 );
+const registrationFiles = fs.readFileSync(
+  path.resolve(__dirname, '../../modules/registration-files/class-b2king-registration-files.php'),
+  'utf8'
+);
 
 function methodBody(name, nextName) {
   const start = php.indexOf('function ' + name + '(');
@@ -59,10 +63,19 @@ test('quote attachments must belong to the same verified ticket and user', () =>
   const upload = methodBody('b2bkingquoteupload', 'b2bkingrequestquotecart');
   const request = methodBody('b2bkingrequestquotecart', 'b2bkingvalidatevat');
   assert.match(upload, /b2bking_quote_upload_/);
-  assert.match(upload, /set_transient\( \$file_key, get_current_user_id\(\), 10 \* MINUTE_IN_SECONDS \)/);
+  assert.match(upload, /set_transient\( \$file_key, \$attachment_id, 10 \* MINUTE_IN_SECONDS \)/);
   assert.match(request, /b2bking_quote_upload_/);
   assert.match(request, /get_transient\( \$file_key \)/);
-  assert.match(request, /\(int\) \$file_owner !== get_current_user_id\(\)/);
+  assert.match(request, /\(int\) \$file_post->post_author !== get_current_user_id\(\)/);
+  assert.match(request, /_b2bking_rf_quote_linked/);
   assert.match(request, /delete_transient\( \$file_key \)/);
   assert.match(request, /A quote attachment was not uploaded in this verified session/);
+});
+
+test('abandoned verified quote uploads are cleaned up without deleting submitted quote files', () => {
+  assert.match(php, /_b2bking_rf_quote_pending/);
+  assert.match(registrationFiles, /_b2bking_rf_quote_pending/);
+  assert.match(registrationFiles, /_b2bking_rf_quote_linked/);
+  assert.match(registrationFiles, /wp_delete_post\( \$quote_id, true \)/);
+  assert.match(registrationFiles, /'quote' === \$context && self::record\( \$id \)/);
 });
