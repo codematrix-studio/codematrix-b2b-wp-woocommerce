@@ -654,7 +654,9 @@ class B2bking {
 	    		// Request custom quote from cart
 	    		add_action( 'wp_ajax_b2bkingrequestquotecart', array($this, 'b2bkingrequestquotecart') );
 	    		add_action( 'wp_ajax_nopriv_b2bkingrequestquotecart', array($this, 'b2bkingrequestquotecart') );
-	    		// Quote file upload
+	    		// Quote file upload and one-time challenge verification
+	    		add_action( 'wp_ajax_b2bkingquoteverify', array($this, 'b2bkingquoteverify') );
+	    		add_action( 'wp_ajax_nopriv_b2bkingquoteverify', array($this, 'b2bkingquoteverify') );
 	    		add_action( 'wp_ajax_b2bkingquoteupload', array($this, 'b2bkingquoteupload') );
 	    		add_action( 'wp_ajax_nopriv_b2bkingquoteupload', array($this, 'b2bkingquoteupload') );
 
@@ -7637,10 +7639,107 @@ class B2bking {
 		exit();
 	}
 
+	/**
+	 * Whether quote requests require a Cloudflare Turnstile challenge for this visitor.
+	 */
+	private function b2bking_quote_turnstile_required() {
+		return 'cloudflare' === get_option( 'b2bking_captcha_provider_setting', 'disabled' )
+			&& 1 === (int) get_option( 'b2bking_turnstile_apply_quotes_setting', 1 )
+			&& ( 1 !== (int) get_option( 'b2bking_turnstile_guests_only_setting', 1 ) || ! is_user_logged_in() );
+	}
+
+	/**
+	 * Verify Turnstile once and issue a short-lived ticket for the upload(s) and final quote request.
+	 */
+	function b2bkingquoteverify() {
+		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
+			wp_send_json_error( 'Invalid security token sent.', 403 );
+		}
+		if ( ! $this->b2bking_quote_turnstile_required() ) {
+			wp_send_json_success( array( 'ticket' => '' ) );
+		}
+
+		$secret = (string) get_option( 'b2bking_turnstile_secret_key_setting', '' );
+		$token  = '';
+		foreach ( array( 'b2bking_turnstile_token', 'cf-turnstile-response' ) as $key ) {
+			if ( isset( $_POST[ $key ] ) && is_scalar( $_POST[ $key ] ) ) {
+				$token = sanitize_text_field( wp_unslash( (string) $_POST[ $key ] ) );
+				if ( '' !== $token ) {
+					break;
+				}
+			}
+		}
+		if ( '' === $secret || '' === $token ) {
+			wp_send_json_error( 'The security challenge is missing or not configured.', 403 );
+		}
+
+		$verification = wp_remote_post(
+			'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+			array(
+				'timeout'     => 8,
+				'redirect'    => 0,
+				'body'        => array( 'secret' => $secret, 'response' => $token ),
+				'data_format' => 'body',
+			)
+		);
+		if ( is_wp_error( $verification ) || 200 !== (int) wp_remote_retrieve_response_code( $verification ) ) {
+			wp_send_json_error( 'The security challenge could not be verified. Please try again.', 503 );
+		}
+		$result = json_decode( wp_remote_retrieve_body( $verification ) );
+		if ( ! is_object( $result ) || ! isset( $result->success ) || true !== $result->success ) {
+			wp_send_json_error( 'The security challenge was not passed.', 403 );
+		}
+
+		$security = isset( $_POST['security'] ) && is_scalar( $_POST['security'] ) ? (string) wp_unslash( $_POST['security'] ) : '';
+		try {
+			$ticket = bin2hex( random_bytes( 32 ) );
+		} catch ( Throwable $e ) {
+			wp_send_json_error( 'A secure quote session could not be created.', 500 );
+		}
+		$ticket_data = array(
+			'user_id'       => get_current_user_id(),
+			'security_hash' => hash( 'sha256', $security ),
+		);
+		if ( ! set_transient( 'b2bking_quote_ticket_' . hash( 'sha256', $ticket ), $ticket_data, 10 * MINUTE_IN_SECONDS ) ) {
+			wp_send_json_error( 'A secure quote session could not be created.', 500 );
+		}
+		wp_send_json_success( array( 'ticket' => $ticket ) );
+	}
+
+	/**
+	 * Validate a Turnstile ticket. Uploads reuse it; the final quote request consumes it.
+	 */
+	private function b2bking_validate_quote_ticket( $consume = false ) {
+		if ( ! $this->b2bking_quote_turnstile_required() ) {
+			return true;
+		}
+		$ticket = isset( $_POST['quote_ticket'] ) && is_scalar( $_POST['quote_ticket'] )
+			? sanitize_text_field( wp_unslash( (string) $_POST['quote_ticket'] ) )
+			: '';
+		if ( ! preg_match( '/^[a-f0-9]{64}$/', $ticket ) ) {
+			return false;
+		}
+		$key      = 'b2bking_quote_ticket_' . hash( 'sha256', $ticket );
+		$data     = get_transient( $key );
+		$security = isset( $_POST['security'] ) && is_scalar( $_POST['security'] ) ? (string) wp_unslash( $_POST['security'] ) : '';
+		$valid    = is_array( $data )
+			&& isset( $data['user_id'], $data['security_hash'] )
+			&& (int) $data['user_id'] === get_current_user_id()
+			&& is_string( $data['security_hash'] )
+			&& hash_equals( $data['security_hash'], hash( 'sha256', $security ) );
+		if ( $valid && $consume ) {
+			delete_transient( $key );
+		}
+		return $valid;
+	}
+
 	function b2bkingquoteupload(){
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
 			wp_send_json_error( 'Invalid security token sent.', 403 );
 			wp_die();
+		}
+		if ( ! $this->b2bking_validate_quote_ticket() ) {
+			wp_send_json_error( 'The quote security session is missing or expired. Please retry the request.', 403 );
 		}
 		// Quote attachments are permitted for guests too; validate the file itself.
 		if ( ! isset( $_FILES['file'] ) || ! is_array( $_FILES['file'] ) || empty( $_FILES['file']['name'] ) || ! is_scalar( $_FILES['file']['name'] ) ) {
@@ -7696,6 +7795,11 @@ class B2bking {
 		    wp_die();
 		}
 
+		if ( ! $this->b2bking_validate_quote_ticket( true ) ) {
+			wp_send_json_error( 'The quote security session is missing or expired. Please retry the request.', 403 );
+			wp_die();
+		}
+
 		if ( ! function_exists( 'WC' ) || ! WC() || ! WC()->cart || ! function_exists( 'wc_get_product' ) ) {
 			wp_send_json_error( 'WooCommerce cart is unavailable.', 503 );
 			wp_die();
@@ -7713,23 +7817,6 @@ class B2bking {
 		$location = $location_input;
 		$title = $title_input;
 		$type = $type_input;
-
-		// Cloudflare Turnstile verification
-		$b2bking_turnstile_secret = get_option('b2bking_turnstile_secret_key_setting', '');
-		if (get_option('b2bking_captcha_provider_setting', 'disabled') === 'cloudflare' && intval(get_option('b2bking_turnstile_apply_quotes_setting', 1)) === 1 && !empty($b2bking_turnstile_secret)) {
-			if (intval(get_option('b2bking_turnstile_guests_only_setting', 1)) !== 1 || !is_user_logged_in()) {
-				$token = isset( $_POST['b2bking_turnstile_token'] ) && is_scalar( $_POST['b2bking_turnstile_token'] )
-					? sanitize_text_field( wp_unslash( (string) $_POST['b2bking_turnstile_token'] ) )
-					: '';
-				$verify = wp_remote_post('https://challenges.cloudflare.com/turnstile/v0/siteverify', array('body' => array('secret' => $b2bking_turnstile_secret, 'response' => $token)));
-				if (!is_wp_error($verify)) {
-					$result = json_decode(wp_remote_retrieve_body($verify));
-					if (!empty($result) && empty($result->success)) {
-						wp_die('captcha_failed');
-					}
-				}
-			}
-		}
 
 		//File Uploading Validation
 		do_action( 'b2bking_conversation_message_start');
