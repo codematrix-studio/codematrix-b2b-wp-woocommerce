@@ -65,7 +65,8 @@ test('cream quantity input synchronizes its checkbox with native DOM', () => {
 });
 
 test('bulk-order quantity parsing uses native DOM APIs', () => {
-  const start = source.indexOf("document.body.addEventListener('input', function(event){");
+  const quantitySectionStart = source.indexOf('// on product or quantity change, calculate totals');
+  const start = source.indexOf("document.body.addEventListener('input', function(event){", quantitySectionStart);
   const end = source.indexOf('if (parseInt(b2bking_display_settings.quotes_enabled) !== 1)', start);
   assert.notEqual(start, -1, 'Missing bulk-order quantity input handler');
   assert.notEqual(end, -1, 'Missing bulk-order quantity handler boundary');
