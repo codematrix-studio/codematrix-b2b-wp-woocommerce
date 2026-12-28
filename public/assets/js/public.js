@@ -700,16 +700,6 @@
 			        	datavar.product = quoteButton.value;
 			        }
 
-			        (async function(){
-				        // Verify once; the short-lived ticket authorizes every attachment upload and the final request.
-			        quote_button_loader();
-			        try {
-			        	datavar.quote_ticket = await b2bking_verify_quote_challenge();
-			        } catch (error) {
-			        	quote_button_reset(error && error.message ? error.message : b2bking_display_settings.quote_request_failed);
-			        	return;
-			        }
-
 			        datavar.quotetextids = quotetextids;
 			        datavar.quotecheckboxids = quotecheckboxids;
 			        datavar.quotefileids = quotefileids;
@@ -729,6 +719,16 @@
 		        	}).join(', ');
 		        	datavar[id] = value;
 		        });
+
+			        // Verify once; the short-lived ticket authorizes every attachment upload and the final request.
+			        (async function(){
+			        quote_button_loader();
+			        try {
+			        	datavar.quote_ticket = await b2bking_verify_quote_challenge();
+			        } catch (error) {
+			        	quote_button_reset(error && error.message ? error.message : b2bking_display_settings.quote_request_failed);
+			        	return;
+			        }
 
 		        if (selectedQuoteFileIds.length > 0){
 			        	// if there are files
