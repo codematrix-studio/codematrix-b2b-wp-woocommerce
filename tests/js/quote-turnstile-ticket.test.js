@@ -81,8 +81,9 @@ test('abandoned verified quote uploads are scheduled for cleanup and submitted f
     registrationFiles.indexOf('private static function uploader_hash(')
   );
   assert.match(upload, /_b2bking_rf_quote_pending/);
-  assert.match(upload, /B2bking_Registration_Files::schedule_cleanup\(\)/);
-  assert.match(registrationFiles, /function schedule_cleanup\(\)/);
+  assert.doesNotMatch(upload, /B2bking_Registration_Files::schedule_cleanup\(\)/, 'the private cleanup scheduler is not called from outside its class');
+  assert.match(registrationFiles, /public static function handle_upload[\s\S]*?if \( is_int\( \$id \) && \$id && 'quote' === \$context && self::record\( \$id \) \) \{\s*self::schedule_cleanup\(\);/);
+  assert.match(registrationFiles, /private static function schedule_cleanup\(\)/);
   assert.match(cleanup, /_b2bking_rf_quote_pending/);
   assert.match(cleanup, /_b2bking_rf_quote_linked/);
   assert.match(cleanup, /2 \* DAY_IN_SECONDS/);
