@@ -1242,6 +1242,8 @@ $b2bking_tag_label_text = $b2bking_use_brands ? esc_html__('Brand', 'b2bking') :
 							}
 							if (clickable && checkbox) {
 								clickable.addEventListener('click', function(e){
+									var toggleLabel = e.target.closest && e.target.closest('.b2bking_dynamic_rule_pro_toggle_switch');
+									if (toggleLabel) return; // let the nested label perform its native checkbox activation
 									var helpTip = e.target.closest && e.target.closest('.b2bking-help-tip');
 									if (helpTip) return; // do not toggle when interacting with the help tip
 									checkbox.checked = !checkbox.checked;
