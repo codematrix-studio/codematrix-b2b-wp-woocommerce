@@ -1515,7 +1515,7 @@ test('bulk-order pagination scopes filters, auto-add controls and completion eve
   assert.ok(bulkOrderSection.includes("{sourceButton: eventButton}"));
   assert.ok(bulkOrderSection.includes("{sourceButton: addSelectedButton}"));
   assert.ok(bulkOrderSection.includes("{failed: true, sourceButton: addSelectedButton}"));
-  assert.ok(bulkOrderSection.includes("$(addSelectedScope).find('.b2bking_cream_select_checkbox').each(function () {"));
+  assert.ok(bulkOrderSection.includes("addSelectedScope.querySelectorAll('.b2bking_cream_select_checkbox').forEach(function (checkbox) {"));
   assert.ok(bulkOrderSection.includes("const selectedCartIcon = addSelectedScope.querySelector('.b2bking_cream_add_selected_cart_icon');"));
 });
 
@@ -2191,7 +2191,8 @@ test('Cream multiselect counts and totals are scoped to the active bulk-order fo
   assert.ok(creamActiveItemsCountHelper.includes('total += quantity;'));
   assert.equal(creamActiveItemsCountHelper.includes('function get_cream_active_items_total'), false);
   assert.ok(creamQuantityInputHandler.includes('const value = Number.parseFloat(quantityField.value);'));
-  assert.ok(creamQuantityInputHandler.includes('!Number.isFinite(value) || value <= 0'));
+  assert.ok(creamQuantityInputHandler.includes('selectCheckbox.checked = Number.isFinite(value) && value > 0;'));
+  assert.ok(creamQuantityInputHandler.includes("selectCheckbox.dispatchEvent(new Event('input', {bubbles:true}));"));
   assert.ok(creamQuantityInputHandler.includes('activate_multiselect(bulkOrderScope);'));
   assert.ok(creamQuantityInputHandler.includes('if (line_has_sumup_variations(quantityLine)){'));
   assert.ok(creamQuantityInputHandler.includes('calculateBulkOrderTotals();'));
@@ -2236,7 +2237,8 @@ test('Cream cart-icon counts read from the active form and synchronize all form 
   const singleAdd = source
     .split('function orderformadd(datavar, thisbutton, qty, qtyaddable){')[1]
     .split('// cream order form go cart')[0];
-  assert.ok(singleAdd.includes("thisbutton[0].closest('.b2bking_bulkorder_container_final')"));
+  assert.ok(singleAdd.includes('const buttonElement = thisbutton && thisbutton[0] ? thisbutton[0] : thisbutton;'));
+  assert.ok(singleAdd.includes("buttonElement.closest('.b2bking_bulkorder_container_final')"));
   assert.ok(singleAdd.includes('get_cream_cart_icon_count(creamBulkOrderScope)'));
   assert.ok(singleAdd.includes('set_cream_cart_icon_count(newcurrentqtycorner)'));
   assert.equal(singleAdd.includes("$('#b2bking_bulkorder_cream_filter_cart_text')"), false);
