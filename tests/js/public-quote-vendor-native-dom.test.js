@@ -260,7 +260,7 @@ test('attachment MarketKing fallback reads variation vendor only when cart vendo
 });
 
 test('quote attachment input reads the selected file through native DOM', () => {
-  const quoteFilesStart = source.indexOf("if (quotefileids !== ''){");
+  const quoteFilesStart = source.indexOf("if (selectedQuoteFileIds.length > 0){");
   const fileLookupStart = source.indexOf("const file = document.getElementById(id);", quoteFilesStart);
   const appendEnd = source.indexOf('fd.append("file", individual_file);', fileLookupStart);
   assert.notEqual(quoteFilesStart, -1);
