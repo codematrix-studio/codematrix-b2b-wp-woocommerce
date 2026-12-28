@@ -3167,34 +3167,37 @@ const datavar = {
 			}
 			
 	        if (max >= 0 && totalQuantity > max){
-	            $(quantityField).val((max-cartQuantity));
+	            quantityField.value = String(max-cartQuantity);
 
-	            let parent = $(quantityField).parent();
+	            const parent = quantityField.parentElement;
+	            const productField = parent
+	            	? parent.querySelector('.b2bking_bulkorder_form_container_content_line_product')
+	            	: null;
 	            // get max stock message
-	            let newval = b2bking_display_settings.max_items_stock;
-	            newval = newval.replace('%s', max);
+	            const newval = b2bking_display_settings.max_items_stock.replace('%s', max);
 
 	            // if message is not set to max stock, set it
-	            let currentval = parent.find('.b2bking_bulkorder_form_container_content_line_product').val();
+	            const currentval = productField ? productField.value : undefined;
 
-	            if (currentval !== newval){
-	            	let originalval = parent.find('.b2bking_bulkorder_form_container_content_line_product').val();
-	            	let originalcolor = parent.find('.b2bking_bulkorder_form_container_content_line_product').css('color');
-	            	
-	            	parent.find('.b2bking_bulkorder_form_container_content_line_product').val(newval);
-	            	parent.find('.b2bking_bulkorder_form_container_content_line_product').css('color','rgb(194 25 25)');
+	            if (productField && currentval !== newval){
+	            	const originalval = productField.value;
+	            	const originalcolor = productField.style.color;
+	            	productField.value = newval;
+	            	productField.style.color = 'rgb(194 25 25)';
 	            	setTimeout(function(){
-	            		parent.find('.b2bking_bulkorder_form_container_content_line_product').val(originalval);
-	            		parent.find('.b2bking_bulkorder_form_container_content_line_product').css('color',originalcolor);
+	            		if (!productField.isConnected) return;
+	            		productField.value = originalval;
+	            		productField.style.color = originalcolor;
 	            	}, 1200);
 	            }
 	            
 	        }
 
-			currentline = $(quantityField).parent();
-			if (theme === 'cream'){
-				currentline = $(quantityField).parent().parent().parent();
-			}
+			currentline = theme === 'cream'
+				? (quantityField.parentElement && quantityField.parentElement.parentElement
+					? quantityField.parentElement.parentElement.parentElement
+					: null)
+				: quantityField.parentElement;
 			if (parseInt(b2bking_display_settings.quotes_enabled) !== 1){
 				calculateBulkOrderTotals();
 			}
@@ -3226,6 +3229,9 @@ const datavar = {
 		}
 
 		function calculateBulkOrderTotals(){
+			if (currentline && !currentline.jquery){
+				currentline = jQuery(currentline);
+			}
 			let total = 0;
 			const currentBulkOrderForm = currentline && currentline.length
 				? currentline.closest('.b2bking_bulkorder_form_container')[0]
