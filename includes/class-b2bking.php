@@ -7780,14 +7780,14 @@ class B2bking {
 			}
 			$file_url = esc_url_raw( $file_url );
 			if ( $this->b2bking_quote_turnstile_required() ) {
+				if ( 'quote' === get_post_meta( $attachment_id, '_b2bking_rf_context', true ) ) {
+					update_post_meta( $attachment_id, '_b2bking_rf_quote_pending', time() );
+				}
 				$ticket = isset( $_POST['quote_ticket'] ) && is_scalar( $_POST['quote_ticket'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['quote_ticket'] ) ) : '';
 				$file_key = 'b2bking_quote_upload_' . hash( 'sha256', $ticket . "\\0" . $file_url );
 				if ( '' === $ticket || ! set_transient( $file_key, $attachment_id, 10 * MINUTE_IN_SECONDS ) ) {
 					wp_send_json_error( 'The uploaded file could not be linked to this quote session.', 500 );
 					wp_die();
-				}
-				if ( 'quote' === get_post_meta( $attachment_id, '_b2bking_rf_context', true ) ) {
-					update_post_meta( $attachment_id, '_b2bking_rf_quote_pending', time() );
 				}
 			}
 			echo $file_url;
