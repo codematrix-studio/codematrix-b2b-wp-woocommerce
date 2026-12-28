@@ -549,11 +549,15 @@
 		});
 
 		function b2bking_verify_quote_challenge(){
-			const tokenField = document.querySelector('[name="b2bking_turnstile_token"], [name="cf-turnstile-response"]');
+			const tokenFields = document.querySelectorAll('[name="b2bking_turnstile_token"], [name="cf-turnstile-response"]');
+			let token = '';
+			tokenFields.forEach(function(field){
+				if (token === '' && field.value && field.value.trim()) token = field.value.trim();
+			});
 			const params = new URLSearchParams();
 			params.append('action', 'b2bkingquoteverify');
 			params.append('security', b2bking_display_settings.security);
-			params.append('b2bking_turnstile_token', tokenField ? tokenField.value : '');
+			params.append('b2bking_turnstile_token', token);
 			return fetch(b2bking_display_settings.ajaxurl, {
 				method: 'POST',
 				credentials: 'same-origin',
@@ -738,7 +742,8 @@
 			        			const individual_file = file.files[0];
 			        			fd.append("file", individual_file);
 			        			fd.append('action', 'b2bkingquoteupload'); 
-			        			fd.append('security', b2bking_display_settings.security); 
+			        			fd.append('security', b2bking_display_settings.security);
+			        			fd.append('quote_ticket', datavar.quote_ticket || ''); 
 
 			        			// disable button to prevent double-clicks
 			        			quote_button_loader();
