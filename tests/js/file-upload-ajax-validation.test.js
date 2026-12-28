@@ -39,6 +39,6 @@ test('checkout attachment upload validates context and preserves the MIME allowl
   assert.match(handler, /in_array\( \$upload_context_input, \$allowed_contexts, true \)/);
   assert.match(handler, /'mimes' => \$allowed_file_types/);
   assert.match(handler, /is_wp_error\( \$attachment_id \) \|\| ! is_int\( \$attachment_id \) \|\| \$attachment_id < 1/);
-  assert.match(handler, /'attachment' !== get_post_type\( \$attachment_id \)/);
+  assert.match(handler, /! in_array\( get_post_type\( \$attachment_id \), array\( 'attachment', B2bking_Registration_Files::POST_TYPE \), true \)/);
   assert.doesNotMatch(handler, /! is_user_logged_in\(\)/);
 });
