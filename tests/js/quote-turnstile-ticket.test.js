@@ -82,11 +82,14 @@ test('abandoned verified quote uploads are scheduled for cleanup and submitted f
     registrationFiles.indexOf('private static function uploader_hash(')
   );
   assert.match(upload, /_b2bking_rf_quote_pending/);
+  assert.match(upload, /update_post_meta\( \$attachment_id, '_b2bking_rf_context', 'quote' \)/, 'public Media Library fallback uploads receive quote context');
   assert.doesNotMatch(upload, /B2bking_Registration_Files::schedule_cleanup\(\)/, 'the private cleanup scheduler is not called from outside its class');
   assert.match(registrationFiles, /public static function handle_upload[\s\S]*?if \( is_int\( \$id \) && \$id && 'quote' === \$context && self::record\( \$id \) \) \{\s*self::schedule_cleanup\(\);/);
   assert.match(registrationFiles, /private static function schedule_cleanup\(\)/);
   assert.match(cleanup, /_b2bking_rf_quote_pending/);
   assert.match(cleanup, /_b2bking_rf_quote_linked/);
   assert.match(cleanup, /2 \* DAY_IN_SECONDS/);
-  assert.match(cleanup, /wp_delete_post\( \$quote_id, true \)/);
+  assert.match(cleanup, /p\.post_type IN \(%s, %s\)/);
+  assert.match(cleanup, /wp_delete_attachment\( \(int\) \$quote_id, true \)/);
+  assert.match(cleanup, /wp_delete_post\( \(int\) \$quote_id, true \)/);
 });
