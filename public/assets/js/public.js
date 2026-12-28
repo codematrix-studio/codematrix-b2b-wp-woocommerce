@@ -548,6 +548,28 @@
 			}
 		});
 
+		function b2bking_verify_quote_challenge(){
+			const tokenField = document.querySelector('[name="b2bking_turnstile_token"], [name="cf-turnstile-response"]');
+			const params = new URLSearchParams();
+			params.append('action', 'b2bkingquoteverify');
+			params.append('security', b2bking_display_settings.security);
+			params.append('b2bking_turnstile_token', tokenField ? tokenField.value : '');
+			return fetch(b2bking_display_settings.ajaxurl, {
+				method: 'POST',
+				credentials: 'same-origin',
+				headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'},
+				body: params.toString(),
+			}).then(function(response){
+				return response.json().then(function(data){
+					if (!response.ok || !data || data.success !== true || !data.data || typeof data.data.ticket !== 'string') {
+						const message = data && data.data && typeof data.data === 'string' ? data.data : 'The security challenge could not be verified.';
+						throw new Error(message);
+					}
+					return data.data.ticket;
+				});
+			});
+		}
+
 		function b2bking_serialize_quote_request_data(data){
 			const params = new URLSearchParams();
 			Object.keys(data).forEach(function(key){
@@ -568,7 +590,7 @@
 			return values;
 		}
 
-		document.body.addEventListener('click', function(event){
+		document.body.addEventListener('click', async function(event){
 			const quoteButton = event.target.closest('.b2bking_send_custom_quote_button');
 			const quoteSubmitButton = document.getElementById('b2bking_request_custom_quote_button');
 			if (!quoteButton) return;
@@ -672,6 +694,15 @@
 
 			        if (location === 'productpage'){
 			        	datavar.product = quoteButton.value;
+			        }
+
+			        // Verify once; the short-lived ticket authorizes every attachment upload and the final request.
+			        quote_button_loader();
+			        try {
+			        	datavar.quote_ticket = await b2bking_verify_quote_challenge();
+			        } catch (error) {
+			        	quote_button_reset(error && error.message ? error.message : b2bking_display_settings.quote_request_failed);
+			        	return;
 			        }
 
 			        datavar.quotetextids = quotetextids;
