@@ -156,6 +156,9 @@ class B2bking_Registration_Files {
 				self::schedule_cleanup();
 			}
 		}
+		if ( is_int( $id ) && $id && 'quote' === $context && ( self::record( $id ) || 'attachment' === get_post_type( $id ) ) ) {
+			self::schedule_cleanup();
+		}
 		return $id;
 	}
 
@@ -378,17 +381,21 @@ class B2bking_Registration_Files {
 	public static function cleanup() {
 		global $wpdb;
 		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} u ON u.post_id = p.ID AND u.meta_key = '_b2bking_rf_uploader' LEFT JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = '_b2bking_rf_claimed' WHERE p.post_type = %s AND p.post_author = 0 AND c.meta_id IS NULL AND p.post_date_gmt < %s ORDER BY p.ID ASC LIMIT 200", self::POST_TYPE, gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) ) );
+		// Keep verified quote uploads only when a successfully saved quote message references them.
+		$quote_ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} q ON q.post_id = p.ID AND q.meta_key = '_b2bking_rf_quote_pending' LEFT JOIN {$wpdb->postmeta} l ON l.post_id = p.ID AND l.meta_key = '_b2bking_rf_quote_linked' WHERE p.post_type IN (%s, %s) AND l.meta_id IS NULL AND p.post_date_gmt < %s ORDER BY p.ID ASC LIMIT 200", self::POST_TYPE, 'attachment', gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) ) );
+		foreach ( $quote_ids as $quote_id ) {
+			if ( 'attachment' === get_post_type( $quote_id ) ) {
+				wp_delete_attachment( (int) $quote_id, true );
+			} else {
+				wp_delete_post( (int) $quote_id, true );
+			}
+		}
 		foreach ( $ids as $id ) {
 			if ( self::in_use( $id ) ) {
 				update_post_meta( $id, '_b2bking_rf_claimed', 1 ); // Used without a claim: leave it out of later runs.
 			} else {
 				wp_delete_post( $id, true );
 			}
-		}
-
-		$quote_ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} pending ON pending.post_id = p.ID AND pending.meta_key = '_b2bking_rf_quote_pending' INNER JOIN {$wpdb->postmeta} context ON context.post_id = p.ID AND context.meta_key = '_b2bking_rf_context' AND context.meta_value = %s LEFT JOIN {$wpdb->postmeta} linked ON linked.post_id = p.ID AND linked.meta_key = '_b2bking_rf_quote_linked' WHERE p.post_type = %s AND CAST(pending.meta_value AS UNSIGNED) < %d AND linked.meta_id IS NULL ORDER BY p.ID ASC LIMIT 200", 'quote', self::POST_TYPE, time() - 2 * DAY_IN_SECONDS ) );
-		foreach ( $quote_ids as $quote_id ) {
-			wp_delete_post( (int) $quote_id, true );
 		}
 	}
 
@@ -411,7 +418,7 @@ class B2bking_Registration_Files {
 		return hash( 'sha256', 'b2bking-uploader|' . $token );
 	}
 
-	public static function schedule_cleanup() {
+	private static function schedule_cleanup() {
 		if ( self::background() ) {
 			if ( false === as_next_scheduled_action( self::CLEANUP_HOOK, array(), self::GROUP ) ) {
 				as_schedule_recurring_action( time() + DAY_IN_SECONDS, DAY_IN_SECONDS, self::CLEANUP_HOOK, array(), self::GROUP, true );
