@@ -65,6 +65,7 @@ test('quote attachments must belong to the same verified ticket and user', () =>
   const request = methodBody('b2bkingrequestquotecart', 'b2bkingvalidatevat');
   assert.match(upload, /b2bking_quote_upload_/);
   assert.match(upload, /set_transient\( \$file_key, \$attachment_id, 10 \* MINUTE_IN_SECONDS \)/);
+  assert.ok(upload.indexOf("_b2bking_rf_quote_pending'") < upload.indexOf('set_transient( $file_key'), 'the cleanup marker is stored before session binding can fail');
   assert.match(request, /b2bking_quote_upload_/);
   assert.match(request, /get_transient\( \$file_key \)/);
   assert.match(request, /\(int\) \$file_post->post_author !== get_current_user_id\(\)/);
