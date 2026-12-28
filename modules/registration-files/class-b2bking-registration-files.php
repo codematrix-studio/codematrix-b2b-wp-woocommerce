@@ -336,8 +336,24 @@ class B2bking_Registration_Files {
 
 	public static function before_delete_post( $post_id, $post = null ) {
 		$post = $post ? $post : get_post( $post_id );
-		if ( $post && self::POST_TYPE === $post->post_type ) {
+		if ( ! $post ) {
+			return;
+		}
+		if ( self::POST_TYPE === $post->post_type ) {
 			self::delete_path( get_post_meta( $post_id, '_b2bking_rf_path', true ) );
+			return;
+		}
+		if ( 'b2bking_conversation' !== $post->post_type ) {
+			return;
+		}
+		global $wpdb;
+		$file_ids = $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s", '_b2bking_rf_quote_conversation', (string) absint( $post_id ) ) );
+		foreach ( $file_ids as $file_id ) {
+			if ( 'attachment' === get_post_type( $file_id ) ) {
+				wp_delete_attachment( (int) $file_id, true );
+			} elseif ( self::POST_TYPE === get_post_type( $file_id ) ) {
+				wp_delete_post( (int) $file_id, true );
+			}
 		}
 	}
 
