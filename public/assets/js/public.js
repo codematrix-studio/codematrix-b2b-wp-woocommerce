@@ -4420,15 +4420,21 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 			function get_cream_active_items_nr(bulkOrderScope){
 				const scope = bulkOrderScope || document;
 				let total = 0;
-				jQuery(scope).find('.b2bking_cream_select_checkbox').each(function (index) {
-					if(jQuery(this).prop('checked')){
-						const quantity = Number.parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
+				scope.querySelectorAll('.b2bking_cream_select_checkbox').forEach(function(checkbox) {
+					const row = checkbox.parentElement && checkbox.parentElement.parentElement
+						? checkbox.parentElement.parentElement.parentElement
+						: null;
+					if (checkbox.checked){
+						const quantityField = checkbox.parentElement && checkbox.parentElement.parentElement
+							? checkbox.parentElement.parentElement.querySelector('.b2bking_bulkorder_form_container_content_line_qty')
+							: null;
+						const quantity = Number.parseFloat(quantityField ? quantityField.value : '');
 						if (Number.isFinite(quantity) && quantity > 0){
 							total += quantity;
 						}
-						jQuery(this).parent().parent().parent().addClass('b2bking_multiselected_row');
-					} else {
-						jQuery(this).parent().parent().parent().removeClass('b2bking_multiselected_row');
+						if (row) row.classList.add('b2bking_multiselected_row');
+					} else if (row) {
+						row.classList.remove('b2bking_multiselected_row');
 					}
 				});
 				return total;
@@ -4436,39 +4442,45 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 			function get_cream_active_items_total(bulkOrderScope){
 				const scope = bulkOrderScope || document;
 				let total = 0;
-				jQuery(scope).find('.b2bking_cream_select_checkbox').each(function (index) {
-					if(jQuery(this).prop('checked')){
-						const qty = Number.parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_qty').val());
-						const subtotal = Number.parseFloat(jQuery(this).parent().parent().find('.b2bking_bulkorder_form_container_content_line_subtotal_cream').attr('data-value'));
-						if (Number.isFinite(qty) && qty > 0 && Number.isFinite(subtotal)){
-							total += subtotal;
-						}
+				scope.querySelectorAll('.b2bking_cream_select_checkbox').forEach(function(checkbox) {
+					if (!checkbox.checked) return;
+					const rowContent = checkbox.parentElement && checkbox.parentElement.parentElement
+						? checkbox.parentElement.parentElement
+						: null;
+					if (!rowContent) return;
+					const quantityField = rowContent.querySelector('.b2bking_bulkorder_form_container_content_line_qty');
+					const subtotalElement = rowContent.querySelector('.b2bking_bulkorder_form_container_content_line_subtotal_cream');
+					const qty = Number.parseFloat(quantityField ? quantityField.value : '');
+					const subtotal = Number.parseFloat(subtotalElement ? subtotalElement.getAttribute('data-value') : '');
+					if (Number.isFinite(qty) && qty > 0 && Number.isFinite(subtotal)){
+						total += subtotal;
 					}
 				});
 				return total;
 			}
 			function activate_multiselect(bulkOrderScope){
 				const scope = bulkOrderScope || document;
-				const activeButton = jQuery(scope).find('#b2bking_cream_add_selected');
-				const autoAddToggle = jQuery(scope).find('.b2bking_auto_add_to_cart');
-				const activeItemsLabel = jQuery(scope).find('.b2bking_cream_add_selected_number');
-				const viewCartButton = jQuery(scope).find('#b2bking_cream_view_cart');
+				const activeButton = scope.querySelector('#b2bking_cream_add_selected');
+				const autoAddToggle = scope.querySelector('.b2bking_auto_add_to_cart');
+				const activeItemsLabel = scope.querySelector('.b2bking_cream_add_selected_number');
+				const viewCartButton = scope.querySelector('#b2bking_cream_view_cart');
 				const activenr = get_cream_active_items_nr(scope);
 				if (activenr > 0){
-					activeButton.add(autoAddToggle).addClass('active');
-					if (b2bking_display_settings.cream_multiselect_total === 'number'){
-						activeItemsLabel.html('&nbsp;('+activenr+')');
-					} else if (b2bking_display_settings.cream_multiselect_total === 'total'){
-						activeItemsLabel.html('&nbsp;('+b2bking_display_settings.currency_symbol+get_cream_active_items_total(scope).toFixed(b2bking_display_settings.woo_price_decimals)+')');
+					if (activeButton) activeButton.classList.add('active');
+					if (autoAddToggle) autoAddToggle.classList.add('active');
+					if (activeItemsLabel && b2bking_display_settings.cream_multiselect_total === 'number'){
+						activeItemsLabel.innerHTML = '&nbsp;('+activenr+')';
+					} else if (activeItemsLabel && b2bking_display_settings.cream_multiselect_total === 'total'){
+						activeItemsLabel.innerHTML = '&nbsp;('+b2bking_display_settings.currency_symbol+get_cream_active_items_total(scope).toFixed(b2bking_display_settings.woo_price_decimals)+')';
 					}
 					checkButtonVisibility(scope);
-					viewCartButton.addClass('hidden');
+					if (viewCartButton) viewCartButton.classList.add('hidden');
 				} else {
-					activeButton.removeClass('active floating');
-					autoAddToggle.removeClass('active');
-					activeItemsLabel.html('');
+					if (activeButton) activeButton.classList.remove('active', 'floating');
+					if (autoAddToggle) autoAddToggle.classList.remove('active');
+					if (activeItemsLabel) activeItemsLabel.innerHTML = '';
 				}
-				if (jQuery(scope).find('.b2bking_bulkorder_bottom_total_value').length >= 1){
+				if (scope.querySelector('.b2bking_bulkorder_bottom_total_value')){
 					set_cream_bottom_totals(scope);
 					window.setTimeout(function(){
 						if (scope === document || scope.isConnected){
@@ -4547,20 +4559,22 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 
 	        function checkButtonVisibility(bulkOrderScope){
 				const scope = bulkOrderScope || document;
-				const button = jQuery(scope).find('#b2bking_cream_add_selected');
-				const check = jQuery(scope).find('.b2bking_bulkorder_form_container_bottom');
-				const formContainer = jQuery(scope).find('.b2bking_bulkorder_form_container');
-				if (!button.length || !check.length || !formContainer.length || !button.hasClass('active')) return;
-				const rect = check[0].getBoundingClientRect();
-				const rectForm = formContainer[0].getBoundingClientRect();
+				const button = scope.querySelector('#b2bking_cream_add_selected');
+				const check = scope.querySelector('.b2bking_bulkorder_form_container_bottom');
+				const formContainer = scope.querySelector('.b2bking_bulkorder_form_container');
+				if (!button || !check || !formContainer || !button.classList.contains('active')) return;
+				const rect = check.getBoundingClientRect();
+				const rectForm = formContainer.getBoundingClientRect();
+				const windowScrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+				const documentScrollTop = document.documentElement.scrollTop || windowScrollTop;
 				if ((rect.top < 0 || rect.top > window.innerHeight) && rectForm.top < window.innerHeight) {
-					if (jQuery(window).scrollTop() < rect.top + jQuery(document).scrollTop()) {
-						button.addClass('floating');
+					if (windowScrollTop < rect.top + documentScrollTop){
+						button.classList.add('floating');
 					} else {
-						button.removeClass('floating');
+						button.classList.remove('floating');
 					}
 				} else {
-					button.removeClass('floating');
+					button.classList.remove('floating');
 				}
 			}
 
