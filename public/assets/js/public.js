@@ -4505,7 +4505,9 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 				} else if (creamBottomTotalElement){
 					creamBottomTotalElement.innerHTML = b2bking_display_settings.currency_symbol + totalval;
 				}
-				jQuery(scope).find('.b2bking_bulkorder_bottom_total').toggleClass('inactive', !(total > 0));
+				scope.querySelectorAll('.b2bking_bulkorder_bottom_total').forEach(function(bottomTotal) {
+					bottomTotal.classList.toggle('inactive', !(total > 0));
+				});
 			}
 
 			function get_cream_cart_icon_count(bulkOrderScope){
@@ -4565,7 +4567,7 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 				if (!button || !check || !formContainer || !button.classList.contains('active')) return;
 				const rect = check.getBoundingClientRect();
 				const rectForm = formContainer.getBoundingClientRect();
-				const windowScrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+				const windowScrollTop = window.pageYOffset || window.scrollY || document.documentElement.scrollTop || 0;
 				const documentScrollTop = document.documentElement.scrollTop || windowScrollTop;
 				if ((rect.top < 0 || rect.top > window.innerHeight) && rectForm.top < window.innerHeight) {
 					if (windowScrollTop < rect.top + documentScrollTop){
