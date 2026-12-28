@@ -42,6 +42,7 @@ test('quote file uploads require a valid quote ticket when Turnstile is enabled'
   const handler = methodBody('b2bkingquoteupload', 'b2bkingrequestquotecart');
   assert.match(handler, /b2bking_validate_quote_ticket\(\)/);
   assert.match(handler, /quote security session is missing or expired/);
+  assert.match(handler, /array\( 'attachment', B2bking_Registration_Files::POST_TYPE \)/, 'protected records and legacy media attachments are both accepted');
 });
 
 test('final quote requests consume the same ticket after challenge verification', () => {
