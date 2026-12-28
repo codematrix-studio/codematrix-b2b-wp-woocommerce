@@ -156,6 +156,9 @@ class B2bking_Registration_Files {
 				self::schedule_cleanup();
 			}
 		}
+		if ( is_int( $id ) && $id && 'quote' === $context && self::record( $id ) ) {
+			self::schedule_cleanup();
+		}
 		return $id;
 	}
 
