@@ -54,3 +54,15 @@ test('frontend verifies Turnstile once and forwards the ticket to uploads and fi
   assert.match(js, /fd\.append\('quote_ticket', datavar\.quote_ticket \|\| ''\)/);
   assert.match(js, /b2bking_serialize_quote_request_data\(datavar\)/);
 });
+
+test('quote attachments must belong to the same verified ticket and user', () => {
+  const upload = methodBody('b2bkingquoteupload', 'b2bkingrequestquotecart');
+  const request = methodBody('b2bkingrequestquotecart', 'b2bkingvalidatevat');
+  assert.match(upload, /b2bking_quote_upload_/);
+  assert.match(upload, /set_transient\( \$file_key, get_current_user_id\(\), 10 \* MINUTE_IN_SECONDS \)/);
+  assert.match(request, /b2bking_quote_upload_/);
+  assert.match(request, /get_transient\( \$file_key \)/);
+  assert.match(request, /\(int\) \$file_owner !== get_current_user_id\(\)/);
+  assert.match(request, /delete_transient\( \$file_key \)/);
+  assert.match(request, /A quote attachment was not uploaded in this verified session/);
+});
