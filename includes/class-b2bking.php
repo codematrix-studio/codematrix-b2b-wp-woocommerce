@@ -7788,7 +7788,7 @@ class B2bking {
 				}
 				if ( 'quote' === get_post_meta( $attachment_id, '_b2bking_rf_context', true ) ) {
 					update_post_meta( $attachment_id, '_b2bking_rf_quote_pending', time() );
-				B2bking_Registration_Files::schedule_cleanup();
+					B2bking_Registration_Files::schedule_cleanup();
 				}
 			}
 			echo $file_url;
