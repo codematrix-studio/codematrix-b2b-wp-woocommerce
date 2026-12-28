@@ -7778,7 +7778,16 @@ class B2bking {
 				wp_send_json_error( 'The uploaded file URL is unavailable.', 500 );
 				wp_die();
 			}
-			echo esc_url_raw( $file_url );
+			$file_url = esc_url_raw( $file_url );
+			if ( $this->b2bking_quote_turnstile_required() ) {
+				$ticket = isset( $_POST['quote_ticket'] ) && is_scalar( $_POST['quote_ticket'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['quote_ticket'] ) ) : '';
+				$file_key = 'b2bking_quote_upload_' . hash( 'sha256', $ticket . "\\0" . $file_url );
+				if ( '' === $ticket || ! set_transient( $file_key, get_current_user_id(), 10 * MINUTE_IN_SECONDS ) ) {
+					wp_send_json_error( 'The uploaded file could not be linked to this quote session.', 500 );
+					wp_die();
+				}
+			}
+			echo $file_url;
 			exit();
 		}
 
@@ -7966,6 +7975,16 @@ class B2bking {
         	$field_key = 'b2bking_field_' . $field_id;
         	$field_input = isset( $_POST[ $field_key ] ) && is_scalar( $_POST[ $field_key ] ) ? wp_unslash( (string) $_POST[ $field_key ] ) : '';
         	$value = esc_url_raw( sanitize_text_field( $field_input ) );
+        	if ( '' !== $value && $this->b2bking_quote_turnstile_required() ) {
+        		$ticket = isset( $_POST['quote_ticket'] ) && is_scalar( $_POST['quote_ticket'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['quote_ticket'] ) ) : '';
+        		$file_key = 'b2bking_quote_upload_' . hash( 'sha256', $ticket . "\\0" . $value );
+        		$file_owner = get_transient( $file_key );
+        		if ( false === $file_owner || (int) $file_owner !== get_current_user_id() ) {
+        			wp_send_json_error( 'A quote attachment was not uploaded in this verified session.', 403 );
+        			wp_die();
+        		}
+        		delete_transient( $file_key );
+        	}
         	if ( '' !== $value ) {
         		$label = get_post_meta( $field_id, 'b2bking_custom_field_field_label', true );
         		if ( apply_filters( 'b2bking_quote_file_ids_default_message', true ) ) {
