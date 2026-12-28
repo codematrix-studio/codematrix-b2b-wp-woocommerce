@@ -11,6 +11,10 @@ const source = fs.readFileSync(
   path.join(repositoryRoot, 'modules/dynamic-rules/admin/assets/js/dynamic-rules-pro.js'),
   'utf8'
 );
+const editorTemplate = fs.readFileSync(
+  path.join(repositoryRoot, 'modules/dynamic-rules/includes/templates/dynamic-rule-pro-editor.php'),
+  'utf8'
+);
 
 function extractBetween(startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
@@ -288,4 +292,20 @@ test('Dynamic Rules lifecycle handler releases the old list when the AJAX shell 
   assert.match(initializer, /existingInstance\.reinitialize\(\)/);
   assert.match(initializer, /existingInstance\.cleanupPage\(\)/);
   assert.match(source, /b2bking_ajax_page_loaded\.b2bkingDynamicRulesProLifecycle/);
+});
+
+
+test('Dynamic Rules sale-price card does not double-toggle its nested checkbox label', () => {
+  const start = editorTemplate.indexOf("var clickable = document.getElementById('discount_saleprice_field_container');");
+  const end = editorTemplate.indexOf('})();', start);
+  assert.notEqual(start, -1, 'Sale-price card click handler exists');
+  assert.notEqual(end, -1, 'Sale-price card click handler is closed');
+  const handler = editorTemplate.slice(start, end);
+
+  assert.match(handler, /var toggleLabel = e\.target\.closest && e\.target\.closest\('\.b2bking_dynamic_rule_pro_toggle_switch'\);/);
+  assert.ok(
+    handler.indexOf('if (toggleLabel) return;') < handler.indexOf('checkbox.checked = !checkbox.checked;'),
+    'Clicks inside the native toggle label must not be inverted a second time by the card handler'
+  );
+  assert.match(handler, /checkbox\.dispatchEvent\(new Event\('change', \{ bubbles:true \}\)\)/);
 });
