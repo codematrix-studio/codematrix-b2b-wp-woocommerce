@@ -14,7 +14,7 @@ const js = fs.readFileSync(
   'utf8'
 );
 const registrationFiles = fs.readFileSync(
-  path.resolve(__dirname, '../../modules/registration-files/class-b2king-registration-files.php'),
+  path.resolve(__dirname, '../../modules/registration-files/class-b2bking-registration-files.php'),
   'utf8'
 );
 
