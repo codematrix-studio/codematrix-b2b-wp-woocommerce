@@ -7780,7 +7780,9 @@ class B2bking {
 			}
 			$file_url = esc_url_raw( $file_url );
 			if ( $this->b2bking_quote_turnstile_required() ) {
-				if ( 'quote' === get_post_meta( $attachment_id, '_b2bking_rf_context', true ) ) {
+				$attachment_type = get_post_type( $attachment_id );
+				if ( 'quote' === get_post_meta( $attachment_id, '_b2bking_rf_context', true ) || 'attachment' === $attachment_type ) {
+					update_post_meta( $attachment_id, '_b2bking_rf_context', 'quote' );
 					update_post_meta( $attachment_id, '_b2bking_rf_quote_pending', time() );
 				}
 				$ticket = isset( $_POST['quote_ticket'] ) && is_scalar( $_POST['quote_ticket'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['quote_ticket'] ) ) : '';
