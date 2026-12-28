@@ -19476,6 +19476,8 @@ class B2bking_Public{
     		'security'  => wp_create_nonce( 'b2bking_security_nonce' ),
     		'ajaxurl' => admin_url( 'admin-ajax.php' ),
     		'carturl' => wc_get_cart_url(),
+    		'cart_api_url' => rest_url('wc/store/v1/cart'),
+    		'cart_api_nonce' => wp_create_nonce('wc_store_api'),
     		'checkouturl' => wc_get_checkout_url(),
     		'currency_symbol' => get_woocommerce_currency_symbol(),
     		'conversationurl' => wc_get_account_endpoint_url(get_option('b2bking_conversation_endpoint_setting','conversation')), // conversation endpoint URL, for start conversation redirect
