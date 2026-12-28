@@ -3796,7 +3796,7 @@ class B2bking {
 		);
 		add_filter( 'wp_handle_upload_prefilter', array( 'B2bking', 'b2bking_prefix_upload_filename' ) );
 		$attachment_id = B2bking_Registration_Files::handle_upload( 'file', 0, $overrides, $upload_context_input );
-		if ( is_wp_error( $attachment_id ) || ! is_int( $attachment_id ) || $attachment_id < 1 || 'attachment' !== get_post_type( $attachment_id ) ) {
+		if ( is_wp_error( $attachment_id ) || ! is_int( $attachment_id ) || $attachment_id < 1 || ! in_array( get_post_type( $attachment_id ), array( 'attachment', B2bking_Registration_Files::POST_TYPE ), true ) ) {
 			$error_message = is_wp_error( $attachment_id ) ? $attachment_id->get_error_message() : __( 'The uploaded file could not be saved securely.', 'b2bking' );
 			wp_send_json_error( $error_message, 400 );
 			wp_die();
