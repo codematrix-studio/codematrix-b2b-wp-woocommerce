@@ -4151,6 +4151,7 @@ const datavar = {
 							}
 
 							set_cream_cart_icon_count(newcurrentqtycorner);
+							refresh_cream_cart_icon_count();
 							document.querySelectorAll('.b2bking_orderform_cart').forEach(function (cartElement) {
 								cartElement.classList.remove('b2bking_orderform_cart_inactive');
 							});
@@ -4531,6 +4532,43 @@ if (!currentTarget.classList.contains('b2bking_orderform_checkout_inactive')) {
 			function set_cream_cart_icon_count(value){
 				document.querySelectorAll('[id="b2bking_bulkorder_cream_filter_cart_text"]').forEach(function(counter){
 					counter.textContent = String(value);
+				});
+			}
+
+			function refresh_cream_cart_icon_count(){
+				const cartApiUrl = b2bking_display_settings.cart_api_url;
+				if (typeof cartApiUrl !== 'string' || cartApiUrl === ''){
+					return Promise.resolve(false);
+				}
+
+				const headers = {};
+				if (typeof b2bking_display_settings.cart_api_nonce === 'string' && b2bking_display_settings.cart_api_nonce !== ''){
+					headers.Nonce = b2bking_display_settings.cart_api_nonce;
+				}
+
+				return fetch(cartApiUrl, {
+					method: 'GET',
+					credentials: 'same-origin',
+					headers: headers
+				}).then(function(response){
+					if (!response.ok){
+						throw new Error('WooCommerce cart refresh failed with HTTP status ' + response.status);
+					}
+					return response.json();
+				}).then(function(cart){
+					const cartCount = Number.parseInt(cart && cart.items_count, 10);
+					if (!Number.isFinite(cartCount)){
+						return false;
+					}
+
+					set_cream_cart_icon_count(cartCount);
+					document.querySelectorAll('.b2bking_orderform_carticon').forEach(function(cartIconElement){
+						cartIconElement.classList.toggle('b2bking_orderform_carticon_inactive', cartCount === 0);
+					});
+					return true;
+				}).catch(function(error){
+					console.warn('CodeMatrix B2B: could not refresh the Cream cart counter.', error);
+					return false;
 				});
 			}
 
