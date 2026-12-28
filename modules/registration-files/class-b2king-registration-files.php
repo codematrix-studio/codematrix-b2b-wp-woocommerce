@@ -359,16 +359,19 @@ class B2bking_Registration_Files {
 	}
 
 	/**
-	 * Daily: removes anonymous checkout uploads (registration, Purchase Order) that no account or order took within two days.
-	 * Quote files are never tied to an uploader, so they are never removed here: their links live in quote messages.
+	 * Daily: removes abandoned anonymous checkout and verified quote uploads after two days.
 	 */
 	public static function cleanup() {
 		global $wpdb;
 		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} u ON u.post_id = p.ID AND u.meta_key = '_b2bking_rf_uploader' LEFT JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = '_b2bking_rf_claimed' WHERE p.post_type = %s AND p.post_author = 0 AND c.meta_id IS NULL AND p.post_date_gmt < %s ORDER BY p.ID ASC LIMIT 200", self::POST_TYPE, gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) ) );
-		// Quote uploads made during a verified quote session are retained only if a submitted quote references them.
-		$quote_ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} q ON q.post_id = p.ID AND q.meta_key = '_b2bking_rf_quote_pending' LEFT JOIN {$wpdb->postmeta} l ON l.post_id = p.ID AND l.meta_key = '_b2bking_rf_quote_linked' WHERE p.post_type = %s AND l.meta_id IS NULL AND p.post_date_gmt < %s ORDER BY p.ID ASC LIMIT 200", self::POST_TYPE, gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) ) );
+		// Keep verified quote uploads only when a successfully saved quote message references them.
+		$quote_ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} q ON q.post_id = p.ID AND q.meta_key = '_b2bking_rf_quote_pending' LEFT JOIN {$wpdb->postmeta} l ON l.post_id = p.ID AND l.meta_key = '_b2bking_rf_quote_linked' WHERE p.post_type IN (%s, %s) AND l.meta_id IS NULL AND p.post_date_gmt < %s ORDER BY p.ID ASC LIMIT 200", self::POST_TYPE, 'attachment', gmdate( 'Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS ) ) );
 		foreach ( $quote_ids as $quote_id ) {
-			wp_delete_post( $quote_id, true );
+			if ( 'attachment' === get_post_type( $quote_id ) ) {
+				wp_delete_attachment( (int) $quote_id, true );
+			} else {
+				wp_delete_post( (int) $quote_id, true );
+			}
 		}
 		foreach ( $ids as $id ) {
 			if ( self::in_use( $id ) ) {
