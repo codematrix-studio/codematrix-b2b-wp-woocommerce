@@ -88,5 +88,5 @@ test('abandoned verified quote uploads are scheduled for cleanup and submitted f
   assert.match(cleanup, /_b2bking_rf_quote_pending/);
   assert.match(cleanup, /_b2bking_rf_quote_linked/);
   assert.match(cleanup, /2 \* DAY_IN_SECONDS/);
-  assert.match(cleanup, /wp_delete_post\( \(int\) \$quote_id, true \)/);
+  assert.match(cleanup, /wp_delete_post\( \$quote_id, true \)/);
 });
