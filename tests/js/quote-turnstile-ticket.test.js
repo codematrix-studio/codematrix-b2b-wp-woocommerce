@@ -77,5 +77,5 @@ test('abandoned verified quote uploads are cleaned up without deleting submitted
   assert.match(registrationFiles, /_b2bking_rf_quote_pending/);
   assert.match(registrationFiles, /_b2bking_rf_quote_linked/);
   assert.match(registrationFiles, /wp_delete_post\( \$quote_id, true \)/);
-  assert.match(registrationFiles, /'quote' === \$context && self::record\( \$id \)/);
+  assert.match(registrationFiles, /is_int\( \$id \).*'quote' === \$context && self::record\( \$id \)/);
 });
