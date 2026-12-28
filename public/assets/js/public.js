@@ -594,7 +594,7 @@
 			return values;
 		}
 
-		document.body.addEventListener('click', async function(event){
+		document.body.addEventListener('click', function(event){
 			const quoteButton = event.target.closest('.b2bking_send_custom_quote_button');
 			const quoteSubmitButton = document.getElementById('b2bking_request_custom_quote_button');
 			if (!quoteButton) return;
@@ -700,7 +700,8 @@
 			        	datavar.product = quoteButton.value;
 			        }
 
-			        // Verify once; the short-lived ticket authorizes every attachment upload and the final request.
+			        (async function(){
+				        // Verify once; the short-lived ticket authorizes every attachment upload and the final request.
 			        quote_button_loader();
 			        try {
 			        	datavar.quote_ticket = await b2bking_verify_quote_challenge();
@@ -929,6 +930,8 @@ fetch(b2bking_display_settings.ajaxurl, {
 					quote_button_reset(b2bking_display_settings.quote_request_failed);
 				});
 			        }
+
+		        })();
 
 					
 				} else {
