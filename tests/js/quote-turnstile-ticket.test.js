@@ -68,6 +68,7 @@ test('quote attachments must belong to the same verified ticket and user', () =>
   assert.match(request, /get_transient\( \$file_key \)/);
   assert.match(request, /\(int\) \$file_post->post_author !== get_current_user_id\(\)/);
   assert.match(request, /_b2bking_rf_quote_linked/);
+  assert.ok(request.indexOf("b2bking_conversation_message_1', $message") < request.indexOf("_b2bking_rf_quote_linked"), 'submitted files are marked linked only after the quote message is stored');
   assert.match(request, /delete_transient\( \$file_key \)/);
   assert.match(request, /A quote attachment was not uploaded in this verified session/);
 });
