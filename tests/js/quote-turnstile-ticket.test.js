@@ -73,10 +73,17 @@ test('quote attachments must belong to the same verified ticket and user', () =>
   assert.match(request, /A quote attachment was not uploaded in this verified session/);
 });
 
-test('abandoned verified quote uploads are cleaned up without deleting submitted quote files', () => {
-  assert.match(php, /_b2bking_rf_quote_pending/);
-  assert.match(registrationFiles, /_b2bking_rf_quote_pending/);
-  assert.match(registrationFiles, /_b2bking_rf_quote_linked/);
-  assert.match(registrationFiles, /wp_delete_post\( \$quote_id, true \)/);
-  assert.match(registrationFiles, /is_int\( \$id \).*'quote' === \$context && self::record\( \$id \)/);
+test('abandoned verified quote uploads are scheduled for cleanup and submitted files are preserved', () => {
+  const upload = methodBody('b2bkingquoteupload', 'b2bkingrequestquotecart');
+  const cleanup = registrationFiles.slice(
+    registrationFiles.indexOf('public static function cleanup()'),
+    registrationFiles.indexOf('private static function uploader_hash(')
+  );
+  assert.match(upload, /_b2bking_rf_quote_pending/);
+  assert.match(upload, /B2bking_Registration_Files::schedule_cleanup\(\)/);
+  assert.match(registrationFiles, /public static function schedule_cleanup\(\)/);
+  assert.match(cleanup, /_b2bking_rf_quote_pending/);
+  assert.match(cleanup, /_b2bking_rf_quote_linked/);
+  assert.match(cleanup, /CAST\(pending\.meta_value AS UNSIGNED\) < %d/);
+  assert.match(cleanup, /wp_delete_post\( \(int\) \$quote_id, true \)/);
 });
