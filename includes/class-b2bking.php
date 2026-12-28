@@ -8074,6 +8074,7 @@ class B2bking {
 		update_post_meta( $conversationid, 'b2bking_conversation_message_1', $message);
 		foreach ( array_unique( $quote_file_ids ) as $quote_file_id ) {
 			update_post_meta( $quote_file_id, '_b2bking_rf_quote_linked', 1 );
+			update_post_meta( $quote_file_id, '_b2bking_rf_quote_conversation', (int) $conversationid );
 		}
 		update_post_meta( $conversationid, 'b2bking_conversation_messages_number', 1);
 		update_post_meta( $conversationid, 'b2bking_conversation_message_1_author', $currentuser );
