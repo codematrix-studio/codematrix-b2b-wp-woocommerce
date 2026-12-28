@@ -79,3 +79,25 @@ test('bulk-order quantity parsing uses native DOM APIs', () => {
   assert.ok(block.includes('parseQuantity(quantityField.value, 0)'));
   assert.doesNotMatch(block, /\$\(quantityField\)|\$\(textinput\)|\$\.each/);
 });
+
+test('single Cream add refreshes cart icon counts from WooCommerce Store API', () => {
+  const helperStart = source.indexOf('function refresh_cream_cart_icon_count(){');
+  const helperEnd = source.indexOf("\n\t\t\tdocument.body.addEventListener('click'", helperStart);
+  assert.notEqual(helperStart, -1, 'Missing WooCommerce cart refresh helper');
+  assert.notEqual(helperEnd, -1, 'Missing WooCommerce cart refresh helper boundary');
+
+  const helper = source.slice(helperStart, helperEnd);
+  assert.ok(helper.includes('b2bking_display_settings.cart_api_url'));
+  assert.ok(helper.includes('b2bking_display_settings.cart_api_nonce'));
+  assert.ok(helper.includes("headers.Nonce = b2bking_display_settings.cart_api_nonce"));
+  assert.ok(helper.includes('cart.items_count'));
+  assert.ok(helper.includes('set_cream_cart_icon_count(cartCount)'));
+  assert.ok(helper.includes('cartCount === 0'));
+
+  const singleAddStart = source.indexOf('function orderformadd(datavar, thisbutton, qty, qtyaddable)');
+  const singleAddEnd = source.indexOf('// cream order form go cart', singleAddStart);
+  assert.notEqual(singleAddStart, -1, 'Missing single Cream add handler');
+  assert.notEqual(singleAddEnd, -1, 'Missing single Cream add handler boundary');
+  const singleAdd = source.slice(singleAddStart, singleAddEnd);
+  assert.ok(singleAdd.includes('refresh_cream_cart_icon_count()'));
+});
