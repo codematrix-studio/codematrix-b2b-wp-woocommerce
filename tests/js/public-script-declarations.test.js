@@ -429,12 +429,13 @@ test('bulk order form ID helper uses immutable references', () => {
 
 test('bulk order quantity change handler scopes fallback state', () => {
   assert.ok(bulkOrderQuantityChangeHandler.includes('const quantityField = event.target;'));
-  assert.ok(bulkOrderQuantityChangeHandler.includes("const max = window.B2bkingTieredPricingUtils.parseQuantity($(quantityField).attr('max'), -1);"));
-  for (const name of ['textinput', 'classes', 'theme']) {
+  assert.ok(bulkOrderQuantityChangeHandler.includes("const max = window.B2bkingTieredPricingUtils.parseQuantity(quantityField.getAttribute('max'), -1);"));
+  for (const name of ['textinput', 'theme']) {
     assert.ok(bulkOrderQuantityChangeHandler.includes('let ' + name + ' ='));
     assert.ok(!bulkOrderQuantityChangeHandler.includes('var ' + name + ' ='));
   }
-  assert.ok(bulkOrderQuantityChangeHandler.includes("textinput = $(quantityField).parent().parent().parent().find('.b2bking_bulkorder_form_container_content_line_product');"));
+  assert.ok(bulkOrderQuantityChangeHandler.includes("const creamProductRow = quantityField.parentElement && quantityField.parentElement.parentElement"));
+  assert.ok(bulkOrderQuantityChangeHandler.includes("creamProductRow.querySelector('.b2bking_bulkorder_form_container_content_line_product')"));
   assert.ok(bulkOrderQuantityChangeHandler.includes("theme = 'cream';"));
 });
 
@@ -561,7 +562,7 @@ test('bulk-order quantity helpers use explicit mutable and immutable bindings', 
 
   assert.ok(bulkOrderQuantityStockHandler.includes('let productID = 0;'));
   assert.ok(!bulkOrderQuantityStockHandler.includes('var productID = 0;'));
-  assert.ok(bulkOrderQuantityStockHandler.includes(String.raw`const classList = classes.split(/\s+/);`));
+  assert.ok(bulkOrderQuantityStockHandler.includes('const classList = textinput ? Array.from(textinput.classList) : [];'));
   assert.ok(!bulkOrderQuantityStockHandler.includes(String.raw`var classList = classes.split(/\s+/);`));
   assert.ok(bulkOrderQuantityStockHandler.includes('let cartQuantity = 0;'));
   assert.ok(!bulkOrderQuantityStockHandler.includes('var cartQuantity = 0;'));
@@ -1207,7 +1208,8 @@ test('Cream multi-add cart submission uses immutable request and response snapsh
 
   assert.ok(bulkOrderAddMultipleCartHandler.includes('const subtotal = response;'));
   assert.ok(!bulkOrderAddMultipleCartHandler.includes('var subtotal = response;'));
-  assert.ok(bulkOrderAddMultipleCartHandler.includes("$('.b2bking_cream_cart_button_price').html(subtotal);"));
+  assert.ok(bulkOrderAddMultipleCartHandler.includes("document.querySelectorAll('.b2bking_cream_cart_button_price').forEach(function (priceElement) {"));
+  assert.ok(bulkOrderAddMultipleCartHandler.includes('priceElement.innerHTML = subtotal;'));
 
   assert.ok(bulkOrderAddMultipleCartHandler.includes('const thisbutton = pair.thisbutton;'));
   assert.ok(!bulkOrderAddMultipleCartHandler.includes('var thisbutton = pair.thisbutton;'));
