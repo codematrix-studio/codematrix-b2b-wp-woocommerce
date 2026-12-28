@@ -7974,6 +7974,7 @@ class B2bking {
         	}
         }
 
+        $quote_file_ids = array();
         foreach ( $quotefileids as $field_id ) {
         	$field_key = 'b2bking_field_' . $field_id;
         	$field_input = isset( $_POST[ $field_key ] ) && is_scalar( $_POST[ $field_key ] ) ? wp_unslash( (string) $_POST[ $field_key ] ) : '';
@@ -7987,7 +7988,7 @@ class B2bking {
         			wp_send_json_error( 'A quote attachment was not uploaded in this verified session.', 403 );
         			wp_die();
         		}
-        		update_post_meta( $file_id, '_b2bking_rf_quote_linked', 1 );
+        		$quote_file_ids[] = $file_id;
         		delete_transient( $file_key );
         	}
         	if ( '' !== $value ) {
@@ -8069,6 +8070,9 @@ class B2bking {
 		update_post_meta( $conversationid, 'b2bking_conversation_status', 'new' );
 		update_post_meta( $conversationid, 'b2bking_conversation_type', $type );
 		update_post_meta( $conversationid, 'b2bking_conversation_message_1', $message);
+		foreach ( array_unique( $quote_file_ids ) as $quote_file_id ) {
+			update_post_meta( $quote_file_id, '_b2bking_rf_quote_linked', 1 );
+		}
 		update_post_meta( $conversationid, 'b2bking_conversation_messages_number', 1);
 		update_post_meta( $conversationid, 'b2bking_conversation_message_1_author', $currentuser );
 		update_post_meta( $conversationid, 'b2bking_conversation_message_1_time', time() );
