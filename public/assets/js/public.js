@@ -648,11 +648,15 @@
 					const quoteFileIdsField = document.getElementById('b2bking_quote_file_ids');
 					const quotetextids = quoteTextIdsField ? quoteTextIdsField.value : undefined;
 					const quotecheckboxids = quoteCheckboxIdsField ? quoteCheckboxIdsField.value : undefined;
-					const quotefileids = quoteFileIdsField ? quoteFileIdsField.value : undefined;
+					const quotefileids = quoteFileIdsField ? quoteFileIdsField.value : '';
 
 					const quotetextidssplit = quotetextids.split(',');
 					const quotecheckboxidssplit = quotecheckboxids.split(',');
 					const quotefileidssplit = quotefileids.split(',');
+					const selectedQuoteFileIds = quotefileidssplit.filter(function(item){
+						const fileField = document.getElementById('b2bking_field_' + item);
+						return fileField && fileField.files && fileField.files.length > 0;
+					});
 
 					const quoteMessageField = document.getElementById('b2bking_request_custom_quote_textarea');
 					const datavar = {
@@ -690,12 +694,12 @@
 		        	datavar[id] = value;
 		        });
 
-		        if (quotefileids !== ''){
+		        if (selectedQuoteFileIds.length > 0){
 			        	// if there are files
-			        	const nroffiles = parseInt(quotefileidssplit.length);
+			        	const nroffiles = selectedQuoteFileIds.length;
 			        	let currentnr = 1;
 			        	if (currentnr <= nroffiles){
-			        		quotefileidssplit.forEach(function(item, index, array){
+			        		selectedQuoteFileIds.forEach(function(item, index, array){
 
 			        			const id = 'b2bking_field_'+item;
 			        			const fd = new FormData();
