@@ -356,8 +356,8 @@ class B2bking_Registration_Files {
 	}
 
 	/**
-	 * Daily: removes anonymous checkout uploads (registration, Purchase Order) that no account or order took within two days.
-	 * Quote files are never tied to an uploader, so they are never removed here: their links live in quote messages.
+	 * Daily: removes abandoned anonymous checkout uploads and unsubmitted quote attachments after two days.
+	 * Submitted quote files remain available through their signed links in conversation messages.
 	 */
 	public static function cleanup() {
 		global $wpdb;
@@ -368,6 +368,11 @@ class B2bking_Registration_Files {
 			} else {
 				wp_delete_post( $id, true );
 			}
+		}
+
+		$quote_ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} pending ON pending.post_id = p.ID AND pending.meta_key = '_b2bking_rf_quote_pending' INNER JOIN {$wpdb->postmeta} context ON context.post_id = p.ID AND context.meta_key = '_b2bking_rf_context' AND context.meta_value = %s LEFT JOIN {$wpdb->postmeta} linked ON linked.post_id = p.ID AND linked.meta_key = '_b2bking_rf_quote_linked' WHERE p.post_type = %s AND CAST(pending.meta_value AS UNSIGNED) < %d AND linked.meta_id IS NULL ORDER BY p.ID ASC LIMIT 200", 'quote', self::POST_TYPE, time() - 2 * DAY_IN_SECONDS ) );
+		foreach ( $quote_ids as $quote_id ) {
+			wp_delete_post( (int) $quote_id, true );
 		}
 	}
 
@@ -390,7 +395,7 @@ class B2bking_Registration_Files {
 		return hash( 'sha256', 'b2bking-uploader|' . $token );
 	}
 
-	private static function schedule_cleanup() {
+	public static function schedule_cleanup() {
 		if ( self::background() ) {
 			if ( false === as_next_scheduled_action( self::CLEANUP_HOOK, array(), self::GROUP ) ) {
 				as_schedule_recurring_action( time() + DAY_IN_SECONDS, DAY_IN_SECONDS, self::CLEANUP_HOOK, array(), self::GROUP, true );
