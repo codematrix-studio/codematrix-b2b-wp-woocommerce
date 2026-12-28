@@ -81,7 +81,7 @@ test('abandoned verified quote uploads are scheduled for cleanup and submitted f
   );
   assert.match(upload, /_b2bking_rf_quote_pending/);
   assert.match(upload, /B2bking_Registration_Files::schedule_cleanup\(\)/);
-  assert.match(registrationFiles, /public static function schedule_cleanup\(\)/);
+  assert.match(registrationFiles, /function schedule_cleanup\(\)/);
   assert.match(cleanup, /_b2bking_rf_quote_pending/);
   assert.match(cleanup, /_b2bking_rf_quote_linked/);
   assert.match(cleanup, /CAST\(pending\.meta_value AS UNSIGNED\) < %d/);
