@@ -6143,6 +6143,49 @@ if ( false === $group_rules_previous_equivalence ) {
 	update_option( 'b2bking_enable_parent_account_equivalence', $group_rules_previous_equivalence );
 }
 
+// Reassigning an existing order must invalidate both the previous and new owners' Group Rules caches.
+$group_rules_reassigned_customer_id = wp_insert_user(
+	array(
+		'user_login' => 'ci_group_rules_reassigned_customer',
+		'user_pass'  => wp_generate_password(),
+		'user_email' => 'ci-group-rules-reassigned-customer@example.test',
+		'role'       => 'customer',
+	)
+);
+codematrix_runtime_assert( ! is_wp_error( $group_rules_reassigned_customer_id ), 'Group Rules reassignment customer is created' );
+$group_rules_reassigned_order = new WC_Order();
+$group_rules_reassigned_order->set_customer_id( $group_rules_customer_id );
+$group_rules_reassigned_order->set_status( 'completed' );
+$group_rules_reassigned_order->set_total( 40 );
+$group_rules_reassigned_order_id = $group_rules_reassigned_order->save();
+codematrix_runtime_assert( $group_rules_reassigned_order_id > 0, 'Group Rules ownership-reassignment order is saved' );
+$group_rules_reassigned_order = wc_get_order( $group_rules_reassigned_order_id );
+$group_rules_old_owner_cache_key = 'b2bking_grpro_spent_v2_ci_reassign_u' . $group_rules_customer_id;
+$group_rules_new_owner_cache_key = 'b2bking_grpro_spent_v2_ci_reassign_u' . $group_rules_reassigned_customer_id;
+foreach (
+	array(
+		array( $group_rules_customer_id, $group_rules_old_owner_cache_key ),
+		array( $group_rules_reassigned_customer_id, $group_rules_new_owner_cache_key ),
+	) as $group_rules_owner_cache
+) {
+	update_user_meta( $group_rules_owner_cache[0], 'b2bking_user_order_info', wp_json_encode( array( 'stale' => true ) ) );
+	set_transient( $group_rules_owner_cache[1], 123, HOUR_IN_SECONDS );
+	update_user_meta( $group_rules_owner_cache[0], 'b2bking_grpro_transient_keys', array( $group_rules_owner_cache[1] => 1 ) );
+}
+$group_rules_reassigned_order->set_customer_id( $group_rules_reassigned_customer_id );
+$group_rules_reassigned_order->save();
+codematrix_runtime_assert(
+	! metadata_exists( 'user', $group_rules_customer_id, 'b2bking_user_order_info' )
+	&& ! metadata_exists( 'user', $group_rules_reassigned_customer_id, 'b2bking_user_order_info' )
+	&& false === get_transient( $group_rules_old_owner_cache_key )
+	&& false === get_transient( $group_rules_new_owner_cache_key )
+	&& ! metadata_exists( 'user', $group_rules_customer_id, 'b2bking_grpro_transient_keys' )
+	&& ! metadata_exists( 'user', $group_rules_reassigned_customer_id, 'b2bking_grpro_transient_keys' ),
+	'Group Rules order ownership update invalidates both previous and new customer indexes and tracked totals caches'
+);
+$group_rules_reassigned_order->delete( true );
+wp_delete_user( $group_rules_reassigned_customer_id );
+
 $group_rules_subaccount_order->delete( true );
  $group_rules_order->delete( true );
 wp_delete_post( $group_rules_rule_id, true );
