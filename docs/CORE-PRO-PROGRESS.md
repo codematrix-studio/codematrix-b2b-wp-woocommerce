@@ -5464,3 +5464,23 @@ The persistent script delegates card clicks, ignores clicks on the nested toggle
 - WordPress/WooCommerce runtime smoke [#52480704913](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52480704913) — SUCCESS on PHP 8.2 and 8.5, tested source commit `5eaf5631cf`.
 - Static CI [#52482094222](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52482094222) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5, tested commit `53bcffbf01`. Changes after the runtime-tested source commit were regression-test-only.
 - Local Herd/manual keyboard and pointer acceptance — NOT TESTED.
+
+
+## 358. Dynamic Rules — sale-price checkbox persistence across editor reloads (2026-12-29)
+
+**Regression-test commit:** `ef0715839f3e8d91e975cb67877ff41a9682c4e4`.
+**Browser test:** `tests/browser/dynamic-rules.spec.cjs`, scenario `Create and update a Dynamic Rule through the browser editor`.
+
+The browser scenario now verifies persistence in both directions using a real WordPress/WooCommerce editor flow:
+- The sale-price checkbox starts enabled; the test disables it before saving the new rule.
+- After creation, the editor is reloaded and the disabled state must be restored.
+- The test enables the checkbox, updates the rule, reloads again and verifies that the enabled state and updated rule name both persist.
+
+No production PHP or JavaScript changed in this pass; the change closes a browser-regression coverage gap for the existing save/meta/template-restore path.
+
+**Validation:**
+- Static CI [#52485990560](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52485990560) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
+- WordPress/WooCommerce Runtime CI [#52485990666](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52485990666) — SUCCESS on PHP 8.2 and 8.5; all workflow steps passed.
+- Playwright browser suite: 62/62 passed on PHP 8.2 and 62/62 on PHP 8.5, including the new create/update/reload persistence assertions.
+- Runtime workflow also completed its HTTP-level Dynamic Rules admin-ajax and CRUD checks, Price Storage MyISAM smoke, MCP Adapter HTTP transport checks, deactivation/reactivation and activation-without-WooCommerce checks.
+- Local Herd/manual editor acceptance — NOT TESTED.
