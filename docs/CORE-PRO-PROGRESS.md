@@ -5484,3 +5484,17 @@ No production PHP or JavaScript changed in this pass; the change closes a browse
 - Playwright browser suite: 62/62 passed on PHP 8.2 and 62/62 on PHP 8.5, including the new create/update/reload persistence assertions.
 - Runtime workflow also completed its HTTP-level Dynamic Rules admin-ajax and CRUD checks, Price Storage MyISAM smoke, MCP Adapter HTTP transport checks, deactivation/reactivation and activation-without-WooCommerce checks.
 - Local Herd/manual editor acceptance — NOT TESTED.
+
+
+## 359. Dynamic Rules — sale-price card keyboard interaction regression test (2026-12-29)
+
+**Regression-test commit:** `150d64e1215110fdfa55c9fc9b9a7fa6b462cf6a`.
+**Browser test:** `tests/browser/dynamic-rules.spec.cjs`, scenario `Create and update a Dynamic Rule through the browser editor`.
+
+The existing browser scenario now checks the sale-price card's keyboard interaction in addition to pointer interaction: Space toggles the checkbox off, Enter toggles it back on, and clicking the card toggles it off again before the persistence assertions. This exercises the existing production JavaScript keyboard handler; no production PHP or JavaScript changed in this pass.
+
+**Validation:**
+- Static CI [#52489110386](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52489110386) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
+- WordPress/WooCommerce Runtime CI [#52489110241](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52489110241) — SUCCESS on PHP 8.2 and 8.5; runtime smoke checks and all workflow steps passed.
+- Playwright browser suite: 62/62 passed on PHP 8.2 and 62/62 on PHP 8.5, including the new Space/Enter/pointer assertions.
+- Local Herd/manual keyboard and pointer acceptance — NOT TESTED.
