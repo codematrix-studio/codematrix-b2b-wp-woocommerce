@@ -6,6 +6,17 @@
 
 ## Verified automated baseline
 
+## Group Rules — persistent Redis Object Cache integration (2026-12-30)
+
+The runtime workflow now runs the Group Rules tracked-total transient regression against a real Redis 7 service and the Redis Object Cache drop-in, rather than relying only on the default WordPress object cache. The fixture checks that tracked totals remain readable after a runtime-cache reset and that the parent/subaccount invalidation path clears the persistent values.
+
+- Runtime smoke [#52639553550](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52639553550): **SUCCESS** on PHP 8.2 and 8.5, including the Redis-backed Group Rules scenario.
+- WooCommerce order storage [#52639553453](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52639553453): **SUCCESS** for legacy CPT and HPOS on PHP 8.2 and 8.5.
+- Static checks [#52639553514](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52639553514): **SUCCESS**.
+
+The test verifies the CI Redis 7 / Redis Object Cache integration. Memcached and Local Herd remain **NOT TESTED**. Full WooCommerce trash/restore UI and HTTP flow also remain **NOT TESTED**; the restore regression currently invokes the storage-specific callback directly.
+
+
 ## Group Rules — parent relationship cache invalidation (2026-12-30)
 
 Runtime regression coverage now verifies invalidation of the subaccount and affected parent order indexes/tracked totals for all three relationship operations: parent reassignment, parent relationship deletion, and relationship addition. The deletion handler reads the former parent ID before WordPress removes the `b2bking_account_parent` metadata.
