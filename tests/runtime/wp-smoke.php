@@ -6074,7 +6074,38 @@ codematrix_runtime_assert(
     false === get_transient( 'b2bking_grpro_rules_all' ),
     'Group Rules republishing through the WordPress API invalidates the published-rules cache'
 );
-$group_rules_cache_method->invoke( null );
+$group_rules_lifecycle_rules = $group_rules_cache_method->invoke( null );
+$group_rules_lifecycle_before_order = null;
+foreach ( $group_rules_lifecycle_rules as $group_rules_lifecycle_rule ) {
+    if ( (int) $group_rules_lifecycle_rule->ID === (int) $group_rules_lifecycle_rule_id ) {
+        $group_rules_lifecycle_before_order = (int) $group_rules_lifecycle_rule->menu_order;
+        break;
+    }
+}
+wp_update_post(
+    array(
+        'ID' => $group_rules_lifecycle_rule_id,
+        'menu_order' => $group_rules_lifecycle_before_order + 25,
+    )
+);
+codematrix_runtime_assert(
+    false === get_transient( 'b2bking_grpro_rules_all' ),
+    'Changing Group Rule menu order through the WordPress API invalidates the published-rules cache'
+);
+$group_rules_lifecycle_rules = $group_rules_cache_method->invoke( null );
+$group_rules_lifecycle_updated_order = null;
+foreach ( $group_rules_lifecycle_rules as $group_rules_lifecycle_rule ) {
+    if ( (int) $group_rules_lifecycle_rule->ID === (int) $group_rules_lifecycle_rule_id ) {
+        $group_rules_lifecycle_updated_order = (int) $group_rules_lifecycle_rule->menu_order;
+        break;
+    }
+}
+codematrix_runtime_assert(
+    $group_rules_lifecycle_before_order !== null
+    && $group_rules_lifecycle_updated_order === $group_rules_lifecycle_before_order + 25,
+    'Rebuilt Group Rules cache reflects the updated menu order'
+);
+
 wp_delete_post( $group_rules_lifecycle_rule_id, true );
 codematrix_runtime_assert(
     false === get_transient( 'b2bking_grpro_rules_all' ),
