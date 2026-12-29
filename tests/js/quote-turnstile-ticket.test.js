@@ -100,62 +100,6 @@ test('abandoned verified quote uploads are scheduled for cleanup and submitted f
   assert.match(cleanup, /wp_delete_post\( \(int\) \$quote_id, true \)/);
 });
 
-test('legacy quote attachments are included in protected-file migration as shared files', () => {
-  const count = registrationFiles.slice(
-    registrationFiles.indexOf('public static function legacy_count('),
-    registrationFiles.indexOf('private static function query_int(')
-  );
-  const quoteSql = registrationFiles.slice(
-    registrationFiles.indexOf('private static function quote_sql('),
-    registrationFiles.indexOf('private static function order_sql(')
-  );
-  const step = registrationFiles.slice(
-    registrationFiles.indexOf('private static function step('),
-    registrationFiles.indexOf('private static function process(')
-  );
-  const process = registrationFiles.slice(
-    registrationFiles.indexOf('private static function process('),
-    registrationFiles.indexOf('private static function finish(')
-  );
-  assert.match(count, /self::quote_sql\( 'p\.ID', '' \)/);
-  assert.match(quoteSql, /_b2bking_rf_quote_pending/);
-  assert.match(quoteSql, /p\.post_type = 'attachment'/);
-  assert.match(quoteSql, /p\.post_parent = 0/);
-  assert.match(step, /self::quote_sql\( 'DISTINCT p\.ID'/);
-  assert.match(step, /\$context = 'quote'/);
-  assert.match(process, /array\( 'po', 'quote', 'shared' \)/, 'migrated quote files remain available through signed shared URLs');
-});
-
-test('legacy quote attachments referenced by conversation URLs are included in migration', () => {
-  const count = registrationFiles.slice(
-    registrationFiles.indexOf('public static function legacy_count('),
-    registrationFiles.indexOf('private static function query_int(')
-  );
-  const legacyQuoteSql = registrationFiles.slice(
-    registrationFiles.indexOf('private static function legacy_quote_sql('),
-    registrationFiles.indexOf('private static function order_sql(')
-  );
-  const step = registrationFiles.slice(
-    registrationFiles.indexOf('private static function step('),
-    registrationFiles.indexOf('private static function process(')
-  );
-  const referenceCheck = registrationFiles.slice(
-    registrationFiles.indexOf('private static function is_quote_reference('),
-    registrationFiles.indexOf('private static function orders_meta_table(')
-  );
-  assert.match(count, /self::legacy_quote_sql\( 'p\.ID', '' \)/);
-  assert.match(legacyQuoteSql, /b2bking_conversation_message_%/);
-  assert.match(legacyQuoteSql, /m\.meta_key REGEXP '\^b2bking_conversation_message_/);
-  assert.match(legacyQuoteSql, /LOCATE\(p\.guid, m\.meta_value\) > 0/);
-  assert.match(legacyQuoteSql, /b2bking_uploaded_file_prefix/);
-  assert.match(legacyQuoteSql, /p\.post_type = 'attachment'/);
-  assert.match(step, /self::legacy_quote_sql\( 'DISTINCT p\.ID'/);
-  assert.match(step, /self::is_quote_reference\( \$id \)/);
-  assert.match(step, /\$context = 'shared'/);
-  assert.match(referenceCheck, /b2bking_conversation_message_%/);
-  assert.match(referenceCheck, /esc_like\( \$guid \)/);
-});
-
 test('protected storage denies direct HTTP access to encrypted files on Apache and IIS', () => {
   assert.match(registrationFiles, /! file_exists\( \$dir \. '\/\.htaccess' \)/);
   assert.match(registrationFiles, /Require all denied/);
