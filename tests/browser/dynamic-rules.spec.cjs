@@ -509,9 +509,18 @@ test('Create and update a Dynamic Rule through the browser editor', async ({ pag
   await expect(ruleTypeSelect).toHaveValue('discount_percentage');
   await expect(page.locator('#how-much-card')).toBeVisible();
 
+  const salePriceCard = page.locator('#discount_saleprice_field_container');
   const salePriceToggle = page.locator('#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input_pro');
   await expect(salePriceToggle).toBeChecked();
-  await page.locator('#discount_saleprice_field_container').click();
+
+  // The card must expose the same toggle behavior to keyboard users.
+  await salePriceCard.focus();
+  await salePriceCard.press('Space');
+  await expect(salePriceToggle).not.toBeChecked();
+  await salePriceCard.press('Enter');
+  await expect(salePriceToggle).toBeChecked();
+
+  await salePriceCard.click();
   await expect(salePriceToggle).not.toBeChecked();
 
   await page.locator('.applies-option[data-applies="cart_total"]').click();
