@@ -15,6 +15,10 @@ const editorTemplate = fs.readFileSync(
   path.join(repositoryRoot, 'modules/dynamic-rules/includes/templates/dynamic-rule-pro-editor.php'),
   'utf8'
 );
+const editorScript = fs.readFileSync(
+  path.join(repositoryRoot, 'modules/dynamic-rules/admin/assets/js/dynamic-rule-pro-editor.js'),
+  'utf8'
+);
 
 function extractBetween(startMarker, endMarker, label) {
   const start = source.indexOf(startMarker);
