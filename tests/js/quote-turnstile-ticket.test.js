@@ -100,6 +100,32 @@ test('abandoned verified quote uploads are scheduled for cleanup and submitted f
   assert.match(cleanup, /wp_delete_post\( \(int\) \$quote_id, true \)/);
 });
 
+test('legacy quote attachments are included in protected-file migration as shared files', () => {
+  const count = registrationFiles.slice(
+    registrationFiles.indexOf('public static function legacy_count('),
+    registrationFiles.indexOf('private static function query_int(')
+  );
+  const quoteSql = registrationFiles.slice(
+    registrationFiles.indexOf('private static function quote_sql('),
+    registrationFiles.indexOf('private static function order_sql(')
+  );
+  const step = registrationFiles.slice(
+    registrationFiles.indexOf('private static function step('),
+    registrationFiles.indexOf('private static function process(')
+  );
+  const process = registrationFiles.slice(
+    registrationFiles.indexOf('private static function process('),
+    registrationFiles.indexOf('private static function finish(')
+  );
+  assert.match(count, /self::quote_sql\( 'p\.ID', '' \)/);
+  assert.match(quoteSql, /_b2bking_rf_quote_pending/);
+  assert.match(quoteSql, /p\.post_type = 'attachment'/);
+  assert.match(quoteSql, /p\.post_parent = 0/);
+  assert.match(step, /self::quote_sql\( 'DISTINCT p\.ID'/);
+  assert.match(step, /\$context = 'quote'/);
+  assert.match(process, /array\( 'po', 'quote', 'shared' \)/, 'migrated quote files remain available through signed shared URLs');
+});
+
 test('protected storage denies direct HTTP access to encrypted files on Apache and IIS', () => {
   assert.match(registrationFiles, /! file_exists\( \$dir \. '\/\.htaccess' \)/);
   assert.match(registrationFiles, /Require all denied/);
