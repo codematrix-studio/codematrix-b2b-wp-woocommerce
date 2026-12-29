@@ -6,6 +6,16 @@
 
 ## Verified automated baseline
 
+## Group Rules — parent relationship cache invalidation (2026-12-30)
+
+Runtime regression coverage now verifies invalidation of the subaccount and affected parent order indexes/tracked totals for all three relationship operations: parent reassignment, parent relationship deletion, and relationship addition. The deletion handler reads the former parent ID before WordPress removes the `b2bking_account_parent` metadata.
+
+- Runtime smoke [#52599399191](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52599399191): **SUCCESS** on PHP 8.2 and 8.5.
+- Legacy/HPOS matrix [#52599399128](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52599399128): **SUCCESS** for legacy CPT and HPOS on PHP 8.2 and 8.5.
+- Static checks [#52599399149](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52599399149): **SUCCESS**.
+
+The order-storage matrix verifies the tested WooCommerce release and both storage backends; it is not a compatibility matrix for every version in the declared support range. The restore regression still invokes the storage-specific callback directly; the full WooCommerce trash/restore UI and HTTP flow remain **NOT TESTED**. Local Herd acceptance remains **NOT TESTED**.
+
 ## Group Rules cache and order lifecycle coverage (2026-12-29)
 
 ### WooCommerce order-storage matrix — verified
@@ -19,7 +29,7 @@ This matrix is evidence for the tested WooCommerce release and both storage back
 
 Runtime CI #52566163756 passed on PHP 8.2 and 8.5. The added assertions verify published-rule list cache invalidation after WordPress post updates (including status changes), menu-order changes, and permanent deletion; after menu-order mutation, a fresh read confirms the updated ordering. The same fixture covers customer index/tracked-total invalidation after order status transitions, customer reassignment, permanent deletion, and the registered order-restore callback.
 
-**Boundary:** restore coverage invokes the storage-specific callback directly. The actual WooCommerce trash/restore UI and network request remain NOT TESTED. The separate legacy/HPOS matrix workflow is running after a CI harness correction; neither storage mode is considered verified until that workflow passes.
+**Boundary:** restore coverage invokes the storage-specific callback directly. The actual WooCommerce trash/restore UI and network request remain NOT TESTED. The legacy/HPOS matrix has since passed in both storage modes on PHP 8.2 and 8.5 (run #52599399128).
 
 
 Текущие последние успешные Static/Runtime workflow и tested commit указаны в [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md). Ниже сохраняются доказательства по конкретным сценариям: точный workflow run, assertions и границы каждого результата. Этот аудит не является подтверждением полной приёмки продукта.
@@ -75,7 +85,7 @@ All import/save tests use disposable fixtures; no live customer prices or produc
 
 ### Group Rules
 
-The source fixes are not yet backed by a complete runtime suite. Add isolated WordPress tests for:
+The source fixes have partial runtime coverage; the following scenarios remain to be added as isolated WordPress tests:
 
 - Legacy and PRO editor synchronization, including preserving disabled state, thresholds/operators and multiple source groups.
 - AJAX mutation scope: authorized save/delete succeeds; unrelated post IDs, unauthorized users and malformed requests are rejected.
@@ -110,7 +120,7 @@ Additional gaps already recorded in `docs/CORE-PRO-RUNTIME-CHECKLIST.md`:
 ## Next test batches
 
 1. Customer Pricing: browser hover/table/variation/cart rendering; browser CRM/modal Save/Save All/delete and CSV upload/download. PHP handlers, tier-table sale-reference calculation and native importer engine (including product/variation ID/SKU, blank-cell clearing and optimized storage) have runtime coverage.
-2. Group Rules: cache invalidation and HPOS/classic storage matrix; browser editor flow. Evaluator, order-status hook, periodic batch and parent/subaccount aggregation already have runtime coverage.
+2. Group Rules: browser editor flow; persistent Object Cache integration; full trash/restore UI and HTTP flow. Evaluator, order lifecycle, parent reassignment/addition/deletion invalidation, and HPOS/legacy storage matrix have runtime coverage.
 3. Payment gateways in a real browser checkout, registration persistence, WPML product/variation metadata and admin asset scope.
 4. Browser-level admin/storefront/cart/checkout checks and external Store API/MCP client transport.
 
