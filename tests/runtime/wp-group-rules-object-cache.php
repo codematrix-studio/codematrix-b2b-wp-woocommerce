@@ -26,7 +26,7 @@ $parent_id = 0;
 $child_id = 0;
 $rule_id = 0;
 $probe_key = 'codematrix_redis_probe_' . $token;
-$parent_cache_key = 'b2bking_grpro_spent_v2_ci_redis_' . $token . '_u';
+$parent_cache_key = 'b2bking_grpro_spent_ci_u';
 $rule_cache_key = 'b2bking_grpro_rules_all';
 
 try {
@@ -57,8 +57,8 @@ try {
 	);
 	$assert( ! is_wp_error( $parent_id ) && ! is_wp_error( $child_id ), 'Redis-backed Group Rules parent and subaccount fixtures are created' );
 
-	$parent_cache_key .= $parent_id;
 	update_user_meta( $parent_id, 'b2bking_user_order_info', wp_json_encode( array( 'stale' => true ) ) );
+	$parent_cache_key .= $parent_id;
 	set_transient( $parent_cache_key, 987, HOUR_IN_SECONDS );
 	update_user_meta( $parent_id, 'b2bking_grpro_transient_keys', array( $parent_cache_key => 1 ) );
 	$flush_runtime();
