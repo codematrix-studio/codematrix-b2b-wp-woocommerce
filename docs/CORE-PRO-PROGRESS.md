@@ -1,3 +1,27 @@
+## 343. WooCommerce legacy/HPOS order-storage compatibility matrix (2026-12-29)
+
+**Workflow:** [WooCommerce order storage compatibility #3](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52571574213)
+**Commit:** `c088f042258629c93d0d611e31cfea9096684b6c`
+
+The dedicated GitHub Actions matrix now verifies the actual WooCommerce storage mode after plugin installation and runs the full WordPress/WooCommerce runtime smoke suite in all four configurations:
+
+| Storage | PHP | Result |
+|---|---:|---|
+| Legacy CPT | 8.2 | SUCCESS — 455 PASS / 0 FAIL |
+| Legacy CPT | 8.5 | SUCCESS — 455 PASS / 0 FAIL |
+| HPOS | 8.2 | SUCCESS — 455 PASS / 0 FAIL |
+| HPOS | 8.5 | SUCCESS — 455 PASS / 0 FAIL |
+
+All four jobs passed. The test harness configures storage after WooCommerce installation, explicitly verifies the active mode, and activates the integrated plugin from its actual directory. A restore-hook test was corrected to dispatch the hook for the selected storage backend rather than checking whether a global WooCommerce action exists.
+
+**Static validation:** [run #52571574257](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52571574257) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
+
+**Separate full runtime/browser workflow:** [run #52571574388](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52571574388) — still running at the time of this entry; not counted as passed here.
+
+**Boundary:** This confirms the runtime smoke suite against the tested WooCommerce version and both order-storage backends. It does not replace broader version-compatibility testing across the plugin's full declared WooCommerce support range, nor manual Herd/browser acceptance.
+
+---
+
 ## 342. Group Rules — published-list cache invalidation and order lifecycle regression coverage (2026-12-29)
 
 **Branch:** `main`
