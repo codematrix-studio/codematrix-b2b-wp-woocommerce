@@ -1227,42 +1227,7 @@ $b2bking_tag_label_text = $b2bking_use_brands ? esc_html__('Brand', 'b2bking') :
                         #discount_options_card input[type="checkbox"]:checked + .b2bking_dynamic_rule_pro_rule_toggle_slider { background:#906a1d; }
 					</style>
 
-					<script>
-						(function(){
-							// Make the entire sale price field clickable (Variant A default, but works for all)
-							var clickable = document.getElementById('discount_saleprice_field_container');
-							var checkbox = document.getElementById('b2bking_dynamic_rule_discount_show_everywhere_checkbox_input_pro');
-							function setActiveClass(){
-								if (!clickable || !checkbox) return;
-								if (checkbox.checked) {
-									clickable.classList.add('is-active');
-								} else {
-									clickable.classList.remove('is-active');
-								}
-							}
-							if (clickable && checkbox) {
-								clickable.addEventListener('click', function(e){
-									var toggleLabel = e.target.closest && e.target.closest('.b2bking_dynamic_rule_pro_toggle_switch');
-									if (toggleLabel) return; // let the nested label perform its native checkbox activation
-									var helpTip = e.target.closest && e.target.closest('.b2bking-help-tip');
-									if (helpTip) return; // do not toggle when interacting with the help tip
-									checkbox.checked = !checkbox.checked;
-									checkbox.dispatchEvent(new Event('change', { bubbles:true }));
-									setActiveClass();
-								});
-								clickable.addEventListener('keydown', function(e){
-									if (e.key === ' ' || e.key === 'Enter') {
-										e.preventDefault();
-										checkbox.checked = !checkbox.checked;
-										checkbox.dispatchEvent(new Event('change', { bubbles:true }));
-										setActiveClass();
-									}
-								});
-								checkbox.addEventListener('change', setActiveClass);
-								setActiveClass();
-							}
-						})();
-					</script>
+
 
 					<!-- Card 9: Additional Options (for min/max/required multiple rules) -->
 					<div class="b2bking-card" id="additional-options-card" style="display: none;">
