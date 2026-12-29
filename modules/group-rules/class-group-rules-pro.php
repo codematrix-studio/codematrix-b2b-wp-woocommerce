@@ -84,6 +84,10 @@ class B2BKing_Group_Rules_Pro {
         // this module's AJAX editor (REST, imports, WP admin and direct APIs).
         add_action('save_post_b2bking_grule', array($this, 'invalidate_rules_cache_on_save'), 10, 3);
         add_action('deleted_post', array($this, 'invalidate_rules_cache_on_delete'), 10, 2);
+        // Parent changes alter which customers' orders are aggregated by Group Rules.
+        add_filter('update_user_metadata', array($this, 'invalidate_order_data_before_account_parent_update'), 10, 5);
+        add_action('added_user_meta', array($this, 'invalidate_order_data_after_account_parent_add'), 10, 4);
+        add_action('deleted_user_meta', array($this, 'invalidate_order_data_after_account_parent_delete'), 10, 4);
     }
 
     /**
@@ -162,6 +166,59 @@ class B2BKing_Group_Rules_Pro {
             } else {
                 delete_post_meta($rule_id, $key);
             }
+        }
+    }
+
+    /**
+     * Invalidate Group Rules order aggregates when a user's parent account changes.
+     *
+     * The per-user order index is stored in usermeta and is not cleared by the
+     * general B2BKing transient flush. Invalidate both account trees before an
+     * existing parent relationship is replaced.
+     */
+    public function invalidate_order_data_before_account_parent_update($check, $user_id, $meta_key, $meta_value, $prev_value = null) {
+        if ('b2bking_account_parent' !== $meta_key) {
+            return $check;
+        }
+
+        $old_parent_id = absint(get_user_meta($user_id, 'b2bking_account_parent', true));
+        $new_parent_id = absint($meta_value);
+        if ($old_parent_id === $new_parent_id) {
+            return $check;
+        }
+
+        $this->invalidate_account_parent_order_data($user_id, $old_parent_id, $new_parent_id);
+        return $check;
+    }
+
+    /**
+     * Invalidate the new account tree after a parent relationship is created.
+     */
+    public function invalidate_order_data_after_account_parent_add($meta_id, $user_id, $meta_key, $meta_value) {
+        if ('b2bking_account_parent' === $meta_key) {
+            $this->invalidate_account_parent_order_data($user_id, 0, absint($meta_value));
+        }
+    }
+
+    /**
+     * Invalidate the former account tree after a parent relationship is removed.
+     */
+    public function invalidate_order_data_after_account_parent_delete($meta_ids, $user_id, $meta_key, $meta_value) {
+        if ('b2bking_account_parent' === $meta_key) {
+            $this->invalidate_account_parent_order_data($user_id, absint($meta_value), 0);
+        }
+    }
+
+    /**
+     * Clear the subaccount's current aggregate and both affected parent aggregates.
+     */
+    private function invalidate_account_parent_order_data($user_id, $old_parent_id, $new_parent_id) {
+        $this->invalidate_order_data_for_customer($user_id);
+        if ($old_parent_id > 0) {
+            $this->invalidate_order_data_for_customer($old_parent_id);
+        }
+        if ($new_parent_id > 0 && $new_parent_id !== $old_parent_id) {
+            $this->invalidate_order_data_for_customer($new_parent_id);
         }
     }
 
