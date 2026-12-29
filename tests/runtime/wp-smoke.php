@@ -6119,10 +6119,7 @@ codematrix_runtime_assert(
  $group_rules_status_order->update_status( 'cancelled' );
  $group_rules_cancelled_index = json_decode( get_user_meta( $group_rules_status_customer_id, 'b2bking_user_order_info', true ), true );
  codematrix_runtime_assert(
-     is_array( $group_rules_cancelled_index )
-     && ! empty( $group_rules_cancelled_index['init'] )
-     && 0 === (int) $group_rules_cancelled_index['all']['c']
-     && 0.0 === (float) $group_rules_cancelled_index['all']['a']
+     ! metadata_exists( 'user', $group_rules_status_customer_id, 'b2bking_user_order_info' )
      && false === get_transient( $group_rules_status_cache_key )
      && ! metadata_exists( 'user', $group_rules_status_customer_id, 'b2bking_grpro_transient_keys' ),
      'Group Rules paid-to-unpaid transition invalidates lifetime totals without changing completed-order membership'
