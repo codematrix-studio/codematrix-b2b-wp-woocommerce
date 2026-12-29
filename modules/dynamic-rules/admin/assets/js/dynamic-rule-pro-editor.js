@@ -318,6 +318,51 @@ function bindEditorEvents() {
             }, { signal: b2bkingRuleEditorEventController.signal });
         });
     }
+
+    // Bind the sale-price card from the persistent editor script. Template inline
+    // scripts are not reliable when the editor is inserted through AJAX navigation.
+    function syncSalePriceCardState() {
+        const card = document.getElementById('discount_saleprice_field_container');
+        const checkbox = document.getElementById('b2bking_dynamic_rule_discount_show_everywhere_checkbox_input_pro');
+        if (card && checkbox) {
+            card.classList.toggle('is-active', checkbox.checked);
+        }
+    }
+
+    addNativeEditorListener('click', '#discount_saleprice_field_container', function(event) {
+        const target = event.target instanceof Element ? event.target : null;
+        if (target && target.closest('.b2bking_dynamic_rule_pro_toggle_switch, .b2bking-help-tip')) {
+            return;
+        }
+
+        const checkbox = this.querySelector('#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input_pro');
+        if (!checkbox) {
+            return;
+        }
+
+        checkbox.checked = !checkbox.checked;
+        checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+        syncSalePriceCardState();
+    });
+
+    addNativeEditorListener('keydown', '#discount_saleprice_field_container', function(event) {
+        if (event.target !== this || (event.key !== ' ' && event.key !== 'Enter')) {
+            return;
+        }
+
+        const checkbox = this.querySelector('#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input_pro');
+        if (!checkbox) {
+            return;
+        }
+
+        event.preventDefault();
+        checkbox.checked = !checkbox.checked;
+        checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+        syncSalePriceCardState();
+    });
+
+    addNativeEditorListener('change', '#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input_pro', syncSalePriceCardState);
+    syncSalePriceCardState();
     // Rule name change - immediate preview updates
     let ruleNameTimeout;
     addNativeEditorListener(['input', 'change', 'keyup'], '#b2bking_rule_name_pro', function() {
