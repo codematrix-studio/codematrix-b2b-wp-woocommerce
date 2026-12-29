@@ -1,3 +1,21 @@
+## 344. Group Rules — subaccount parent relationship deletion invalidation (2026-12-30)
+
+**Branch:** `main`  
+**Commit:** `9917a665d7f72048a46c17275393a81ed60970cb`
+
+Fixed cache invalidation when the `b2bking_account_parent` user-meta relationship is deleted. The previous post-deletion callback could no longer reliably resolve the former parent. The handler now uses WordPress's `delete_user_metadata` filter and reads the old parent ID before the metadata row is removed, then invalidates the subaccount and former parent order indexes/tracked totals.
+
+The runtime regression fixture covers parent reassignment, relationship deletion and relationship addition, asserting that stale order-index and tracked-total cache data is cleared for the affected accounts.
+
+**Validation**
+- Runtime smoke [#52599399191](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52599399191) — **SUCCESS** on PHP 8.2 and 8.5. Both jobs completed the WordPress/WooCommerce runtime smoke suite and browser acceptance steps.
+- Legacy/HPOS matrix [#52599399128](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52599399128) — **SUCCESS** in all four combinations: legacy CPT/PHP 8.2 and 8.5; HPOS/PHP 8.2 and 8.5.
+- Static checks [#52599399149](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52599399149) — **SUCCESS**.
+
+**Boundary:** This verifies the registered metadata invalidation behavior in the automated WordPress/WooCommerce runtime harness and both tested order-storage modes. It does not constitute manual Herd acceptance or compatibility coverage for every supported WordPress/WooCommerce version.
+
+---
+
 ## 343. WooCommerce legacy/HPOS order-storage compatibility matrix (2026-12-29)
 
 **Workflow:** [WooCommerce order storage compatibility #3](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52571574213)
