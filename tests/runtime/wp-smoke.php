@@ -6195,6 +6195,30 @@ codematrix_runtime_assert(
 	&& ! metadata_exists( 'user', $group_rules_reassigned_customer_id, 'b2bking_grpro_transient_keys' ),
 	'Group Rules order deletion invalidates the current customer index and tracked totals cache'
 );
+
+// Restoring an order must invalidate the restored owner's Group Rules index.
+$group_rules_restore_order = new WC_Order();
+$group_rules_restore_order->set_customer_id( $group_rules_reassigned_customer_id );
+$group_rules_restore_order->set_status( 'completed' );
+$group_rules_restore_order->set_total( 25 );
+$group_rules_restore_order_id = $group_rules_restore_order->save();
+codematrix_runtime_assert( $group_rules_restore_order_id > 0, 'Group Rules restore fixture order is saved' );
+$group_rules_restore_cache_key = 'b2bking_grpro_spent_v2_ci_restore_u' . $group_rules_reassigned_customer_id;
+update_user_meta( $group_rules_reassigned_customer_id, 'b2bking_user_order_info', wp_json_encode( array( 'stale' => true ) ) );
+set_transient( $group_rules_restore_cache_key, 789, HOUR_IN_SECONDS );
+update_user_meta( $group_rules_reassigned_customer_id, 'b2bking_grpro_transient_keys', array( $group_rules_restore_cache_key => 1 ) );
+if ( has_action( 'woocommerce_untrash_order' ) ) {
+	do_action( 'woocommerce_untrash_order', $group_rules_restore_order_id );
+} else {
+	do_action( 'untrashed_post', $group_rules_restore_order_id );
+}
+codematrix_runtime_assert(
+	! metadata_exists( 'user', $group_rules_reassigned_customer_id, 'b2bking_user_order_info' )
+	&& false === get_transient( $group_rules_restore_cache_key )
+	&& ! metadata_exists( 'user', $group_rules_reassigned_customer_id, 'b2bking_grpro_transient_keys' ),
+	'Group Rules order-restore lifecycle hook invalidates the restored customer index and tracked totals cache'
+);
+$group_rules_restore_order->delete( true );
 wp_delete_user( $group_rules_reassigned_customer_id );
 
 $group_rules_subaccount_order->delete( true );
