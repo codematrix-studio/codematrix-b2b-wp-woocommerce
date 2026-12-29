@@ -8,6 +8,15 @@
 
 ## Group Rules cache and order lifecycle coverage (2026-12-29)
 
+### WooCommerce order-storage matrix — verified
+
+Workflow [#52571574213](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52571574213) passed the complete runtime smoke suite in all four combinations: legacy CPT/PHP 8.2, legacy CPT/PHP 8.5, HPOS/PHP 8.2, HPOS/PHP 8.5. Each configuration reported **455 PASS / 0 FAIL**. The workflow verifies the active WooCommerce order-storage mode before running the suite.
+
+Static validation [#52571574257](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52571574257) also passed PHP 8.2, 8.3, 8.4 and 8.5.
+
+This matrix is evidence for the tested WooCommerce release and both storage backends; it is not a full compatibility matrix for every WooCommerce version in the declared support range. Full runtime/browser workflow #52571574388 was still running at the time of documentation and is not represented as passed.
+
+
 Runtime CI #52566163756 passed on PHP 8.2 and 8.5. The added assertions verify published-rule list cache invalidation after WordPress post updates (including status changes), menu-order changes, and permanent deletion; after menu-order mutation, a fresh read confirms the updated ordering. The same fixture covers customer index/tracked-total invalidation after order status transitions, customer reassignment, permanent deletion, and the registered order-restore callback.
 
 **Boundary:** restore coverage invokes the storage-specific callback directly. The actual WooCommerce trash/restore UI and network request remain NOT TESTED. The separate legacy/HPOS matrix workflow is running after a CI harness correction; neither storage mode is considered verified until that workflow passes.
