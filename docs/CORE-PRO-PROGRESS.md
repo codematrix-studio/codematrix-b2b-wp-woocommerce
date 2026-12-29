@@ -5587,3 +5587,18 @@ Verified the existing browser scenario against a disposable published CRM fixtur
 **Validation:** WordPress/WooCommerce Runtime CI [#52599399191](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52599399191) — SUCCESS on PHP 8.2 and 8.5. Playwright reported **62/62 passed** on both PHP versions; the Group Rules editor CRUD scenario ran as test 62/62 and was not skipped because the CRM fixture group was seeded.
 
 **Boundary:** this verifies the tested CI WordPress/WooCommerce environment and browser flow. Local Herd/live-admin acceptance remains **NOT TESTED**.
+
+
+## 362. Group Rules — persistent Redis Object Cache integration verified (2026-12-30)
+
+**Test commit:** `1df3251875d0e26e0f28ff1f12ff9942fad314f0`.
+**Test file:** `tests/runtime/wp-group-rules-object-cache.php`.
+
+The runtime workflow starts Redis 7 as a service, installs the Redis Object Cache drop-in, and runs the Group Rules tracked-total transient test against the persistent object cache. The regression verifies transient persistence across a runtime-cache reset and the parent/subaccount invalidation behavior. Numeric transient values are compared by numeric value after retrieval, avoiding a strict PHP type assumption for Redis-backed serialization.
+
+**Validation**
+- Runtime smoke [#52639553550](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52639553550) — **SUCCESS** on PHP 8.2 and 8.5; both runtime jobs completed, including Redis-backed Group Rules coverage.
+- Legacy/HPOS matrix [#52639553453](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52639553453) — **SUCCESS** for both storage modes on PHP 8.2 and 8.5.
+- Static checks [#52639553514](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52639553514) — **SUCCESS** on PHP 8.2–8.5.
+
+**Boundary:** Redis 7 with Redis Object Cache is verified in CI. Memcached and Local Herd remain **NOT TESTED**. Full WooCommerce trash/restore UI and HTTP flow remain **NOT TESTED**; the restore regression invokes the storage-specific callback directly.
