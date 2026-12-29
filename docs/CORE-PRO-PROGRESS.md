@@ -5576,3 +5576,14 @@ Added a WooCommerce runtime regression for changing the customer on an existing 
 - WordPress/WooCommerce Runtime CI [#52506608021](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52506608021) — the WordPress runtime smoke-test step passed on PHP 8.2 and 8.5, including the new regression. The overall workflow is still running in the Dynamic Rules Playwright browser-acceptance step; final workflow/browser result is pending.
 - Explicit HPOS-on versus legacy CPT storage matrix — NOT TESTED as a separate matrix. The test uses WooCommerce order APIs and the production persisted-owner lookup selects the active storage mode.
 - Local Herd/manual acceptance — NOT TESTED.
+
+
+## 361. Group Rules — browser editor CRUD and persisted-state acceptance (2026-12-30)
+
+**Browser test:** `tests/browser/group-rules.spec.cjs`, scenario `Group Rules editor creates, updates, lists and deletes a real rule through the browser`.
+
+Verified the existing browser scenario against a disposable published CRM fixture group. It creates a rule in the real admin editor, updates it, reloads the editor and checks persisted rule fields, searches for the updated rule in the list, and deletes it through the list UI. The same browser suite exercises Group Rules editor/list controller lifecycle and queued search refresh. No production PHP or JavaScript changed in this verification.
+
+**Validation:** WordPress/WooCommerce Runtime CI [#52599399191](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52599399191) — SUCCESS on PHP 8.2 and 8.5. Playwright reported **62/62 passed** on both PHP versions; the Group Rules editor CRUD scenario ran as test 62/62 and was not skipped because the CRM fixture group was seeded.
+
+**Boundary:** this verifies the tested CI WordPress/WooCommerce environment and browser flow. Local Herd/live-admin acceptance remains **NOT TESTED**.
