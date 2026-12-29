@@ -6361,15 +6361,15 @@ codematrix_runtime_assert(
     'Group Rules subaccount parent reassignment invalidates both affected parent indexes and tracked totals'
 );
 
-// Removing a parent relationship must invalidate the former parent's aggregate.
-update_user_meta($group_rules_parent_a_id, 'b2bking_user_order_info', wp_json_encode(array('stale' => true)));
-set_transient($group_rules_parent_cache_keys[$group_rules_parent_a_id], 987, HOUR_IN_SECONDS);
-update_user_meta($group_rules_parent_a_id, 'b2bking_grpro_transient_keys', array($group_rules_parent_cache_keys[$group_rules_parent_a_id] => 1));
+// Removing a parent relationship must invalidate the currently assigned (former) parent.
+update_user_meta($group_rules_parent_b_id, 'b2bking_user_order_info', wp_json_encode(array('stale' => true)));
+set_transient($group_rules_parent_cache_keys[$group_rules_parent_b_id], 987, HOUR_IN_SECONDS);
+update_user_meta($group_rules_parent_b_id, 'b2bking_grpro_transient_keys', array($group_rules_parent_cache_keys[$group_rules_parent_b_id] => 1));
 delete_user_meta($group_rules_moved_subaccount_id, 'b2bking_account_parent');
 codematrix_runtime_assert(
-    !metadata_exists('user', $group_rules_parent_a_id, 'b2bking_user_order_info')
-    && false === get_transient($group_rules_parent_cache_keys[$group_rules_parent_a_id])
-    && !metadata_exists('user', $group_rules_parent_a_id, 'b2bking_grpro_transient_keys'),
+    !metadata_exists('user', $group_rules_parent_b_id, 'b2bking_user_order_info')
+    && false === get_transient($group_rules_parent_cache_keys[$group_rules_parent_b_id])
+    && !metadata_exists('user', $group_rules_parent_b_id, 'b2bking_grpro_transient_keys'),
     'Group Rules subaccount parent removal invalidates the former parent index and tracked totals'
 );
 
