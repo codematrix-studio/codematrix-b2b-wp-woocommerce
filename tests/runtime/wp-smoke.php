@@ -6015,6 +6015,81 @@ codematrix_runtime_assert(
 );
 wp_delete_post( $group_rules_rollback_test_id, true );
 
+// Exercise cache invalidation for Group Rule post lifecycle changes made through
+// the WordPress APIs rather than the module's own AJAX handlers.
+$group_rules_cache_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'get_all_rules_cached' );
+$group_rules_cache_method->setAccessible( true );
+$group_rules_cache_method->invoke( null );
+$group_rules_lifecycle_rule_id = wp_insert_post(
+    array(
+        'post_type' => 'b2bking_grule',
+        'post_status' => 'publish',
+        'post_title' => 'CI Group Rules external lifecycle',
+    ),
+    true
+);
+codematrix_runtime_assert(
+    ! is_wp_error( $group_rules_lifecycle_rule_id )
+    && $group_rules_lifecycle_rule_id > 0
+    && false === get_transient( 'b2bking_grpro_rules_all' ),
+    'Group Rules creation through the WordPress API invalidates the published-rules cache'
+);
+$group_rules_lifecycle_rules = $group_rules_cache_method->invoke( null );
+$group_rules_lifecycle_contains = false;
+foreach ( $group_rules_lifecycle_rules as $group_rules_lifecycle_rule ) {
+    if ( (int) $group_rules_lifecycle_rule->ID === (int) $group_rules_lifecycle_rule_id ) {
+        $group_rules_lifecycle_contains = true;
+        break;
+    }
+}
+codematrix_runtime_assert( true === $group_rules_lifecycle_contains, 'Group Rules cache rebuild includes a newly published rule' );
+
+wp_update_post(
+    array(
+        'ID' => $group_rules_lifecycle_rule_id,
+        'post_status' => 'draft',
+    )
+);
+codematrix_runtime_assert(
+    false === get_transient( 'b2bking_grpro_rules_all' ),
+    'Group Rules unpublishing through the WordPress API invalidates the published-rules cache'
+);
+$group_rules_lifecycle_rules = $group_rules_cache_method->invoke( null );
+$group_rules_lifecycle_contains = false;
+foreach ( $group_rules_lifecycle_rules as $group_rules_lifecycle_rule ) {
+    if ( (int) $group_rules_lifecycle_rule->ID === (int) $group_rules_lifecycle_rule_id ) {
+        $group_rules_lifecycle_contains = true;
+        break;
+    }
+}
+codematrix_runtime_assert( false === $group_rules_lifecycle_contains, 'Group Rules cache rebuild excludes an unpublished rule' );
+
+wp_update_post(
+    array(
+        'ID' => $group_rules_lifecycle_rule_id,
+        'post_status' => 'publish',
+    )
+);
+codematrix_runtime_assert(
+    false === get_transient( 'b2bking_grpro_rules_all' ),
+    'Group Rules republishing through the WordPress API invalidates the published-rules cache'
+);
+$group_rules_cache_method->invoke( null );
+wp_delete_post( $group_rules_lifecycle_rule_id, true );
+codematrix_runtime_assert(
+    false === get_transient( 'b2bking_grpro_rules_all' ),
+    'Permanent deletion through the WordPress API invalidates the published-rules cache'
+);
+$group_rules_lifecycle_rules = $group_rules_cache_method->invoke( null );
+$group_rules_lifecycle_contains = false;
+foreach ( $group_rules_lifecycle_rules as $group_rules_lifecycle_rule ) {
+    if ( (int) $group_rules_lifecycle_rule->ID === (int) $group_rules_lifecycle_rule_id ) {
+        $group_rules_lifecycle_contains = true;
+        break;
+    }
+}
+codematrix_runtime_assert( false === $group_rules_lifecycle_contains, 'Group Rules cache rebuild excludes a permanently deleted rule' );
+
 update_post_meta( $group_rules_rule_id, 'b2bking_post_status_enabled', 1 );
 update_post_meta( $group_rules_rule_id, 'b2bking_rule_source_groups', 'all_groups' );
 update_post_meta( $group_rules_rule_id, 'b2bking_rule_applies', 'total_spent' );
