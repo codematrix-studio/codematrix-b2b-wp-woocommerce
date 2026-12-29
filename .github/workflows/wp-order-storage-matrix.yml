@@ -1,0 +1,116 @@
+name: WooCommerce order storage compatibility
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'admin/**'
+      - 'includes/**'
+      - 'modules/**'
+      - 'b2bking.php'
+      - 'tests/runtime/**'
+      - '.github/workflows/wp-order-storage-matrix.yml'
+
+jobs:
+  order-storage:
+    name: ${{ matrix.storage }} order storage / PHP ${{ matrix.php-version }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: ['8.2', '8.5']
+        storage: ['legacy', 'hpos']
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          extensions: curl, dom, exif, fileinfo, gd, intl, mbstring, mysqli, pdo_mysql, soap, sodium, xml, zip
+          tools: none
+
+      - name: Install WP-CLI
+        run: |
+          curl -fsSLo wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          php wp-cli.phar --info
+
+      - name: Install WordPress
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          mkdir -p "$WP_PATH"
+          php wp-cli.phar core download --path="$WP_PATH"
+          php wp-cli.phar config create --path="$WP_PATH" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --dbprefix=wp_
+          php wp-cli.phar core install --path="$WP_PATH" --url=http://127.0.0.1:8080 --title="CodeMatrix B2B order storage CI" --admin_user=admin --admin_password="ci-test-password" --admin_email=admin@example.test --skip-email
+
+      - name: Configure WooCommerce order storage mode
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+          STORAGE_MODE: ${{ matrix.storage }}
+        run: |
+          set -euo pipefail
+          if [ "$STORAGE_MODE" = "hpos" ]; then
+            php wp-cli.phar --path="$WP_PATH" option update woocommerce_custom_orders_table_enabled yes --autoload=yes
+          else
+            php wp-cli.phar --path="$WP_PATH" option update woocommerce_custom_orders_table_enabled no --autoload=yes
+          fi
+          ACTUAL_MODE="$(php wp-cli.phar --path="$WP_PATH" option get woocommerce_custom_orders_table_enabled)"
+          if [ "$STORAGE_MODE" = "hpos" ] && [ "$ACTUAL_MODE" != "1" ] && [ "$ACTUAL_MODE" != "yes" ]; then
+            echo "HPOS was not enabled before WooCommerce activation (value: $ACTUAL_MODE)" >&2
+            exit 1
+          fi
+          if [ "$STORAGE_MODE" = "legacy" ] && [ "$ACTUAL_MODE" != "" ] && [ "$ACTUAL_MODE" != "0" ]; then
+            echo "Legacy order storage was not selected (value: $ACTUAL_MODE)" >&2
+            exit 1
+          fi
+
+      - name: Install WooCommerce and the plugin
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          php wp-cli.phar --path="$WP_PATH" plugin install woocommerce --activate
+          mkdir -p "$WP_PATH/wp-content/plugins/codematrix-b2b"
+          rsync -a --exclude='.git' --exclude='.github' --exclude='docs' --exclude='tests' ./ "$WP_PATH/wp-content/plugins/codematrix-b2b/"
+          php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php
+          php wp-cli.phar --path="$WP_PATH" plugin install mcp-adapter --activate
+
+      - name: Verify selected order storage mode
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+          STORAGE_MODE: ${{ matrix.storage }}
+        run: |
+          set -euo pipefail
+          php wp-cli.phar --path="$WP_PATH" eval '
+          $enabled = wc_get_container()->get(Automattic\\WooCommerce\\Internal\\DataStores\\Orders\\CustomOrdersTableController::class)->custom_orders_table_usage_is_enabled();
+          $expected = getenv("STORAGE_MODE") === "hpos";
+          if ($enabled !== $expected) {
+              fwrite(STDERR, "Unexpected order storage mode. Expected " . ($expected ? "HPOS" : "legacy") . ", got " . ($enabled ? "HPOS" : "legacy") . PHP_EOL);
+              exit(1);
+          }
+          echo "PASS: WooCommerce order storage mode is " . ($enabled ? "HPOS" : "legacy") . PHP_EOL;
+          '
+
+      - name: Run WordPress runtime smoke tests
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-smoke.php
