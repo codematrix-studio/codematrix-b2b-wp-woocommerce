@@ -1004,3 +1004,15 @@ The lifecycle regression extracts the actual `showLoading()` method and asserts 
 **Validation:** Runtime CI [#49789869101](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789869101) — SUCCESS on PHP 8.2 and 8.5. Static CI [#49789868978](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49789868978) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5. The explicit timer-regression test also passed in Static CI [#49862267254](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/49862267254) on PHP 8.2, 8.3, 8.4 and 8.5.
 
 **Boundary:** this verifies the order of cancellation operations in the actual loading method and the production fix in disposable CI. Local Herd/live-admin acceptance remains **NOT TESTED**.
+
+
+## Group Rules Pro — invalidate both owners' caches when an order is reassigned (2026-12-29)
+
+**Regression-test commit:** `000aed9c84fbf1b83b9182e0db0428f866519856`.
+**File:** `tests/runtime/wp-smoke.php`.
+
+The runtime smoke suite now creates an order for one customer, seeds stale order-index metadata and tracked spent-total transients for the old and new customers, changes the order owner using the WooCommerce order object, and verifies both customers' Group Rules caches are invalidated. This covers the previous-owner capture and post-save invalidation path; it does not change production code.
+
+**Validation:** Static CI [#52506607980](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52506607980) passed on PHP 8.2–8.5. The WordPress runtime smoke step in [#52506608021](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52506608021) passed on PHP 8.2 and 8.5. The overall runtime workflow remains in the Dynamic Rules browser-acceptance step; its final result is pending.
+
+**Remaining boundary:** explicit separate HPOS-enabled and legacy CPT runtime matrix, order trash/restore/delete invalidation, and local Herd/live-admin acceptance remain **NOT TESTED**.
