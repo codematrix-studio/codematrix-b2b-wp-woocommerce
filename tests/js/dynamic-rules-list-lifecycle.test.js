@@ -306,9 +306,9 @@ test('Dynamic Rules sale-price card interaction is bound by the persistent edito
   assert.notEqual(end, -1, 'Sale-price card handlers are closed before checkbox state synchronization');
   const handler = editorScript.slice(start, end);
 
-  assert.match(handler, /target\\.closest\\('.b2bking_dynamic_rule_pro_toggle_switch, \\.b2bking-help-tip'\\)/);
-  assert.match(handler, /checkbox\\.checked = !checkbox\\.checked/);
-  assert.match(handler, /checkbox\\.dispatchEvent\\(new Event\\('change', \\{ bubbles: true \\}\\)\\)/);
-  assert.match(handler, /event\\.key !== ' ' && event\\.key !== 'Enter'/);
-  assert.doesNotMatch(editorTemplate, /var clickable = document\\.getElementById\\('discount_saleprice_field_container'\\)/);
+  assert.match(handler, /target\.closest\('.b2bking_dynamic_rule_pro_toggle_switch, \.b2bking-help-tip'\)/);
+  assert.match(handler, /checkbox\.checked = !checkbox\.checked/);
+  assert.match(handler, /checkbox\.dispatchEvent\(new Event\('change', \{ bubbles: true \}\)\)/);
+  assert.match(handler, /event\.key !== ' ' && event\.key !== 'Enter'/);
+  assert.doesNotMatch(editorTemplate, /var clickable = document\.getElementById\('discount_saleprice_field_container'\)/);
 });
