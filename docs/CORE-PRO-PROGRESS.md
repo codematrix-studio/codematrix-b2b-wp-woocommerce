@@ -1,3 +1,25 @@
+## 342. Group Rules — published-list cache invalidation and order lifecycle regression coverage (2026-12-29)
+
+**Branch:** `main`
+**Test commit:** `8b6ac2840f69fab95025f6162aedeb4126ee4e04`
+
+Extended the Group Rules runtime fixture to cover:
+- Published-rule cache invalidation after WordPress post updates, including publication-state changes.
+- Cache invalidation after changing a rule's `menu_order` through the WordPress post API, followed by a fresh list read that verifies the new order.
+- Permanent rule deletion invalidating the published-rules list cache.
+- Order status transitions and customer reassignment invalidating the affected Group Rules customer indexes and tracked totals.
+- Order deletion and the restore lifecycle callback invalidating the corresponding customer's cached index and totals.
+
+The restore regression currently invokes the registered storage-specific lifecycle hook directly. It verifies the handler's invalidation behavior, not the full WooCommerce trash/restore UI or HTTP flow.
+
+**Validation status**
+- Static checks ([run 52566163875](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52566163875)) — **SUCCESS** across PHP 8.2, 8.3, 8.4 and 8.5.
+- WordPress/WooCommerce runtime ([run 52566163756](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52566163756)) — **SUCCESS** on PHP 8.2 and 8.5; 685 PASS / 0 FAIL on PHP 8.5.
+- WooCommerce legacy/HPOS storage matrix — separate workflow added; first run exposed CI harness errors, corrected in commit `1bab3fc3`; rerun pending.
+- Local Herd/browser acceptance — **NOT TESTED**.
+
+---
+
 ## 341. JavaScript — regression suite alignment and CI verification (2026-12-19)
 
 **Branch:** `main`
