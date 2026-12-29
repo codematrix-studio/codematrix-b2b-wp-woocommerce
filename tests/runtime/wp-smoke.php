@@ -6354,6 +6354,39 @@ codematrix_runtime_assert(
 	&& ! metadata_exists( 'user', $group_rules_reassigned_customer_id, 'b2bking_grpro_transient_keys' ),
 	'Group Rules order ownership update invalidates both previous and new customer indexes and tracked totals caches'
 );
+
+ // Creating and editing a shop order must invalidate the current account's order index and tracked totals.
+ $group_rules_created_order_cache_key = 'b2bking_grpro_spent_v2_ci_created_u' . $group_rules_reassigned_customer_id;
+ update_user_meta( $group_rules_reassigned_customer_id, 'b2bking_user_order_info', wp_json_encode( array( 'stale' => true ) ) );
+ set_transient( $group_rules_created_order_cache_key, 321, HOUR_IN_SECONDS );
+ update_user_meta( $group_rules_reassigned_customer_id, 'b2bking_grpro_transient_keys', array( $group_rules_created_order_cache_key => 1 ) );
+ $group_rules_created_order = new WC_Order();
+ $group_rules_created_order->set_customer_id( $group_rules_reassigned_customer_id );
+ $group_rules_created_order->set_status( 'completed' );
+ $group_rules_created_order->set_total( 30 );
+ $group_rules_created_order_id = $group_rules_created_order->save();
+ codematrix_runtime_assert(
+     $group_rules_created_order_id > 0
+     && ! metadata_exists( 'user', $group_rules_reassigned_customer_id, 'b2bking_user_order_info' )
+     && false === get_transient( $group_rules_created_order_cache_key )
+     && ! metadata_exists( 'user', $group_rules_reassigned_customer_id, 'b2bking_grpro_transient_keys' ),
+     'Group Rules new-order lifecycle invalidates the customer index and tracked totals caches'
+ );
+
+ $group_rules_updated_order_cache_key = 'b2bking_grpro_spent_v2_ci_updated_u' . $group_rules_reassigned_customer_id;
+ update_user_meta( $group_rules_reassigned_customer_id, 'b2bking_user_order_info', wp_json_encode( array( 'stale' => true ) ) );
+ set_transient( $group_rules_updated_order_cache_key, 654, HOUR_IN_SECONDS );
+ update_user_meta( $group_rules_reassigned_customer_id, 'b2bking_grpro_transient_keys', array( $group_rules_updated_order_cache_key => 1 ) );
+ $group_rules_created_order = wc_get_order( $group_rules_created_order_id );
+ $group_rules_created_order->set_total( 60 );
+ $group_rules_created_order->save();
+ codematrix_runtime_assert(
+     ! metadata_exists( 'user', $group_rules_reassigned_customer_id, 'b2bking_user_order_info' )
+     && false === get_transient( $group_rules_updated_order_cache_key )
+     && ! metadata_exists( 'user', $group_rules_reassigned_customer_id, 'b2bking_grpro_transient_keys' ),
+     'Group Rules order amount update invalidates the customer index and tracked totals caches'
+ );
+ $group_rules_created_order->delete( true );
 // Deleting the reassigned order must invalidate the current owner's index and tracked totals cache.
 $group_rules_delete_cache_key = 'b2bking_grpro_spent_v2_ci_delete_u' . $group_rules_reassigned_customer_id;
 update_user_meta( $group_rules_reassigned_customer_id, 'b2bking_user_order_info', wp_json_encode( array( 'stale' => true ) ) );
