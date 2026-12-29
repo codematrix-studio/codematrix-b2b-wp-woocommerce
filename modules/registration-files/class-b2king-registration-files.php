@@ -1247,7 +1247,709 @@ class B2bking_Registration_Files {
 		return "SELECT DISTINCT {$select}
 			FROM {$wpdb->posts} p
 			INNER JOIN {$wpdb->postmeta} f ON f.post_id = p.ID AND f.meta_key = '_wp_attached_file'
-			INNER JOIN {$wpdb->postmeta} m ON m.meta_key LIKE 'b2bking_conversation_message_%' AND m.meta_value LIKE CONCAT('%', p.guid, '%')
+			INNER JOIN {$wpdb->postmeta} m ON m.meta_key REGEXP '^b2bking_conversation_message_[0-9]+
+			INNER JOIN {$wpdb->posts} c ON c.ID = m.post_id AND c.post_type = 'b2bking_conversation'
+			LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = '_b2bking_rf_skip'
+			WHERE p.post_type = 'attachment'
+			AND p.post_parent = 0
+			AND p.guid <> ''
+			AND {$named}
+			AND s.meta_id IS NULL
+			{$suffix}";
+	}
+
+	/**
+	 * Older Purchase Order documents: unattached B2BKing uploads referenced from an order's po_document_attachment_id
+	 * (order post meta and the HPOS order meta table). $select and $suffix use the alias x.ID.
+	 */
+	private static function order_sql( $select, $suffix ) {
+		global $wpdb;
+		$prefix = (string) apply_filters( 'b2bking_uploaded_file_prefix', 'b2bking-' );
+		if ( '' === $prefix ) {
+			return '';
+		}
+		$named = $wpdb->prepare( '(f.meta_value LIKE %s OR f.meta_value LIKE %s)', $wpdb->esc_like( $prefix ) . '%', '%/' . $wpdb->esc_like( $prefix ) . '%' );
+		$sql   = array();
+		foreach ( array_filter( array( $wpdb->postmeta, self::orders_meta_table() ) ) as $table ) {
+			$sql[] = "SELECT p.ID
+				FROM {$table} o
+				INNER JOIN {$wpdb->posts} p ON p.ID = CAST(o.meta_value AS UNSIGNED)
+				INNER JOIN {$wpdb->postmeta} f ON f.post_id = p.ID AND f.meta_key = '_wp_attached_file'
+				LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = '_b2bking_rf_skip'
+				WHERE o.meta_key = 'po_document_attachment_id'
+				AND o.meta_value REGEXP '^[0-9]+$'
+				AND p.post_type = 'attachment'
+				AND p.post_parent = 0
+				AND s.meta_id IS NULL
+				AND {$named}";
+		}
+		return "SELECT {$select} FROM (" . implode( ' UNION ', $sql ) . ") x {$suffix}";
+	}
+
+	/**
+	 * Older files the job left as they are because the server couldn't change them; "Try again" offers them once more.
+	 */
+	private static function retryable_count() {
+		global $wpdb;
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} s INNER JOIN {$wpdb->posts} p ON p.ID = s.post_id WHERE s.meta_key = '_b2bking_rf_skip' AND s.meta_value = 'other'" );
+	}
+
+	/**
+	 * Protected records whose unencrypted copies still have to be removed after an interrupted run.
+	 */
+	private static function pending_sql( $select, $suffix ) {
+		global $wpdb;
+		return $wpdb->prepare( "SELECT {$select} FROM {$wpdb->postmeta} c INNER JOIN {$wpdb->posts} p ON p.ID = c.post_id AND p.post_type = %s LEFT JOIN {$wpdb->postmeta} s ON s.post_id = c.post_id AND s.meta_key = '_b2bking_rf_skip' WHERE c.meta_key = '_b2bking_rf_cleanup' AND s.meta_id IS NULL {$suffix}", self::POST_TYPE ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	/**
+	 * User meta keys that can hold registration file IDs. Multi-file keys are the field ID followed by an index,
+	 * so "12" + "3" can be field 123's own key; such keys are left out when field 123 isn't a file field.
+	 */
+	private static function field_keys() {
+		global $wpdb;
+		$fields = $wpdb->get_results( "SELECT p.ID AS id, m.meta_value AS type FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'b2bking_custom_field_field_type' WHERE p.post_type = 'b2bking_custom_field'" );
+		if ( $wpdb->last_error ) {
+			throw new RuntimeException( __( 'Registration field references could not be checked.', 'b2bking' ) );
+		}
+		$files  = array();
+		$others = array();
+		foreach ( (array) $fields as $field ) {
+			if ( 'file' === $field->type ) {
+				$files[] = (string) $field->id;
+			} else {
+				$others[ (string) $field->id ] = true;
+			}
+		}
+		$keys = array();
+		foreach ( $files as $id ) {
+			$keys[] = 'b2bking_custom_field_' . $id;
+			for ( $i = 0; $i < 50; $i++ ) {
+				if ( ! isset( $others[ $id . $i ] ) ) {
+					$keys[] = 'b2bking_custom_field_' . $id . $i;
+				}
+			}
+		}
+		return array_values( array_unique( $keys ) );
+	}
+	private static function recheck_missing() {
+		global $wpdb;
+		$cursor = max( 0, (int) get_option( 'b2king_rf_missing_cursor', 0 ) );
+		$ids    = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_b2bking_rf_skip' AND meta_value = 'missing' AND post_id > %d ORDER BY post_id ASC LIMIT 500",
+				$cursor
+			)
+		);
+		if ( empty( $ids ) && $cursor > 0 ) {
+			update_option( 'b2king_rf_missing_cursor', 0, false );
+			$ids = $wpdb->get_col( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_b2bking_rf_skip' AND meta_value = 'missing' ORDER BY post_id ASC LIMIT 500" );
+		}
+		if ( empty( $ids ) ) {
+			return;
+		}
+		update_option( 'b2king_rf_missing_cursor', (int) end( $ids ), false );
+		foreach ( $ids as $id ) {
+			$file = get_attached_file( $id, true );
+			if ( $file && @is_file( $file ) ) { // phpcs:ignore
+				delete_post_meta( $id, '_b2bking_rf_skip' );
+			}
+		}
+	}
+
+	private static function job() {
+		$job = get_option( self::JOB_OPTION, array() );
+		return wp_parse_args(
+			is_array( $job ) ? $job : array(),
+			array(
+				'status'    => 'idle',
+				'run'       => '',
+				'total'     => 0,
+				'done'      => 0,
+				'protected' => 0,
+				'missing'   => 0,
+				'remote'    => 0,
+				'other'     => 0,
+				'heartbeat' => 0,
+				'started'   => 0,
+				'finished'  => 0,
+				'retried'   => false,
+			)
+		);
+	}
+
+	private static function save_job( $job ) {
+		update_option( self::JOB_OPTION, $job, false );
+	}
+
+	public static function status() {
+		$job = self::job();
+		return array(
+			'status'     => $job['status'],
+			'total'      => max( (int) $job['total'], (int) $job['done'] ),
+			'done'       => (int) $job['done'],
+			'protected'  => (int) $job['protected'],
+			'missing'    => (int) $job['missing'],
+			'remote'     => (int) $job['remote'],
+			'other'      => (int) $job['other'],
+			'stale'      => 'running' === $job['status'] && time() - (int) $job['heartbeat'] > 60,
+			'background' => self::background(),
+		);
+	}
+
+	private static function start( $retry = false ) {
+		global $wpdb;
+		$job = self::job();
+		if ( 'running' === $job['status'] ) {
+			return self::status();
+		}
+		if ( ! self::storage_dir() || ! self::site_key() || ! self::backend() ) {
+			return new WP_Error( 'not_ready', __( "Older files can't be protected on this server right now, so nothing was changed.", 'b2bking' ) );
+		}
+		if ( $retry ) {
+			foreach ( $wpdb->get_col( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_b2bking_rf_skip' AND meta_value = 'other'" ) as $id ) {
+				delete_post_meta( $id, '_b2bking_rf_skip' );
+			}
+		}
+		$total = self::legacy_count( true );
+		$now   = time();
+		self::save_job(
+			array(
+				'status'    => $total ? 'running' : 'done',
+				'run'       => wp_generate_uuid4(),
+				'total'     => $total,
+				'done'      => 0,
+				'protected' => 0,
+				'missing'   => 0,
+				'remote'    => 0,
+				'other'     => 0,
+				'heartbeat' => $now,
+				'started'   => $now,
+				'finished'  => $total ? 0 : $now,
+				'retried'   => (bool) $retry,
+			)
+		);
+		delete_transient( self::COUNT_CACHE );
+		if ( $total ) {
+			self::schedule_watchdog();
+			self::schedule_tick();
+		}
+		return self::status();
+	}
+
+	public static function tick() {
+		self::run( 18.0, true );
+	}
+
+	public static function watchdog() {
+		$job = self::job();
+		if ( 'running' !== $job['status'] ) {
+			self::unschedule();
+		} elseif ( time() - (int) $job['heartbeat'] > 90 ) {
+			self::schedule_tick();
+		}
+	}
+
+	private static function run( $seconds, $background ) {
+		$job = self::job();
+		if ( 'running' !== $job['status'] ) {
+			return;
+		}
+		$token = self::lock();
+		if ( ! $token ) {
+			return;
+		}
+		$started = microtime( true );
+		try {
+			if ( function_exists( 'wc_set_time_limit' ) ) {
+				wc_set_time_limit( 0 );
+			}
+			self::beat( $token, true );
+			$more = true;
+			while ( $more && microtime( true ) - $started < $seconds && self::owns_lock( $token ) ) {
+				$more = self::step( $token );
+				self::beat( $token );
+			}
+			if ( ! $more ) {
+				self::complete();
+			} elseif ( $background ) {
+				self::schedule_tick( true );
+			}
+		} catch ( Throwable $e ) {
+			self::log( 'The registration files job paused and will resume: ' . $e->getMessage() );
+		}
+		self::unlock( $token );
+	}
+
+	private static function step( $token ) {
+		$pending = self::query_int( self::pending_sql( 'c.post_id', 'ORDER BY c.post_id ASC LIMIT 1' ) );
+		if ( $pending ) {
+			// A file switched by an interrupted run: finish removing its unencrypted copies.
+			self::bump( self::finish( $pending ) ? 'protected' : self::skip( $pending, 'other' ) );
+			return true;
+		}
+		$id      = self::query_int( self::candidate_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
+		$context = 'registration';
+		if ( $id && ( self::is_po_reference( $id ) || self::is_quote_reference( $id ) ) ) {
+			// One legacy attachment can serve both a private registration field and a shared conversation/PO link.
+			$context = 'shared';
+		}
+		if ( ! $id ) {
+			$id      = self::query_int( self::quote_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
+			$context = 'quote';
+		}
+		if ( ! $id ) {
+			$id      = self::query_int( self::legacy_quote_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
+			$context = 'quote';
+		}
+		if ( ! $id ) {
+			$id      = self::query_int( self::order_sql( 'x.ID', 'ORDER BY x.ID ASC LIMIT 1' ) );
+			$context = 'po';
+		}
+		if ( ! $id ) {
+			return false;
+		}
+		$outcome = self::process( $id, $token, $context );
+		if ( '' !== $outcome ) {
+			self::bump( $outcome );
+		}
+		return true;
+	}
+
+	/**
+	 * Copy, verify, switch, delete: the original stays untouched until its encrypted copy has been verified.
+	 */
+	private static function process( $id, $token, $context = 'registration' ) {
+		global $wpdb;
+		if ( 'attachment' !== get_post_type( $id ) ) {
+			return '';
+		}
+		self::discard_staged( $id );
+
+		// A file that keeps stopping the job (for example by running out of time or memory) is left as it is.
+		$run      = self::job()['run'];
+		$tries    = explode( ':', (string) get_post_meta( $id, '_b2bking_rf_try', true ) );
+		$attempts = ( 2 === count( $tries ) && $tries[0] === $run ) ? (int) $tries[1] + 1 : 1;
+		if ( $attempts > 3 ) {
+			return self::skip( $id, 'other' );
+		}
+		update_post_meta( $id, '_b2bking_rf_try', $run . ':' . $attempts );
+
+		$uploads  = wp_get_upload_dir();
+		$attached = get_attached_file( $id, true );
+		$source   = function_exists( 'wp_get_original_image_path' ) ? wp_get_original_image_path( $id, true ) : false;
+		if ( ! $source || ! @is_file( $source ) ) { // phpcs:ignore
+			$source = $attached;
+		}
+		if ( self::is_remote( $id ) ) {
+			return self::skip( $id, 'remote' );
+		}
+		if ( ! $attached || ! $source || ! @is_file( $source ) ) { // phpcs:ignore
+			return self::skip( $id, 'missing' );
+		}
+		// Another attachment (for example a WPML duplicate or a product image) uses the same file: leave both untouched.
+		$shared_file = $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value = %s AND post_id <> %d LIMIT 1", get_post_meta( $id, '_wp_attached_file', true ), $id ) );
+		if ( $wpdb->last_error ) {
+			throw new RuntimeException( __( 'Shared attachment references could not be checked before migration.', 'b2bking' ) );
+		}
+		if ( $shared_file ) {
+			return self::skip( $id, 'other' );
+		}
+		clearstatcache( true, $source );
+		$size   = @filesize( $source ); // phpcs:ignore
+		$mtime  = @filemtime( $source ); // phpcs:ignore
+		$inside = 0 === strpos( wp_normalize_path( $attached ), wp_normalize_path( trailingslashit( $uploads['basedir'] ) ) );
+		if ( false === $size || ! $inside || ! @is_readable( $source ) || ! wp_is_writable( dirname( $attached ) ) || ! self::ready( $size ) ) { // phpcs:ignore
+			return self::skip( $id, 'other' );
+		}
+
+		$file_token = self::token();
+		if ( '' === $file_token ) {
+			return self::skip( $id, 'other' );
+		}
+		// Copy and verify first. The staged path lets an interrupted run remove a half-written copy.
+		$relative = self::relative( $file_token );
+		update_post_meta( $id, '_b2bking_rf_path', $relative );
+		$stored = self::store(
+			$source,
+			$file_token,
+			function () use ( $token ) {
+				self::beat( $token );
+			}
+		);
+		clearstatcache( true, $source );
+		if ( false === $stored || @filesize( $source ) !== $size || @filemtime( $source ) !== $mtime ) { // phpcs:ignore
+			self::discard_staged( $id );
+			return self::skip( $id, 'other' );
+		}
+		if ( ! self::owns_lock( $token ) ) {
+			// Another runner took over after a long pause: drop only this copy and let it continue.
+			self::delete_path( $relative );
+			return '';
+		}
+
+		update_post_meta( $id, '_b2bking_rf_name', self::display_name( wp_basename( $source ) ) );
+		update_post_meta( $id, '_b2bking_rf_size', $stored );
+		update_post_meta( $id, '_b2bking_rf_context', $context );
+		update_post_meta( $id, '_b2bking_rf_shared', in_array( $context, array( 'po', 'quote', 'shared' ), true ) ? 1 : '' );
+		update_post_meta(
+			$id,
+			'_b2bking_rf_cleanup',
+			array(
+				'file'   => $attached,
+				'meta'   => get_post_meta( $id, '_wp_attachment_metadata', true ),
+				'backup' => get_post_meta( $id, '_wp_attachment_backup_sizes', true ),
+			)
+		);
+
+		// Switch: from this single update on, B2BKing serves the protected copy under the same ID.
+		if ( ! self::convert( $id, $file_token ) ) {
+			self::discard_staged( $id );
+			return '';
+		}
+		return self::finish( $id ) ? 'protected' : self::skip( $id, 'other' );
+	}
+
+	private static function finish( $id ) {
+		$cleanup = get_post_meta( $id, '_b2bking_rf_cleanup', true );
+		if ( ! self::record( $id ) || ! is_array( $cleanup ) || empty( $cleanup['file'] ) ) {
+			return false;
+		}
+		delete_post_meta( $id, '_wp_attached_file' );
+		delete_post_meta( $id, '_wp_attachment_metadata' );
+		delete_post_meta( $id, '_wp_attachment_backup_sizes' );
+		delete_post_meta( $id, '_b2bking_rf_try' );
+
+		// Remove every unencrypted copy, then confirm on disk: older WordPress versions report success either way.
+		// Like wp_delete_attachment(), backup sizes are passed to core only when they exist (core reads $meta['file'] for them).
+		$meta    = ( isset( $cleanup['meta'] ) && is_array( $cleanup['meta'] ) ) ? $cleanup['meta'] : array();
+		$backup  = isset( $cleanup['backup'] ) ? $cleanup['backup'] : '';
+		$uploads = wp_get_upload_dir();
+		wp_delete_attachment_files( $id, $meta, ( is_array( $backup ) && $backup && ! empty( $meta['file'] ) ) ? $backup : false, $cleanup['file'] );
+		$left = false;
+		foreach ( self::plain_copies( $id, $cleanup['file'], $meta, $backup ) as $path ) {
+			clearstatcache( true, $path );
+			if ( @file_exists( $path ) ) { // phpcs:ignore
+				wp_delete_file_from_directory( $path, $uploads['basedir'] );
+				clearstatcache( true, $path );
+				$left = $left || @file_exists( $path ); // phpcs:ignore
+			}
+		}
+		if ( $left ) {
+			return false;
+		}
+		delete_post_meta( $id, '_b2bking_rf_cleanup' );
+		return true;
+	}
+
+	private static function plain_copies( $post_id, $file, $meta, $backup ) {
+		$dir   = dirname( $file );
+		$paths = array( $file );
+
+		// WordPress deliberately preserves a thumbnail that another attachment references.
+		if ( ! empty( $meta['thumb'] ) && is_string( $meta['thumb'] ) ) {
+			global $wpdb;
+			$shared = $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT meta_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attachment_metadata' AND meta_value LIKE %s AND post_id <> %d LIMIT 1",
+					'%' . $wpdb->esc_like( $meta['thumb'] ) . '%',
+					$post_id
+				)
+			);
+			if ( $wpdb->last_error ) {
+				throw new RuntimeException( $wpdb->last_error );
+			}
+			if ( ! $shared ) {
+				$paths[] = path_join( $dir, wp_basename( $meta['thumb'] ) );
+			}
+		}
+		foreach ( array( 'original_image', 'source_image', 'animated_video', 'animated_video_poster' ) as $key ) {
+			if ( ! empty( $meta[ $key ] ) && is_string( $meta[ $key ] ) ) {
+				$paths[] = path_join( $dir, wp_basename( $meta[ $key ] ) );
+			}
+		}
+		foreach ( array( isset( $meta['sizes'] ) ? $meta['sizes'] : array(), $backup ) as $group ) {
+			foreach ( (array) $group as $size ) {
+				if ( is_array( $size ) && ! empty( $size['file'] ) && is_string( $size['file'] ) ) {
+					$paths[] = path_join( $dir, wp_basename( $size['file'] ) );
+				}
+			}
+		}
+		return array_unique( $paths );
+	}
+
+	private static function convert( $id, $file_token ) {
+		global $wpdb;
+		$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_type = %s, post_status = 'private', post_title = %s, post_name = %s, guid = '' WHERE ID = %d AND post_type = 'attachment'", self::POST_TYPE, self::TITLE, 'rf-' . $file_token . '-' . (int) $id, (int) $id ) );
+		clean_post_cache( (int) $id );
+		return 1 === (int) $updated;
+	}
+
+	private static function discard_staged( $id ) {
+		$relative = get_post_meta( $id, '_b2bking_rf_path', true );
+		if ( $relative && 'attachment' === get_post_type( $id ) ) {
+			self::delete_path( $relative );
+			foreach ( array( '_b2bking_rf_path', '_b2bking_rf_name', '_b2bking_rf_size', '_b2bking_rf_cleanup', '_b2bking_rf_context', '_b2bking_rf_shared' ) as $key ) {
+				delete_post_meta( $id, $key );
+			}
+		}
+	}
+
+	private static function skip( $id, $reason ) {
+		update_post_meta( $id, '_b2bking_rf_skip', $reason );
+		delete_post_meta( $id, '_b2bking_rf_try' );
+		return $reason;
+	}
+
+	private static function bump( $outcome ) {
+		$job = self::job();
+		$key = in_array( $outcome, array( 'protected', 'missing', 'remote' ), true ) ? $outcome : 'other';
+		$job['done']++;
+		$job[ $key ]++;
+		$job['heartbeat'] = time();
+		self::save_job( $job );
+	}
+
+	private static function complete() {
+		$job             = self::job();
+		$job['status']   = 'done';
+		$job['finished'] = time();
+		self::save_job( $job );
+		delete_transient( self::COUNT_CACHE );
+		self::unschedule();
+	}
+
+	/**
+	 * True when the attachment is served from somewhere other than this site's uploads folder (for example a
+	 * media offload service). B2BKing can't remove that copy, so such files are left as they are.
+	 */
+	private static function is_remote( $id ) {
+		$url     = wp_get_attachment_url( $id );
+		$uploads = wp_get_upload_dir();
+		if ( ! $url || empty( $uploads['baseurl'] ) ) {
+			return false;
+		}
+		$local = preg_replace( '#^[a-z]+://#i', '', trailingslashit( $uploads['baseurl'] ) );
+		return 0 !== strpos( preg_replace( '#^[a-z]+://#i', '', $url ), $local );
+	}
+
+	/*
+	 * Single runner lock and background scheduling (same approach as the price storage job)
+	 */
+
+	private static function lock() {
+		global $wpdb;
+		$token = wp_generate_uuid4();
+		$value = $token . '|' . ( time() + 300 );
+		if ( 1 === (int) $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::LOCK_OPTION, $value ) ) ) {
+			return $token;
+		}
+		$seen  = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::LOCK_OPTION ) );
+		$parts = explode( '|', $seen );
+		if ( isset( $parts[1] ) && (int) $parts[1] < time() && 1 === (int) $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", $value, self::LOCK_OPTION, $seen ) ) ) {
+			return $token;
+		}
+		return false;
+	}
+
+	private static function owns_lock( $token ) {
+		global $wpdb;
+		$seen = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::LOCK_OPTION ) );
+		return 0 === strpos( $seen, $token . '|' );
+	}
+
+	private static function beat( $token, $force = false ) {
+		global $wpdb;
+		if ( ! $force && time() - self::$beat < 15 ) {
+			return;
+		}
+		self::$beat = time();
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value LIKE %s", $token . '|' . ( time() + 300 ), self::LOCK_OPTION, $wpdb->esc_like( $token . '|' ) . '%' ) );
+		$job              = self::job();
+		$job['heartbeat'] = time();
+		self::save_job( $job );
+	}
+
+	private static function unlock( $token ) {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value LIKE %s", self::LOCK_OPTION, $wpdb->esc_like( $token . '|' ) . '%' ) );
+	}
+
+	private static function background() {
+		return function_exists( 'as_enqueue_async_action' ) && function_exists( 'as_schedule_recurring_action' );
+	}
+
+	private static function schedule_tick( $force = false ) {
+		if ( ! self::background() ) {
+			return false;
+		}
+		if ( ! $force && function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::TICK_HOOK, array(), self::GROUP ) ) {
+			return true;
+		}
+		return (bool) as_enqueue_async_action( self::TICK_HOOK, array(), self::GROUP, ! $force );
+	}
+
+	private static function schedule_watchdog() {
+		if ( ! self::background() || ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::WATCHDOG_HOOK, array(), self::GROUP ) ) ) {
+			return;
+		}
+		as_schedule_recurring_action( time() + 300, 300, self::WATCHDOG_HOOK, array(), self::GROUP, true );
+	}
+
+	private static function unschedule() {
+		if ( function_exists( 'as_unschedule_all_actions' ) ) {
+			as_unschedule_all_actions( self::TICK_HOOK, array(), self::GROUP );
+			as_unschedule_all_actions( self::WATCHDOG_HOOK, array(), self::GROUP );
+		}
+	}
+
+	private static function log( $message ) {
+		if ( function_exists( 'wc_get_logger' ) ) {
+			wc_get_logger()->warning( $message, array( 'source' => 'b2bking-registration-files' ) );
+		}
+	}
+
+	/*
+	 * Tools > Cache & System
+	 */
+
+	private static function visible() {
+		if ( null === self::$visible ) {
+			self::$visible = false;
+			$screen        = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			$screens       = array( 'b2bking_page_b2bking_tools', strtolower( esc_html__( 'b2bking', 'b2bking' ) ) . '_page_b2bking_tools' );
+			if ( $screen && in_array( $screen->id, $screens, true ) && self::enabled() && current_user_can( 'manage_options' ) ) {
+				$job           = self::job();
+				self::$visible = 'running' === $job['status'] || self::legacy_count() > 0 || ( ! $job['retried'] && self::retryable_count() > 0 );
+			}
+		}
+		return self::$visible;
+	}
+
+	public static function enqueue() {
+		if ( ! self::visible() ) {
+			return;
+		}
+		$base = plugin_dir_url( __FILE__ );
+		wp_enqueue_style( 'b2bking-registration-files', $base . 'registration-files.css', array(), B2BKING_VERSION );
+		wp_enqueue_script( 'b2bking-registration-files', $base . 'registration-files.js', array(), B2BKING_VERSION, true );
+		wp_localize_script(
+			'b2bking-registration-files',
+			'b2bkingRegistrationFiles',
+			array(
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'b2bking_registration_files' ),
+				'status'  => self::status(),
+				'retry'   => ! self::legacy_count() && 'running' !== self::job()['status'],
+				'strings' => array(
+					/* translators: 1: files processed so far, 2: total number of files */
+					'progress'      => __( '%1$s of %2$s', 'b2bking' ),
+					/* translators: 1: files processed so far, 2: total number of files */
+					'protecting'    => __( 'Protecting older files… %1$s of %2$s', 'b2bking' ),
+					/* translators: %s: number of files */
+					'allProtected'  => array( __( 'Your older file is protected', 'b2bking' ), __( 'All %s older files are protected', 'b2bking' ) ),
+					/* translators: %s: number of files */
+					'someProtected' => array( __( '%s older file is protected', 'b2bking' ), __( '%s older files are protected', 'b2bking' ) ),
+					'checked'       => __( 'Older files checked', 'b2bking' ),
+					/* translators: %s: number of files */
+					'missing'       => array( __( '%s file no longer exists on the server, so there was nothing to protect.', 'b2bking' ), __( '%s files no longer exist on the server, so there was nothing to protect.', 'b2bking' ) ),
+					/* translators: %s: number of files */
+					'remote'        => array( __( '%s file is kept by an external media service, so it was left as it is.', 'b2bking' ), __( '%s files are kept by an external media service, so they were left as they are.', 'b2bking' ) ),
+					/* translators: %s: number of files */
+					'other'         => array( __( "%s file couldn't be changed on the server, so it was left as it is.", 'b2bking' ), __( "%s files couldn't be changed on the server, so they were left as they are.", 'b2bking' ) ),
+					'automatic'     => __( 'New uploads are protected automatically.', 'b2bking' ),
+					'requestFailed' => __( "The request didn't go through. Please reload the page.", 'b2bking' ),
+				),
+			)
+		);
+	}
+
+	public static function render_section() {
+		if ( ! self::visible() ) {
+			return;
+		}
+		$count = self::legacy_count();
+		$retry = ! $count && 'running' !== self::job()['status'];
+		$count = $retry ? self::retryable_count() : $count;
+		?>
+		<div id="b2brf">
+			<h3><?php esc_html_e( 'Registration Files', 'b2bking' ); ?></h3>
+			<?php /* translators: %s: number of files */ ?>
+			<p id="b2brf-text"><?php echo esc_html( $retry ? sprintf( _n( "%s older file couldn't be protected last time.", "%s older files couldn't be protected last time.", $count, 'b2bking' ), number_format_i18n( $count ) ) : sprintf( _n( "%s older file is not protected yet. Protecting it encrypts the file, so it's stored more securely on your server.", "%s older files are not protected yet. Protecting them encrypts the files, so they're stored more securely on your server.", $count, 'b2bking' ), number_format_i18n( $count ) ) ); ?></p>
+			<div class="b2brf-row">
+				<button type="button" class="b2brf-btn" id="b2brf-protect"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> <?php $retry ? esc_html_e( 'Try again', 'b2bking' ) : esc_html_e( 'Protect files', 'b2bking' ); ?></button>
+				<button type="button" class="b2brf-link" id="b2brf-view" hidden><?php esc_html_e( 'View progress', 'b2bking' ); ?></button>
+			</div>
+		</div>
+		<div id="b2brf-modal" hidden>
+			<div class="b2brf-box" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Registration Files', 'b2bking' ); ?>">
+				<button type="button" class="b2brf-x" data-close aria-label="<?php esc_attr_e( 'Close', 'b2bking' ); ?>">&times;</button>
+				<div class="b2brf-step" data-step="confirm">
+					<?php /* translators: %s: number of files */ ?>
+					<h2><?php echo esc_html( sprintf( _n( '%s older file found', '%s older files found', $count, 'b2bking' ), number_format_i18n( $count ) ) ); ?></h2>
+					<p><?php echo $count > 500 ? esc_html__( 'This can take a few minutes. It runs in the background.', 'b2bking' ) : esc_html__( 'This usually takes less than a minute. It runs in the background.', 'b2bking' ); ?></p>
+					<p class="b2brf-muted" id="b2brf-error" hidden></p>
+					<div class="b2brf-actions">
+						<button type="button" class="b2brf-btn" data-start><?php esc_html_e( 'Start', 'b2bking' ); ?></button>
+						<button type="button" class="b2brf-btn b2brf-btn-ghost" data-close><?php esc_html_e( 'Cancel', 'b2bking' ); ?></button>
+					</div>
+				</div>
+				<div class="b2brf-step" data-step="progress" hidden>
+					<h2><?php esc_html_e( 'Protecting older files…', 'b2bking' ); ?></h2>
+					<div class="b2brf-bar"><div id="b2brf-bar"></div></div>
+					<p class="b2brf-count" id="b2brf-count"></p>
+					<p class="b2brf-muted"><?php esc_html_e( 'You can close this window. It keeps running in the background.', 'b2bking' ); ?></p>
+					<div class="b2brf-actions">
+						<button type="button" class="b2brf-btn b2brf-btn-ghost" data-close><?php esc_html_e( 'Close', 'b2bking' ); ?></button>
+					</div>
+				</div>
+				<div class="b2brf-step" data-step="done" hidden>
+					<div class="b2brf-icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+					<h2 id="b2brf-done-title"></h2>
+					<div id="b2brf-done-notes"></div>
+					<p><?php esc_html_e( 'New uploads are protected automatically.', 'b2bking' ); ?></p>
+					<div class="b2brf-actions">
+						<button type="button" class="b2brf-btn" data-close><?php esc_html_e( 'Close', 'b2bking' ); ?></button>
+					</div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	private static function authorize() {
+		$raw_nonce = isset( $_REQUEST['nonce'] ) ? wp_unslash( $_REQUEST['nonce'] ) : '';
+		if ( ! is_scalar( $raw_nonce ) || ! wp_verify_nonce( (string) $raw_nonce, 'b2bking_registration_files' ) ) {
+			wp_send_json_error( array( 'message' => __( 'The security check failed. Please reload the page and try again.', 'b2bking' ) ), 403 );
+		}
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You do not have permission to perform this action.', 'b2bking' ) ), 403 );
+		}
+	}
+
+	public static function ajax_status() {
+		self::authorize();
+		wp_send_json_success( self::status() );
+	}
+
+	public static function ajax_start() {
+		self::authorize();
+		$result = self::start( ! empty( $_POST['retry'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in authorize().
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+		wp_send_json_success( $result );
+	}
+
+	public static function ajax_run_step() {
+		self::authorize();
+		self::run( 8.0, false );
+		wp_send_json_success( self::status() );
+	}
+}
+
+B2bking_Registration_Files::init();
+ AND LOCATE(p.guid, m.meta_value) > 0
 			INNER JOIN {$wpdb->posts} c ON c.ID = m.post_id AND c.post_type = 'b2bking_conversation'
 			LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = '_b2bking_rf_skip'
 			WHERE p.post_type = 'attachment'
