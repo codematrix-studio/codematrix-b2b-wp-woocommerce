@@ -515,6 +515,18 @@ test('Group Rules editor creates, updates, lists and deletes a real rule through
     expect(updatePayload.get('rule_name')).toBe(updatedTitle);
     expect(String(updateJson.data.rule_id)).toBe(createdRuleId);
 
+    // Reload the actual editor URL to verify that saved values are restored
+    // from persisted rule metadata, not merely left in the current DOM.
+    const savedEditorUrl = page.url();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#b2bking_group_rule_pro_editor_form')).toBeVisible();
+    await expect(page.locator('#b2bking_rule_name')).toHaveValue(updatedTitle);
+    await expect(page.locator('#b2bking_rule_select_applies')).toHaveValue('total_spent');
+    await expect(page.locator('#b2bking_rule_operator')).toHaveValue('greater_equal');
+    await expect(page.locator('#b2bking_rule_threshold')).toHaveValue('100');
+    await expect(page.locator(`input[name="b2bking_rule_target_group"][value="group_${groupId}"]`)).toBeChecked();
+    expect(page.url(), 'Reload must keep the saved Group Rule editor URL').toBe(savedEditorUrl);
+
     const listResponsePromise = page.waitForResponse(response =>
       matchesGroupRulesAjax(response, { search: '' })
     );
