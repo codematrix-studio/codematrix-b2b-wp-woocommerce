@@ -16,6 +16,14 @@ Runtime regression coverage now verifies invalidation of the subaccount and affe
 
 The order-storage matrix verifies the tested WooCommerce release and both storage backends; it is not a compatibility matrix for every version in the declared support range. The restore regression still invokes the storage-specific callback directly; the full WooCommerce trash/restore UI and HTTP flow remain **NOT TESTED**. Local Herd acceptance remains **NOT TESTED**.
 
+## Group Rules — browser editor lifecycle and CRUD (2026-12-30)
+
+The existing Playwright scenario in `tests/browser/group-rules.spec.cjs` creates a real Group Rule through the admin editor, updates it, reloads the editor to verify persisted values, finds it through the list UI, and deletes it through the UI. The runtime workflow seeds the isolated CRM fixture group required by this scenario, so the test is not skipped.
+
+Runtime/browser workflow [#52599399191](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52599399191) completed successfully on PHP 8.2 and 8.5. Playwright reported **62/62 passed** on both PHP versions, including the Group Rules create/update/reload/list/delete scenario. The same suite also passed the Group Rules editor controller reload, singleton, navigation cleanup, stale-save cleanup, and queued-list-refresh scenarios.
+
+No production code changed for this verification. Local Herd/live-admin acceptance remains **NOT TESTED**.
+
 ## Group Rules cache and order lifecycle coverage (2026-12-29)
 
 ### WooCommerce order-storage matrix — verified
