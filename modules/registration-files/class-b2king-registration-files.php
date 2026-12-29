@@ -1136,8 +1136,9 @@ class B2bking_Registration_Files {
 		if ( false === $count ) {
 			self::recheck_missing();
 			$registration_sql = self::candidate_sql( 'p.ID', '' );
+			$quote_sql        = self::quote_sql( 'p.ID', '' );
 			$po_sql           = self::order_sql( 'x.ID', '' );
-			$legacy_sql       = array_filter( array( $registration_sql, $po_sql ) );
+			$legacy_sql       = array_filter( array( $registration_sql, $quote_sql, $po_sql ) );
 			$legacy_count     = $legacy_sql
 				? self::query_int( 'SELECT COUNT(DISTINCT legacy.ID) FROM (' . implode( ' UNION ', $legacy_sql ) . ') legacy' )
 				: 0;
@@ -1185,6 +1186,23 @@ class B2bking_Registration_Files {
 			AND p.post_parent = 0
 			AND s.meta_id IS NULL
 			AND ( p.post_author = um.user_id OR ( p.post_author = 0 AND ( {$named} OR ABS(TIMESTAMPDIFF(HOUR, p.post_date_gmt, u.user_registered)) <= 24 ) ) )
+			{$suffix}";
+	}
+
+	/**
+	 * Older quote uploads: attachments marked by the quote flow, including files already linked to a conversation.
+	 * They must be migrated as shared files so existing quote messages keep working through signed URLs.
+	 */
+	private static function quote_sql( $select, $suffix ) {
+		global $wpdb;
+		return "SELECT {$select}
+			FROM {$wpdb->posts} p
+			INNER JOIN {$wpdb->postmeta} q ON q.post_id = p.ID AND q.meta_key = '_b2bking_rf_quote_pending'
+			INNER JOIN {$wpdb->postmeta} f ON f.post_id = p.ID AND f.meta_key = '_wp_attached_file'
+			LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = '_b2bking_rf_skip'
+			WHERE p.post_type = 'attachment'
+			AND p.post_parent = 0
+			AND s.meta_id IS NULL
 			{$suffix}";
 	}
 
@@ -1425,6 +1443,10 @@ class B2bking_Registration_Files {
 			$context = 'shared';
 		}
 		if ( ! $id ) {
+			$id      = self::query_int( self::quote_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
+			$context = 'quote';
+		}
+		if ( ! $id ) {
 			$id      = self::query_int( self::order_sql( 'x.ID', 'ORDER BY x.ID ASC LIMIT 1' ) );
 			$context = 'po';
 		}
@@ -1513,7 +1535,7 @@ class B2bking_Registration_Files {
 		update_post_meta( $id, '_b2bking_rf_name', self::display_name( wp_basename( $source ) ) );
 		update_post_meta( $id, '_b2bking_rf_size', $stored );
 		update_post_meta( $id, '_b2bking_rf_context', $context );
-		update_post_meta( $id, '_b2bking_rf_shared', in_array( $context, array( 'po', 'shared' ), true ) ? 1 : '' );
+		update_post_meta( $id, '_b2bking_rf_shared', in_array( $context, array( 'po', 'quote', 'shared' ), true ) ? 1 : '' );
 		update_post_meta(
 			$id,
 			'_b2bking_rf_cleanup',
