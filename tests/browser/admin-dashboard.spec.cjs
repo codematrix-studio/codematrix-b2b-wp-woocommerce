@@ -1232,6 +1232,39 @@ test('Customer Pricing CRM editor saves all fixture prices and removes a cleared
     ).toHaveCount(1);
   }
 
+  // Exercise the individual Save action and tier editor before the bulk-save path.
+  const individualRow = editor.locator(`.b2bking-customer-pricing-row[data-product-id="${crmFixtureProductIds[0]}"]`);
+  await individualRow.locator('.b2bking-customer-sale').fill('77.77');
+  await individualRow.locator('.b2bking-customer-pricing-tiers-toggle').click();
+  const individualTierPanel = individualRow.locator('xpath=following-sibling::div[1]');
+  await expect(individualTierPanel).toBeVisible();
+  await individualTierPanel.locator('.b2bking-customer-tier-add').click();
+  const individualTier = individualTierPanel.locator('.b2bking-customer-pricing-tier').first();
+  await individualTier.locator('.b2bking-customer-tier-quantity').fill('5');
+  await individualTier.locator('.b2bking-customer-tier-price').fill('70');
+
+  const individualSaveResponsePromise = page.waitForResponse(response => {
+    const params = new URLSearchParams(response.request().postData() || '');
+    return response.url().includes('admin-ajax.php') &&
+      params.get('action') === 'b2bking_crm_pricing_save' &&
+      params.get('product_id') === String(crmFixtureProductIds[0]) &&
+      response.status() === 200;
+  });
+  await individualRow.locator('.b2bking-customer-price-save').click();
+  const individualSaveResponse = await individualSaveResponsePromise;
+  expect(individualSaveResponse.status(), 'Customer Pricing individual Save AJAX HTTP status').toBe(200);
+  expect((await individualSaveResponse.json()).success, 'Customer Pricing individual Save AJAX success').toBe(true);
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('#b2bking_crm_hub_container .b2bking-crm-tab-btn[data-tab="pricing"]').click();
+  const individuallySavedRow = page.locator(`.b2bking-customer-pricing-row[data-product-id="${crmFixtureProductIds[0]}"]`);
+  await expect(individuallySavedRow.locator('.b2bking-customer-sale')).toHaveValue('77.77');
+  await individuallySavedRow.locator('.b2bking-customer-pricing-tiers-toggle').click();
+  const reloadedTierPanel = individuallySavedRow.locator('xpath=following-sibling::div[1]');
+  await expect(reloadedTierPanel.locator('.b2bking-customer-pricing-tier')).toHaveCount(1);
+  await expect(reloadedTierPanel.locator('.b2bking-customer-tier-quantity')).toHaveValue('5');
+  await expect(reloadedTierPanel.locator('.b2bking-customer-tier-price')).toHaveValue('70');
+
   const expectedPrices = ['123.45', '234.56'];
   const saveResponses = crmFixtureProductIds.slice(0, 2).map(productId =>
     page.waitForResponse(response =>
