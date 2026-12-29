@@ -100,6 +100,20 @@ test('abandoned verified quote uploads are scheduled for cleanup and submitted f
   assert.match(cleanup, /wp_delete_post\( \(int\) \$quote_id, true \)/);
 });
 
+test('legacy quote attachments are not migrated while existing email links cannot be rewritten', () => {
+  const count = registrationFiles.slice(
+    registrationFiles.indexOf('public static function legacy_count('),
+    registrationFiles.indexOf('private static function query_int(')
+  );
+  const step = registrationFiles.slice(
+    registrationFiles.indexOf('private static function step('),
+    registrationFiles.indexOf('private static function process(')
+  );
+  assert.doesNotMatch(count, /quote_sql/);
+  assert.doesNotMatch(step, /quote_sql/);
+  assert.match(registrationFiles, /return wp_get_attachment_url\( \$id \)/, 'legacy attachment URLs remain unchanged');
+});
+
 test('protected storage denies direct HTTP access to encrypted files on Apache and IIS', () => {
   assert.match(registrationFiles, /! file_exists\( \$dir \. '\/\.htaccess' \)/);
   assert.match(registrationFiles, /Require all denied/);
