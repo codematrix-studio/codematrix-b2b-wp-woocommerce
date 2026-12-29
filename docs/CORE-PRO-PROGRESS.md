@@ -5498,3 +5498,17 @@ The existing browser scenario now checks the sale-price card's keyboard interact
 - WordPress/WooCommerce Runtime CI [#52489110241](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52489110241) — SUCCESS on PHP 8.2 and 8.5; runtime smoke checks and all workflow steps passed.
 - Playwright browser suite: 62/62 passed on PHP 8.2 and 62/62 on PHP 8.5, including the new Space/Enter/pointer assertions.
 - Local Herd/manual keyboard and pointer acceptance — NOT TESTED.
+
+
+## 360. Group Rules — invalidate order indexes and totals after customer reassignment (2026-12-29)
+
+**Regression-test commit:** `000aed9c84fbf1b83b9182e0db0428f866519856`.
+**Runtime test:** `tests/runtime/wp-smoke.php`, Group Rules order lifecycle section.
+
+Added a WooCommerce runtime regression for changing the customer on an existing top-level order. The test seeds stale `b2bking_user_order_info` metadata and tracked spent-total transients for both the previous and new customer, saves the reassigned order through the WooCommerce order API, and asserts that both accounts' indexes, tracked-key metadata and transients are invalidated. This specifically exercises the `woocommerce_before_order_object_save` / `woocommerce_update_order` lifecycle and the persisted-owner lookup used to identify the previous customer. No production PHP or JavaScript changed.
+
+**Validation:**
+- Static CI [#52506607980](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52506607980) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
+- WordPress/WooCommerce Runtime CI [#52506608021](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52506608021) — the WordPress runtime smoke-test step passed on PHP 8.2 and 8.5, including the new regression. The overall workflow is still running in the Dynamic Rules Playwright browser-acceptance step; final workflow/browser result is pending.
+- Explicit HPOS-on versus legacy CPT storage matrix — NOT TESTED as a separate matrix. The test uses WooCommerce order APIs and the production persisted-owner lookup selects the active storage mode.
+- Local Herd/manual acceptance — NOT TESTED.
