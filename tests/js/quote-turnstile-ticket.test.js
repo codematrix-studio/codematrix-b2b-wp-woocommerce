@@ -145,7 +145,8 @@ test('legacy quote attachments referenced by conversation URLs are included in m
   );
   assert.match(count, /self::legacy_quote_sql\( 'p\.ID', '' \)/);
   assert.match(legacyQuoteSql, /b2bking_conversation_message_%/);
-  assert.match(legacyQuoteSql, /m\.meta_value LIKE CONCAT\('%', p\.guid, '%'\)/);
+  assert.match(legacyQuoteSql, /m\.meta_key REGEXP '\^b2bking_conversation_message_/);
+  assert.match(legacyQuoteSql, /LOCATE\(p\.guid, m\.meta_value\) > 0/);
   assert.match(legacyQuoteSql, /b2bking_uploaded_file_prefix/);
   assert.match(legacyQuoteSql, /p\.post_type = 'attachment'/);
   assert.match(step, /self::legacy_quote_sql\( 'DISTINCT p\.ID'/);
