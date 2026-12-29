@@ -6062,6 +6062,74 @@ codematrix_runtime_assert(
      'Group Rules registered order-status handler recalculates and promotes a qualifying B2B customer'
  );
 
+ // Exercise both Group Rules order-status membership transitions and paid-status cache invalidation through WooCommerce's order API.
+ $group_rules_status_customer_id = wp_insert_user(
+     array(
+         'user_login' => 'ci_group_rules_status_customer',
+         'user_pass'  => wp_generate_password(),
+         'user_email' => 'ci-group-rules-status-customer@example.test',
+         'role'       => 'customer',
+     )
+ );
+ codematrix_runtime_assert( ! is_wp_error( $group_rules_status_customer_id ), 'Group Rules status-transition customer is created' );
+ $group_rules_status_order = new WC_Order();
+ $group_rules_status_order->set_customer_id( $group_rules_status_customer_id );
+ $group_rules_status_order->set_status( 'processing' );
+ $group_rules_status_order->set_total( 55 );
+ $group_rules_status_order->set_currency( get_woocommerce_currency() );
+ $group_rules_status_order_id = $group_rules_status_order->save();
+ codematrix_runtime_assert( $group_rules_status_order_id > 0, 'Group Rules status-transition order is saved in processing status' );
+ $group_rules_status_order = wc_get_order( $group_rules_status_order_id );
+ $group_rules_status_cache_key = 'b2bking_grpro_spent_v2_ci_status_u' . $group_rules_status_customer_id;
+ set_transient( $group_rules_status_cache_key, 999, HOUR_IN_SECONDS );
+ update_user_meta( $group_rules_status_customer_id, 'b2bking_grpro_transient_keys', array( $group_rules_status_cache_key => 1 ) );
+ $group_rules_status_order->update_status( 'completed' );
+ $group_rules_completed_index = json_decode( get_user_meta( $group_rules_status_customer_id, 'b2bking_user_order_info', true ), true );
+ $group_rules_status_day = $group_rules_status_order->get_date_created()->date( 'Ymd' );
+ codematrix_runtime_assert(
+     is_array( $group_rules_completed_index )
+     && ! empty( $group_rules_completed_index['init'] )
+     && 1 === (int) $group_rules_completed_index['all']['c']
+     && 55.0 === (float) $group_rules_completed_index['all']['a']
+     && isset( $group_rules_completed_index['days'][ $group_rules_status_day ] )
+     && 1 === (int) $group_rules_completed_index['days'][ $group_rules_status_day ]['c']
+     && 55.0 === (float) $group_rules_completed_index['days'][ $group_rules_status_day ]['a']
+     && false === get_transient( $group_rules_status_cache_key )
+     && ! metadata_exists( 'user', $group_rules_status_customer_id, 'b2bking_grpro_transient_keys' ),
+     'Group Rules processing-to-completed transition rebuilds the completed-order index and clears tracked totals'
+ );
+
+ set_transient( $group_rules_status_cache_key, 1000, HOUR_IN_SECONDS );
+ update_user_meta( $group_rules_status_customer_id, 'b2bking_grpro_transient_keys', array( $group_rules_status_cache_key => 1 ) );
+ $group_rules_status_order->update_status( 'processing' );
+ $group_rules_processing_index = json_decode( get_user_meta( $group_rules_status_customer_id, 'b2bking_user_order_info', true ), true );
+ codematrix_runtime_assert(
+     is_array( $group_rules_processing_index )
+     && ! empty( $group_rules_processing_index['init'] )
+     && 0 === (int) $group_rules_processing_index['all']['c']
+     && 0.0 === (float) $group_rules_processing_index['all']['a']
+     && false === get_transient( $group_rules_status_cache_key )
+     && ! metadata_exists( 'user', $group_rules_status_customer_id, 'b2bking_grpro_transient_keys' ),
+     'Group Rules completed-to-processing transition removes the order from the completed-order index'
+ );
+
+ // Processing remains a paid status; moving to cancelled must invalidate lifetime totals without adding a completed-order index entry.
+ set_transient( $group_rules_status_cache_key, 1001, HOUR_IN_SECONDS );
+ update_user_meta( $group_rules_status_customer_id, 'b2bking_grpro_transient_keys', array( $group_rules_status_cache_key => 1 ) );
+ $group_rules_status_order->update_status( 'cancelled' );
+ $group_rules_cancelled_index = json_decode( get_user_meta( $group_rules_status_customer_id, 'b2bking_user_order_info', true ), true );
+ codematrix_runtime_assert(
+     is_array( $group_rules_cancelled_index )
+     && ! empty( $group_rules_cancelled_index['init'] )
+     && 0 === (int) $group_rules_cancelled_index['all']['c']
+     && 0.0 === (float) $group_rules_cancelled_index['all']['a']
+     && false === get_transient( $group_rules_status_cache_key )
+     && ! metadata_exists( 'user', $group_rules_status_customer_id, 'b2bking_grpro_transient_keys' ),
+     'Group Rules paid-to-unpaid transition invalidates lifetime totals without changing completed-order membership'
+ );
+ $group_rules_status_order->delete( true );
+ wp_delete_user( $group_rules_status_customer_id );
+
  // Exercise the real scheduled batch callback with an isolated one-user batch.
  $group_rules_batch_users = get_users( array(
      'number' => 500, 'offset' => 0, 'fields' => 'ID',
