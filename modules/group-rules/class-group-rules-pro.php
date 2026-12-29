@@ -79,6 +79,34 @@ class B2BKing_Group_Rules_Pro {
         add_action('wp_ajax_b2bking_group_rules_pro_bulk_enable', array($this, 'ajax_bulk_enable'));
         add_action('wp_ajax_b2bking_group_rules_pro_bulk_disable', array($this, 'ajax_bulk_disable'));
         add_action('wp_ajax_b2bking_group_rules_pro_bulk_delete', array($this, 'ajax_bulk_delete'));
+
+        // Keep the published-rules cache coherent for changes made outside
+        // this module's AJAX editor (REST, imports, WP admin and direct APIs).
+        add_action('save_post_b2bking_grule', array($this, 'invalidate_rules_cache_on_save'), 10, 3);
+        add_action('deleted_post', array($this, 'invalidate_rules_cache_on_delete'), 10, 2);
+    }
+
+    /**
+     * Invalidate the published Group Rules list after a post is created or updated.
+     */
+    public function invalidate_rules_cache_on_save($post_id, $post, $update) {
+        if (!$post instanceof WP_Post || 'b2bking_grule' !== $post->post_type ||
+            wp_is_post_revision($post_id) || wp_is_post_autosave($post_id)) {
+            return;
+        }
+
+        delete_transient(self::RULES_CACHE_KEY);
+    }
+
+    /**
+     * Invalidate the published Group Rules list after a rule is permanently deleted.
+     */
+    public function invalidate_rules_cache_on_delete($post_id, $post) {
+        if (!$post instanceof WP_Post || 'b2bking_grule' !== $post->post_type) {
+            return;
+        }
+
+        delete_transient(self::RULES_CACHE_KEY);
     }
 
     /**
