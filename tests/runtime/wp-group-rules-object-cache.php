@@ -61,8 +61,9 @@ try {
 	$parent_cache_key .= $parent_id;
 	set_transient( $parent_cache_key, 987, HOUR_IN_SECONDS );
 	update_user_meta( $parent_id, 'b2bking_grpro_transient_keys', array( $parent_cache_key => 1 ) );
+	$assert( 987 === get_transient( $parent_cache_key ), 'Tracked Group Rules total is readable immediately after creation' );
 	$flush_runtime();
-	$assert( 987 === get_transient( $parent_cache_key ), 'Tracked Group Rules totals are present in the persistent object cache before parent assignment' );
+	$assert( 987 === get_transient( $parent_cache_key ), 'Tracked Group Rules total survives a runtime-cache reset before parent assignment' );
 
 	update_user_meta( $child_id, 'b2bking_account_parent', $parent_id );
 	$flush_runtime();
