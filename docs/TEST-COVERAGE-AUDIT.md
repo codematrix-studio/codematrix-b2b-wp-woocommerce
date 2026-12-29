@@ -6,6 +6,13 @@
 
 ## Verified automated baseline
 
+## Group Rules cache and order lifecycle coverage (2026-12-29)
+
+Runtime CI #52566163756 passed on PHP 8.2 and 8.5. The added assertions verify published-rule list cache invalidation after WordPress post updates (including status changes), menu-order changes, and permanent deletion; after menu-order mutation, a fresh read confirms the updated ordering. The same fixture covers customer index/tracked-total invalidation after order status transitions, customer reassignment, permanent deletion, and the registered order-restore callback.
+
+**Boundary:** restore coverage invokes the storage-specific callback directly. The actual WooCommerce trash/restore UI and network request remain NOT TESTED. The separate legacy/HPOS matrix workflow is running after a CI harness correction; neither storage mode is considered verified until that workflow passes.
+
+
 Текущие последние успешные Static/Runtime workflow и tested commit указаны в [CORE-PRO-PROGRESS.md](CORE-PRO-PROGRESS.md). Ниже сохраняются доказательства по конкретным сценариям: точный workflow run, assertions и границы каждого результата. Этот аудит не является подтверждением полной приёмки продукта.
 
 ## Coverage added for completed quantity changes
