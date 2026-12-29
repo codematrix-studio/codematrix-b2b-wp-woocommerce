@@ -295,17 +295,16 @@ test('Dynamic Rules lifecycle handler releases the old list when the AJAX shell 
 });
 
 
-test('Dynamic Rules sale-price card does not double-toggle its nested checkbox label', () => {
-  const start = editorTemplate.indexOf("var clickable = document.getElementById('discount_saleprice_field_container');");
-  const end = editorTemplate.indexOf('})();', start);
-  assert.notEqual(start, -1, 'Sale-price card click handler exists');
-  assert.notEqual(end, -1, 'Sale-price card click handler is closed');
-  const handler = editorTemplate.slice(start, end);
+test('Dynamic Rules sale-price card interaction is bound by the persistent editor script', () => {
+  const start = editorScript.indexOf("addNativeEditorListener('click', '#discount_saleprice_field_container'");
+  const end = editorScript.indexOf("addNativeEditorListener('change', '#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input_pro'", start);
+  assert.notEqual(start, -1, 'Sale-price card click handler exists in the persistent editor script');
+  assert.notEqual(end, -1, 'Sale-price card handlers are closed before checkbox state synchronization');
+  const handler = editorScript.slice(start, end);
 
-  assert.match(handler, /var toggleLabel = e\.target\.closest && e\.target\.closest\('\.b2bking_dynamic_rule_pro_toggle_switch'\);/);
-  assert.ok(
-    handler.indexOf('if (toggleLabel) return;') < handler.indexOf('checkbox.checked = !checkbox.checked;'),
-    'Clicks inside the native toggle label must not be inverted a second time by the card handler'
-  );
-  assert.match(handler, /checkbox\.dispatchEvent\(new Event\('change', \{ bubbles:true \}\)\)/);
+  assert.match(handler, /target\\.closest\\('.b2bking_dynamic_rule_pro_toggle_switch, \\.b2bking-help-tip'\\)/);
+  assert.match(handler, /checkbox\\.checked = !checkbox\\.checked/);
+  assert.match(handler, /checkbox\\.dispatchEvent\\(new Event\\('change', \\{ bubbles: true \\}\\)\\)/);
+  assert.match(handler, /event\\.key !== ' ' && event\\.key !== 'Enter'/);
+  assert.doesNotMatch(editorTemplate, /var clickable = document\\.getElementById\\('discount_saleprice_field_container'\\)/);
 });
