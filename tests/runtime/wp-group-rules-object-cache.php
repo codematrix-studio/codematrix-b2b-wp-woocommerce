@@ -63,7 +63,7 @@ try {
 	update_user_meta( $parent_id, 'b2bking_grpro_transient_keys', array( $parent_cache_key => 1 ) );
 	$assert( 987 === get_transient( $parent_cache_key ), 'Tracked Group Rules total is readable immediately after creation' );
 	$flush_runtime();
-	$assert( 987 === get_transient( $parent_cache_key ), 'Tracked Group Rules total survives a runtime-cache reset before parent assignment' );
+	$assert( false !== get_transient( $parent_cache_key ) && 987 === (int) get_transient( $parent_cache_key ), 'Tracked Group Rules total survives a runtime-cache reset before parent assignment' );
 
 	update_user_meta( $child_id, 'b2bking_account_parent', $parent_id );
 	$flush_runtime();
@@ -79,7 +79,7 @@ try {
 	set_transient( $parent_cache_key, 654, HOUR_IN_SECONDS );
 	update_user_meta( $parent_id, 'b2bking_grpro_transient_keys', array( $parent_cache_key => 1 ) );
 	$flush_runtime();
-	$assert( 654 === get_transient( $parent_cache_key ), 'Tracked Group Rules totals can be re-created in the persistent object cache' );
+	$assert( false !== get_transient( $parent_cache_key ) && 654 === (int) get_transient( $parent_cache_key ), 'Tracked Group Rules totals can be re-created in the persistent object cache' );
 
 	delete_user_meta( $child_id, 'b2bking_account_parent' );
 	$flush_runtime();
