@@ -509,6 +509,11 @@ test('Create and update a Dynamic Rule through the browser editor', async ({ pag
   await expect(ruleTypeSelect).toHaveValue('discount_percentage');
   await expect(page.locator('#how-much-card')).toBeVisible();
 
+  const salePriceToggle = page.locator('#b2bking_dynamic_rule_discount_show_everywhere_checkbox_input_pro');
+  await expect(salePriceToggle).toBeChecked();
+  await page.locator('#discount_saleprice_field_container').click();
+  await expect(salePriceToggle).not.toBeChecked();
+
   await page.locator('.applies-option[data-applies="cart_total"]').click();
   await expect(page.locator('#b2bking_rule_select_applies_pro')).toHaveValue('cart_total');
   await page.locator('#b2bking_rule_select_who_pro').selectOption('all_registered');
@@ -528,6 +533,14 @@ test('Create and update a Dynamic Rule through the browser editor', async ({ pag
   await expect(page.getByRole('heading', { name: 'Edit Dynamic Rule' })).toBeVisible();
   await expect(page.locator('#b2bking_dynamic_rule_pro_editor_save_top .btn-text')).toHaveText('Update Rule');
 
+  // Reopening the editor must restore the persisted disabled sale-price state.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Edit Dynamic Rule' })).toBeVisible();
+  await expect(salePriceToggle).not.toBeChecked();
+
+  // Enable it again and verify that the enabled state also survives a reload.
+  await page.locator('#discount_saleprice_field_container').click();
+  await expect(salePriceToggle).toBeChecked();
   await page.locator('#b2bking_rule_name_pro').fill(updatedRuleName);
   const updateResponsePromise = page.waitForResponse(response =>
     matchesRuleSave(response, { rule_id: ruleId, rule_name: updatedRuleName, rule_what: 'discount_percentage', rule_applies: 'cart_total', rule_who: 'all_registered' })
@@ -538,6 +551,9 @@ test('Create and update a Dynamic Rule through the browser editor', async ({ pag
   expect(updatePayload.success, JSON.stringify(updatePayload)).toBe(true);
   expect(String(updatePayload.data.rule_id)).toBe(ruleId);
 
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Edit Dynamic Rule' })).toBeVisible();
+  await expect(salePriceToggle).toBeChecked();
   await expect(page.locator('#b2bking_rule_name_pro')).toHaveValue(updatedRuleName);
   await expect(page.locator('#b2bking_dynamic_rule_pro_editor_save_top .btn-text')).toHaveText('Update Rule');
 
