@@ -6314,6 +6314,57 @@ if ( false === $group_rules_previous_equivalence ) {
 	update_option( 'b2bking_enable_parent_account_equivalence', $group_rules_previous_equivalence );
 }
 
+// Changing a subaccount's parent must invalidate both parent order indexes and totals.
+$group_rules_parent_a_id = wp_insert_user(array(
+    'user_login' => 'ci_group_rules_parent_a',
+    'user_pass' => wp_generate_password(),
+    'user_email' => 'ci-group-rules-parent-a@example.test',
+    'role' => 'customer',
+));
+$group_rules_parent_b_id = wp_insert_user(array(
+    'user_login' => 'ci_group_rules_parent_b',
+    'user_pass' => wp_generate_password(),
+    'user_email' => 'ci-group-rules-parent-b@example.test',
+    'role' => 'customer',
+));
+$group_rules_moved_subaccount_id = wp_insert_user(array(
+    'user_login' => 'ci_group_rules_moved_subaccount',
+    'user_pass' => wp_generate_password(),
+    'user_email' => 'ci-group-rules-moved-subaccount@example.test',
+    'role' => 'customer',
+));
+codematrix_runtime_assert(
+    !is_wp_error($group_rules_parent_a_id)
+    && !is_wp_error($group_rules_parent_b_id)
+    && !is_wp_error($group_rules_moved_subaccount_id),
+    'Group Rules parent-change fixtures are created'
+);
+update_user_meta($group_rules_moved_subaccount_id, 'b2bking_account_parent', $group_rules_parent_a_id);
+$group_rules_parent_cache_keys = array(
+    $group_rules_parent_a_id => 'b2bking_grpro_spent_v2_ci_parent_a_u' . $group_rules_parent_a_id,
+    $group_rules_parent_b_id => 'b2bking_grpro_spent_v2_ci_parent_b_u' . $group_rules_parent_b_id,
+);
+foreach ($group_rules_parent_cache_keys as $group_rules_parent_id => $group_rules_parent_cache_key) {
+    update_user_meta($group_rules_parent_id, 'b2bking_user_order_info', wp_json_encode(array('stale' => true)));
+    set_transient($group_rules_parent_cache_key, 987, HOUR_IN_SECONDS);
+    update_user_meta($group_rules_parent_id, 'b2bking_grpro_transient_keys', array($group_rules_parent_cache_key => 1));
+}
+update_user_meta($group_rules_moved_subaccount_id, 'b2bking_account_parent', $group_rules_parent_b_id);
+codematrix_runtime_assert(
+    (int) get_user_meta($group_rules_moved_subaccount_id, 'b2bking_account_parent', true) === (int) $group_rules_parent_b_id
+    && !metadata_exists('user', $group_rules_parent_a_id, 'b2bking_user_order_info')
+    && !metadata_exists('user', $group_rules_parent_b_id, 'b2bking_user_order_info')
+    && false === get_transient($group_rules_parent_cache_keys[$group_rules_parent_a_id])
+    && false === get_transient($group_rules_parent_cache_keys[$group_rules_parent_b_id])
+    && !metadata_exists('user', $group_rules_parent_a_id, 'b2bking_grpro_transient_keys')
+    && !metadata_exists('user', $group_rules_parent_b_id, 'b2bking_grpro_transient_keys'),
+    'Group Rules subaccount parent reassignment invalidates both affected parent indexes and tracked totals'
+);
+delete_user_meta($group_rules_moved_subaccount_id, 'b2bking_account_parent');
+wp_delete_user($group_rules_moved_subaccount_id);
+wp_delete_user($group_rules_parent_b_id);
+wp_delete_user($group_rules_parent_a_id);
+
 // Reassigning an existing order must invalidate both the previous and new owners' Group Rules caches.
 $group_rules_reassigned_customer_id = wp_insert_user(
 	array(
