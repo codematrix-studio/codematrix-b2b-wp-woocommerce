@@ -6362,7 +6362,7 @@ codematrix_runtime_assert(
  update_user_meta( $group_rules_reassigned_customer_id, 'b2bking_grpro_transient_keys', array( $group_rules_created_order_cache_key => 1 ) );
  $group_rules_created_order = new WC_Order();
  $group_rules_created_order->set_customer_id( $group_rules_reassigned_customer_id );
- $group_rules_created_order->set_status( 'completed' );
+ $group_rules_created_order->set_status( 'pending' );
  $group_rules_created_order->set_total( 30 );
  $group_rules_created_order_id = $group_rules_created_order->save();
  codematrix_runtime_assert(
