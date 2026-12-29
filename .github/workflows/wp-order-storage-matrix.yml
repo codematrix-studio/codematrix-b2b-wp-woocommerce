@@ -78,7 +78,7 @@ jobs:
             echo "HPOS was not enabled before WooCommerce activation (value: $ACTUAL_MODE)" >&2
             exit 1
           fi
-          if [ "$STORAGE_MODE" = "legacy" ] && [ "$ACTUAL_MODE" != "" ] && [ "$ACTUAL_MODE" != "0" ]; then
+          if [ "$STORAGE_MODE" = "legacy" ] && [ "$ACTUAL_MODE" != "" ] && [ "$ACTUAL_MODE" != "0" ] && [ "$ACTUAL_MODE" != "no" ]; then
             echo "Legacy order storage was not selected (value: $ACTUAL_MODE)" >&2
             exit 1
           fi
@@ -101,7 +101,7 @@ jobs:
         run: |
           set -euo pipefail
           php wp-cli.phar --path="$WP_PATH" eval '
-          $enabled = wc_get_container()->get(Automattic\\WooCommerce\\Internal\\DataStores\\Orders\\CustomOrdersTableController::class)->custom_orders_table_usage_is_enabled();
+          $enabled = wc_get_container()->get(Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController::class)->custom_orders_table_usage_is_enabled();
           $expected = getenv("STORAGE_MODE") === "hpos";
           if ($enabled !== $expected) {
               fwrite(STDERR, "Unexpected order storage mode. Expected " . ($expected ? "HPOS" : "legacy") . ", got " . ($enabled ? "HPOS" : "legacy") . PHP_EOL);
