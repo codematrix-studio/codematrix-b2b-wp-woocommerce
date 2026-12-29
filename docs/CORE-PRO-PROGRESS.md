@@ -5426,3 +5426,41 @@ Browser acceptance on the real Customers admin screen verifies:
 
 **Security interpretation:** the default built-in CSV/PDF path no longer downloads or executes JSZip 3.1.3. The old advisory exposure remains for extensions that explicitly opt in to the vendored JSZip file. Do not replace it blindly with 3.10.2 while CVE-2026-152875 has no patched release.
 
+
+## 356. Registration Files — quote attachment lifecycle, protected storage and legacy URL compatibility (2026-12-29)
+
+**Production commits:** `ef0081a9d3`, `4ee4e8e278`, `4ea445ddc2`, `e750cdaefa`, `af53d2e511`, `1dd1677515`, `3c5c681b9e`.
+**Regression-test and compatibility commits:** `21d2fb824e`, `6b18ed12bd`, `d42c3a5eb0`, `4c55eb9b8d`, `b1b178cfa6`, `a6a7eaa7cf`, `ec93ca5a1c`, `7446348215`, `0abb6ec19d`, `640572013e`, `672faada24`, `250550a65b`, `d365b408bb`.
+
+The active `modules/registration-files/class-b2king-registration-files.php` implementation was audited and updated for the complete quote-file lifecycle:
+- Verified quote uploads are associated with the resulting conversation only after the message is saved.
+- Abandoned public-media and protected-storage quote uploads receive cleanup tracking; pending uploads are eligible for cleanup after the configured two-day period.
+- Deleting a quote conversation removes its associated quote attachments in both protected CPT and ordinary WordPress attachment storage modes.
+- Protected storage creates Apache `.htaccess` and IIS `web.config` deny rules when those files do not already exist; existing server configuration is not overwritten.
+- Existing legacy quote attachment URLs are deliberately preserved. Older conversation messages and already-sent emails may contain direct WordPress media URLs; migrating those files to signed protected URLs would invalidate those links. Legacy quote files are therefore excluded from automatic migration until a redirect/transition strategy exists.
+- The active class was distinguished from an unused similarly named legacy file; tests target the active implementation.
+
+**Security and compatibility boundaries:**
+- Protected shared URLs are bearer links with HMAC signatures and no expiry; possession of the link grants access. Removing the file or rotating the site key invalidates the old link.
+- When the protection setting is disabled, ordinary public WordPress media URLs remain the intentional fallback.
+- Apache/IIS deny rules do not configure Nginx. Nginx deployments need a separate deny rule for the protected storage directory; direct access to encrypted ciphertext may otherwise remain possible.
+- The encryption key is stored in the WordPress database. Backups must include both database and uploads; loss of the key can make protected files unreadable. Encryption at rest does not protect against compromise of both database and uploads.
+
+**Validation:**
+- Static CI [#52479351283](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52479351283) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5.
+- WordPress/WooCommerce runtime smoke [#52480704913](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52480704913) — SUCCESS on PHP 8.2 and 8.5, tested source commit `5eaf5631cf`; this runtime revision includes the preceding Registration Files changes.
+- Local Herd/manual production-server configuration and Nginx deny-rule acceptance — NOT TESTED.
+
+## 357. Dynamic Rules — persistent sale-price card interaction (2026-12-29)
+
+**Production commits:** `4d3286c3f0`, `1a26aecef9`, `5eaf5631cf`.
+**Regression-test commits:** `b455ba4f70`, `a4f23eeec4`, `bafb9b8d78`, `53bcffbf01`.
+
+The sale-price checkbox card is inserted as part of the Dynamic Rules editor lifecycle, including AJAX-driven editor rendering. Its click/keyboard behavior was moved from the PHP template's inline script into the persistent `modules/dynamic-rules/admin/assets/js/dynamic-rule-pro-editor.js` asset so the handler remains available after AJAX insertion.
+
+The persistent script delegates card clicks, ignores clicks on the nested toggle and help tip, synchronizes the `.is-active` state with the checkbox, and supports Space/Enter when the card itself has keyboard focus. The handler dispatches a bubbling `change` event so existing checkbox-dependent behavior remains connected. The PHP template retains semantic/keyboard attributes but no longer owns the inline handler.
+
+**Validation:**
+- WordPress/WooCommerce runtime smoke [#52480704913](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52480704913) — SUCCESS on PHP 8.2 and 8.5, tested source commit `5eaf5631cf`.
+- Static CI [#52482094222](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52482094222) — SUCCESS on PHP 8.2, 8.3, 8.4 and 8.5, tested commit `53bcffbf01`. Changes after the runtime-tested source commit were regression-test-only.
+- Local Herd/manual keyboard and pointer acceptance — NOT TESTED.
