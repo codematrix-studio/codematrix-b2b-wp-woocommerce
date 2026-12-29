@@ -62,6 +62,19 @@ jobs:
           php wp-cli.phar config create --path="$WP_PATH" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --dbprefix=wp_
           php wp-cli.phar core install --path="$WP_PATH" --url=http://127.0.0.1:8080 --title="CodeMatrix B2B order storage CI" --admin_user=admin --admin_password="ci-test-password" --admin_email=admin@example.test --skip-email
 
+      - name: Install WooCommerce and the plugin
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          php wp-cli.phar --path="$WP_PATH" plugin install woocommerce --activate
+          php wp-cli.phar --path="$WP_PATH" plugin install mcp-adapter --activate
+          mkdir -p "$WP_PATH/wp-content/plugins/codematrix-b2b"
+          rsync -a --exclude='.git' --exclude='.github' --exclude='docs' --exclude='tests' ./ "$WP_PATH/wp-content/plugins/codematrix-b2b/"
+          php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php --debug
+          php wp-cli.phar --path="$WP_PATH" plugin is-active codematrix-b2b/b2bking.php
+          php wp-cli.phar --path="$WP_PATH" plugin list --status=active --field=name
+
       - name: Configure WooCommerce order storage mode
         env:
           WP_PATH: ${{ runner.temp }}/wordpress
@@ -73,26 +86,9 @@ jobs:
           else
             php wp-cli.phar --path="$WP_PATH" option update woocommerce_custom_orders_table_enabled no --autoload=yes
           fi
+          php wp-cli.phar --path="$WP_PATH" cache flush
           ACTUAL_MODE="$(php wp-cli.phar --path="$WP_PATH" option get woocommerce_custom_orders_table_enabled)"
-          if [ "$STORAGE_MODE" = "hpos" ] && [ "$ACTUAL_MODE" != "1" ] && [ "$ACTUAL_MODE" != "yes" ]; then
-            echo "HPOS was not enabled before WooCommerce activation (value: $ACTUAL_MODE)" >&2
-            exit 1
-          fi
-          if [ "$STORAGE_MODE" = "legacy" ] && [ "$ACTUAL_MODE" != "" ] && [ "$ACTUAL_MODE" != "0" ] && [ "$ACTUAL_MODE" != "no" ]; then
-            echo "Legacy order storage was not selected (value: $ACTUAL_MODE)" >&2
-            exit 1
-          fi
-
-      - name: Install WooCommerce and the plugin
-        env:
-          WP_PATH: ${{ runner.temp }}/wordpress
-        run: |
-          set -euo pipefail
-          php wp-cli.phar --path="$WP_PATH" plugin install woocommerce --activate
-          mkdir -p "$WP_PATH/wp-content/plugins/codematrix-b2b"
-          rsync -a --exclude='.git' --exclude='.github' --exclude='docs' --exclude='tests' ./ "$WP_PATH/wp-content/plugins/codematrix-b2b/"
-          php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php
-          php wp-cli.phar --path="$WP_PATH" plugin install mcp-adapter --activate
+          echo "Configured WooCommerce order storage option: $ACTUAL_MODE"
 
       - name: Verify selected order storage mode
         env:
