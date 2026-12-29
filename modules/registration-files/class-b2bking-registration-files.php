@@ -727,6 +727,15 @@ class B2bking_Registration_Files {
 					if ( ! file_exists( $dir . '/index.php' ) ) {
 						@file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore
 					}
+					// The files are encrypted at rest; also deny direct HTTP access to ciphertext and partial writes.
+					if ( ! file_exists( $dir . '/.htaccess' ) ) {
+						$rules = "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder allow,deny\nDeny from all\n</IfModule>\n";
+						@file_put_contents( $dir . '/.htaccess', $rules, LOCK_EX ); // phpcs:ignore
+					}
+					if ( ! file_exists( $dir . '/web.config' ) ) {
+						$rules = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration><system.webServer><security><authorization><add accessType=\"Deny\" users=\"*\" /></authorization></security></system.webServer></configuration>\n";
+						@file_put_contents( $dir . '/web.config', $rules, LOCK_EX ); // phpcs:ignore
+					}
 					self::$dir = $dir;
 				}
 			}
