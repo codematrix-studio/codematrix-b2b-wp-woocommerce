@@ -588,6 +588,32 @@ class B2bking_Registration_Files {
 		}
 		return (bool) $hpos_reference;
 	}
+	/**
+	 * Whether a legacy attachment URL is embedded in a saved conversation message.
+	 */
+	private static function is_quote_reference( $id ) {
+		global $wpdb;
+		$guid = get_post_field( 'guid', $id );
+		if ( ! is_string( $guid ) || '' === $guid ) {
+			return false;
+		}
+		$reference = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT m.meta_id
+				FROM {$wpdb->postmeta} m
+				INNER JOIN {$wpdb->posts} c ON c.ID = m.post_id AND c.post_type = 'b2bking_conversation'
+				WHERE m.meta_key LIKE 'b2bking_conversation_message_%'
+				AND m.meta_value LIKE %s
+				LIMIT 1",
+				'%' . $wpdb->esc_like( $guid ) . '%'
+			)
+		);
+		if ( $wpdb->last_error ) {
+			throw new RuntimeException( __( 'Legacy quote file references could not be checked.', 'b2bking' ) );
+		}
+		return (bool) $reference;
+	}
+
 	private static function orders_meta_table() {
 		global $wpdb;
 		static $table = null;
@@ -1137,8 +1163,9 @@ class B2bking_Registration_Files {
 			self::recheck_missing();
 			$registration_sql = self::candidate_sql( 'p.ID', '' );
 			$quote_sql        = self::quote_sql( 'p.ID', '' );
+			$legacy_quote_sql = self::legacy_quote_sql( 'p.ID', '' );
 			$po_sql           = self::order_sql( 'x.ID', '' );
-			$legacy_sql       = array_filter( array( $registration_sql, $quote_sql, $po_sql ) );
+			$legacy_sql       = array_filter( array( $registration_sql, $quote_sql, $legacy_quote_sql, $po_sql ) );
 			$legacy_count     = $legacy_sql
 				? self::query_int( 'SELECT COUNT(DISTINCT legacy.ID) FROM (' . implode( ' UNION ', $legacy_sql ) . ') legacy' )
 				: 0;
@@ -1202,6 +1229,31 @@ class B2bking_Registration_Files {
 			LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = '_b2bking_rf_skip'
 			WHERE p.post_type = 'attachment'
 			AND p.post_parent = 0
+			AND s.meta_id IS NULL
+			{$suffix}";
+	}
+
+	/**
+	 * Legacy quote files had no dedicated metadata: their Media Library URL was stored in conversation messages.
+	 * Match only unattached B2BKing-prefixed uploads whose attachment GUID appears in a conversation message.
+	 */
+	private static function legacy_quote_sql( $select, $suffix ) {
+		global $wpdb;
+		$prefix = (string) apply_filters( 'b2bking_uploaded_file_prefix', 'b2bking-' );
+		if ( '' === $prefix ) {
+			return '';
+		}
+		$named = $wpdb->prepare( '(f.meta_value LIKE %s OR f.meta_value LIKE %s)', $wpdb->esc_like( $prefix ) . '%', '%/' . $wpdb->esc_like( $prefix ) . '%' );
+		return "SELECT DISTINCT {$select}
+			FROM {$wpdb->posts} p
+			INNER JOIN {$wpdb->postmeta} f ON f.post_id = p.ID AND f.meta_key = '_wp_attached_file'
+			INNER JOIN {$wpdb->postmeta} m ON m.meta_key LIKE 'b2bking_conversation_message_%' AND m.meta_value LIKE CONCAT('%', p.guid, '%')
+			INNER JOIN {$wpdb->posts} c ON c.ID = m.post_id AND c.post_type = 'b2bking_conversation'
+			LEFT JOIN {$wpdb->postmeta} s ON s.post_id = p.ID AND s.meta_key = '_b2bking_rf_skip'
+			WHERE p.post_type = 'attachment'
+			AND p.post_parent = 0
+			AND p.guid <> ''
+			AND {$named}
 			AND s.meta_id IS NULL
 			{$suffix}";
 	}
@@ -1438,12 +1490,16 @@ class B2bking_Registration_Files {
 		}
 		$id      = self::query_int( self::candidate_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
 		$context = 'registration';
-		if ( $id && self::is_po_reference( $id ) ) {
-			// One legacy attachment can serve both a private registration field and a shared PO link.
+		if ( $id && ( self::is_po_reference( $id ) || self::is_quote_reference( $id ) ) ) {
+			// One legacy attachment can serve both a private registration field and a shared conversation/PO link.
 			$context = 'shared';
 		}
 		if ( ! $id ) {
 			$id      = self::query_int( self::quote_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
+			$context = 'quote';
+		}
+		if ( ! $id ) {
+			$id      = self::query_int( self::legacy_quote_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
 			$context = 'quote';
 		}
 		if ( ! $id ) {
