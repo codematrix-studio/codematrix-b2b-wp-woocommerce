@@ -87,7 +87,7 @@ class B2BKing_Group_Rules_Pro {
         // Parent changes alter which customers' orders are aggregated by Group Rules.
         add_filter('update_user_metadata', array($this, 'invalidate_order_data_before_account_parent_update'), 10, 5);
         add_action('added_user_meta', array($this, 'invalidate_order_data_after_account_parent_add'), 10, 4);
-        add_action('deleted_user_meta', array($this, 'invalidate_order_data_after_account_parent_delete'), 10, 4);
+        add_filter('delete_user_metadata', array($this, 'invalidate_order_data_before_account_parent_delete'), 10, 5);
     }
 
     /**
@@ -201,12 +201,23 @@ class B2BKing_Group_Rules_Pro {
     }
 
     /**
-     * Invalidate the former account tree after a parent relationship is removed.
+     * Invalidate the former account tree before a parent relationship is removed.
+     *
+     * The delete metadata filter exposes the current relationship before WordPress
+     * removes it, so the former parent ID does not depend on the deleted action's
+     * value argument or on metadata having already disappeared.
      */
-    public function invalidate_order_data_after_account_parent_delete($meta_ids, $user_id, $meta_key, $meta_value) {
-        if ('b2bking_account_parent' === $meta_key) {
-            $this->invalidate_account_parent_order_data($user_id, absint($meta_value), 0);
+    public function invalidate_order_data_before_account_parent_delete($check, $user_id, $meta_key, $meta_value, $delete_all = false) {
+        if ('b2bking_account_parent' !== $meta_key) {
+            return $check;
         }
+
+        $old_parent_id = absint(get_user_meta($user_id, 'b2bking_account_parent', true));
+        if ($old_parent_id > 0) {
+            $this->invalidate_account_parent_order_data($user_id, $old_parent_id, 0);
+        }
+
+        return $check;
     }
 
     /**
