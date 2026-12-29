@@ -6378,7 +6378,10 @@ $group_rules_restore_cache_key = 'b2bking_grpro_spent_v2_ci_restore_u' . $group_
 update_user_meta( $group_rules_reassigned_customer_id, 'b2bking_user_order_info', wp_json_encode( array( 'stale' => true ) ) );
 set_transient( $group_rules_restore_cache_key, 789, HOUR_IN_SECONDS );
 update_user_meta( $group_rules_reassigned_customer_id, 'b2bking_grpro_transient_keys', array( $group_rules_restore_cache_key => 1 ) );
-if ( has_action( 'woocommerce_untrash_order' ) ) {
+$group_rules_restore_hpos_enabled = wc_get_container()->get(
+	Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController::class
+)->custom_orders_table_usage_is_enabled();
+if ( $group_rules_restore_hpos_enabled ) {
 	do_action( 'woocommerce_untrash_order', $group_rules_restore_order_id );
 } else {
 	do_action( 'untrashed_post', $group_rules_restore_order_id );
