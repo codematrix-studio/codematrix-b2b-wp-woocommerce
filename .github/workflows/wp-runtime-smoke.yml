@@ -393,7 +393,7 @@ jobs:
         run: |
           set -euo pipefail
           php wp-cli.phar --path="$WP_PATH" plugin install redis-cache --activate
-          php wp-cli.phar --path="$WP_PATH" config set WP_REDIS_HOST redis
+          php wp-cli.phar --path="$WP_PATH" config set WP_REDIS_HOST 127.0.0.1
           php wp-cli.phar --path="$WP_PATH" config set WP_REDIS_PORT 6379 --raw
           php wp-cli.phar --path="$WP_PATH" config set WP_REDIS_PREFIX codematrix-b2b-ci
           php wp-cli.phar --path="$WP_PATH" redis enable
