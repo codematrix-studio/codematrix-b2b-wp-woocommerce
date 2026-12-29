@@ -39,6 +39,15 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
 
     steps:
       - name: Check out repository
@@ -48,7 +57,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php-version }}
-          extensions: curl, dom, exif, fileinfo, gd, intl, mbstring, mysqli, pdo_mysql, soap, sodium, xml, zip
+          extensions: curl, dom, exif, fileinfo, gd, intl, mbstring, mysqli, pdo_mysql, redis, soap, sodium, xml, zip
           tools: none
 
       - name: Install WP-CLI
@@ -377,6 +386,22 @@ jobs:
         env:
           WP_PATH: ${{ runner.temp }}/wordpress
         run: php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-mcp-transport-smoke.php
+
+      - name: Run Group Rules with persistent Redis object cache
+        env:
+          WP_PATH: ${{ runner.temp }}/wordpress
+        run: |
+          set -euo pipefail
+          php wp-cli.phar --path="$WP_PATH" plugin install redis-cache --activate
+          php wp-cli.phar --path="$WP_PATH" config set WP_REDIS_HOST redis
+          php wp-cli.phar --path="$WP_PATH" config set WP_REDIS_PORT 6379 --raw
+          php wp-cli.phar --path="$WP_PATH" config set WP_REDIS_PREFIX codematrix-b2b-ci
+          php wp-cli.phar --path="$WP_PATH" redis enable
+          REDIS_STATUS="$(php wp-cli.phar --path="$WP_PATH" redis status)"
+          printf '%s\\n' "$REDIS_STATUS"
+          grep -qi "Connected" <<< "$REDIS_STATUS"
+          php wp-cli.phar --path="$WP_PATH" eval 'if (!wp_using_ext_object_cache()) { fwrite(STDERR, "Persistent object cache is not active".PHP_EOL); exit(1); }'
+          php wp-cli.phar --path="$WP_PATH" eval-file tests/runtime/wp-group-rules-object-cache.php
 
       - name: Verify deactivation and reactivation
         env:
