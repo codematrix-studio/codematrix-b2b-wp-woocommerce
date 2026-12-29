@@ -99,3 +99,12 @@ test('abandoned verified quote uploads are scheduled for cleanup and submitted f
   assert.match(cleanup, /wp_delete_attachment\( \(int\) \$quote_id, true \)/);
   assert.match(cleanup, /wp_delete_post\( \(int\) \$quote_id, true \)/);
 });
+
+test('protected storage denies direct HTTP access to encrypted files on Apache and IIS', () => {
+  assert.match(registrationFiles, /! file_exists\( \$dir \. '\/\.htaccess' \)/);
+  assert.match(registrationFiles, /Require all denied/);
+  assert.match(registrationFiles, /Deny from all/);
+  assert.match(registrationFiles, /! file_exists\( \$dir \. '\/web\.config' \)/);
+  assert.match(registrationFiles, /accessType=\\?"Deny\\?" users=\\?"\*\\?"/);
+  assert.match(registrationFiles, /! file_exists\( \$dir \. '\/index\.php' \)/);
+});
