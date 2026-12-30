@@ -334,20 +334,20 @@ class B2bking_Admin{
 					add_filter('woocommerce_admin_billing_fields', array($this, 'codematrix_b2b_custom_woocommerce_billing_fields'), 9999, 1);
 					add_filter('woocommerce_billing_fields', array($this, 'codematrix_b2b_custom_woocommerce_billing_fields'), 9999, 1);	
 					// Save fields
-					add_action( 'woocommerce_process_shop_order_meta', array($this, 'woocommerce_process_shop_order'), 10, 2 );
+					add_action( 'woocommerce_process_shop_order_meta', array($this, 'codematrix_b2b_woocommerce_process_shop_order'), 10, 2 );
 
 					/* Filters by group / b2b / b2c in orders backend */
 					if (current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))){ 
 						// Add a dropdown to filter orders by meta
-						add_action( 'restrict_manage_posts', [$this, 'display_admin_shop_order_by_meta_filter'] );
-						add_action( 'woocommerce_order_list_table_restrict_manage_orders', [$this, 'display_admin_shop_order_by_meta_filter'] );
+						add_action( 'restrict_manage_posts', [$this, 'codematrix_b2b_display_admin_shop_order_by_meta_filter'] );
+						add_action( 'woocommerce_order_list_table_restrict_manage_orders', [$this, 'codematrix_b2b_display_admin_shop_order_by_meta_filter'] );
 
 						// Process the filter dropdown for orders
-						add_filter( 'request', [$this, 'process_admin_shop_order_marketing_by_meta'], 99 );
-						add_filter( 'woocommerce_order_list_table_prepare_items_query_args', [$this, 'process_admin_shop_order_marketing_by_meta'], 99 );
+						add_filter( 'request', [$this, 'codematrix_b2b_process_admin_shop_order_marketing_by_meta'], 99 );
+						add_filter( 'woocommerce_order_list_table_prepare_items_query_args', [$this, 'codematrix_b2b_process_admin_shop_order_marketing_by_meta'], 99 );
 
 						// (Optional) Make a custom meta field searchable from the admin order list search field
-						add_filter( 'woocommerce_shop_order_search_fields', [$this, 'shop_order_meta_search_fields'], 10, 1 );
+						add_filter( 'woocommerce_shop_order_search_fields', [$this, 'codematrix_b2b_shop_order_meta_search_fields'], 10, 1 );
 					}
 					
 					
@@ -676,7 +676,7 @@ class B2bking_Admin{
 	}
 
 	// Save order meta when adding new order
-	function woocommerce_process_shop_order ( $post_id, $post ) {
+	function codematrix_b2b_woocommerce_process_shop_order ( $post_id, $post ) {
 
 		if ( empty( $_POST['woocommerce_meta_nonce'] ) ) {
 			return;
@@ -750,7 +750,7 @@ class B2bking_Admin{
 	}
 
 	// Custom function where metakeys / labels pairs are defined
-	function get_filter_shop_order_meta( $domain = 'woocommerce' ){
+	function codematrix_b2b_get_filter_shop_order_meta( $domain = 'woocommerce' ){
 
 	    $groups = get_posts( array( 'post_type' => 'b2bking_group','post_status'=>'publish','numberposts' => -1) );
 	    $array_agents = array();
@@ -770,13 +770,13 @@ class B2bking_Admin{
 	    return $array_agents;
 	}
 
-	function shop_order_meta_search_fields( $meta_keys ){
-	    foreach ( $this->get_filter_shop_order_meta() as $meta_key => $label ) {
+	function codematrix_b2b_shop_order_meta_search_fields( $meta_keys ){
+	    foreach ( $this->codematrix_b2b_get_filter_shop_order_meta() as $meta_key => $label ) {
 	        $meta_keys[] = $meta_key;
 	    }
 	    return $meta_keys;
 	}
-	function process_admin_shop_order_marketing_by_meta( $vars ) {
+	function codematrix_b2b_process_admin_shop_order_marketing_by_meta( $vars ) {
 	    global $pagenow, $typenow;
 	    
 	    $filter_id = 'filter_order_b2bb2c';
@@ -816,7 +816,7 @@ class B2bking_Admin{
 	    return $vars;
 	}
 
-	function display_admin_shop_order_by_meta_filter(){
+	function codematrix_b2b_display_admin_shop_order_by_meta_filter(){
 	    global $pagenow, $typenow;
 
 	    $show = false;
@@ -838,7 +838,7 @@ class B2bking_Admin{
 	        echo '<select name="'.$filter_id.'">
 	        <option value="">' . esc_html__('Filter by B2B / B2C', $domain) . '</option>';
 
-	        $options = $this->get_filter_shop_order_meta( $domain );
+	        $options = $this->codematrix_b2b_get_filter_shop_order_meta( $domain );
 
 	        foreach ( $options as $key => $label ) {
 	            printf( '<option value="%s"%s>%s</option>', $key, 
