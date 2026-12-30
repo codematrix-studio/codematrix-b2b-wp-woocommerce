@@ -626,7 +626,7 @@ Corrected class-level method counts:
 - `B2BKing_Purchase_Order_Gateway`: 14 → 8 (six inline JavaScript functions excluded).
 - `B2bking_Email_Controls`: 19 → 18 (one file-level bootstrap function excluded).
 
-**Corrected inventory: 37 classes; 1,587 class-level PHP method declarations.** The 25 excluded declarations are not discarded from the product audit: nested PHP functions and file-level functions remain separate procedural identifiers and must be reviewed under the global-function/consumer track; JavaScript declarations belong to the JS identifier audit, not the PHP method inventory.
+**Corrected inventory: 37 classes; 1,587 class-level PHP method declarations.** The 25 excluded declarations are not discarded from the product audit: nine nested PHP functions and one file-level PHP function remain separate procedural identifiers; three commented-out declarations are non-executable; twelve inline JavaScript declarations belong to the JS identifier audit, not the PHP method inventory.
 
 The recount does not alter source code. It corrects the unit being counted and supersedes the earlier regex-only totals in this document.
 
