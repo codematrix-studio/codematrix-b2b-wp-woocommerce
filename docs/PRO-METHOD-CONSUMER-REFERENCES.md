@@ -542,7 +542,7 @@ The agent-access check, current-agent-ID helper and dynamic-price replacement he
 
 ## Consumer inventory correction — Public direct-call methods (2026-12-30)
 
-An exact-token scan corrected the earlier remaining-count estimate. Four names (`check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, `dynamic_rename_purchase_order_method`) were already prefixed with `codematrix_b2b_`; substring matching had incorrectly counted them as legacy. Pass 35 renamed the other five. The Public no-callable-array inventory is therefore closed with zero remaining methods.
+An exact-token consumer scan corrected the earlier remaining-count estimates. The five tiered-pricing helpers and five Public account/registration helpers were renamed in their respective passes. Pass 35 renamed the remaining four methods (`check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, `dynamic_rename_purchase_order_method`) in Public/Core and updated all direct consumers. The Public no-callable-array inventory is closed with zero remaining methods.
 
 ## Consumer correction — approval-message Settings callbacks (2026-12-30)
 
