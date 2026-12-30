@@ -575,3 +575,7 @@ The nine stock/visibility helpers were declared and consumed only in `includes/c
 ## Consumer correction — endpoint flush cache marker (2026-12-30)
 
 The internal endpoint flush marker was intentionally renamed with the endpoint helper pass. Core reads and writes `codematrix_b2b_account_endpoints_flushed`; Global Helper clears the same key. The old marker is not read or deleted. Its absence on upgrade intentionally triggers one rewrite-rule rebuild, after which the new marker is stored. A targeted regression assertion covers all three operations.
+
+## Consumer/data-key correction — account-endpoint option (2026-12-30)
+
+The method-only rename of `b2bking_account_endpoints()` had unintentionally changed the separate persisted option key `b2bking_account_endpoints_flushed` in Core and Global Helper. Restored the exact original option key in the read, update and delete operations. Added a regression test that requires the old persisted key and rejects the accidental CodeMatrix variant. No migration or data rewrite was performed.
