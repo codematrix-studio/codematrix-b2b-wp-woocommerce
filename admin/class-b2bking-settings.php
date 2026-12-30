@@ -99,7 +99,7 @@ class B2bking_Settings {
 
 		// Registration Role Dropdown enable (enabled by default)
 		register_setting('b2bking', 'b2bking_registration_roles_dropdown_setting');
-		add_settings_field('b2bking_registration_roles_dropdown_setting', $this->registration_roles_dropdown_setting_description(), array($this,'b2bking_registration_roles_dropdown_setting_content'), 'b2bking', 'b2bking_registration_settings_section');
+		add_settings_field('b2bking_registration_roles_dropdown_setting', $this->registration_roles_dropdown_setting_description(), array($this,'render_registration_roles_dropdown_setting_content'), 'b2bking', 'b2bking_registration_settings_section');
 		
 		// Enable custom registration in checkout 
 		register_setting('b2bking', 'b2bking_registration_at_checkout_setting');
@@ -1391,7 +1391,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function b2bking_registration_roles_dropdown_setting_content(){
+	function render_registration_roles_dropdown_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_registration_roles_dropdown_setting" value="1" '.checked(1,get_option( 'b2bking_registration_roles_dropdown_setting', 1 ), false).'">
