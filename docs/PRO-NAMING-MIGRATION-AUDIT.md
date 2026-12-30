@@ -439,3 +439,11 @@ Renamed five Public tiered-pricing helpers to `codematrix_b2b_*`: `tiered_range_
 ## Naming pass 35 — Public account, registration and bulk-order helpers
 
 Renamed five Public methods to the CodeMatrix namespace: `b2bking_approval_pending_frontend_text`, `b2bking_registration_file_upload_failed_notice`, `b2bking_internal_bulkorder_shortcode`, `get_all_subaccounts`, and `b2bking_init_set_excluded_categories`. Updated all internal Public calls and the Core cross-class calls to `get_all_subaccounts`. The targeted scan found no other direct consumers in Global Helper, Dynamic Rules, Customer Pricing, Registration Files or the checked runtime/test files. Added `tests/js/public-account-helper-method-naming.test.js`.
+
+## Naming pass 34 — Public registration and bulk-order helpers
+
+Renamed four Public-class helpers to the CodeMatrix namespace: `b2king_approval_pending_frontend_text`, `b2king_registration_file_upload_failed_notice`, `b2king_internal_bulkorder_shortcode`, and `b2king_init_set_excluded_categories`. Updated all in-class direct calls and the `init` callback registration. The public shortcode tags `b2bking_bulkorder` and `b2bking_variations_table` remain unchanged; the custom action `b2bking_registration_file_upload_failed` also remains unchanged in this method-only pass. Added targeted regression tests.
+ 
+## Naming pass 35 — Public/Core agent and dynamic-price helpers
+
+Renamed `check_user_is_agent_with_access`, `get_current_agent_id` and `dynamic_replace_prices_with_quotes` in both Public and Core classes, updating their direct calls in each class. Renamed Public's `dynamic_rename_purchase_order_method` and its internal calls. Existing `get_all_subaccounts` declarations and consumers were already using `codematrix_b2b_get_all_subaccounts` and were checked as part of this pass. Added cross-class regression coverage. No WordPress/WooCommerce hooks, endpoint slugs, shortcode tags or persisted metadata were changed.
