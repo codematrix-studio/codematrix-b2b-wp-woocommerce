@@ -10,7 +10,7 @@ class B2bking_Admin{
 		add_action( 'edit_form_top', array( $this, 'codematrix_b2b_admin_metabox_security_fields' ), 1 );
 		add_action( 'check_admin_referer', array( $this, 'codematrix_b2b_decode_compact_product_request' ), 10, 2 );
 		add_action( 'pre_post_update', array( $this, 'codematrix_b2b_guard_compact_product_request' ), 10, 2 );
-		add_filter( 'wp_insert_post_data', array( $this, 'b2bking_guard_compact_product_insert' ), 10, 2 );
+		add_filter( 'wp_insert_post_data', array( $this, 'codematrix_b2b_guard_compact_product_insert' ), 10, 2 );
 
 		// How to use notices
 		add_action( 'admin_notices', array($this, 'codematrix_b2b_groups_howto') );
@@ -58,10 +58,10 @@ class B2bking_Admin{
 		add_filter('pre_get_posts', array($this, 'sort_backend_drag_drop_menu_order'));
 
 		// payment method button click issue backend Woo compatibility
-		add_action('admin_footer', array($this, 'b2bking_fix_gateway_manage_buttons_precise'));
+		add_action('admin_footer', array($this, 'codematrix_b2b_fix_gateway_manage_buttons_precise'));
 
 		// Completely remove B2C options
-		add_action('admin_footer', [$this, 'b2bking_completely_remove_b2c_options']);
+		add_action('admin_footer', [$this, 'codematrix_b2b_completely_remove_b2c_options']);
 
 
 		// filter to remove B2BKing in all API requests:
@@ -106,8 +106,8 @@ class B2bking_Admin{
 
 
 					// Price Importer Processing
-					add_action( 'admin_post_b2bking_price_import', array($this, 'b2bking_save_price_import') );
-					add_action( 'admin_post_b2bking_release_system_product', array($this, 'b2bking_release_system_product') );
+					add_action( 'admin_post_b2bking_price_import', array($this, 'codematrix_b2b_save_price_import') );
+					add_action( 'admin_post_codematrix_b2b_release_system_product', array($this, 'codematrix_b2b_release_system_product') );
 
 					/* Customer Groups */
 					// Register new post type, Customer Groups: b2bking_group
@@ -175,7 +175,7 @@ class B2bking_Admin{
 					// Save metaboxes
 					add_action('save_post', array($this, 'codematrix_b2b_save_rules_metaboxes'), 10, 1);
 					// dynamic rules product metabox
-					add_action( 'add_meta_boxes', array($this, 'b2bking_product_rules_metabox') );
+					add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_product_rules_metabox') );
 
 					// Add custom columns to dynamic rules in admin menu
 					add_filter( 'manage_b2bking_rule_posts_columns', array($this, 'codematrix_b2b_add_columns_rule_menu') );
@@ -265,7 +265,7 @@ class B2bking_Admin{
 
 					/* Order Meta Custom Fields */
 					// Add custom registration fields to billing order
-					add_filter( 'woocommerce_order_get_formatted_billing_address', array($this, 'b2bking_admin_order_meta_billing'), 10, 3 );  	
+					add_filter( 'woocommerce_order_get_formatted_billing_address', array($this, 'codematrix_b2b_admin_order_meta_billing'), 10, 3 );  	
 					
 					// Additional B2BKing Panel in Product Page
 					add_filter( 'woocommerce_product_data_tabs', array( $this, 'additional_panel_in_product_page' ) );
@@ -306,8 +306,8 @@ class B2bking_Admin{
 
 					/* Coupons */
 					// add the ability to restrict coupons based on role
-					add_action( 'woocommerce_coupon_options_usage_restriction', array($this,'b2bking_action_woocommerce_coupon_options_usage_restriction'), 10, 2 );
-					add_action( 'woocommerce_coupon_options_save', array($this,'b2bking_action_woocommerce_coupon_options_save'), 10, 2 );
+					add_action( 'woocommerce_coupon_options_usage_restriction', array($this,'codematrix_b2b_action_woocommerce_coupon_options_usage_restriction'), 10, 2 );
+					add_action( 'woocommerce_coupon_options_save', array($this,'codematrix_b2b_action_woocommerce_coupon_options_save'), 10, 2 );
 
 					if (intval(get_option( 'b2bking_disble_coupon_for_b2b_values_setting', 1 )) === 0){
 						// coupon group value
@@ -516,7 +516,7 @@ class B2bking_Admin{
 		}
 	}
 
-	function b2bking_guard_compact_product_insert( $data, $postarr ) {
+	function codematrix_b2b_guard_compact_product_insert( $data, $postarr ) {
 		if ( $this->codematrix_b2b_is_undecoded_compact_product_request() ) {
 			$this->codematrix_b2b_get_compact_product_request_error();
 		}
@@ -544,7 +544,7 @@ class B2bking_Admin{
 		return filter_input( INPUT_POST, $key );
 	}
 
-	function b2bking_completely_remove_b2c_options(){
+	function codematrix_b2b_completely_remove_b2c_options(){
 		if ( get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'b2b'){
 			if ( intval( get_option('b2bking_b2b_shop_remove_b2c', 0)) === 1){
 				?>
@@ -586,7 +586,7 @@ class B2bking_Admin{
 	  return $query;
 	}
 
-	function b2bking_fix_gateway_manage_buttons_precise() {
+	function codematrix_b2b_fix_gateway_manage_buttons_precise() {
 	    $screen = get_current_screen();
 	    
 	    // Only load on WooCommerce settings page
@@ -2031,7 +2031,7 @@ class B2bking_Admin{
 	    }   
 	}
 
-	function b2bking_save_price_import(){ 
+	function codematrix_b2b_save_price_import(){ 
 
 		
 		function error_handler( $errno, $errmsg, $filename, $linenum, $vars = array() ) {
@@ -10801,7 +10801,7 @@ class B2bking_Admin{
 	/*
 	* Functions dealing with custom product meta data START
 	*/
-	function b2bking_product_rules_metabox($post_type) {
+	function codematrix_b2b_product_rules_metabox($post_type) {
 	    $post_types = array('product');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
 	           if(get_current_screen()->action !== 'add'){
@@ -13250,13 +13250,13 @@ class B2bking_Admin{
 		require_once B2BKING_DIR . 'admin/welcome/welcome-page.php';
 	}
 
-	function b2bking_release_system_product() {
+	function codematrix_b2b_release_system_product() {
 		if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) {
 			wp_die(esc_html__('You do not have permission to perform this action.', 'b2bking'));
 		}
 
 		$product_id = isset($_POST['product_id']) ? absint(wp_unslash($_POST['product_id'])) : 0;
-		check_admin_referer('b2bking_release_system_product_'.$product_id);
+		check_admin_referer('codematrix_b2b_release_system_product_'.$product_id);
 		$released = false;
 
 		foreach (array('b2bking_offer_product_id_setting', 'b2bking_credit_product_id_setting') as $option) {
@@ -13614,9 +13614,9 @@ class B2bking_Admin{
 									<div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0;">
 										<span><strong><?php echo esc_html($label); ?>:</strong> #<?php echo esc_html($product_id); ?> — <?php echo $title ? esc_html($title) : esc_html__('Product not found','b2bking'); ?></span>
 										<form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin:0;">
-											<input type="hidden" name="action" value="b2bking_release_system_product">
+											<input type="hidden" name="action" value="codematrix_b2b_release_system_product">
 											<input type="hidden" name="product_id" value="<?php echo esc_attr($product_id); ?>">
-											<?php wp_nonce_field('b2bking_release_system_product_'.$product_id); ?>
+											<?php wp_nonce_field('codematrix_b2b_release_system_product_'.$product_id); ?>
 											<button type="submit" class="ui mini basic button" onclick="return confirm('<?php echo esc_js(__('Release this product from B2BKing? The product will not be deleted.','b2bking')); ?>');"><?php esc_html_e('Release','b2bking'); ?></button>
 										</form>
 									</div>
@@ -15749,7 +15749,7 @@ class B2bking_Admin{
 	    return apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce');
 	}
 
-	function b2bking_admin_order_meta_billing( $address, $raw_address, $order ){
+	function codematrix_b2b_admin_order_meta_billing( $address, $raw_address, $order ){
 
 		// do not add them twice to the WCPDF ajax generation
 		if (apply_filters('b2bking_prevent_admin_fields_in_ajax_order', true)){
@@ -15799,7 +15799,7 @@ class B2bking_Admin{
 	}
 
 	// restrict coupons based on role
-	function b2bking_action_woocommerce_coupon_options_usage_restriction( $coupon_get_id, $coupon ) {
+	function codematrix_b2b_action_woocommerce_coupon_options_usage_restriction( $coupon_get_id, $coupon ) {
 	    woocommerce_wp_text_input( array( 
 	        'id' => 'b2bking_customer_user_role',  
 	        'label' => esc_html__( 'B2BKing allowed options', 'b2bking' ),  
@@ -15811,7 +15811,7 @@ class B2bking_Admin{
 	}
 
 	// save coupon restrictions
-	function b2bking_action_woocommerce_coupon_options_save( $post_id, $coupon ) {
+	function codematrix_b2b_action_woocommerce_coupon_options_save( $post_id, $coupon ) {
 		$post_id = absint( $post_id );
 		if ( ! $post_id || 'shop_coupon' !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
