@@ -136,7 +136,7 @@ The complete structural register is in [`docs/PRO-PHP-METHOD-CROSS-REFERENCE.md`
 ### Verified inventory
 
 - **37 PRO classes** inventoried.
-- **1,620 method declarations** inventoried across those classes.
+- **1,612 method declarations** inventoried across those classes.
 - **174 class-scoped historical Core method mappings** recorded (147 original plus 27 later mappings).
 - 164 old declarations are present in the corresponding PRO class.
 - 2 methods are implemented in a different PRO class from the historical Core location:
@@ -257,3 +257,15 @@ Documentation commits: cross-reference `6d23296012461c09daf7786133eda6db28a23b05
 Validation: Static checks for the final test assertion correction passed on PHP 8.2, 8.3, 8.4 and 8.5 (run `52759447011`). The full standalone static matrix for the updated test expectations also passed (run `52759310319`). WooCommerce Legacy/HPOS compatibility for the corrected production commits passed (runs `52759276560` and `52759286001`). Runtime smoke/browser acceptance workflows `52759276612` and `52759286004` remained in progress at the last check; they are not reported as passed. The required local baseline/browser acceptance gate remains open.
 
 No additional production rename was made during this reconciliation. Further renames remain paused pending the complete PRO-only method inventory and the baseline decision required by `NAMING-STANDARD.md`.
+
+
+## 27. Повторная сверка количества методов на текущем main (2026-12-30)
+
+Повторно прочитаны все 37 PHP-файлов из инвентаря и пересчитаны объявления методов по исходникам текущего `main`. Обнаружено, что прежняя таблица отражала устаревшие количества для четырёх классов. Исправлены значения в `PRO-PHP-METHOD-CROSS-REFERENCE.md`:
+
+- `B2bking`: 258 → 255;
+- `B2bking_Admin`: 175 → 174;
+- `B2bking_Public`: 229 → 228;
+- `B2BKing_Dynamic_Rules_Pro`: 30 → 27.
+
+**Текущий пересчитанный итог: 37 классов, 1 612 объявлений методов.** Это инвентаризационный пересчёт, а не утверждение, что все 1 612 методов уже семантически классифицированы или что все их consumers прослежены. Полная PRO-only карта остаётся следующим этапом.
