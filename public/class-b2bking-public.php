@@ -175,7 +175,7 @@ class B2bking_Public{
 
 
 						// Hide offer post from normal product query (hidden already due to category visibility, but just to be safe)
-						add_filter('parse_query', array($this, 'b2bking_hide_offer_post'));
+						add_filter('parse_query', array($this, 'codematrix_b2b_hide_offer_post'));
 
 						// If Multisite option is enabled and user is not B2B, but visiting the B2B website, do not give access to my account page. Log User out directly
 						if (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($user_data_current_user_id, 'b2bking_b2buser', true) !== 'yes'){
@@ -10647,7 +10647,7 @@ class B2bking_Public{
     	}
 	}
 
-	function b2bking_hide_offer_post($query) {
+	function codematrix_b2b_hide_offer_post($query) {
 		$offer_id = intval(get_option('b2bking_offer_product_id_setting', 0));
 		$credit_id = intval(get_option('b2bking_credit_product_id_setting', 0));
 		$mkcredit_id = intval(get_option('marketking_credit_product_id_setting', 0));
