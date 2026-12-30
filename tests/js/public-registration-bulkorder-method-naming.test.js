@@ -19,7 +19,7 @@ test('Public registration and bulk-order helpers use CodeMatrix method names', (
   ];
 
   for (const [legacyMethod, currentMethod, expectedOccurrences] of mappings) {
-    assert.match(source, new RegExp(String.raw`function\\s+${currentMethod}\\s*\\(`));
+    assert.match(source, new RegExp(String.raw`function\s+${currentMethod}\s*\(`));
     assert.equal(source.split(currentMethod).length - 1, expectedOccurrences);
     assert.doesNotMatch(source, new RegExp(String.raw`(?<![A-Za-z0-9_])${legacyMethod}(?![A-Za-z0-9_])`));
   }
