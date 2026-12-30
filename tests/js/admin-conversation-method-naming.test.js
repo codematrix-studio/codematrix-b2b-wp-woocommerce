@@ -16,7 +16,8 @@ test('Conversation Admin callbacks use CodeMatrix names and retain their registr
     ['b2bking_conversation_details_metabox_content', 'codematrix_b2b_conversation_details_metabox_content'],
     ['b2bking_conversation_messaging_metabox_content', 'codematrix_b2b_conversation_messaging_metabox_content'],
     ['b2bking_save_conversations_metaboxes', 'codematrix_b2b_save_conversations_metaboxes'],
-    ['b2bking_add_columns_conversation_menu', 'codematrix_b2b_add_columns_conversation_menu']
+    ['b2bking_add_columns_conversation_menu', 'codematrix_b2b_add_columns_conversation_menu'],
+    ['b2bking_columns_conversation_data', 'codematrix_b2b_columns_conversation_data']
   ];
 
   for (const [legacyMethod, currentMethod] of mappings) {
