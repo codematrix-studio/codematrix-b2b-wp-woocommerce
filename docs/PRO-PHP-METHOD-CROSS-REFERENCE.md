@@ -89,11 +89,11 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rule_details_metabox_content` | `rule_details_metabox_content` | renamed in pass 6 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_calculate_rule_numbers_database` | `calculate_rule_numbers_database` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_rules_metaboxes` | `save_rules_metaboxes` | renamed in pass 6 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_details_metabox_content` | `offer_details_metabox_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_customtext_metabox_content` | `offer_customtext_metabox_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_access_metabox_content` | `offer_access_metabox_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_group_menu` | `add_columns_group_menu` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_group_data` | `columns_group_data` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_details_metabox_content` | `offer_details_metabox_content` | renamed in pass 7 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_customtext_metabox_content` | `offer_customtext_metabox_content` | renamed in pass 7 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_access_metabox_content` | `offer_access_metabox_content` | renamed in pass 7 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_group_menu` | `add_columns_group_menu` | renamed in pass 7 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_group_data` | `columns_group_data` | renamed in pass 7 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_rule_menu` | `add_columns_rule_menu` | renamed in pass 6 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_rule_data` | `columns_rule_data` | renamed in pass 6 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_show_user_meta_profile` | `show_user_meta_profile` | same class: declared |
@@ -420,4 +420,20 @@ Post-change literal verification: all three old names have zero occurrences acro
 **Updated files:** `admin/class-b2bking-admin.php`, `tests/js/admin-metabox-save-security.test.js`, and `tests/runtime/wp-smoke.php`. The runtime fixture contained three direct calls to the old save method; all were updated after the first CI run exposed them. The consumer scan showed all five names confined to the Admin class; the runtime test fixture was the only additional direct caller found.
 
 **Validation:** final runtime `52653948328` SUCCESS on PHP 8.2 and 8.5; Legacy/HPOS `52653948299` SUCCESS across both storage modes and PHP versions; static `52653948311` SUCCESS on PHP 8.2–8.5.
+
+
+
+## 12. Naming pass 7 — offer metaboxes and group columns
+
+**Methods renamed:**
+
+- `b2bking_offer_details_metabox_content()` → `offer_details_metabox_content()`
+- `b2bking_offer_customtext_metabox_content()` → `offer_customtext_metabox_content()`
+- `b2bking_offer_access_metabox_content()` → `offer_access_metabox_content()`
+- `b2bking_add_columns_group_menu()` → `add_columns_group_menu()`
+- `b2bking_columns_group_data()` → `columns_group_data()`
+
+**Updated file:** `admin/class-b2bking-admin.php`. Updated three offer metabox callback references and two group-column callbacks. The consumer scan showed all five names confined to the Admin class. No additional test references were found; no B2BKing wrappers were added. Verified zero occurrences of the five old identifiers in the Admin source.
+
+**Validation:** runtime `52655229075` SUCCESS on PHP 8.2 and 8.5; Legacy/HPOS `52655229054` SUCCESS across both storage modes and PHP versions; static `52655229066` SUCCESS on PHP 8.2–8.5.
 
