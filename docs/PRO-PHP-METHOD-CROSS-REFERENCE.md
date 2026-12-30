@@ -219,17 +219,17 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_user_is_in_list` | `user_is_in_list` | same class: declared |
 | CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_disable_shipping_methods` | `filter_shipping_rates` | same class: declared |
 | CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_disable_payment_methods` | `filter_available_payment_gateways` | moved: includes/class-b2bking.php |
-| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_field` | `register_post_type_custom_field` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_field` | `register_post_type_custom_field` | renamed in pass 2 |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_custom_field_metaboxes` | `custom_field_metaboxes` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_custom_field_settings_metabox_content` | `custom_field_settings_metabox_content` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_custom_field_billing_connection_metabox_content` | `custom_field_billing_connection_metabox_content` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_save_custom_field_metaboxes` | `save_custom_field_metaboxes` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_add_columns_custom_field_menu` | `add_columns_custom_field_menu` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_columns_custom_field_data` | `columns_custom_field_data` | same class: declared |
-| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_offer` | `register_post_type_offer` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_offer` | `register_post_type_offer` | renamed in pass 2 |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_offers_metaboxes` | `offers_metaboxes` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_save_offers_metaboxes` | `save_offers_metaboxes` | same class: declared |
-| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_conversation` | `register_post_type_conversation` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_conversation` | `register_post_type_conversation` | renamed in pass 2 |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversations_metaboxes` | `conversations_metaboxes` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversation_details_metabox_content` | `conversation_details_metabox_content` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversation_messaging_metabox_content` | `conversation_messaging_metabox_content` | same class: declared |
@@ -331,3 +331,22 @@ The two relocated methods are class-location differences, not signature changes.
 Post-change literal verification: each old name has **zero** occurrences in these three files. Each new name appears twice in Admin, once in Activator and once in Public. The PRO `public static` declaration behavior was preserved; no B2BKing compatibility wrappers were added.
 
 **Validation:** runtime run `52645215821` passed PHP 8.2 and PHP 8.5, including Redis-backed Group Rules checks; static run `52645215792` passed. A clean-workflow rerun without temporary diagnostics is in progress after restoring the original workflow.
+
+
+## 7. Naming pass 2 — remaining Admin post-type registration methods
+
+**Methods renamed:**
+
+- `b2bking_register_post_type_custom_field()` → `register_post_type_custom_field()`
+- `b2bking_register_post_type_offer()` → `register_post_type_offer()`
+- `b2bking_register_post_type_conversation()` → `register_post_type_conversation()`
+
+**Updated source files:**
+
+- `admin/class-b2bking-admin.php`: renamed declarations and Admin hook registrations.
+- `public/class-b2bking-public.php`: updated Public hook callbacks.
+- `includes/class-b2bking-activator.php`: updated activation-time calls.
+
+Post-change literal verification: each old name has zero occurrences in all three files. Each new name appears twice in Admin, once in Public and once in Activator. PRO static declarations were preserved; no B2BKing wrappers were introduced.
+
+**Validation:** clean-workflow validation for pass 1 passed (runtime `52646684292`, static `52646684248`). Pass 2 CI is running at commit `a0c839ad5edfbdd4c92261e091a2dd003c9ae5a0`.
