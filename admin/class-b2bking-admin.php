@@ -23,14 +23,14 @@ class B2bking_Admin{
 		add_action( 'admin_notices', array($this, 'b2bking_fields_howto') );
 		add_action( 'admin_notices', array($this, 'b2bking_customers_howto') );
 		// Onboarding notification
-		add_action( 'admin_notices', array( $this, 'b2bking_onboarding_notification' ) );
+		add_action( 'admin_notices', array( $this, 'show_onboarding_notice' ) );
 		// Review B2BKing
-		//add_action( 'admin_notices', array( $this, 'b2bking_review_notification' ) );
+		//add_action( 'admin_notices', array( $this, 'show_review_notice' ) );
 		// After activation, redirect first-time users to the welcome page.
 		add_action( 'admin_init', array( $this, 'maybe_redirect_to_welcome_page' ) );
 
 		// Deactivate Private Store Plugin Notice
-		add_action('admin_notices', array( $this, 'b2bking_private_store_deactivated_notification') );
+		add_action('admin_notices', array( $this, 'show_private_store_deactivated_notice') );
 
 		// Require WooCommerce notification
 		add_action( 'admin_notices', array($this, 'b2bking_plugin_dependencies') );
@@ -1073,7 +1073,7 @@ class B2bking_Admin{
 		}
 	}
 
-	function b2bking_private_store_deactivated_notification() {
+	function show_private_store_deactivated_notice() {
 	    if (get_transient('b2bking_helper_deactivated')) {
 	        ?>
 	        <div class="notice notice-success is-dismissible">
@@ -1085,7 +1085,7 @@ class B2bking_Admin{
 	}
 
 
-		public function b2bking_onboarding_notification() {
+		public function show_onboarding_notice() {
 			if ( defined( 'WC_PLUGIN_FILE' ) ) {
 				$activation_time = intval(get_option('b2bking_first_activation_time', 0));
 				if (0 === $activation_time){
@@ -1108,7 +1108,7 @@ class B2bking_Admin{
 		}
 	}
 
-	public function b2bking_review_notification() {
+	public function show_review_notice() {
 
 		global $current_screen;
 
