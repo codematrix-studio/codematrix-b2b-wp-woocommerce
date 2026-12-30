@@ -146,7 +146,7 @@ class B2bking_Admin{
 					// Add conversations custom columns data
 					add_action( 'manage_b2bking_conversation_posts_custom_column' , array($this, 'codematrix_b2b_columns_conversation_data'), 10, 2 );
 					// Modify conversation search
-					add_filter('posts_where', array($this, 'b2bking_conversation_search_where'), 10, 2);
+					add_filter('posts_where', array($this, 'codematrix_b2b_conversation_search_where'), 10, 2);
 					
 
 					/* Offers */
@@ -161,8 +161,8 @@ class B2bking_Admin{
 					// Add offers custom columns data
 					add_action( 'manage_b2bking_offer_posts_custom_column' , array($this, 'codematrix_b2b_columns_offer_data'), 10, 2 );
 					// Hide offer post in backend
-					add_filter('parse_query', array($this, 'b2bking_hide_offer_post'));
-					add_filter('post_row_actions', array($this, 'b2bking_system_product_row_notice'), 10, 2);
+					add_filter('parse_query', array($this, 'codematrix_b2b_hide_offer_post'));
+					add_filter('post_row_actions', array($this, 'codematrix_b2b_system_product_row_notice'), 10, 2);
 					// Add "email offer" option to Publish metabox:
 					add_action('post_submitbox_misc_actions', array($this,'add_publish_meta_options'));
 						
@@ -228,8 +228,8 @@ class B2bking_Admin{
 						add_action( 'profile_update', array($this, 'codematrix_b2b_save_user_meta_customer_group'), 100000 );
 						// Add columns to Users Table
 						add_filter( 'manage_users_columns',  array($this, 'codematrix_b2b_add_columns_user_table') );
-						add_filter( 'manage_users_sortable_columns',  array($this, 'b2bking_add_columns_user_table_sortable') );
-						add_action( 'pre_get_users', array($this, 'b2bking_users_sortable_orderby' ));
+						add_filter( 'manage_users_sortable_columns',  array($this, 'codematrix_b2b_add_columns_user_table_sortable') );
+						add_action( 'pre_get_users', array($this, 'codematrix_b2b_users_sortable_orderby' ));
 						// Retrieve group column content (user meta) in the Users Table
 						add_filter( 'manage_users_custom_column', array($this, 'codematrix_b2b_retrieve_group_column_contents_users_table'), 10, 3 );
 					}
@@ -8587,7 +8587,7 @@ class B2bking_Admin{
 		}
 	}
 
-	function b2bking_hide_offer_post($query) {
+	function codematrix_b2b_hide_offer_post($query) {
 
 		$offer_id = intval(get_option('b2bking_offer_product_id_setting', 0));
 		$credit_id = intval(get_option('b2bking_credit_product_id_setting', 0));
@@ -8603,7 +8603,7 @@ class B2bking_Admin{
     	return $query;
 	}		
 
-	function b2bking_system_product_row_notice($actions, $post) {
+	function codematrix_b2b_system_product_row_notice($actions, $post) {
 		$protected = array(
 			intval(get_option('b2bking_offer_product_id_setting')),
 			intval(get_option('b2bking_credit_product_id_setting')),
@@ -8960,7 +8960,7 @@ class B2bking_Admin{
 	    }
 	}
 
-	function b2bking_conversation_search_where($where, $query) {
+	function codematrix_b2b_conversation_search_where($where, $query) {
 	    global $wpdb;
 	    
 	    // Only modify search for b2bking_conversation post type
@@ -10414,12 +10414,12 @@ class B2bking_Admin{
 
 		return $columns;
 	}
-	function b2bking_add_columns_user_table_sortable ($columns){
+	function codematrix_b2b_add_columns_user_table_sortable ($columns){
 	    $columns['b2bking_approval'] = 'b2bking_approval';
 	    
 		return $columns;
 	}
-	function b2bking_users_sortable_orderby( $query ) {
+	function codematrix_b2b_users_sortable_orderby( $query ) {
 	    if( ! is_admin() ){
 	        return;
 	    }
