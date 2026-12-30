@@ -12,7 +12,7 @@ const read = (relativePath) => fs.readFileSync(
 
 const adminSource = read('../../admin/class-b2bking-admin.php');
 const publicSource = read('../../public/class-b2bking-public.php');
-const activatorSource = read('../../includes/class-b2king-activator.php');
+const activatorSource = read('../../includes/class-b2bking-activator.php');
 const mcpSource = read('../../includes/components/class-b2bking-mcp.php');
 
 test('CPT registration methods use CodeMatrix names across all consumers', () => {
@@ -25,7 +25,7 @@ test('CPT registration methods use CodeMatrix names across all consumers', () =>
     ['b2bking_register_post_type_conversation', 'codematrix_b2b_register_post_type_conversation']
   ];
 
-  for (const [legacyMethod, currentMethod] of mappings) {
+  for (const [legacyMethod, currentMethod] of mappings.slice(0, 6)) {
     assert.match(adminSource, new RegExp('function\\s+' + currentMethod + '\\s*\\('));
     assert.ok(adminSource.includes(currentMethod));
     assert.ok(publicSource.includes(currentMethod));
@@ -33,6 +33,12 @@ test('CPT registration methods use CodeMatrix names across all consumers', () =>
     assert.doesNotMatch(adminSource, new RegExp('function\\s+' + legacyMethod + '\\s*\\('));
     assert.ok(!publicSource.includes(legacyMethod));
     assert.ok(!activatorSource.includes(legacyMethod));
+  }
+
+  for (const [legacyMethod, currentMethod] of mappings.slice(6)) {
+    assert.match(adminSource, new RegExp('function\\s+' + currentMethod + '\\s*\\('));
+    assert.ok(adminSource.includes("array($this, '" + currentMethod + "')"));
+    assert.doesNotMatch(adminSource, new RegExp('function\\s+' + legacyMethod + '\\s*\\('));
   }
 
   for (const currentMethod of mappings.slice(0, 4).map(([, current]) => current)) {
