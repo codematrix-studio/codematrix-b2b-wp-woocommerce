@@ -374,3 +374,14 @@ This completes the **class-level classification pass** for all 37 inventoried cl
 Повторная сверка показала, что два собственных метода регистрации CPT остались с исходным префиксом: `b2bking_register_post_type_group_rules` и `b2bking_register_post_type_quote_field`. Исправлены их объявления и соответствующие `init` callback references в `admin/class-b2bking-admin.php`. Для этих двух методов других PHP/JS consumers в проверенных активных файлах не найдено. Регрессионный тест дополнен проверкой обоих методов. Одновременно исправлен неверный относительный путь к Activator в тесте: тест теперь читает фактический файл `includes/class-b2bking-activator.php`.
 
 Итоговая проверка Admin source: все восемь CPT registration methods имеют ровно одно CodeMatrix-prefixed declaration и одну соответствующую `init` registration; старые имена восьми методов в Admin source отсутствуют. Runtime/CI и локальная Herd-проверка после этого изменения ещё должны быть подтверждены.
+
+## Naming pass 19 — Group Rules Admin callbacks
+
+Renamed five product-owned Admin callback methods in `admin/class-b2bking-admin.php`:
+- `b2bking_group_rules_metaboxes()` → `codematrix_b2b_group_rules_metaboxes()`
+- `b2bking_grule_details_metabox_content()` → `codematrix_b2b_grule_details_metabox_content()`
+- `b2bking_save_group_rules_metaboxes()` → `codematrix_b2b_save_group_rules_metaboxes()`
+- `b2bking_add_columns_grule_menu()` → `codematrix_b2b_add_columns_grule_menu()`
+- `b2bking_columns_grule_data()` → `codematrix_b2b_columns_grule_data()`
+
+Updated all five declarations and the matching Admin hook/callback references. Targeted scans of the relevant Group Rules module, admin JS, browser/runtime fixtures and related tests found no external direct method consumers. Added `tests/js/admin-group-rule-method-naming.test.js` to check one declaration plus one callback registration for each method and absence of the exact legacy method token. This changes PHP callback names only; CPT slug, generated WP hooks, metadata and persisted data are unchanged.
