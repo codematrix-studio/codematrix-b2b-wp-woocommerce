@@ -12,10 +12,10 @@ const source = fs.readFileSync(
 
 test('Public registration and bulk-order helpers use CodeMatrix method names', () => {
   const mappings = [
-    ['b2king_approval_pending_frontend_text', 'codematrix_b2b_approval_pending_frontend_text', 3],
-    ['b2king_registration_file_upload_failed_notice', 'codematrix_b2b_registration_file_upload_failed_notice', 5],
-    ['b2king_internal_bulkorder_shortcode', 'codematrix_b2b_internal_bulkorder_shortcode', 6],
-    ['b2king_init_set_excluded_categories', 'codematrix_b2b_init_set_excluded_categories', 2]
+    ['b2bking_approval_pending_frontend_text', 'codematrix_b2b_approval_pending_frontend_text', 3],
+    ['b2bking_registration_file_upload_failed_notice', 'codematrix_b2b_registration_file_upload_failed_notice', 5],
+    ['b2bking_internal_bulkorder_shortcode', 'codematrix_b2b_internal_bulkorder_shortcode', 6],
+    ['b2bking_init_set_excluded_categories', 'codematrix_b2b_init_set_excluded_categories', 2]
   ];
 
   for (const [legacyMethod, currentMethod, expectedOccurrences] of mappings) {
