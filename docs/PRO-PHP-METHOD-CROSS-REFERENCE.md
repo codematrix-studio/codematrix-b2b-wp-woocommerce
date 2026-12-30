@@ -15,11 +15,11 @@ The 37 PRO classes are inventoried below. Method counts are declaration counts f
 
 | Class | File | Methods |
 |---|---|---:|
-| `B2bking` | `includes/class-b2bking.php` | 258 |
+| `B2bking` | `includes/class-b2bking.php` | 255 |
 | `B2bking_Globalhelper` | `includes/class-b2bking-global-helper.php` | 109 |
-| `B2bking_Admin` | `admin/class-b2bking-admin.php` | 175 |
+| `B2bking_Admin` | `admin/class-b2bking-admin.php` | 174 |
 | `B2bking_Settings` | `admin/class-b2bking-settings.php` | 162 |
-| `B2bking_Public` | `public/class-b2bking-public.php` | 229 |
+| `B2bking_Public` | `public/class-b2bking-public.php` | 228 |
 | `B2bking_Dynamic_Rules` | `public/class-b2bking-dynamic-rules.php` | 38 |
 | `B2bking_Activator` | `includes/class-b2bking-activator.php` | 2 |
 | `B2bking_Dashboard_Stats` | `admin/class-b2bking-dashboard-stats.php` | 19 |
@@ -42,7 +42,7 @@ The 37 PRO classes are inventoried below. Method counts are declaration counts f
 | `B2bking_Your_Account_Approved_Email` | `includes/emails/class-b2bking-your-account-approved-email.php` | 9 |
 | `B2bking_Your_Account_Rejected_Email` | `includes/emails/class-b2bking-your-account-rejected-email.php` | 9 |
 | `B2BKing_Customer_Pricing_Module` | `modules/customer-pricing/class-customer-pricing.php` | 24 |
-| `B2BKing_Dynamic_Rules_Pro` | `modules/dynamic-rules/class-dynamic-rules-pro.php` | 30 |
+| `B2BKing_Dynamic_Rules_Pro` | `modules/dynamic-rules/class-dynamic-rules-pro.php` | 27 |
 | `B2BKing_Early_Access_Module` | `modules/early-access/access.php` | 13 |
 | `B2BKing_Group_Rules_Log` | `modules/group-rules/class-group-rules-pro-log.php` | 10 |
 | `B2BKing_Group_Rules_Pro` | `modules/group-rules/class-group-rules-pro.php` | 80 |
@@ -53,7 +53,7 @@ The 37 PRO classes are inventoried below. Method counts are declaration counts f
 | `B2bking_Price_Storage` | `modules/price-storage/class-b2bking-price-storage.php` | 45 |
 | `B2bking_Registration_Files` | `modules/registration-files/class-b2bking-registration-files.php` | 99 |
 
-**Inventory total:** 37 classes; 1,620 method declarations.
+**Inventory total (recounted on current `main`, 2026-12-30):** 37 classes; 1,612 method declarations.
 
 The active bootstrap paths were checked. Root `b2bking.php` loads `includes/class-b2bking.php` and `modules/registration-files/class-b2bking-registration-files.php`; the main class loads `admin/class-b2bking-admin.php` and `public/class-b2bking-dynamic-rules.php`. The similarly named Core copies `admin/class-b2king-admin.php`, `includes/class-b2king.php`, and `modules/registration-files/class-b2king-registration-files.php` are not referenced by the active bootstrap and are not counted as PRO classes. `public/class-b2king-dynamic-rules.php` (single-b filename) is a 224-byte include shim and is also not loaded by the active bootstrap. Do not delete these files until repository-wide reference checks are complete; no external B2BKing compatibility is intended. The checkout-fields registration file defines a function, not a class.
 
