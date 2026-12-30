@@ -44,8 +44,8 @@ const saveNotesAjaxHandler = section(
 );
 const panelRenderer = section(
   panelRendererSource,
-  'static function b2bking_render_crm_panel(',
-  '\n\tpublic static function b2bking_get_dashboard_data('
+  'static function codematrix_b2b_render_crm_panel(',
+  '\n\tpublic static function codematrix_b2b_get_dashboard_data('
 );
 
 test('CRM panel callback ignores a response after its original popup has been replaced', () => {
@@ -96,7 +96,7 @@ test('CRM panel PHP endpoint defines JSON errors for nonce/capability failures a
   assert.match(panelAjaxHandler, /wp_send_json_error\('Invalid security token\.'\)/);
   assert.match(panelAjaxHandler, /current_user_can\(apply_filters\('b2bking_backend_capability_needed', 'manage_woocommerce'\)\)/);
   assert.match(panelAjaxHandler, /wp_send_json_error\('Insufficient permissions\.'\)/);
-  assert.match(panelAjaxHandler, /echo B2BKing_Admin::b2bking_render_crm_panel\(\$user_id, \$active_tab\)/);
+  assert.match(panelAjaxHandler, /echo B2BKing_Admin::codematrix_b2b_render_crm_panel\(\$user_id, \$active_tab\)/);
 });
 
 test('CRM panel renderer returns an empty string when the requested user does not exist', () => {
