@@ -29,5 +29,5 @@ test('Public account and registration helpers use CodeMatrix names across Core c
   }
 
   assert.match(coreSource, /codematrix_b2b_get_all_subaccounts\s*\(/);
-  assert.doesNotMatch(coreSource, /get_all_subaccounts\s*\(/);
+  assert.doesNotMatch(coreSource, /(?<![A-Za-z0-9_])get_all_subaccounts\s*\(/);
 });
