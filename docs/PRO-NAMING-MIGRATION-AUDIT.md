@@ -190,27 +190,27 @@ Five Settings methods were renamed in `admin/class-b2bking-settings.php`: three 
 
 ## 18. Naming pass 12 — registration role dropdown callback (2026-12-30)
 
-Renamed `b2bking_registration_roles_dropdown_setting_content` to `render_registration_roles_dropdown_setting_content` in `admin/class-b2bking-settings.php`. The consumer inventory recorded two occurrences, both in the same class; the field registration and declaration were updated. The Settings API field ID, option name and stored value were not changed. The Settings naming regression test now covers the renamed callback. CI validation is pending.
+Renamed `b2bking_registration_roles_dropdown_setting_content` to `codematrix_b2b_render_registration_roles_dropdown_setting_content` in `admin/class-b2bking-settings.php`. The consumer inventory recorded two occurrences, both in the same class; the field registration and declaration were updated. The Settings API field ID, option name and stored value were not changed. The Settings naming regression test now covers the renamed callback. CI validation is pending.
 
 
 ## 19. Naming pass 13 — Admin menu and Settings entry methods (2026-12-30)
 
-Renamed four methods in `admin/class-b2bking-admin.php`: `b2bking_settings_page` → `register_admin_menu`, `b2bking_action_links` → `filter_plugin_action_links`, `b2bking_settings_init` → `initialize_plugin_settings`, and `b2bking_settings_page_content` → `render_settings_page`. Both references for each exact identifier were updated. Added a regression test that checks declarations, references and absence of the old names. WordPress menu slugs, plugin file paths, filter names, options and persisted values remain unchanged. CI validation pending.
+Renamed four methods in `admin/class-b2bking-admin.php`: `b2bking_settings_page` → `codematrix_b2b_register_admin_menu`, `b2bking_action_links` → `codematrix_b2b_filter_plugin_action_links`, `b2bking_settings_init` → `codematrix_b2b_initialize_plugin_settings`, and `b2bking_settings_page_content` → `codematrix_b2b_render_settings_page`. Both references for each exact identifier were updated. Added a regression test that checks declarations, references and absence of the old names. WordPress menu slugs, plugin file paths, filter names, options and persisted values remain unchanged. CI validation pending.
 
 
 ## 20. Naming pass 14 — Admin welcome, tools and reports callbacks (2026-12-30)
 
-Renamed four Admin callbacks in `admin/class-b2bking-admin.php`: `b2bking_maybe_redirect_to_welcome_page` → `maybe_redirect_to_welcome_page`, `b2bking_welcome_page_content` → `render_welcome_page`, `b2bking_tools_page_content` → `render_tools_page`, and `b2bking_reports_page_content` → `render_reports_page`. Updated declarations and hook/menu callback references; regression coverage checks old names are absent and new methods/references exist. WordPress hooks, admin menu slugs and stored identifiers remain unchanged. CI validation pending.
+Renamed four Admin callbacks in `admin/class-b2bking-admin.php`: `b2bking_maybe_redirect_to_welcome_page` → `codematrix_b2b_maybe_redirect_to_welcome_page`, `b2bking_welcome_page_content` → `codematrix_b2b_render_welcome_page`, `b2bking_tools_page_content` → `codematrix_b2b_render_tools_page`, and `b2bking_reports_page_content` → `codematrix_b2b_render_reports_page`. Updated declarations and hook/menu callback references; regression coverage checks old names are absent and new methods/references exist. WordPress hooks, admin menu slugs and stored identifiers remain unchanged. CI validation pending.
 
 
 ## 21. Naming pass 15 — Admin customer and user page callbacks (2026-12-30)
 
-Renamed four Admin page callbacks in `admin/class-b2bking-admin.php`: `b2bking_customers_page_content` → `render_customers_page`, `b2bking_groups_page_content` → `render_groups_page`, `b2bking_b2c_users_page_content` → `render_b2c_users_page`, and `b2bking_logged_out_users_page_content` → `render_logged_out_users_page`. Updated both menu callback references and declarations; regression test expanded. Menu slugs and persisted identifiers were preserved. CI validation pending.
+Renamed four Admin page callbacks in `admin/class-b2bking-admin.php`: `b2bking_customers_page_content` → `codematrix_b2b_render_customers_page`, `b2bking_groups_page_content` → `codematrix_b2b_render_groups_page`, `b2bking_b2c_users_page_content` → `codematrix_b2b_render_b2c_users_page`, and `b2bking_logged_out_users_page_content` → `codematrix_b2b_render_logged_out_users_page`. Updated both menu callback references and declarations; regression test expanded. Menu slugs and persisted identifiers were preserved. CI validation pending.
 
 
 ## 22. Naming pass 16 — Admin notification methods (2026-12-30)
 
-Renamed `b2bking_onboarding_notification` → `show_onboarding_notice`, `b2bking_review_notification` → `show_review_notice`, and `b2bking_private_store_deactivated_notification` → `show_private_store_deactivated_notice`. Updated method declarations and hook callback references; preserved WordPress hook names and all stored identifiers. Regression test expanded. The previous Admin test's dynamic regex escaping caused a Static CI failure; assertion implementation was corrected in commit `b5837af982dd19be57f867d09e11f467a58e5902` and is included in the current CI-triggering commit. Validation pending.
+Renamed `b2bking_onboarding_notification` → `codematrix_b2b_show_onboarding_notice`, `b2bking_review_notification` → `codematrix_b2b_show_review_notice`, and `b2bking_private_store_deactivated_notification` → `codematrix_b2b_show_private_store_deactivated_notice`. Updated method declarations and hook callback references; preserved WordPress hook names and all stored identifiers. Regression test expanded. The previous Admin test's dynamic regex escaping caused a Static CI failure; assertion implementation was corrected in commit `b5837af982dd19be57f867d09e11f467a58e5902` and is included in the current CI-triggering commit. Validation pending.
 
 ## 23. Naming pass 17 — private Admin helper methods
 
@@ -224,14 +224,23 @@ A review against `docs/NAMING-STANDARD.md`, `docs/PRO-PHP-METHOD-CROSS-REFERENCE
 ### Findings
 
 - The four methods in pass 17 (`b2bking_is_undecoded_compact_product_request`, `b2bking_compact_product_request_error`, `b2bking_product_post_input`, `b2bking_is_welcome_page`) are not entries in the 174 historical method mappings. They are PRO-only/private helpers and therefore require an explicit PRO-only method-map entry and classification before they can be treated as an approved naming batch.
-- The pass 17 targets (`is_undecoded_compact_product_request`, `get_compact_product_request_error`, `get_product_post_input`, `is_welcome_page`) do not use the `codematrix_b2b` PHP identifier prefix stated by the current naming standard. This is a naming-standard inconsistency, not proof that the behavior is broken.
-- Passes 12–16 also need to be reconciled against the historical map and the standard. The historical mapping is a navigation register, not an authorization to choose arbitrary methods by prefix.
+- The original pass 17 targets lacked the required `codematrix_b2b` prefix. This specific inconsistency, together with the same issue in passes 12–16, was corrected in the follow-up correction commits recorded in section 25.
+- Passes 12–16 still require semantic reconciliation against the historical map and consumer inventory. Their PHP prefix inconsistency has been corrected; the historical mapping remains a navigation register, not an authorization to choose arbitrary methods by prefix.
 - The naming standard's baseline gate remains unresolved: a local test-site baseline and browser acceptance are explicitly recorded as not completed. GitHub Actions runtime smoke and HPOS/Legacy matrices are useful automated checks, but do not satisfy the documented local baseline requirement.
 
 ### Decision for the next work
 
-No further production renames are authorized by this audit entry. First complete the PRO-only method map and classify each candidate as internal implementation, WordPress/WooCommerce callback, external integration contract or platform/API override. Then reconcile every completed pass with the standard, including the PHP prefix rule, and record the baseline status. Any correction to already-renamed methods must be made only after the complete consumer and callback review; do not add wrappers or aliases.
+Further production renames remain paused. The already-renamed methods in passes 12–17 have had their missing PHP prefix corrected, with declarations and literal references updated in the two affected classes and regression expectations updated. This correction does not authorize the next batch. Complete the PRO-only method map and classify each candidate as internal implementation, WordPress/WooCommerce callback, external integration contract or platform/API override; finish semantic reconciliation of passes 12–16; and record the baseline status. Do not add wrappers or aliases.
 
 ### Validation snapshot
 
 For production commit `95fb60a1dc7870141445a91057dfb59af79f9805`, Static checks and WooCommerce Legacy/HPOS compatibility completed successfully. The WordPress/WooCommerce runtime smoke workflow was still in progress at the time of this review. These automated results do not close the local baseline gate.
+
+
+## 25. Correction — apply the required PHP prefix to passes 12–17 (2026-12-30)
+
+The follow-up review confirmed that all newly selected method names from passes 12–17 had been left without the required `codematrix_b2b_` PHP prefix. Corrected the declarations and exact references in `admin/class-b2bking-admin.php` and `admin/class-b2bking-settings.php`, and updated the regression test expectations. No method signatures, visibility, callback arguments, hook names, menu slugs, settings IDs, options or stored values were intentionally changed by this correction.
+
+Commits: Admin `d9b45b77fc44a4c6a13e619c4c1b798c56909cc7`; Settings `8afd82b34db4b08d1967e34e474e88af7b35f63e`; test expectations `09612ce89ccd9a1a3dcba81f04fe99ba93bd264d`.
+
+Static repository-text review confirms that the unprefixed target names no longer occur in the two affected PHP files and that all 20 corrected names are present with the required prefix. This is not a substitute for CI or runtime verification. Baseline gate and full semantic consumer reconciliation remain open.
