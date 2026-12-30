@@ -191,3 +191,8 @@ Five Settings methods were renamed in `admin/class-b2bking-settings.php`: three 
 ## 18. Naming pass 12 — registration role dropdown callback (2026-12-30)
 
 Renamed `b2bking_registration_roles_dropdown_setting_content` to `render_registration_roles_dropdown_setting_content` in `admin/class-b2bking-settings.php`. The consumer inventory recorded two occurrences, both in the same class; the field registration and declaration were updated. The Settings API field ID, option name and stored value were not changed. The Settings naming regression test now covers the renamed callback. CI validation is pending.
+
+
+## 19. Naming pass 13 — Admin menu and Settings entry methods (2026-12-30)
+
+Renamed four methods in `admin/class-b2bking-admin.php`: `b2bking_settings_page` → `register_admin_menu`, `b2bking_action_links` → `filter_plugin_action_links`, `b2bking_settings_init` → `initialize_plugin_settings`, and `b2bking_settings_page_content` → `render_settings_page`. Both references for each exact identifier were updated. Added a regression test that checks declarations, references and absence of the old names. WordPress menu slugs, plugin file paths, filter names, options and persisted values remain unchanged. CI validation pending.
