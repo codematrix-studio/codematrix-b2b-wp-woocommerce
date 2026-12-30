@@ -463,3 +463,17 @@ Renamed five direct-call methods in `includes/class-b2bking.php` to `codematrix_
 ## Naming pass 38 — Core page and quote validation helpers
 
 Renamed five Core methods to the CodeMatrix namespace: `b2bking_get_edit_post_type_page`, `b2bking_price_is_already_formatted`, `b2bking_is_login_page`, `b2bking_quote_turnstile_required`, and `b2bking_validate_quote_ticket`. Updated all direct calls in Core and the Turnstile ticket test's source-section and helper references. AJAX action identifiers `wp_ajax_b2bkingquoteverify` and `wp_ajax_b2bkingquoteupload` remain unchanged. Added `tests/js/core-page-quote-helper-method-naming.test.js`.
+
+## Naming pass 37 — Dashboard page renderer
+
+Renamed `b2bking_dashboard_page_content` to `codematrix_b2b_dashboard_page_content` in the Admin declaration, its Admin menu callback registration and the Core static caller. Added `tests/js/admin-dashboard-page-method-naming.test.js`. No dashboard menu slug, screen ID, capability or data identifier was changed.
+
+## Naming pass 38 — Admin how-to notice callbacks
+
+Renamed nine Admin how-to notice methods to `codematrix_b2b_*` and updated their `admin_notices` callback registrations. The notice HTML CSS classes and per-user dismissal meta keys were restored and deliberately preserved; they are separate UI/state identifiers, not PHP method names. Added a regression test that protects both the method names and the existing CSS classes.
+
+## Naming pass 39 — Remaining Admin product callbacks
+
+Renamed nine remaining Admin product-owned callback methods to `codematrix_b2b_*`: compact product insert guard, B2C options footer helper, gateway button footer helper, price import handler, product rules metabox callback, system-product release handler, formatted billing-address callback, and two coupon callbacks. Updated the runtime smoke fixture and price-import source test. Actual WordPress/WooCommerce hooks remain unchanged. For system-product release, the existing `admin_post_b2bking_release_system_product` action, form action value and nonce action remain unchanged; only the PHP callback method name changed.
+
+A final class-level declaration scan now finds **zero Admin methods still declared with the old `b2bking_*` PHP method prefix**. This does not include the separate untracked/orphan legacy file `admin/class-b2king-admin.php`, which is not loaded by the active bootstrap.
