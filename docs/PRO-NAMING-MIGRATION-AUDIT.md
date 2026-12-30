@@ -244,3 +244,16 @@ The follow-up review confirmed that all newly selected method names from passes 
 Commits: Admin `d9b45b77fc44a4c6a13e619c4c1b798c56909cc7`; Settings `8afd82b34db4b08d1967e34e474e88af7b35f63e`; test expectations `09612ce89ccd9a1a3dcba81f04fe99ba93bd264d`; declaration assertion adjustment `fd9c2496f23e2d2c51d4b7341700331b7d7cb67f`.
 
 Static repository-text review confirms that the unprefixed target names no longer occur in the two affected PHP files and that all 20 corrected names are present with the required prefix. The first Static CI run on the Admin correction exposed two test assertions that did not account for `public static function` declarations; the assertions were corrected in `fd9c2496f23e2d2c51d4b7341700331b7d7cb67f`. Static run `52759310319` for the test-expectation commit has completed the PHP 8.3 job's regression suite successfully; the full matrix was still running at the time of this update. Runtime and HPOS/Legacy validation for the corrected production commits are still pending. Baseline gate and full semantic consumer reconciliation remain open.
+
+
+## 26. Semantic reconciliation and documentation correction (2026-12-30)
+
+Reviewed the actual declarations and consumers in current `main` for passes 12–17. The methods in passes 12–16 were classified by their real roles: WordPress hooks/filters and Settings API callbacks were distinguished from internal admin-page renderers. The pass 17 helpers were confirmed as private internal request/page helpers. The four pass 17 methods have their internal call sites in the same Admin class; the renamed declarations and references are present. No method signature, visibility, hook name, menu slug, Settings API field ID or persisted option value was changed as part of the prefix correction.
+
+Corrected the cross-reference table so its current-target column reflects the actual prefixed declarations, added an explicit pass 12–16 classification table, and marked the original consumer scan as a historical snapshot with a current-state addendum. The test intentionally retains old identifiers as negative assertions; those are test fixtures, not production references. Current Admin and Settings PHP files contain no occurrences of the 20 old method identifiers from passes 12–17.
+
+Documentation commits: cross-reference `6d23296012461c09daf7786133eda6db28a23b05`; consumer inventory `3c9b34e1a721982bbdc6980791d4ad2dcb5322b5`; cross-reference current-target correction `ea6c0de25e3a334747b6f15bf73b76e9b7ef2902`.
+
+Validation: Static checks for the final test assertion correction passed on PHP 8.2, 8.3, 8.4 and 8.5 (run `52759447011`). The full standalone static matrix for the updated test expectations also passed (run `52759310319`). WooCommerce Legacy/HPOS compatibility for the corrected production commits passed (runs `52759276560` and `52759286001`). Runtime smoke/browser acceptance workflows `52759276612` and `52759286004` remained in progress at the last check; they are not reported as passed. The required local baseline/browser acceptance gate remains open.
+
+No additional production rename was made during this reconciliation. Further renames remain paused pending the complete PRO-only method inventory and the baseline decision required by `NAMING-STANDARD.md`.
