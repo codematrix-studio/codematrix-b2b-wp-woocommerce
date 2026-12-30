@@ -5711,3 +5711,15 @@ Renamed five customer-group methods: `b2bking_groups_metaboxes` → `groups_meta
 
 **Validation:** runtime [#52652479485](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52652479485) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52652479423](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52652479423) — SUCCESS across both storage modes and PHP versions; static [#52652485399](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52652485399) — SUCCESS on PHP 8.2–8.5.
 
+
+
+## 370. CodeMatrix B2B naming pass 6 — Dynamic Rules Admin methods (2026-12-30)
+
+**Code commit:** `a82ca1b041610077844b316047de4d08aeb3edc2`.
+**Test commits:** `b62fe0468fe1fe5f7b453c853ee06ad223b39d78`, `3636654618c607379fc1daadfe61e4b21a3931a5`.
+**Files:** `admin/class-b2bking-admin.php`, `tests/js/admin-metabox-save-security.test.js`, `tests/runtime/wp-smoke.php`.
+
+Renamed five Dynamic Rules Admin methods: `b2bking_rules_metaboxes` → `rules_metaboxes`; `b2bking_rule_details_metabox_content` → `rule_details_metabox_content`; `b2bking_save_rules_metaboxes` → `save_rules_metaboxes`; `b2bking_add_columns_rule_menu` → `add_columns_rule_menu`; `b2bking_columns_rule_data` → `columns_rule_data`. Updated hook registrations, metabox callback, JS security test and three direct runtime fixture calls. The first runtime run exposed the three stale fixture calls; all were corrected before final validation.
+
+**Validation:** final runtime [#52653948328](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52653948328) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52653948299](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52653948299) — SUCCESS across both storage modes and PHP versions; static [#52653948311](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52653948311) — SUCCESS on PHP 8.2–8.5.
+
