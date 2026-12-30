@@ -20,18 +20,18 @@ class B2bking {
 			}
 			$endpoints = array();
 			if (get_option('b2bking_plugin_status_setting', 'b2b') !== 'disabled'){
-				$endpoints = B2bking_Public::b2bking_account_endpoints();
-				B2bking_Public::b2bking_custom_endpoints();
+				$endpoints = B2bking_Public::codematrix_b2b_account_endpoints();
+				B2bking_Public::codematrix_b2b_custom_endpoints();
 			}
 
 			// Rebuild once on first use or when enabled endpoints/slugs change.
 			// Settings saved later in this request are picked up on the next request's init.
-			if (get_option('b2bking_account_endpoints_flushed', false) !== $endpoints){
+			if (get_option('codematrix_b2b_account_endpoints_flushed', false) !== $endpoints){
 				add_action('wp_loaded', function() use ($endpoints){
 					if (apply_filters('b2bking_flush_permalinks', true)){
 						// All plugins have registered their rules; preserve this set for future requests.
 						flush_rewrite_rules(false);
-						update_option('b2bking_account_endpoints_flushed', $endpoints, false);
+						update_option('codematrix_b2b_account_endpoints_flushed', $endpoints, false);
 					}
 				});
 			}
@@ -190,7 +190,7 @@ class B2bking {
 				if (get_option('b2bking_have_quotes_products_rules', 'yes') === 'yes'){
 					// check if the user's ID or group is part of the list.
 					$list = get_option('b2bking_have_quotes_products_rules_list', 'yes');
-					if ($this->b2bking_user_is_in_list($list) === 'yes'){
+					if ($this->codematrix_b2b_user_is_in_list($list) === 'yes'){
 
 						// Hide prices on quote products
 						if (apply_filters('b2bking_quote_products_rules_hide_price', true)){
@@ -366,7 +366,7 @@ class B2bking {
 								if (get_option('b2bking_have_fixed_price_rules', 'yes') === 'yes'){
 									// check if the user's ID or group is part of the list.
 									$list = get_option('b2bking_have_fixed_price_rules_list', 'yes');
-									if ($this->b2bking_user_is_in_list($list) === 'yes'){
+									if ($this->codematrix_b2b_user_is_in_list($list) === 'yes'){
 										add_filter('woocommerce_product_get_price', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_fixed_price' ), 9999, 2 );
 										add_filter('woocommerce_product_get_regular_price', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_fixed_price' ), 9999, 2 );
 										// Variations 
@@ -386,7 +386,7 @@ class B2bking {
 								if (get_option('b2bking_have_discount_everywhere_rules', 'yes') === 'yes'){
 									// check if the user's ID or group is part of the list.
 									$list = get_option('b2bking_have_discount_everywhere_rules_list', 'yes');
-									if ($this->b2bking_user_is_in_list($list) === 'yes'){
+									if ($this->codematrix_b2b_user_is_in_list($list) === 'yes'){
 										add_filter( 'woocommerce_product_get_regular_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
 										add_filter( 'woocommerce_product_variation_get_regular_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
 										
@@ -419,7 +419,7 @@ class B2bking {
 								if (get_option('b2bking_have_tax_exemption_user_rules', 'yes') === 'yes'){
 									// check if the user's ID or group is part of the list.
 									$list = get_option('b2bking_have_tax_exemption_user_rules_list', 'yes');
-									if ($this->b2bking_user_is_in_list($list) === 'yes'){
+									if ($this->codematrix_b2b_user_is_in_list($list) === 'yes'){
 										// Dynamic rule Tax Exemption (user)
 										add_action( 'init', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_tax_exemption') );
 
@@ -443,7 +443,7 @@ class B2bking {
 							if (get_option('b2bking_have_hidden_price_rules', 'yes') === 'yes'){
 								// check if the user's ID or group is part of the list.
 								$list = get_option('b2bking_have_hidden_price_rules_list', 'yes');
-								if ($this->b2bking_user_is_in_list($list) === 'yes'){
+								if ($this->codematrix_b2b_user_is_in_list($list) === 'yes'){
 									// Add product purchasable filter, so that it works with Bulk Order Form checks
 									add_filter( 'woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price'), 99999, 2 );
 									add_filter( 'woocommerce_variation_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price'), 99999, 2 );
@@ -461,7 +461,7 @@ class B2bking {
 	            			if (get_option('b2bking_have_minmax_rules', 'yes') === 'yes' or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
 	            				// check if the user's ID or group is part of the list.
 	            				$list = get_option('b2bking_have_minmax_rules_list', 'yes');
-	            				if (($this->b2bking_user_is_in_list($list) === 'yes') or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
+	            				if (($this->codematrix_b2b_user_is_in_list($list) === 'yes') or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
 
 	            					// set quantity inputs
 	            				 	add_filter( 'woocommerce_quantity_input_args', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity'), 100, 2 );
@@ -482,7 +482,7 @@ class B2bking {
 							if (get_option('b2bking_have_required_multiple_rules', 'yes') === 'yes' or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
 								// check if the user's ID or group is part of the list.
 								$list = get_option('b2bking_have_required_multiple_rules_list', 'yes');
-								if (($this->b2bking_user_is_in_list($list) === 'yes') or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
+								if (($this->codematrix_b2b_user_is_in_list($list) === 'yes') or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
 									// add quantity step in product page
 									add_filter( 'woocommerce_quantity_input_args', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity'), 10, 2 );
 									add_filter( 'woocommerce_available_variation', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_variation'), 10, 3 );
@@ -548,7 +548,7 @@ class B2bking {
 						if (get_option('b2bking_have_currency_rules', 'yes') === 'yes'){
 							// check if the user's ID or group is part of the list.
 							$list = get_option('b2bking_have_currency_rules_list', 'yes');
-							if ($this->b2bking_user_is_in_list($list) === 'yes'){
+							if ($this->codematrix_b2b_user_is_in_list($list) === 'yes'){
 
 								add_filter('woocommerce_currency_symbol', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_currency_symbol'), 10, 2);
 
@@ -585,7 +585,7 @@ class B2bking {
 							add_action('wp_loaded', function(){
 								$offer_in_cart = 'no';
 								if (is_user_logged_in()){
-									if ($this->user_has_offer_in_cart() === 'yes'){
+									if ($this->codematrix_b2b_user_has_offer_in_cart() === 'yes'){
 										$offer_in_cart = 'yes';
 									}
 								}
@@ -621,7 +621,7 @@ class B2bking {
 
 							    	// check if the user has an offer in CART. IF YES, make all other items except offers unpurchasable and disable purchase restrictions
 
-							    	if ($this->user_has_offer_in_cart() === 'yes'){
+							    	if ($this->codematrix_b2b_user_has_offer_in_cart() === 'yes'){
 							    		
 							    		// make all other items unpurchasable
 							    		add_filter( 'woocommerce_is_purchasable', array($this, 'b2bking_disable_purchasable_except_offers'), 9999, 2);
@@ -4775,7 +4775,7 @@ class B2bking {
 	function b2bking_disable_purchasable_except_offers($purchasable, $product){
 		$offer_id = intval(get_option('b2bking_offer_product_id_setting', 0));
 		$credit_id = intval(get_option('b2bking_credit_product_id_setting', 0));
-		$offer_products_integrations = $this->get_all_offer_products_integrations();
+		$offer_products_integrations = $this->codematrix_b2b_get_all_offer_products_integrations();
 
 		$current_product_id = intval($product->get_id());
 
@@ -4808,7 +4808,7 @@ class B2bking {
 	}
 
 
-	function get_all_offer_products_integrations(){
+	function codematrix_b2b_get_all_offer_products_integrations(){
 		// dokan and wcfm integration
 		$dokan_offer_products = get_option('b2bking_dokan_hidden_offer_product_ids', 'string');
 		$dokan_offer_products_clean = array();
@@ -4842,11 +4842,11 @@ class B2bking {
 		return $offer_products_integrations;
 	}
 
-	function user_has_offer_in_cart(){
+	function codematrix_b2b_user_has_offer_in_cart(){
 		$has_offer = 'no';
 		$offer_id = intval(get_option('b2bking_offer_product_id_setting', 0));
 
-		$offer_products_integrations = $this->get_all_offer_products_integrations();
+		$offer_products_integrations = $this->codematrix_b2b_get_all_offer_products_integrations();
 		// dokan and wcfm integration end
 		
 		if (is_object( WC()->cart )){
@@ -6691,7 +6691,7 @@ class B2bking {
 	}
 
 
-	function b2bking_user_is_in_list($list){
+	function codematrix_b2b_user_is_in_list($list){
 		// get user data
 		$user_data_current_user_id = get_current_user_id();
 
