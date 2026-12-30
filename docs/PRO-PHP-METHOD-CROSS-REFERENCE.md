@@ -537,3 +537,23 @@ These four private helpers are not part of the 174 historical Core mappings. The
 | `b2bking_private_store_deactivated_notification` | `codematrix_b2b_show_private_store_deactivated_notice` | `B2bking_Admin` | WordPress `admin_notices` callback |
 
 The mapping above records the current declarations and their actual consumers, not merely a suggested name derived from the legacy identifier. The historical mapping remains useful for navigation but does not override the current semantic classification.
+
+
+## 8. PRO-only method contract review — payment gateways and dynamic conditions (2026-12-30)
+
+This is the first explicit PRO-only contract batch. Methods are not renamed merely because their class is plugin-owned. The following framework overrides are platform contracts and must retain the exact method names/signatures required by WooCommerce.
+
+| Class / file | Methods | Classification | Naming decision |
+|---|---|---|---|
+| `B2BKing_Approval_Gateway_Blocks` — `includes/blocks/class-b2bking-company-approval-gateway-blocks.php` | `initialize`, `is_active`, `get_payment_method_script_handles`, `get_payment_method_data` | Overrides of WooCommerce Blocks `AbstractPaymentMethodType` | Preserve exact names/signatures |
+| `B2BKing_Credit_Gateway_Blocks` — `includes/blocks/class-b2bking-credit-gateway-blocks.php` | `initialize`, `is_active`, `get_payment_method_script_handles`, `get_payment_method_data` | Overrides of WooCommerce Blocks `AbstractPaymentMethodType` | Preserve exact names/signatures |
+| `B2BKing_Invoice_Gateway_Blocks` — `includes/blocks/class-b2bking-invoice-gateway-blocks.php` | `initialize`, `is_active`, `get_payment_method_script_handles`, `get_payment_method_data`, `get_supported_features` | Overrides of WooCommerce Blocks `AbstractPaymentMethodType` | Preserve exact names/signatures |
+| `B2BKing_Purchase_Order_Gateway_Blocks` — `includes/blocks/class-b2bking-purchase-order-gateway-blocks.php` | `initialize`, `is_active`, `get_payment_method_script_handles`, `get_payment_method_data`, `get_supported_features` | Overrides of WooCommerce Blocks `AbstractPaymentMethodType` | Preserve exact names/signatures |
+| `B2BKing_Approval_Gateway` — `includes/class-b2bking-company-approval-gateway.php` | `setup_properties`, `init_form_fields`, `is_available`, `process_payment` | WooCommerce payment gateway lifecycle / override methods | Preserve exact names/signatures |
+| `B2BKing_Invoice_Gateway` — `includes/class-b2bking-invoice-gateway.php` | `setup_properties`, `init_form_fields`, `process_payment` | WooCommerce payment gateway lifecycle / override methods | Preserve exact names/signatures |
+| `B2BKing_Purchase_Order_Gateway` — `includes/class-b2bking-purchase-order-gateway.php` | `__construct`, `init_form_fields`, `admin_options`, `payment_fields`, `process_payment`, `thank_you`, `validate_fields` | WooCommerce payment gateway lifecycle / override methods | Preserve exact names/signatures |
+| `B2bking_Dynamic_Rule_Conditions` — `includes/components/class-b2bking-dynamic-rule-conditions.php` | `init`, `get_applicable_products_total_quantity_label`, `filter_rules`, `rule_passes`, `get_matching_conditions`, `get_applicable_products_total_quantity`, `has_cart`, `has_supported_scope`, `get_scope_selectors`, `cart_item_is_in_scope`, `cart_item_matches_selector`, `include_cart_item`, `get_quantity_cache_key`, `compare` | Plugin-owned condition engine; no inherited WooCommerce gateway contract identified in the class declaration | Internal candidates; inspect hook registrations and cross-class consumers before any rename |
+
+The remaining public methods in `B2BKing_Purchase_Order_Gateway` — `preventDefaults`, `highlight`, `unhighlight`, `handleDrop`, `handleFile`, `displayFile` and `get_post` — are not classified as WooCommerce overrides by their names or parent class. Their template/JS consumers and visibility must be checked before deciding whether they are safe internal rename candidates. They remain unchanged.
+
+**Scope boundary:** this batch classifies framework contracts and flags unresolved public helpers. It does not claim that the full PRO-only inventory is complete. No production code was changed in this review.
