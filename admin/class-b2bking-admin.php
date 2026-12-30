@@ -240,14 +240,14 @@ class B2bking_Admin{
 					if (intval(get_option( 'b2bking_all_products_visible_all_users_setting', 1 )) !== 1){
 						add_action( 'product_cat_add_form_fields', array($this, 'enable_visibility_settings_add_category'), 10, 2 );
 						// Enable visibility settings in Edit Category
-						add_action( 'product_cat_edit_form_fields', array($this, 'b2bking_enable_visibility_settings_edit_category'), 10, 1);
+						add_action( 'product_cat_edit_form_fields', array($this, 'enable_visibility_settings_edit_category'), 10, 1);
 						// Save category visibility meta settings
-						add_action('edited_product_cat', array($this, 'b2bking_save_category_visibility_meta_settings'), 10, 1);
-						add_action('create_product_cat', array($this, 'b2bking_save_category_visibility_meta_settings'), 10, 1);
+						add_action('edited_product_cat', array($this, 'save_category_visibility_meta_settings'), 10, 1);
+						add_action('create_product_cat', array($this, 'save_category_visibility_meta_settings'), 10, 1);
 
 						/* Custom Product Meta	*/
 						// Add Visibility Metabox to Products
-						add_action( 'add_meta_boxes', array($this, 'b2bking_product_visibility_metabox') );
+						add_action( 'add_meta_boxes', array($this, 'product_visibility_metabox') );
 					}
 
 					// Page visibility
@@ -10583,7 +10583,7 @@ class B2bking_Admin{
 	}
 
 	// Enable visibility settings in Edit Category
-	function b2bking_enable_visibility_settings_edit_category($term) {
+	function enable_visibility_settings_edit_category($term) {
 	
 	    //getting term ID
 	    $term_id = $term->term_id;
@@ -10688,7 +10688,7 @@ class B2bking_Admin{
     }
 
 	// Save category visibility meta settings
-	function b2bking_save_category_visibility_meta_settings( $term_id ) {
+	function save_category_visibility_meta_settings( $term_id ) {
 		$term_id = absint( $term_id );
 		$taxonomy = get_taxonomy( 'product_cat' );
 		if ( ! $term_id || ! $taxonomy ) {
@@ -10809,7 +10809,7 @@ class B2bking_Admin{
 			           add_meta_box(
 			               'b2bking_product_dynamic_rules_metabox'
 			               ,esc_html__( 'Dynamic Rules (B2BKing)', 'b2bking' )
-			               ,array( $this, 'b2bking_product_dynamic_rules_metabox_content' )
+			               ,array( $this, 'product_dynamic_rules_metabox_content' )
 			               ,$post_type
 			               ,'advanced'
 			               ,'high'
@@ -10819,16 +10819,16 @@ class B2bking_Admin{
 	       }
 	}
 	// Add Product Visibility Metabox
-	function b2bking_product_visibility_metabox($post_type) {
+	function product_visibility_metabox($post_type) {
 	    $post_types = array('product');     //limit meta box to certain post types
 
 	    $box_title = esc_html__( 'Product Visibility (B2BKing)', 'b2bking' );
 
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
-	               'b2bking_product_visibility_metabox'
+	               'product_visibility_metabox'
 	               ,$box_title
-	               ,array( $this, 'b2bking_product_visibility_metabox_content' )
+	               ,array( $this, 'product_visibility_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -10853,7 +10853,7 @@ class B2bking_Admin{
 	       }
 	}
 	// Product Dynamic Rules Metabox Content
-	function b2bking_product_dynamic_rules_metabox_content(){
+	function product_dynamic_rules_metabox_content(){
 		global $post;
 
 		// Get all Dynamic Rules applicable to the product
@@ -11104,7 +11104,7 @@ class B2bking_Admin{
 
 	}
 	// Product Visibility Metabox Content
-	function b2bking_product_visibility_metabox_content(){
+	function product_visibility_metabox_content(){
 
 		if (get_current_screen() === null){
 			$action  = '';
