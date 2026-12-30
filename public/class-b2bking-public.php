@@ -78,7 +78,7 @@ class B2bking_Public{
 
 						// set hidden categories transient
 						add_action('init', function(){
-							$this->b2bking_init_set_excluded_categories();
+							$this->codematrix_b2b_init_set_excluded_categories();
 						});
 
 						// after the user tried to view a restricted page, the user logs in, redirect to page
@@ -5907,8 +5907,8 @@ class B2bking_Public{
 
 
 	// Modify new account email - Add approval needed notice
-	function b2bking_approval_pending_frontend_text() {
-		$setting = get_option( 'b2bking_approval_pending_frontend_text_setting', '' );
+	function codematrix_b2b_approval_pending_frontend_text() {
+		$setting = get_option( 'codematrix_b2b_approval_pending_frontend_text_setting', '' );
 		if ( trim( $setting ) === '' ){
 			$setting = esc_html__('Thank you for registering. Your account requires manual approval. Please wait to be approved.', 'b2bking');
 		}
@@ -8081,7 +8081,7 @@ class B2bking_Public{
 	}
 
 	// Save Custom Registration Fields
-	function b2bking_registration_file_upload_failed_notice( $error, $user_id, $field_id ) {
+	function codematrix_b2b_registration_file_upload_failed_notice( $error, $user_id, $field_id ) {
 		static $notice_added = false;
 		do_action( 'b2bking_registration_file_upload_failed', $error, $user_id, $field_id );
 		if ( ! $notice_added && function_exists( 'wc_add_notice' ) ) {
@@ -8190,7 +8190,7 @@ class B2bking_Public{
 					        add_filter('wp_handle_upload_prefilter', array('B2bking', 'b2bking_prefix_upload_filename'));
 					        $attachment_id = B2bking_Registration_Files::handle_upload( 'b2bking_custom_field_'.$field->ID, 0 );
 					        if ( is_wp_error( $attachment_id ) || ! is_int( $attachment_id ) || $attachment_id < 1 ) {
-					        	$this->b2bking_registration_file_upload_failed_notice( $attachment_id, $user_id, $field->ID );
+					        	$this->codematrix_b2b_registration_file_upload_failed_notice( $attachment_id, $user_id, $field->ID );
 					        } else {
 					        	// Set attachment author as the user who uploaded it.
 					        	$attachment_update = wp_update_post( array(
@@ -8198,7 +8198,7 @@ class B2bking_Public{
 					        		'post_author' => $user_id,
 					        	), true );
 					        	if ( is_wp_error( $attachment_update ) || ! $attachment_update ) {
-					        		$this->b2bking_registration_file_upload_failed_notice( $attachment_update, $user_id, $field->ID );
+					        		$this->codematrix_b2b_registration_file_upload_failed_notice( $attachment_update, $user_id, $field->ID );
 					        	} else {
 					        		update_user_meta( $user_id, 'b2bking_custom_field_'.$field->ID, $attachment_id );
 					        	}
@@ -8240,7 +8240,7 @@ class B2bking_Public{
 								$_FILES = array("upload_file" => $file);
 								$attachment_id = B2bking_Registration_Files::handle_upload( 'upload_file', 0 );
 								if ( is_wp_error( $attachment_id ) || ! is_int( $attachment_id ) || $attachment_id < 1 ) {
-									$this->b2bking_registration_file_upload_failed_notice( $attachment_id, $user_id, $field->ID );
+									$this->codematrix_b2b_registration_file_upload_failed_notice( $attachment_id, $user_id, $field->ID );
 								} else {
 									// Set attachment author as the user who uploaded it.
 									$attachment_update = wp_update_post( array(
@@ -8248,7 +8248,7 @@ class B2bking_Public{
 										'post_author' => $user_id,
 									), true );
 									if ( is_wp_error( $attachment_update ) || ! $attachment_update ) {
-										$this->b2bking_registration_file_upload_failed_notice( $attachment_update, $user_id, $field->ID );
+										$this->codematrix_b2b_registration_file_upload_failed_notice( $attachment_update, $user_id, $field->ID );
 									} else {
 										update_user_meta( $user_id, 'b2bking_custom_field_'.$field->ID.$i, $attachment_id );
 										update_user_meta( $user_id, 'b2bking_custom_field_'.$field->ID, $attachment_id );
@@ -8512,7 +8512,7 @@ class B2bking_Public{
 
 		    	do_action( 'woocommerce_set_cart_cookies',  true );
 
-		    	wc_add_notice( $this->b2bking_approval_pending_frontend_text() );
+		    	wc_add_notice( $this->codematrix_b2b_approval_pending_frontend_text() );
 		    }
 		
 		}
@@ -8541,7 +8541,7 @@ class B2bking_Public{
 
 			do_action( 'woocommerce_set_cart_cookies',  true );
 
-			wc_add_notice( $this->b2bking_approval_pending_frontend_text() );
+			wc_add_notice( $this->codematrix_b2b_approval_pending_frontend_text() );
 
 		}
 	}
@@ -11457,7 +11457,7 @@ class B2bking_Public{
 			<div id="b2bking_myaccount_bulkorder_title">
 				<?php echo apply_filters('b2bking_my_account_bulkorder_title', esc_html__('New Purchase List','b2bking')); ?>
 			</div>
-		<?php echo $this->b2bking_internal_bulkorder_shortcode('[b2bking_bulkorder theme=classic]');
+		<?php echo $this->codematrix_b2b_internal_bulkorder_shortcode('[b2bking_bulkorder theme=classic]');
 		do_action('b2bking_new_list_page_end');
 		?>
 		</div>
@@ -12832,7 +12832,7 @@ class B2bking_Public{
 
 			        	// if multiple levels, add all subaccounts orders to main query
 			        	if (apply_filters('b2bking_allow_multiple_subaccount_levels', false)){
-			        		$subaccounts_list = array_filter(array_unique($this->get_all_subaccounts($current_user, array($current_user))));
+			        		$subaccounts_list = array_filter(array_unique($this->codematrix_b2b_get_all_subaccounts($current_user, array($current_user))));
 			        	}
 
 			        	// if current account is subaccount AND has permission to view all account purchase lists, add parent account+all subaccounts lists
@@ -12938,7 +12938,7 @@ class B2bking_Public{
 		add_shortcode('b2bking_variations_table', array($this, 'b2bking_variations_table_shortcode_content'));
 	}
 
-	function b2bking_internal_bulkorder_shortcode($shortcode){
+	function codematrix_b2b_internal_bulkorder_shortcode($shortcode){
 		$previous = $this->b2bking_internal_bulkorder;
 		$this->b2bking_internal_bulkorder = true;
 		$content = do_shortcode($shortcode);
@@ -14253,7 +14253,7 @@ class B2bking_Public{
     	}
 
     	if ($is_enabled === 'yes' && $location === 'below'){
-			echo $this->b2bking_internal_bulkorder_shortcode(apply_filters('b2bking_bulk_variations_table_shortcode','[b2bking_bulkorder theme=cream product_list="'.$product_id.'" multiselect="yes"]'));
+			echo $this->codematrix_b2b_internal_bulkorder_shortcode(apply_filters('b2bking_bulk_variations_table_shortcode','[b2bking_bulkorder theme=cream product_list="'.$product_id.'" multiselect="yes"]'));
 	    	?>
 	    	<style type="text/css">
 	    		.b2bking_bulkorder_form_container_content_line_cream_view_options, .b2bking_bulkorder_cream_header_container{
@@ -14324,11 +14324,11 @@ class B2bking_Public{
 	    		if ( ! b2bking()->has_tiered_price_table($product_id)){ // show form to be able to see table
 			   		$discard = ob_get_clean();
 			   	}
-				echo $this->b2bking_internal_bulkorder_shortcode('[b2bking_variations_table width="nonadaptive" style="nameqty"]');
+				echo $this->codematrix_b2b_internal_bulkorder_shortcode('[b2bking_variations_table width="nonadaptive" style="nameqty"]');
 		   	}
 
 		   	if ($attributes_nr > 1){
-				echo $this->b2bking_internal_bulkorder_shortcode('[b2bking_variations_table width="nonadaptive" style="nameqty"]');
+				echo $this->codematrix_b2b_internal_bulkorder_shortcode('[b2bking_variations_table width="nonadaptive" style="nameqty"]');
 		   	}
 
 	    }
@@ -14562,7 +14562,7 @@ class B2bking_Public{
 
 		// if multiple levels, add all subaccounts orders to main query
 		if (apply_filters('b2bking_allow_multiple_subaccount_levels', false)){
-			$subaccounts_list = array_filter(array_unique($this->get_all_subaccounts($current_user, array($current_user))));
+			$subaccounts_list = array_filter(array_unique($this->codematrix_b2b_get_all_subaccounts($current_user, array($current_user))));
 		}
 
 		// if current account is subaccount AND has permission to view all account purchase lists, add parent account + all subaccounts 
@@ -15042,7 +15042,7 @@ class B2bking_Public{
 					$shortcode = apply_filters('b2bking_purchase_list_shortcode','[b2bking_bulkorder width="nonadaptive" multiselect="'.$multiselect.'" theme='.$purchase_lists_theme.' product_list="'.$products_list_comma.'"]');
 
 
-					echo $this->b2bking_internal_bulkorder_shortcode($shortcode);
+					echo $this->codematrix_b2b_internal_bulkorder_shortcode($shortcode);
 
 					?>
 					<div class="b2bking_theme_list_buttons">
@@ -15212,7 +15212,7 @@ class B2bking_Public{
 
 		// if multiple levels, add all subaccounts orders to main query
 		if (apply_filters('b2bking_allow_multiple_subaccount_levels', false)){
-			$subaccounts_list = array_filter(array_unique($this->get_all_subaccounts($current_user, array($current_user))));
+			$subaccounts_list = array_filter(array_unique($this->codematrix_b2b_get_all_subaccounts($current_user, array($current_user))));
 		}
 
 		// if current account is subaccount AND has permission to view all account orders, add parent account+all subaccounts orders
@@ -15252,7 +15252,7 @@ class B2bking_Public{
 	    return $q;
 	}
 
-	function get_all_subaccounts($user_id, $final_list = array()){
+	function codematrix_b2b_get_all_subaccounts($user_id, $final_list = array()){
 
 		$list_meta = get_user_meta($user_id, 'b2bking_subaccounts_list', true);
 
@@ -15261,7 +15261,7 @@ class B2bking_Public{
 			$sublist = array_filter(explode(',', $list_meta));
 
 			foreach ($sublist as $subaccount_id){
-				$final_list = array_merge($final_list, $this->get_all_subaccounts($subaccount_id, $sublist));
+				$final_list = array_merge($final_list, $this->codematrix_b2b_get_all_subaccounts($subaccount_id, $sublist));
 			}
 
 		}
@@ -15281,7 +15281,7 @@ class B2bking_Public{
 
     	// if multiple levels, add all subaccounts orders to main query
     	if (apply_filters('b2bking_allow_multiple_subaccount_levels', false)){
-    		$subaccounts_list = array_filter(array_unique($this->get_all_subaccounts($current_user, array($current_user))));
+    		$subaccounts_list = array_filter(array_unique($this->codematrix_b2b_get_all_subaccounts($current_user, array($current_user))));
     	}
 
     	// if current account is subaccount AND has permission to view all account orders, add parent account + all subaccounts orders
@@ -16421,7 +16421,7 @@ class B2bking_Public{
 	    }
 	}
 
-	function b2bking_init_set_excluded_categories(){
+	function codematrix_b2b_init_set_excluded_categories(){
 
 		$currentuserid = get_current_user_id();
 		$account_type = get_user_meta($currentuserid,'b2bking_account_type', true);
