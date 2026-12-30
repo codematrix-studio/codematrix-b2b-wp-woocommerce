@@ -543,3 +543,7 @@ The agent-access check, current-agent-ID helper and dynamic-price replacement he
 ## Consumer inventory correction — Public direct-call methods (2026-12-30)
 
 An exact-token scan corrected the earlier remaining-count estimate. Four names (`check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, `dynamic_rename_purchase_order_method`) were already prefixed with `codematrix_b2b_`; substring matching had incorrectly counted them as legacy. Pass 35 renamed the other five. The Public no-callable-array inventory is therefore closed with zero remaining methods.
+
+## Consumer correction — approval-message Settings callbacks (2026-12-30)
+
+The six approval-message helper methods were declared and consumed only within `admin/class-b2bking-settings.php`: two static default providers, two description callbacks and two content callbacks. Their Settings API callback registrations and internal static calls were updated. The persisted option names and form field names were intentionally preserved. A dedicated test checks declarations, references and unchanged option IDs.
