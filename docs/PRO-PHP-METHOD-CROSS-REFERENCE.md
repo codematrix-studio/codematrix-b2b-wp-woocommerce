@@ -280,3 +280,16 @@ Two Settings wrappers in the historical reference have no corresponding new targ
 5. After the cross-reference is closed, begin sequential CodeMatrix naming passes in small batches (maximum five logical changes per pass), with focused tests after each pass.
 
 **Boundary:** this document does not claim that all 1,620 methods have had every consumer traced. It records the full 37-class inventory and the 174 historical Core mapping entries; remaining call-site and platform-contract analysis is explicit above.
+
+
+## 4. Consumer-reference scan across all 37 PRO classes
+
+The separate [`docs/PRO-METHOD-CONSUMER-REFERENCES.md`](PRO-METHOD-CONSUMER-REFERENCES.md) records literal occurrences of historical method identifiers across all 37 active PRO class files.
+
+- 167 unique historical method identifiers were found in the 174 class-scoped mapping entries.
+- 159 identifiers have at least one literal occurrence across the 37 PRO class files.
+- 8 identifiers have no literal occurrence in any of the 37 scanned PRO class files; these are the same eight absent entries listed above.
+- 619 literal occurrences were recorded.
+- 37 identifiers occur in more than one PRO class file and therefore need class-scoped call-site review.
+
+The scan records declarations, direct calls, callback references and other literal mentions together. It is a navigation index, not a parser-backed call graph: comments, strings and callback arrays can contribute occurrences, and line locations must be checked in context before changing a method. This scan closes the repository-wide class-file search for the historical 174 identifiers; it does not replace signature, visibility, callback contract or runtime verification.
