@@ -325,3 +325,15 @@ The scan also surfaced separate, older duplicate files with single-`b` names: `a
 Runtime workflow: `52763565990`; storage compatibility: `52763565956`; static production: `52763565965`; static regression test: `52763599875`.
 
 Подтверждено, что AJAX-переходы, которые ранее давали HTTP 500 из-за устаревших методов Reports/Customers, проходят в новом runtime прогоне. Это закрывает конкретную CI-регрессию и GitHub Actions runtime smoke gate для этого commit. Отдельная ручная проверка в локальном Herd/браузере остаётся самостоятельным пунктом baseline и не считается заменённой CI.
+
+
+## 33. First-pass class-level review complete across all 37 PRO classes (2026-12-30)
+
+The 37-class inventory now has a class-level review covering:
+- WooCommerce framework overrides and payment gateway contracts;
+- WordPress/WooCommerce hooks, filters, AJAX, admin page and Settings API callbacks;
+- REST routes, WordPress Abilities, WP-CLI commands and email subclass contracts;
+- cron/deactivation/activation lifecycle callbacks and module bootstraps;
+- internal service/helper methods requiring consumer graph review.
+
+This completes the **class-level classification pass** for all 37 inventoried classes. It does **not** mean all 1,587 methods are individually cleared for rename. The next work unit is method-by-method consumer mapping for internal helpers and dynamically registered callbacks, with tests for each changed consumer path. No blanket prefix-based rename is authorized by this milestone.
