@@ -579,3 +579,7 @@ The endpoint helper method rename must not rename the separate stored option. Co
 ## Consumer/data-key correction — account-endpoint option (2026-12-30)
 
 The method-only rename of `b2bking_account_endpoints()` had unintentionally changed the separate persisted option key `b2bking_account_endpoints_flushed` in Core and Global Helper. Restored the exact original option key in the read, update and delete operations. Added a regression test that requires the old persisted key and rejects the accidental CodeMatrix variant. No migration or data rewrite was performed.
+
+## Consumer correction — approval message option key (2026-12-30)
+
+The Public approval-notice method rename briefly changed the option key because the option name shared the method-name prefix. This was a collateral change, not an intended migration. The original `b2bking_approval_pending_frontend_text_setting` key is restored and matches the Settings API; only the PHP method/call sites use the CodeMatrix prefix. Regression coverage checks this distinction.
