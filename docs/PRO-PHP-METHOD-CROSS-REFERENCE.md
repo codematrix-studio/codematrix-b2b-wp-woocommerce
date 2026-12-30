@@ -805,3 +805,15 @@ Renamed the two remaining product-owned CPT registration methods in `admin/class
 - `b2bking_register_post_type_quote_field()` → `codematrix_b2b_register_post_type_quote_field()`
 
 Updated the matching `init` callback registrations in the same class. A targeted scan across active PHP and JS files found no additional consumers. The dedicated CPT regression test was expanded to include both methods and its Activator fixture path was corrected from the nonexistent single-`b` filename to `includes/class-b2bking-activator.php`. CPT slugs and REST bases were not changed.
+
+
+## 24. Group Rules Admin callback naming correction (2026-12-30)
+
+The five product-owned Group Rules Admin callback methods were moved to the CodeMatrix namespace with their callback registrations:
+- `b2bking_group_rules_metaboxes` → `codematrix_b2b_group_rules_metaboxes`
+- `b2bking_grule_details_metabox_content` → `codematrix_b2b_grule_details_metabox_content`
+- `b2bking_save_group_rules_metaboxes` → `codematrix_b2b_save_group_rules_metaboxes`
+- `b2bking_add_columns_grule_menu` → `codematrix_b2b_add_columns_grule_menu`
+- `b2bking_columns_grule_data` → `codematrix_b2b_columns_grule_data`
+
+The callback scan covered the Admin class, Group Rules module PHP, Admin JS, related tests and runtime fixtures. No consumer outside the Admin class was found. WordPress hook names, CPT slugs and stored metadata remain unchanged.
