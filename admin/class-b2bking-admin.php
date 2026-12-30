@@ -124,7 +124,7 @@ class B2bking_Admin{
 
 					/* Group Rules */
 					// Register new post type
-					add_action( 'init', array($this, 'b2bking_register_post_type_group_rules'), 0 );
+					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_group_rules'), 0 );
 					// Add metaboxes to rules
 					add_action( 'add_meta_boxes', array($this, 'b2bking_group_rules_metaboxes') );
 					// Save metaboxes
@@ -208,7 +208,7 @@ class B2bking_Admin{
 
 					/* Quote Fields */
 					// Register new post type
-					add_action( 'init', array($this, 'b2bking_register_post_type_quote_field'), 0 );
+					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_quote_field'), 0 );
 					// Add metaboxes to rules
 					add_action( 'add_meta_boxes', array($this, 'b2bking_quote_field_metaboxes') );
 					// Save metaboxes
@@ -1198,7 +1198,7 @@ class B2bking_Admin{
 	}
 
 	// Register new post type: Group Rules
-	public static function b2bking_register_post_type_group_rules() {
+	public static function codematrix_b2b_register_post_type_group_rules() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Group Rules', 'b2bking' ),
@@ -3618,7 +3618,7 @@ class B2bking_Admin{
 
 	
 	// Register new post type: Quote Fields
-	public static function b2bking_register_post_type_quote_field() {
+	public static function codematrix_b2b_register_post_type_quote_field() {
 			// Build labels and arguments
 		    $labels = array(
 		        'name'                  => esc_html__( 'Custom Quote Field', 'b2bking' ),
