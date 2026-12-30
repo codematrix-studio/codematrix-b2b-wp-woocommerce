@@ -85,17 +85,17 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_rules_metabox_content` | `group_rules_metabox_content` | renamed in pass 5 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_groups_metaboxes` | `save_groups_metaboxes` | renamed in pass 5 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_dynamic_rules` | `register_post_type_dynamic_rules` | renamed in pass 1 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rules_metaboxes` | `rules_metaboxes` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rule_details_metabox_content` | `rule_details_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rules_metaboxes` | `rules_metaboxes` | renamed in pass 6 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rule_details_metabox_content` | `rule_details_metabox_content` | renamed in pass 6 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_calculate_rule_numbers_database` | `calculate_rule_numbers_database` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_rules_metaboxes` | `save_rules_metaboxes` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_rules_metaboxes` | `save_rules_metaboxes` | renamed in pass 6 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_details_metabox_content` | `offer_details_metabox_content` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_customtext_metabox_content` | `offer_customtext_metabox_content` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_access_metabox_content` | `offer_access_metabox_content` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_group_menu` | `add_columns_group_menu` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_group_data` | `columns_group_data` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_rule_menu` | `add_columns_rule_menu` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_rule_data` | `columns_rule_data` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_rule_menu` | `add_columns_rule_menu` | renamed in pass 6 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_rule_data` | `columns_rule_data` | renamed in pass 6 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_show_user_meta_profile` | `show_user_meta_profile` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_user_meta_customer_group` | `save_user_meta_customer_group` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_user_table` | `add_columns_user_table` | same class: declared |
@@ -404,4 +404,20 @@ Post-change literal verification: all three old names have zero occurrences acro
 **Updated files:** `admin/class-b2bking-admin.php` and `tests/js/admin-metabox-save-security.test.js`. Updated Admin hook registrations, three metabox callbacks and the security regression test. The consumer reference scan showed all five identifiers confined to the Admin class; no external method consumers were found. No B2BKing wrappers were added.
 
 **Validation:** runtime `52652479485` SUCCESS on PHP 8.2 and 8.5; Legacy/HPOS `52652479423` SUCCESS across both storage modes and PHP versions; static `52652485399` SUCCESS on PHP 8.2–8.5.
+
+
+
+## 11. Naming pass 6 — Dynamic Rules Admin methods
+
+**Methods renamed:**
+
+- `b2bking_rules_metaboxes()` → `rules_metaboxes()`
+- `b2bking_rule_details_metabox_content()` → `rule_details_metabox_content()`
+- `b2bking_save_rules_metaboxes()` → `save_rules_metaboxes()`
+- `b2bking_add_columns_rule_menu()` → `add_columns_rule_menu()`
+- `b2bking_columns_rule_data()` → `columns_rule_data()`
+
+**Updated files:** `admin/class-b2bking-admin.php`, `tests/js/admin-metabox-save-security.test.js`, and `tests/runtime/wp-smoke.php`. The runtime fixture contained three direct calls to the old save method; all were updated after the first CI run exposed them. The consumer scan showed all five names confined to the Admin class; the runtime test fixture was the only additional direct caller found.
+
+**Validation:** final runtime `52653948328` SUCCESS on PHP 8.2 and 8.5; Legacy/HPOS `52653948299` SUCCESS across both storage modes and PHP versions; static `52653948311` SUCCESS on PHP 8.2–8.5.
 
