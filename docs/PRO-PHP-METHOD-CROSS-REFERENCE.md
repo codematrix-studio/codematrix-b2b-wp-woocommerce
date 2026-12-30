@@ -78,19 +78,19 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 
 | Reference class/section | PRO file | Historical method | Prior CodeMatrix target | PRO check |
 |---|---|---|---|---|
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_role` | `register_post_type_custom_role` | renamed in pass 1 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_role` | `codematrix_b2b_register_post_type_custom_role` | renamed in pass 1 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_metaboxes` | `custom_role_metaboxes` | renamed in pass 4 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_settings_metabox_content` | `custom_role_settings_metabox_content` | renamed in pass 4 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_custom_role_metaboxes` | `save_custom_role_metaboxes` | renamed in pass 4 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_custom_role_menu` | `add_columns_custom_role_menu` | renamed in pass 4 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_custom_role_data` | `columns_custom_role_data` | renamed in pass 4 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_customer_groups` | `register_post_type_customer_groups` | renamed in pass 1 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_customer_groups` | `codematrix_b2b_register_post_type_customer_groups` | renamed in pass 1 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_metaboxes` | `groups_metaboxes` | renamed in pass 5 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_payment_shipping_metabox_content` | `group_payment_shipping_metabox_content` | renamed in pass 5 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_users_metabox_content` | `group_users_metabox_content` | renamed in pass 5 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_rules_metabox_content` | `group_rules_metabox_content` | renamed in pass 5 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_groups_metaboxes` | `save_groups_metaboxes` | renamed in pass 5 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_dynamic_rules` | `register_post_type_dynamic_rules` | renamed in pass 1 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_dynamic_rules` | `codematrix_b2b_register_post_type_dynamic_rules` | renamed in pass 1 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rules_metaboxes` | `rules_metaboxes` | renamed in pass 6 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rule_details_metabox_content` | `rule_details_metabox_content` | renamed in pass 6 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_calculate_rule_numbers_database` | `calculate_rule_numbers_database` | same class: declared |
@@ -225,17 +225,17 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_user_is_in_list` | `user_is_in_list` | same class: declared |
 | CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_disable_shipping_methods` | `filter_shipping_rates` | same class: declared |
 | CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_disable_payment_methods` | `filter_available_payment_gateways` | moved: includes/class-b2bking.php |
-| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_field` | `register_post_type_custom_field` | renamed in pass 2 |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_field` | `codematrix_b2b_register_post_type_custom_field` | renamed in pass 2 |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_custom_field_metaboxes` | `custom_field_metaboxes` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_custom_field_settings_metabox_content` | `custom_field_settings_metabox_content` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_custom_field_billing_connection_metabox_content` | `custom_field_billing_connection_metabox_content` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_save_custom_field_metaboxes` | `save_custom_field_metaboxes` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_add_columns_custom_field_menu` | `add_columns_custom_field_menu` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_columns_custom_field_data` | `columns_custom_field_data` | same class: declared |
-| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_offer` | `register_post_type_offer` | renamed in pass 2 |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_offer` | `codematrix_b2b_register_post_type_offer` | renamed in pass 2 |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_offers_metaboxes` | `offers_metaboxes` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_save_offers_metaboxes` | `save_offers_metaboxes` | same class: declared |
-| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_conversation` | `register_post_type_conversation` | renamed in pass 2 |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_conversation` | `codematrix_b2b_register_post_type_conversation` | renamed in pass 2 |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversations_metaboxes` | `conversations_metaboxes` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversation_details_metabox_content` | `conversation_details_metabox_content` | same class: declared |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversation_messaging_metabox_content` | `conversation_messaging_metabox_content` | same class: declared |
@@ -324,9 +324,9 @@ The two relocated methods are class-location differences, not signature changes.
 
 **Methods renamed:**
 
-- `b2bking_register_post_type_custom_role()` → `register_post_type_custom_role()`
-- `b2bking_register_post_type_customer_groups()` → `register_post_type_customer_groups()`
-- `b2bking_register_post_type_dynamic_rules()` → `register_post_type_dynamic_rules()`
+- `b2bking_register_post_type_custom_role()` → `codematrix_b2b_register_post_type_custom_role()`
+- `b2bking_register_post_type_customer_groups()` → `codematrix_b2b_register_post_type_customer_groups()`
+- `b2bking_register_post_type_dynamic_rules()` → `codematrix_b2b_register_post_type_dynamic_rules()`
 
 **Updated source files:**
 
@@ -343,9 +343,9 @@ Post-change literal verification: each old name has **zero** occurrences in thes
 
 **Methods renamed:**
 
-- `b2bking_register_post_type_custom_field()` → `register_post_type_custom_field()`
-- `b2bking_register_post_type_offer()` → `register_post_type_offer()`
-- `b2bking_register_post_type_conversation()` → `register_post_type_conversation()`
+- `b2bking_register_post_type_custom_field()` → `codematrix_b2b_register_post_type_custom_field()`
+- `b2bking_register_post_type_offer()` → `codematrix_b2b_register_post_type_offer()`
+- `b2bking_register_post_type_conversation()` → `codematrix_b2b_register_post_type_conversation()`
 
 **Updated source files:**
 
@@ -571,10 +571,10 @@ A repository-source review found four stale static method calls in `B2bking_Mcp:
 
 Updated the four calls to the current Admin declarations:
 
-- `B2bking_Admin::register_post_type_customer_groups()`
-- `B2bking_Admin::register_post_type_dynamic_rules()`
-- `B2bking_Admin::register_post_type_custom_role()`
-- `B2bking_Admin::register_post_type_custom_field()`
+- `B2bking_Admin::codematrix_b2b_register_post_type_customer_groups()`
+- `B2bking_Admin::codematrix_b2b_register_post_type_dynamic_rules()`
+- `B2bking_Admin::codematrix_b2b_register_post_type_custom_role()`
+- `B2bking_Admin::codematrix_b2b_register_post_type_custom_field()`
 
 Added `tests/js/mcp-post-type-registration.test.js` to assert that each current declaration and MCP call exists and that the stale prefixed call is absent. This is a consumer-reference correction, not a new method rename. The four Admin method names themselves remain unchanged in this pass.
 
