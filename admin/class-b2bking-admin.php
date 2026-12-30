@@ -81,7 +81,7 @@ class B2bking_Admin{
 					// first time plugin runs, update rules list
 					if (get_option('b2bking_first_time_rules_database', 'yes') === 'yes'){
 						update_option('b2bking_first_time_rules_database', 'no');
-						$this->b2bking_calculate_rule_numbers_database();
+						$this->codematrix_b2b_calculate_rule_numbers_database();
 					}
 
 					// Split orders if plugin is used in Hybrid Mode
@@ -4768,7 +4768,7 @@ class B2bking_Admin{
 	       }
 	}
 
-	private function b2bking_append_saved_rule_terms($terms, $selected_options, $taxonomy, $prefix){
+	private function codematrix_b2b_append_saved_rule_terms($terms, $selected_options, $taxonomy, $prefix){
 		if (!is_array($terms)){
 			return $terms;
 		}
@@ -4980,7 +4980,7 @@ class B2bking_Admin{
 							// sort hierarchical
 							$categories = sortCategories($categories);
 							// Keep the saved category selected if the capped query omits it.
-							$categories = $this->b2bking_append_saved_rule_terms($categories, array($selected), 'product_cat', 'category');
+							$categories = $this->codematrix_b2b_append_saved_rule_terms($categories, array($selected), 'product_cat', 'category');
 
 							foreach ($categories as $cat){
 
@@ -5114,7 +5114,7 @@ class B2bking_Admin{
 							$tags_taxonomy = apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag');
 							$categoriestags = get_terms( array( 'taxonomy' => $tags_taxonomy, 'hide_empty' => false, 'number' => apply_filters('b2bking_max_tags', 250) ) );
 							// Keep the saved tag selected if the capped query omits it.
-							$categoriestags = $this->b2bking_append_saved_rule_terms($categoriestags, array($selected), $tags_taxonomy, 'tag');
+							$categoriestags = $this->codematrix_b2b_append_saved_rule_terms($categoriestags, array($selected), $tags_taxonomy, 'tag');
 							foreach ($categoriestags as $category){
 								echo '<option value="tag_'.esc_attr($category->term_id).'" '.selected('tag_'.$category->term_id, $selected,false).'>'.esc_html($category->name).'</option>';
 							}
@@ -5689,7 +5689,7 @@ class B2bking_Admin{
 			        			// sort hierarchical
 			        			$categories = sortCategories($categories);
 			        		}
-						$categories = $this->b2bking_append_saved_rule_terms($categories, $selected_options, 'product_cat', 'category');
+						$categories = $this->codematrix_b2b_append_saved_rule_terms($categories, $selected_options, 'product_cat', 'category');
 			        		
 			        		foreach ($categories as $cat){
 	    		            	$is_selected = 'no';
@@ -5735,7 +5735,7 @@ class B2bking_Admin{
 					if (!isset($tags_taxonomy)){
 						$tags_taxonomy = apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag');
 					}
-					$categoriestags = $this->b2bking_append_saved_rule_terms($categoriestags, $selected_options, $tags_taxonomy, 'tag');
+					$categoriestags = $this->codematrix_b2b_append_saved_rule_terms($categoriestags, $selected_options, $tags_taxonomy, 'tag');
 				        	foreach ($categoriestags as $category){
 	    		            	$is_selected = 'no';
 	    		            	foreach ($selected_options as $selected_option){
@@ -6168,7 +6168,7 @@ class B2bking_Admin{
 		<?php
 	}
 
-	public static function b2bking_calculate_rule_numbers_database(){
+	public static function codematrix_b2b_calculate_rule_numbers_database(){
 		WC_Cache_Helper::get_transient_version( 'shipping', true );
 
 		global $wpdb;
@@ -6361,12 +6361,12 @@ class B2bking_Admin{
 
 		// clear cache when saving products
 		if (get_post_type($post_id) === 'product'){
-			$b2bking_rules_refreshed = self::b2bking_refresh_minmaxmultiple_rules_products();
+			$b2bking_rules_refreshed = self::codematrix_b2b_refresh_minmaxmultiple_rules_products();
 
 			b2bking()->clear_caches_transients();
 
 			if ($b2bking_rules_refreshed){
-				$this->b2bking_calculate_rule_numbers_database();
+				$this->codematrix_b2b_calculate_rule_numbers_database();
 			}
 
 		}
@@ -6830,7 +6830,7 @@ class B2bking_Admin{
 					} else if ($appliestemp[0] === 'category' || $appliestemp[0] === 'tag'){
 						// get all products in that category and its subcategories
 						$categories_list = $this->b2bking_get_all_categories_and_children($appliestemp[1]);
-						$products_list = $this->b2bking_get_all_products_in_category_list($categories_list);
+						$products_list = $this->codematrix_b2b_get_all_products_in_category_list($categories_list);
 
 						foreach ($products_list as $prod_id){
 							$rule_minimumall_string.='product_'.$prod_id.',';
@@ -6849,7 +6849,7 @@ class B2bking_Admin{
 								if ($appliestemp[0] === 'category' || $appliestemp[0] === 'tag'){
 									// get all products in that category and its subcategories
 									$categories_list = $this->b2bking_get_all_categories_and_children($appliestemp[1]);
-									$products_list = $this->b2bking_get_all_products_in_category_list($categories_list);
+									$products_list = $this->codematrix_b2b_get_all_products_in_category_list($categories_list);
 
 									foreach ($products_list as $prod_id){
 										$rule_minimumall_string.='product_'.$prod_id.',';
@@ -6916,7 +6916,7 @@ class B2bking_Admin{
 
 
 			// calculate the number of rules for each rule and set them as an option, to improve speed
-			$this->b2bking_calculate_rule_numbers_database();
+			$this->codematrix_b2b_calculate_rule_numbers_database();
 		}
 
 		if (get_post_type($post_id) === 'shop_coupon'){
@@ -6933,7 +6933,7 @@ class B2bking_Admin{
 			}
 		}
 
-		public static function b2bking_refresh_minmaxmultiple_rules_products(){
+		public static function codematrix_b2b_refresh_minmaxmultiple_rules_products(){
 			$rules_refreshed = false;
 
 			$rules = get_posts(array(
@@ -6956,7 +6956,7 @@ class B2bking_Admin{
 			));
 
 			foreach ($rules as $rule_id){
-				$products_string = self::b2bking_build_minmaxmultiple_products_string($rule_id);
+				$products_string = self::codematrix_b2b_build_minmaxmultiple_products_string($rule_id);
 				if ($products_string === NULL){
 					continue;
 				}
@@ -6970,7 +6970,7 @@ class B2bking_Admin{
 			return $rules_refreshed;
 		}
 
-		public static function b2bking_build_minmaxmultiple_products_string($rule_id){
+		public static function codematrix_b2b_build_minmaxmultiple_products_string($rule_id){
 			$original_applies = get_post_meta($rule_id, 'b2bking_rule_applies_original', true);
 			$original_multiple = get_post_meta($rule_id, 'b2bking_rule_applies_multiple_options_original', true);
 			if (empty($original_applies)){
@@ -7002,7 +7002,7 @@ class B2bking_Admin{
 					}
 				} else if ($item_parts[0] === 'category' || $item_parts[0] === 'tag'){
 					$categories_list = self::b2bking_get_all_categories_and_children($item_parts[1]);
-					$products_list = self::b2bking_get_all_products_in_category_list($categories_list);
+					$products_list = self::codematrix_b2b_get_all_products_in_category_list($categories_list);
 					foreach ($products_list as $prod_id){
 						$products[] = 'product_'.$prod_id;
 					}
@@ -7038,7 +7038,7 @@ class B2bking_Admin{
 			return $products_string;
 		}
 
-		public static function b2bking_get_all_products_in_category_list($categories_list){
+		public static function codematrix_b2b_get_all_products_in_category_list($categories_list){
 
 		// if wpml
 		if (defined('WPML_PLUGIN_FILE')){
