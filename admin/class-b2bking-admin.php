@@ -253,7 +253,7 @@ class B2bking_Admin{
 					// Page visibility
 					add_action( 'add_meta_boxes', array($this, 'b2bking_page_visibility_metabox') );
 					// Save Visibility Product Meta
-					add_action('save_post', array($this, 'b2bking_product_visibility_meta_update'), 10, 1);
+					add_action('save_post', array($this, 'product_visibility_meta_update'), 10, 1);
 
 
 					// Company column in orders backend
@@ -268,16 +268,16 @@ class B2bking_Admin{
 					add_filter( 'woocommerce_order_get_formatted_billing_address', array($this, 'b2bking_admin_order_meta_billing'), 10, 3 );  	
 					
 					// Additional B2BKing Panel in Product Page
-					add_filter( 'woocommerce_product_data_tabs', array( $this, 'b2bking_additional_panel_in_product_page' ) );
-					add_action( 'woocommerce_product_data_panels', array( $this, 'b2bking_additional_panel_in_product_page_content' ) );
+					add_filter( 'woocommerce_product_data_tabs', array( $this, 'additional_panel_in_product_page' ) );
+					add_action( 'woocommerce_product_data_panels', array( $this, 'additional_panel_in_product_page_content' ) );
 					// On post save, save product info panel
-					add_action('save_post', array($this, 'b2bking_additional_panel_product_save'), 10, 1);
+					add_action('save_post', array($this, 'additional_panel_product_save'), 10, 1);
 
 					/* Additional Product Data Tab for Fixed Price and Tiered Price */
 					if (intval(get_option('b2bking_disable_group_tiered_pricing_setting', 0)) === 0){
 						// simple
 						add_action( 'woocommerce_product_options_pricing', array($this, 'additional_product_pricing_option_fields'), 99 );
-						add_action( 'woocommerce_process_product_meta', array($this, 'b2bking_individual_product_pricing_data_save') );
+						add_action( 'woocommerce_process_product_meta', array($this, 'individual_product_pricing_data_save') );
 
 						// variation
 						// marketking integration
@@ -11791,7 +11791,7 @@ class B2bking_Admin{
 	}
 
 	// Update product visibility meta data
-	function b2bking_product_visibility_meta_update($post_id){
+	function product_visibility_meta_update($post_id){
 		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'product', 'page' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
@@ -11936,7 +11936,7 @@ class B2bking_Admin{
 	* Functions dealing with custom product meta data END
 	*/
 
-	function b2bking_individual_product_pricing_data_save( $post_id ){
+	function individual_product_pricing_data_save( $post_id ){
 		if ( is_object( $post_id ) && method_exists( $post_id, 'get_id' ) ) { $post_id = $post_id->get_id(); }
 		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'product' ) ) ) { return; }
 
@@ -12195,7 +12195,7 @@ class B2bking_Admin{
 	    }
 	}
 
-	function b2bking_additional_panel_in_product_page($tabs){
+	function additional_panel_in_product_page($tabs){
 		$tabs['b2bking'] = array(
            'label'         => apply_filters('b2bking_product_edit_tab_name', esc_html__('B2BKing', 'b2bking')),
            'target'        => 'b2bking_product', 
@@ -12204,7 +12204,7 @@ class B2bking_Admin{
        );
        return $tabs;
 	}
-	function b2bking_additional_panel_in_product_page_content( $show_pointer_info ){
+	function additional_panel_in_product_page_content( $show_pointer_info ){
 		global $post;
 		$add_product = false;
 
@@ -12489,7 +12489,7 @@ class B2bking_Admin{
 	   <?php
 	}
 
-	function b2bking_additional_panel_product_save($post_id){
+	function additional_panel_product_save($post_id){
 	    if (isset($_POST['_inline_edit'])){
 	        return;
 	    }
