@@ -454,3 +454,10 @@ The original scan above is retained as historical evidence. The following identi
 - `codematrix_b2b_get_compact_product_request_error`: 10 occurrence(s) in current `admin/class-b2bking-admin.php`.
 - `codematrix_b2b_get_product_post_input`: 6 occurrence(s) in current `admin/class-b2bking-admin.php`.
 - `codematrix_b2b_is_welcome_page`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+
+
+## Consumer correction — MCP fallback calls after pass 1 (2026-12-30)
+
+A follow-up scan beyond the original three pass-1 files found four remaining exact references to the old Admin post-type registration method names in `includes/components/class-b2bking-mcp.php`, inside `B2bking_Mcp::ensure_post_types()`. Those references were updated to the current static Admin methods. A dedicated regression test was added at `tests/js/mcp-post-type-registration.test.js`.
+
+The original pass-1 statement that the old names were absent from Admin, Public and Activator was accurate for those files but did not establish repository-wide consumer completion. This addendum records the missed MCP consumer and its correction. Static CI for the production fix and the dedicated test has passed; runtime smoke for the production fix is still running.
