@@ -133,3 +133,23 @@ Additional confirmed coupling:
 - The `rest_base` is explicitly set to the old slug on every CPT registration inspected. REST exposure is therefore confirmed, not merely inferred from WordPress defaults.
 - `b2bking_group` and `b2bking_rule` are especially high-coupling types: they participate in group assignment, dynamic rule evaluation, product visibility/pricing, and admin bulk operations. They should not be renamed as an isolated one-file change.
 - This pass confirms registrations and consumers visible in the active Admin class. It does not yet certify that every cross-file consumer, JS request, external integration, export/import path, or persisted post row has been mapped. No CPT rename is authorized by this audit entry.
+
+
+## 5. Cross-file CPT consumers confirmed
+
+A second source pass checked the active Core, Global Helper, Public, Dynamic Rules, Group Rules, Registration Files and Settings classes, plus the principal Admin/Public JavaScript files. The CPT identifiers are not confined to the Admin registration class:
+
+- `includes/class-b2bking.php`: uses all eight CPT identifiers in core business logic, including queries, metadata-backed rule/group operations, conversation/offer handling and custom-field flows (source references span approximately lines 946–3931).
+- `includes/class-b2bking-global-helper.php`: consumes group, group-rule, offer, dynamic-rule and custom-field identifiers in shared pricing, account and helper logic (references span approximately lines 133–3916).
+- `public/class-b2bking-public.php`: consumes all eight identifiers in frontend account, offer, conversation, registration/custom-field and rule/group flows (references span approximately lines 1044–6718).
+- `modules/dynamic-rules/class-dynamic-rules-pro.php`: consumes `b2bking_rule` and `b2bking_group` in rule loading/evaluation and related admin/editor logic (references span approximately lines 248–1928).
+- `modules/group-rules/class-group-rules-pro.php`: consumes `b2bking_group`, `b2bking_grule` and `b2bking_rule` throughout group-rule processing and editor/log flows (references span approximately lines 62–2804).
+- `modules/registration-files/class-b2bking-registration-files.php`: consumes conversation/custom-field identifiers in registration-file and customer-document handling (references span approximately lines 349–1269).
+- `admin/class-b2bking-settings.php`: references group, conversation, offer and quote-field identifiers in settings and admin configuration (references span approximately lines 89–2709).
+- `admin/assets/js/admin.js` and `public/assets/js/public.js`: contain additional CPT-related selectors/identifiers. Their DOM-facing references must be included in the same rename pass where they are tied to product-owned CPT screens or workflows.
+
+This confirms a multi-layer dependency graph across PHP and JavaScript. The current scan is a bounded active-source pass, not proof that every literal, dynamically assembled identifier, test fixture, translation, external consumer or persisted post row has been captured. GitHub code search did not return indexed matches for these exact strings, so the findings above were established by direct file inspection; do not treat the absence of search results as evidence that other consumers do not exist.
+
+## 6. Rename gate remains unchanged
+
+No CPT or persisted-data rename was performed. Before implementation, complete the exact/dynamic scan across the remaining active files and tests, decide the CodeMatrix CPT/REST slug set, and define the release-to-release data handling for existing posts. The manual Herd/browser baseline is still pending; automated checks do not replace it.
