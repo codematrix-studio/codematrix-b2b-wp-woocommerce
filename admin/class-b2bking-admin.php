@@ -138,11 +138,11 @@ class B2bking_Admin{
 					// Register new post type, Conversations: b2bking_conversation
 					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_conversation'), 0 );
 					// Add metaboxes to conversations
-					add_action( 'add_meta_boxes', array($this, 'b2bking_conversations_metaboxes') );
+					add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_conversations_metaboxes') );
 					// Save metaboxes
-					add_action('save_post', array($this, 'b2bking_save_conversations_metaboxes'), 10, 1);
+					add_action('save_post', array($this, 'codematrix_b2b_save_conversations_metaboxes'), 10, 1);
 					// Add custom columns to conversation admin menu
-					add_filter( 'manage_b2bking_conversation_posts_columns', array($this, 'b2bking_add_columns_conversation_menu') );
+					add_filter( 'manage_b2bking_conversation_posts_columns', array($this, 'codematrix_b2b_add_columns_conversation_menu') );
 					// Add conversations custom columns data
 					add_action( 'manage_b2bking_conversation_posts_custom_column' , array($this, 'b2bking_columns_conversation_data'), 10, 2 );
 					// Modify conversation search
@@ -8141,13 +8141,13 @@ class B2bking_Admin{
 	}
 
 	// Add Conversation Details Metabox to Conversations
-	function b2bking_conversations_metaboxes($post_type) {
+	function codematrix_b2b_conversations_metaboxes($post_type) {
 	    $post_types = array('b2bking_conversation');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
 	               'b2bking_conversation_details_metabox'
 	               ,esc_html__( 'Conversation Details', 'b2bking' )
-	               ,array( $this, 'b2bking_conversation_details_metabox_content' )
+	               ,array( $this, 'codematrix_b2b_conversation_details_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -8155,7 +8155,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_conversation_messaging_metabox'
 	               ,esc_html__( 'Messages', 'b2bking' )
-	               ,array( $this, 'b2bking_conversation_messaging_metabox_content' )
+	               ,array( $this, 'codematrix_b2b_conversation_messaging_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -8164,7 +8164,7 @@ class B2bking_Admin{
 	}
 
 	// Conversation Details Metabox Content
-	function b2bking_conversation_details_metabox_content(){
+	function codematrix_b2b_conversation_details_metabox_content(){
 
 		global $post;
 		$status = get_post_status($post->ID);
@@ -8249,7 +8249,7 @@ class B2bking_Admin{
 	}
 
 	// Conversation Details Metabox Content
-	function b2bking_conversation_messaging_metabox_content(){
+	function codematrix_b2b_conversation_messaging_metabox_content(){
 
 		// If current page is ADD New Conversation
 		if(get_current_screen()->action === 'add'){
@@ -8382,7 +8382,7 @@ class B2bking_Admin{
 	}
 
 	// Save User Metabox Content
-	function b2bking_save_conversations_metaboxes($post_id){
+	function codematrix_b2b_save_conversations_metaboxes($post_id){
 		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_conversation' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
@@ -8982,7 +8982,7 @@ class B2bking_Admin{
 	}
 
 	// Add custom columns to Conversations menu
-	function b2bking_add_columns_conversation_menu($columns) {
+	function codematrix_b2b_add_columns_conversation_menu($columns) {
 		
 		$columns_initial = $columns;
 
