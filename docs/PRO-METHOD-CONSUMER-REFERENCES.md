@@ -509,3 +509,7 @@ The offer/user-list methods were registered in Admin, except `hide_offer_post`, 
 ## Consumer correction — rule calculation and product-list helpers (2026-12-30)
 
 The five helper methods were declared and called within Admin. `calculate_rule_numbers_database` had additional static consumers in `includes/class-b2bking.php`, `includes/class-b2bking-global-helper.php`, and `modules/dynamic-rules/class-dynamic-rules-pro.php`; all were updated to `B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database()`. The runtime fixture `tests/runtime/wp-smoke.php` contained one direct static call and was updated. No other direct references were found in the checked tests/modules. Dedicated regression coverage asserts every cross-class call.
+
+## Consumer correction — Admin CRM/category helpers (2026-12-30)
+
+The five Admin helper methods were declared and consumed only in `admin/class-b2bking-admin.php`. Targeted scans across Core, Global Helper, Public, Dynamic Rules, Group Rules, runtime fixtures, browser tests and CRM/profile JS tests found no external direct method references. All in-class calls were updated and a dedicated regression test was added.
