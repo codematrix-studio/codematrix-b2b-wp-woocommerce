@@ -126,11 +126,11 @@ class B2bking_Admin{
 					// Register new post type
 					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_group_rules'), 0 );
 					// Add metaboxes to rules
-					add_action( 'add_meta_boxes', array($this, 'b2bking_group_rules_metaboxes') );
+					add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_group_rules_metaboxes') );
 					// Save metaboxes
-					add_action('save_post', array($this, 'b2bking_save_group_rules_metaboxes'), 10, 1);
-					add_filter( 'manage_b2bking_grule_posts_columns', array($this, 'b2bking_add_columns_grule_menu') );
-					add_action( 'manage_b2bking_grule_posts_custom_column' , array($this, 'b2bking_columns_grule_data'), 10, 2 );
+					add_action('save_post', array($this, 'codematrix_b2b_save_group_rules_metaboxes'), 10, 1);
+					add_filter( 'manage_b2bking_grule_posts_columns', array($this, 'codematrix_b2b_add_columns_grule_menu') );
+					add_action( 'manage_b2bking_grule_posts_custom_column' , array($this, 'codematrix_b2b_columns_grule_data'), 10, 2 );
 
 					/* Conversations */
 					// Conversations Count
@@ -1260,13 +1260,13 @@ class B2bking_Admin{
 	}
 
 	// Add Rule Details Metabox to Rules
-	function b2bking_group_rules_metaboxes($post_type) {
+	function codematrix_b2b_group_rules_metaboxes($post_type) {
 	    $post_types = array('b2bking_grule');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
 	               'b2bking_rule_details_metabox'
 	               ,esc_html__( 'Rule Details', 'b2bking' )
-	               ,array( $this, 'b2bking_grule_details_metabox_content' )
+	               ,array( $this, 'codematrix_b2b_grule_details_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -1274,7 +1274,7 @@ class B2bking_Admin{
 	       }
 	}
 
-			function b2bking_grule_details_metabox_content(){
+			function codematrix_b2b_grule_details_metabox_content(){
 				global $post;
 
 				// Старый редактор не поддерживает расширенные условия PRO.
@@ -1445,7 +1445,7 @@ class B2bking_Admin{
 			}
 
 		// Save Rules Metabox Content
-		function b2bking_save_group_rules_metaboxes($post_id){
+		function codematrix_b2b_save_group_rules_metaboxes($post_id){
 			// Обрабатываем только отправку собственной формы Legacy.
 			if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
 				return;
@@ -1633,7 +1633,7 @@ class B2bking_Admin{
 		}
 
 		// Add custom columns to Group Rules menu
-		function b2bking_add_columns_grule_menu($columns) {
+		function codematrix_b2b_add_columns_grule_menu($columns) {
 
 			$columns_initial = $columns;
 			
@@ -1653,7 +1653,7 @@ class B2bking_Admin{
 		}
 
 		// Add groups custom columns data
-		function b2bking_columns_grule_data( $column, $post_id ) {
+		function codematrix_b2b_columns_grule_data( $column, $post_id ) {
 
 			$rule_type = get_post_meta($post_id,'b2bking_rule_what', true);
 			if ($rule_type === 'change_group'){
