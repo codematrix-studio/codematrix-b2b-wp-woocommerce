@@ -529,3 +529,7 @@ The offer-product integration helper had separate implementations in Public, Cor
 ## Consumer correction — tiered pricing helpers (2026-12-30)
 
 All five tiered-pricing helper declarations and consumers are within `public/class-b2bking-public.php`. The test scan found one direct source assertion in `tests/js/tiered-pricing-utils.test.js`; it was updated to the new method name. No other direct consumers were found in Core, Global Helper, Public Dynamic Rules, Customer Pricing or the checked tiered-pricing tests.
+
+## Consumer correction — Public account and registration helpers (2026-12-30)
+
+The five methods were declared and consumed in Public. `get_all_subaccounts` also had direct calls in Core; those were updated to `codematrix_b2b_get_all_subaccounts`. Targeted scans across Global Helper, Dynamic Rules, Customer Pricing, Registration Files, runtime fixtures and the related public tests found no further direct references.
