@@ -376,3 +376,14 @@ No historical mapped identifiers found.
 ### `modules/registration-files/class-b2bking-registration-files.php`
 
 No historical mapped identifiers found.
+
+
+## Post-scan update — naming pass 1 (2026-12-30)
+
+The four batch sections above are the pre-rename baseline. Three Admin post-type registration methods have since been renamed, with all known references updated in the Admin, Activator and Public classes:
+
+- `b2bking_register_post_type_custom_role` → `register_post_type_custom_role`
+- `b2bking_register_post_type_customer_groups` → `register_post_type_customer_groups`
+- `b2bking_register_post_type_dynamic_rules` → `register_post_type_dynamic_rules`
+
+Literal verification after the change: zero old-name occurrences remain in the three updated files. The full pre-rename reference scan remains useful as an audit trail; consult section 6 of `PRO-PHP-METHOD-CROSS-REFERENCE.md` for the updated state. The next pass must include the remaining three Admin post-type methods and their Public callbacks, not just declarations in Admin.
