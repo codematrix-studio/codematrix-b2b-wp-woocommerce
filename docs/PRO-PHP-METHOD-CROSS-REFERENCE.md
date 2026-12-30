@@ -547,7 +547,7 @@ The mapping above records the current declarations and their actual consumers, n
 
 ## 8. PRO-only method contract review — payment gateways and dynamic conditions (2026-12-30)
 
-This is the first explicit PRO-only contract batch. Methods are not renamed merely because their class is plugin-owned. The following framework overrides are platform contracts and must retain the exact method names/signatures required by WooCommerce.
+This is the first explicit PRO-only contract batch. The class names and all non-override methods are product-owned and move to the CodeMatrix B2B namespace. Only the following inherited WooCommerce framework overrides retain their exact method names/signatures.
 
 | Class / file | Methods | Classification | Naming decision |
 |---|---|---|---|
@@ -588,7 +588,7 @@ Added `tests/js/mcp-post-type-registration.test.js` to assert that each current 
 | `B2bking_Shopify_Rest` — `includes/components/class-b2bking-shopify-rest.php` | `rest_api_init`; routes `wc/v3/b2bking/status` and `wc/v3/b2bking/mappings` | `register_routes` is a WordPress hook callback; permission, validation and route response methods are REST callbacks/helpers | Rename the product-owned REST namespace and route paths; preserve HTTP methods, permissions, schemas and response formats. PHP callback names are internal linkage and also move to the CodeMatrix B2B prefix. |
 | `B2BKing_Customer_Pricing_Module` — `modules/customer-pricing/class-customer-pricing.php` | `admin_enqueue_scripts`, `woocommerce_product_options_pricing`, `woocommerce_variation_options_pricing`, five `wp_ajax_b2bking_*` actions | `enqueue`, product/variation link renderers and AJAX methods are registered callbacks; price normalization, authorization and row-rendering methods are internal | Rename custom AJAX action suffixes and PHP callback methods; preserve the WordPress `wp_ajax_` mechanism, nonce/capability checks, hook arguments and response formats. |
 
-**Review note:** these classes expose many public PHP methods, but public visibility alone does not establish an external PHP API. The actual integration boundary is the registered WordPress/WooCommerce hook, REST route, Ability ID/schema or AJAX action. No method in this batch was renamed. The remaining modules and all additional methods in the seven classes still require per-method consumer review before a rename decision.
+**Review note:** these classes expose many public PHP methods, but public visibility alone does not establish an external PHP API. WordPress/WooCommerce hook names are platform contracts; the custom REST namespace, Ability IDs, AJAX action suffixes and PHP callback names are CodeMatrix-owned identifiers and are migration targets. Preserve schemas, permission behavior and response semantics while renaming those identifiers. No method in this batch was renamed. The remaining modules and all additional methods in the seven classes still require per-method consumer review before a rename decision.
 
 
 ## 11. PRO-only callback classification — price storage and registration files (2026-12-30)
@@ -654,7 +654,7 @@ Three additional method-shaped declarations in `public/class-b2bking-public.php`
 
 Twelve other matches are JavaScript function declarations embedded in inline scripts, not PHP identifiers: `valid`, `setCookie`, `getCookie`, `urlWithVat`; `createCookie`, `addContentAfterBillingCheckbox`; and `preventDefaults`, `highlight`, `unhighlight`, `handleDrop`, `handleFile`, `displayFile`. They belong to the separate JS/DOM naming audit.
 
-**Count reconciliation:** 1,587 class-level PHP methods + 9 nested PHP global functions + 1 file-level PHP global function + 3 commented-out declarations + 12 inline JavaScript declarations = 1,612 raw regex matches. This explains the earlier inflated total and preserves the non-method identifiers for their proper audit tracks.
+**Count reconciliation:** 1,587 class-level PHP methods + 9 nested PHP global functions + 1 file-level PHP global function + 3 commented-out declarations + 12 inline JavaScript declarations = 1,612 raw regex matches. This explains the earlier inflated total and keeps non-method identifiers in their proper audit tracks.
 
 
 ## 15. Core runtime class — callback inventory and unresolved internal methods (2026-12-30)
