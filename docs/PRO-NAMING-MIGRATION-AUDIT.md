@@ -310,3 +310,18 @@ Extracted 61 legacy method identifiers from the documented naming passes and che
 **Result:** no exact legacy identifier remains in the active source files after the MCP and AJAX renderer consumer fixes. Earlier substring-only matches in Admin were false positives from longer, intentionally distinct identifiers (for example `b2bking_show_user_meta_profile_demo` and `b2bking_add_columns_user_table_sortable`); the final scan used identifier boundaries.
 
 The scan also surfaced separate, older duplicate files with single-`b` names: `admin/class-b2king-admin.php`, `includes/class-b2king.php`, `modules/registration-files/class-b2king-registration-files.php`, and the 224-byte `public/class-b2king-dynamic-rules.php` forwarding file. The active root `b2bking.php` loads `includes/class-b2bking.php` (double-`b` filename), and the active Core loads the double-`b` Admin, Public and Registration Files paths. The single-`b` duplicates are not loaded by the active entrypoint and have no internal path references found in the reviewed active source. They are recorded as orphan/legacy cleanup candidates, not treated as active consumers. They have not been deleted or modified in this pass; file removal remains a separate decision after baseline verification.
+
+
+## 32. Повторный runtime smoke после исправления AJAX dispatch (2026-12-30)
+
+После замены шести устаревших вызовов Admin renderers запущен новый полный WordPress/WooCommerce runtime smoke на commit `1b42071f2f14c6e2fc0d21a38834e0f10d4063ac`.
+
+- PHP 8.2 — **success**;
+- PHP 8.5 — **success**;
+- WooCommerce order storage compatibility — **success** (Legacy/HPOS matrix);
+- Static checks для production fix — **success**;
+- Static checks для нового `admin-ajax-page-renderer-methods.test.js` — **success**.
+
+Runtime workflow: `52763565990`; storage compatibility: `52763565956`; static production: `52763565965`; static regression test: `52763599875`.
+
+Подтверждено, что AJAX-переходы, которые ранее давали HTTP 500 из-за устаревших методов Reports/Customers, проходят в новом runtime прогоне. Это закрывает конкретную CI-регрессию и GitHub Actions runtime smoke gate для этого commit. Отдельная ручная проверка в локальном Herd/браузере остаётся самостоятельным пунктом baseline и не считается заменённой CI.
