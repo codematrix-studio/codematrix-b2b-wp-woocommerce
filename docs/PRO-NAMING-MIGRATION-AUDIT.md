@@ -385,3 +385,15 @@ Renamed five product-owned Admin callback methods in `admin/class-b2bking-admin.
 - `b2bking_columns_grule_data()` → `codematrix_b2b_columns_grule_data()`
 
 Updated all five declarations and the matching Admin hook/callback references. Targeted scans of the relevant Group Rules module, admin JS, browser/runtime fixtures and related tests found no external direct method consumers. Added `tests/js/admin-group-rule-method-naming.test.js` to check one declaration plus one callback registration for each method and absence of the exact legacy method token. This changes PHP callback names only; CPT slug, generated WP hooks, metadata and persisted data are unchanged.
+
+## Naming passes 20–23 — remaining Admin and order callbacks
+
+**Pass 20 — Custom Field and Quote Field:** renamed six Custom Field methods (`custom_field_metaboxes`, `custom_field_settings_metabox_content`, `custom_field_billing_connection_metabox_content`, `save_custom_field_metaboxes`, `add_columns_custom_field_menu`, `columns_custom_field_data`) and four Quote Field methods (`quote_field_metaboxes`, `quote_field_settings_metabox_content`, `add_columns_quote_field_menu`, `columns_quote_field_data`) from the old `b2bking_*` names to `codematrix_b2b_*`. Updated all declarations and Admin callback registrations. Updated the Custom Field save guard test and added dedicated naming tests. CPT slugs, metadata and settings IDs were not changed.
+
+**Pass 21 — Offer and Conversation:** renamed five Offer and six Conversation Admin callback methods to `codematrix_b2b_*`, including metabox render/save handlers and list-table column callbacks. Updated Admin registrations and existing save-guard test references. Added dedicated naming tests. No persisted Offer/Conversation identifiers or platform hook names were changed.
+
+**Pass 22 — Order and billing callbacks:** renamed five order/billing callbacks. The shared `custom_woocommerce_billing_fields` method was renamed in both Admin and Public classes. Classic and HPOS WooCommerce hook names remain unchanged. The custom filter `b2bking_edit_shop_order_columns` was deliberately preserved in this method-only pass.
+
+**Pass 23 — Order-meta callbacks:** renamed five product-owned methods for saving order metadata, retrieving order filter metadata, search fields, processing the order filter and rendering its dropdown. Updated declarations, internal calls and callback arrays. Explicitly preserved the WooCommerce action `woocommerce_process_shop_order_meta`, WordPress `restrict_manage_posts` and WooCommerce order-list/search hooks.
+
+Dedicated regression tests were added for each batch. These are callback/method renames only; no CPT slugs, REST bases or stored data keys were changed.
