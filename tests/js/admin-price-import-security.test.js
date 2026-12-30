@@ -11,7 +11,7 @@ const php = fs.readFileSync(
 );
 
 function priceImportBody() {
-  const start = php.indexOf('function b2bking_save_price_import(');
+  const start = php.indexOf('function codematrix_b2b_save_price_import(');
   const end = php.indexOf('\n\t// Register new post type: Custom Registration Role', start + 1);
   assert.notEqual(start, -1, 'Missing price import handler');
   assert.notEqual(end, -1, 'Missing price import handler end marker');
