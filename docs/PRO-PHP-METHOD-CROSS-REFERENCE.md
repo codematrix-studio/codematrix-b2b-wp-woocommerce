@@ -699,3 +699,16 @@ Reviewed `includes/class-b2bking-global-helper.php`: **109 class-level methods**
 - The remaining **104 methods** are shared plugin service/helper methods. They are invoked through the `b2bking()` instance across Core, Admin, Public, Dynamic Rules, MCP, Customer Pricing, Group Rules, Price Storage and activation flows. Representative high-fan-out methods include `get_top_parent_account`, `tofloat`, `get_user_group`, `wc_get_price_to_display`, `get_woocs_price`, `get_applicable_rules`, `clear_caches_transients` and `use_wpml_cache`.
 
 The four WPML callback method names can be changed only together with every registration and direct consumer; preserve the WordPress/WPML hook names, priorities, accepted arguments and metadata synchronization semantics. For the other 104 methods, do not treat public visibility as an external API by default, but do not rename until their cross-class consumers and return/data contracts are mapped. No production code was changed in this review.
+
+
+## 18. Admin class — callback map and unresolved helper methods (2026-12-30)
+
+Reviewed `admin/class-b2bking-admin.php`: **171 class-level methods**.
+
+- Found **143 distinct methods** referenced in callable arrays using `$this` (156 occurrences). These are admin hooks, menu/page callbacks, metabox render/save callbacks, user/order/product callbacks and AJAX handlers.
+- Their PHP names are callback linkage. Preserve the actual WordPress hook/action/filter names, CPT slugs, metabox IDs, screen IDs, AJAX action names, capability/nonce checks, argument counts and persisted values. The method name may be changed only after every callback registration and non-hook consumer is updated.
+- **28 methods** have no callable-array reference in this class and require direct-call/cross-class mapping: `b2bking_verify_admin_metabox_save`, `codematrix_b2b_is_undecoded_compact_product_request`, `codematrix_b2b_get_compact_product_request_error`, `codematrix_b2b_get_product_post_input`, `get_filter_shop_order_meta`, `codematrix_b2b_is_welcome_page`, `b2bking_append_saved_rule_terms`, `b2bking_calculate_rule_numbers_database`, `b2bking_refresh_minmaxmultiple_rules_products`, `b2bking_build_minmaxmultiple_products_string`, `b2bking_get_all_products_in_category_list`, `b2bking_get_all_categories_and_children`, `b2bking_show_user_meta_profile_demo`, `b2bking_sync_wpml_category_visibility_meta`, `b2bking_sync_wpml_product_visibility_meta`, `set_offer_credit_visible`, `b2bking_get_crm_rule_type_label`, `b2bking_get_crm_rule_howmuch`, `b2bking_get_crm_rule_edit_url`, `b2bking_crm_add_rule_ids`, `b2bking_get_crm_rule_match_labels`, `b2bking_get_crm_replace_quote_rules`, `b2bking_get_crm_customer_rules`, `b2bking_render_crm_panel`, `b2bking_get_dashboard_data`, `get_header_bar`, `get_global_admin_script_dependencies`, and the constructor is excluded from rename consideration.
+
+The three nested PHP functions `error_handler`, `sortCategories` and `bkmoveElement` are not class methods and are covered by the separate procedural-function inventory in section 14. This review also includes the earlier MCP correction: all four static MCP fallback calls now target the current Admin post-type registration methods.
+
+No production code was changed in this review. The 28-method set is a consumer-navigation list, not a claim that all entries are private or safe to rename.
