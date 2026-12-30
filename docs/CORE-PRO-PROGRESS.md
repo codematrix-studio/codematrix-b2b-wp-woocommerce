@@ -5833,3 +5833,15 @@ Renamed four Admin methods: `b2bking_maybe_redirect_to_welcome_page` → `maybe_
 Renamed four page callbacks: `b2bking_customers_page_content` → `render_customers_page`, `b2bking_groups_page_content` → `render_groups_page`, `b2bking_b2c_users_page_content` → `render_b2c_users_page`, and `b2bking_logged_out_users_page_content` → `render_logged_out_users_page`. Updated both the menu callback and method declaration for each. Regression coverage extended. Admin menu slugs and stored data identifiers unchanged.
 
 **Validation:** CI pending.
+
+
+## 380. CodeMatrix B2B naming pass 16 — Admin notification methods (2026-12-30)
+
+**Code commit:** `934c413915c86f388dfbc618d95fbe0f400c953e`.
+**Test commit:** `4a787b4a4921a385888916bcbab478abe066e01b`.
+**Test assertion correction:** `b5837af982dd19be57f867d09e11f467a58e5902`.
+**Files:** `admin/class-b2bking-admin.php`, `tests/js/admin-settings-method-naming.test.js`.
+
+Renamed three notification methods: `b2bking_onboarding_notification` → `show_onboarding_notice`, `b2bking_review_notification` → `show_review_notice`, and `b2bking_private_store_deactivated_notification` → `show_private_store_deactivated_notice`. Updated the hook references (including the intentionally commented review hook) and declarations. Extended regression coverage. No WordPress hook names or persisted identifiers changed.
+
+**Validation:** CI pending on this commit. Earlier static CI exposed an escaping error in the newly added Admin regression assertion; replaced the dynamic regex assertions with direct identifier/declaration checks in `b5837af`. The current workflow will validate that correction together with this pass.
