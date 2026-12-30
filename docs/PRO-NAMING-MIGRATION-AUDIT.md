@@ -215,3 +215,23 @@ Renamed `b2bking_onboarding_notification` → `show_onboarding_notice`, `b2bking
 ## 23. Naming pass 17 — private Admin helper methods
 
 Four private methods in `admin/class-b2bking-admin.php` were renamed to CodeMatrix-oriented names. Exact internal references were updated; private visibility, signatures, behavior, hooks and persisted identifiers were preserved. Regression coverage was added in `tests/js/admin-settings-method-naming.test.js`. Production commit: `95fb60a1dc7870141445a91057dfb59af79f9805`; test commit: `8a8b8e021fd2ec714685fae273582e3954d4f584`. CI validation pending.
+
+
+## 24. Naming-plan reconciliation — stop before the next pass (2026-12-30)
+
+A review against `docs/NAMING-STANDARD.md`, `docs/PRO-PHP-METHOD-CROSS-REFERENCE.md` and `docs/PRO-METHOD-CONSUMER-REFERENCES.md` found that the implementation sequence in passes 12–17 was not fully reconciled with the approved naming plan before changes were made.
+
+### Findings
+
+- The four methods in pass 17 (`b2bking_is_undecoded_compact_product_request`, `b2bking_compact_product_request_error`, `b2bking_product_post_input`, `b2bking_is_welcome_page`) are not entries in the 174 historical method mappings. They are PRO-only/private helpers and therefore require an explicit PRO-only method-map entry and classification before they can be treated as an approved naming batch.
+- The pass 17 targets (`is_undecoded_compact_product_request`, `get_compact_product_request_error`, `get_product_post_input`, `is_welcome_page`) do not use the `codematrix_b2b` PHP identifier prefix stated by the current naming standard. This is a naming-standard inconsistency, not proof that the behavior is broken.
+- Passes 12–16 also need to be reconciled against the historical map and the standard. The historical mapping is a navigation register, not an authorization to choose arbitrary methods by prefix.
+- The naming standard's baseline gate remains unresolved: a local test-site baseline and browser acceptance are explicitly recorded as not completed. GitHub Actions runtime smoke and HPOS/Legacy matrices are useful automated checks, but do not satisfy the documented local baseline requirement.
+
+### Decision for the next work
+
+No further production renames are authorized by this audit entry. First complete the PRO-only method map and classify each candidate as internal implementation, WordPress/WooCommerce callback, external integration contract or platform/API override. Then reconcile every completed pass with the standard, including the PHP prefix rule, and record the baseline status. Any correction to already-renamed methods must be made only after the complete consumer and callback review; do not add wrappers or aliases.
+
+### Validation snapshot
+
+For production commit `95fb60a1dc7870141445a91057dfb59af79f9805`, Static checks and WooCommerce Legacy/HPOS compatibility completed successfully. The WordPress/WooCommerce runtime smoke workflow was still in progress at the time of this review. These automated results do not close the local baseline gate.
