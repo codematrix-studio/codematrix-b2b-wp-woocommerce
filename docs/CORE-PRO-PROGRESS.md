@@ -5791,3 +5791,12 @@ Updated the three description callbacks, all tab-template calls and the hidden c
 
 **Validation:** static checks [#52729478138](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52729478138) — **SUCCESS** on PHP 8.2, 8.3, 8.4 and 8.5. Runtime [#52729383672](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52729383672) and Legacy/HPOS [#52729383658](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52729383658) remain in progress. The separate runtime validation for pass 10 [#52728765552](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52728765552) also remains in progress; it is not recorded as passed.
 
+## 376. CodeMatrix B2B naming pass 12 — registration role dropdown callback (2026-12-30)
+
+**Code commit:** `598d474f36ad09a2559b523cfcf70ecf06e390a2`.
+**Test commit:** `66bb3af60793f18243d9cc99411f52ac1991230c`.
+**Files:** `admin/class-b2bking-settings.php`, `tests/js/admin-settings-method-naming.test.js`.
+
+Renamed `b2bking_registration_roles_dropdown_setting_content` to `render_registration_roles_dropdown_setting_content`. Updated the corresponding `add_settings_field()` callback and method declaration. The Settings API field ID, option name and stored value remain unchanged. Extended the Settings naming regression test to assert absence of the old identifier and presence of the new method/reference. No B2BKing compatibility wrapper was introduced.
+
+**Validation:** pending CI.
