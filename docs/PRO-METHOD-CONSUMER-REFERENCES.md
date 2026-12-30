@@ -387,3 +387,14 @@ The four batch sections above are the pre-rename baseline. Three Admin post-type
 - `b2bking_register_post_type_dynamic_rules` → `register_post_type_dynamic_rules`
 
 Literal verification after the change: zero old-name occurrences remain in the three updated files. The full pre-rename reference scan remains useful as an audit trail; consult section 6 of `PRO-PHP-METHOD-CROSS-REFERENCE.md` for the updated state. The next pass must include the remaining three Admin post-type methods and their Public callbacks, not just declarations in Admin.
+
+
+## Post-scan update — naming pass 2 (2026-12-30)
+
+Three additional Admin post-type registration methods were renamed, with references updated in Admin, Public and Activator:
+
+- `b2bking_register_post_type_custom_field` → `register_post_type_custom_field`
+- `b2bking_register_post_type_offer` → `register_post_type_offer`
+- `b2bking_register_post_type_conversation` → `register_post_type_conversation`
+
+The old names now have zero occurrences in the three updated files. This completes the six historical Admin post-type registration method renames identified in the first two passes. Pass 2 validation is pending CI at commit `a0c839ad5edfbdd4c92261e091a2dd003c9ae5a0`.
