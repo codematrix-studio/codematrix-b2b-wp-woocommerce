@@ -713,7 +713,7 @@ Reviewed `admin/class-b2bking-admin.php`: **171 class-level methods**.
 
 - Found **143 distinct methods** referenced in callable arrays using `$this` (156 occurrences). These are admin hooks, menu/page callbacks, metabox render/save callbacks, user/order/product callbacks and AJAX handlers.
 - Their PHP names are product-owned callback linkage and are renamed with all registrations/consumers. Preserve actual WordPress hook/action/filter names, capability/nonce checks, argument counts and data semantics. Rename product-owned CPT slugs, metabox IDs, screen IDs, AJAX action suffixes and persisted key names; migrate CodeMatrix data only if necessary.
-- **9 remaining non-constructor methods** have no callable-array reference in this class and still require direct-call/cross-class mapping before renaming: `b2bking_get_crm_rule_edit_url`, `b2bking_crm_add_rule_ids`, `b2bking_get_crm_rule_match_labels`, `b2bking_get_crm_replace_quote_rules`, `b2bking_get_crm_customer_rules`, `b2bking_render_crm_panel`, `b2bking_get_dashboard_data`, `get_header_bar`, and `get_global_admin_script_dependencies`.
+- **4 remaining non-constructor methods** have no callable-array reference in this class and still require direct-call/cross-class mapping before renaming: `b2bking_render_crm_panel`, `b2bking_get_dashboard_data`, `get_header_bar`, and `get_global_admin_script_dependencies`.
 
 The three nested PHP functions `error_handler`, `sortCategories` and `bkmoveElement` are not class methods and are covered by the separate procedural-function inventory in section 14. This review also includes the earlier MCP correction: all four static MCP fallback calls now target the current Admin post-type registration methods.
 
@@ -848,3 +848,7 @@ The earlier 27-method no-callable-array inventory above is historical. Its entri
 Renamed `b2bking_get_all_categories_and_children`, `b2bking_show_user_meta_profile_demo`, `set_offer_credit_visible`, `b2bking_get_crm_rule_type_label` and `b2bking_get_crm_rule_howmuch` to `codematrix_b2b_*` methods. Their consumers were confined to Admin. Added a dedicated regression test.
 
 The direct-call inventory for Admin now has nine remaining methods without callable-array references that still need mapping before renaming: `b2bking_get_crm_rule_edit_url`, `b2bking_crm_add_rule_ids`, `b2bking_get_crm_rule_match_labels`, `b2bking_get_crm_replace_quote_rules`, `b2bking_get_crm_customer_rules`, `b2bking_render_crm_panel`, `b2bking_get_dashboard_data`, `get_header_bar`, and `get_global_admin_script_dependencies`.
+
+## 30. CRM rule helper consumer correction (2026-12-30)
+
+Renamed the five Admin-only CRM rule helper methods to `codematrix_b2b_*` and updated their direct in-class consumers. The remaining Admin methods from the no-callable-array inventory are now four: `b2bking_render_crm_panel`, `b2bking_get_dashboard_data`, `get_header_bar`, and `get_global_admin_script_dependencies`. These still require consumer mapping before renaming.
