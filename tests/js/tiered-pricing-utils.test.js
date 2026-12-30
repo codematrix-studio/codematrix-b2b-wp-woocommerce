@@ -49,8 +49,8 @@ test('development and production storefront scripts use the shared tier helpers'
 	assert.match(minified, /B2bkingTieredPricingUtils\.matchesRange/);
 	assert.match(minified, /B2bkingTieredPricingUtils\.parseQuantity/);
 	const publicPhp = fs.readFileSync(path.join(root, 'public/class-b2bking-public.php'), 'utf8');
-	assert.match(publicPhp, /b2bking_get_tiered_quantity_grid\(\s*\$product\s*\)/);
-	assert.match(publicPhp, /b2bking_get_tiered_quantity_grid\(\s*\$variation\s*\)/);
+	assert.match(publicPhp, /codematrix_b2b_get_tiered_quantity_grid\(\s*\$product\s*\)/);
+	assert.match(publicPhp, /codematrix_b2b_get_tiered_quantity_grid\(\s*\$variation\s*\)/);
 });
 
 test('tier price resolution safely falls back when tier data is missing', () => {
