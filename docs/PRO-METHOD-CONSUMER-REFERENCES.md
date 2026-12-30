@@ -547,3 +547,7 @@ An exact-token consumer scan corrected the earlier remaining-count estimates. Th
 ## Consumer correction — approval-message Settings callbacks (2026-12-30)
 
 The six approval-message helper methods were declared and consumed only within `admin/class-b2bking-settings.php`: two static default providers, two description callbacks and two content callbacks. Their Settings API callback registrations and internal static calls were updated. The persisted option names and form field names were intentionally preserved. A dedicated test checks declarations, references and unchanged option IDs.
+
+## Consumer correction — Core tax/fee/order/sitemap helpers (2026-12-30)
+
+The five Core helpers were declared and consumed only in `includes/class-b2bking.php`. Scans across Public, Global Helper, payment gateway classes, runtime smoke and the relevant order/checkout tests found no external direct method consumers. The `woocommerce_order_pay` method is a class helper, not a WordPress hook; its method declaration and direct call were renamed without changing the local output variable or platform behavior.
