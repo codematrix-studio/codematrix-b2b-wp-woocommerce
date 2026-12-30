@@ -33,7 +33,7 @@ class B2bking_Admin{
 		add_action('admin_notices', array( $this, 'codematrix_b2b_show_private_store_deactivated_notice') );
 
 		// Require WooCommerce notification
-		add_action( 'admin_notices', array($this, 'b2bking_plugin_dependencies') );
+		add_action( 'admin_notices', array($this, 'codematrix_b2b_show_woocommerce_dependency_notice') );
 
 		// Load global admin styles
 		add_action( 'admin_enqueue_scripts', array($this, 'load_global_admin_resources'), 100 );
@@ -48,11 +48,11 @@ class B2bking_Admin{
 		// Load admin notice resources (enables notification dismissal)
 		add_action( 'admin_enqueue_scripts', array($this, 'load_global_admin_notice_resource') ); 
 		// Allow shop manager to set plugin options
-		add_filter( 'option_page_capability_b2bking', array($this, 'b2bking_options_capability' ) );
+		add_filter( 'option_page_capability_b2bking', array($this, 'codematrix_b2b_filter_options_capability' ) );
 
 		// Add b2bking header bar in B2BKING post types
-		add_action('in_admin_header', array($this,'b2bking_show_header_bar_b2bking_posts'));
-		add_action('admin_head', array($this,'b2bking_hide_backend_page'));
+		add_action('in_admin_header', array($this,'codematrix_b2b_render_post_type_header_bar'));
+		add_action('admin_head', array($this,'codematrix_b2b_hide_backend_page'));
 
 		// Sort backend drag drop menu_order
 		add_filter('pre_get_posts', array($this, 'sort_backend_drag_drop_menu_order'));
@@ -327,7 +327,7 @@ class B2bking_Admin{
 					// Renders settings 
 					add_action( 'admin_menu', array( $this, 'codematrix_b2b_register_admin_menu' ) ); 
 					// Reorder B2BKing menu items
-					add_action( 'admin_menu', array( $this, 'b2bking_reorder_menu' ), 9999999 );
+					add_action( 'admin_menu', array( $this, 'codematrix_b2b_reorder_menu' ), 9999999 );
 
 					// Admin billing fields in new order
 					// Add custom fields to billing
@@ -1029,7 +1029,7 @@ class B2bking_Admin{
 	    return $query;
 	}
 
-	function b2bking_show_header_bar_b2bking_posts(){
+	function codematrix_b2b_render_post_type_header_bar(){
 		global $post;
 
 		$show = 'no';
@@ -1061,7 +1061,7 @@ class B2bking_Admin{
 		}
 	}
 
-	function b2bking_hide_backend_page(){
+	function codematrix_b2b_hide_backend_page(){
 		if (!current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))){
 			?>
 			<style type="text/css">
@@ -12998,7 +12998,7 @@ class B2bking_Admin{
 	/**
 	 * Reorder B2BKing menu items to maintain consistent order
 	 */
-	function b2bking_reorder_menu() {
+	function codematrix_b2b_reorder_menu() {
 		global $submenu;
 		
 		if (!isset($submenu['b2bking'])) return;
@@ -15745,7 +15745,7 @@ class B2bking_Admin{
 
 	}
 
-	function b2bking_options_capability( $capability ) {
+	function codematrix_b2b_filter_options_capability( $capability ) {
 	    return apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce');
 	}
 
@@ -16863,7 +16863,7 @@ class B2bking_Admin{
 		wp_enqueue_script('vfsfonts', plugins_url('../includes/assets/lib/pdfmake/vfs_fonts.js', __FILE__), array('pdfmake'), false, true);
 	}
 
-	function b2bking_plugin_dependencies() {
+	function codematrix_b2b_show_woocommerce_dependency_notice() {
 		if ( ! defined( 'WC_PLUGIN_FILE' ) ) {
 			// if notice has not already been dismissed once by the current user
 			if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_activate_woocommerce_notice', true)) !== 1){
