@@ -26,12 +26,12 @@ class B2bking {
 
 			// Rebuild once on first use or when enabled endpoints/slugs change.
 			// Settings saved later in this request are picked up on the next request's init.
-			if (get_option('codematrix_b2b_account_endpoints_flushed', false) !== $endpoints){
+			if (get_option('b2bking_account_endpoints_flushed', false) !== $endpoints){
 				add_action('wp_loaded', function() use ($endpoints){
 					if (apply_filters('b2bking_flush_permalinks', true)){
 						// All plugins have registered their rules; preserve this set for future requests.
 						flush_rewrite_rules(false);
-						update_option('codematrix_b2b_account_endpoints_flushed', $endpoints, false);
+						update_option('b2bking_account_endpoints_flushed', $endpoints, false);
 					}
 				});
 			}
