@@ -330,7 +330,7 @@ The two relocated methods are class-location differences, not signature changes.
 
 Post-change literal verification: each old name has **zero** occurrences in these three files. Each new name appears twice in Admin, once in Activator and once in Public. The PRO `public static` declaration behavior was preserved; no B2BKing compatibility wrappers were added.
 
-**Validation:** runtime run `52645215821` passed PHP 8.2 and PHP 8.5, including Redis-backed Group Rules checks; static run `52645215792` passed. A clean-workflow rerun without temporary diagnostics is in progress after restoring the original workflow.
+**Validation:** clean-workflow runtime run `52646684292` passed PHP 8.2 and PHP 8.5, including Redis-backed Group Rules checks; static run `52646684248` passed. Temporary callback diagnostics were removed from the workflow.
 
 
 ## 7. Naming pass 2 — remaining Admin post-type registration methods
@@ -349,4 +349,4 @@ Post-change literal verification: each old name has **zero** occurrences in thes
 
 Post-change literal verification: each old name has zero occurrences in all three files. Each new name appears twice in Admin, once in Public and once in Activator. PRO static declarations were preserved; no B2BKing wrappers were introduced.
 
-**Validation:** clean-workflow validation for pass 1 passed (runtime `52646684292`, static `52646684248`). Pass 2 CI is running at commit `a0c839ad5edfbdd4c92261e091a2dd003c9ae5a0`.
+**Validation:** runtime run `52647981453` passed on PHP 8.2 and PHP 8.5; storage compatibility run `52647981500` passed all four Legacy/HPOS × PHP 8.2/8.5 jobs; static run `52647981380` passed. All checks ran against code commit `a0c839ad5edfbdd4c92261e091a2dd003c9ae5a0`.
