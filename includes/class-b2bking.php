@@ -3403,7 +3403,7 @@ class B2bking {
 
 		    	// if multiple levels, add all subaccounts orders to main query
 		    	if (apply_filters('b2bking_allow_multiple_subaccount_levels', false)){
-		    		$subaccounts_list = array_filter(array_unique($this->get_all_subaccounts($current_user, array($current_user))));
+		    		$subaccounts_list = array_filter(array_unique($this->codematrix_b2b_get_all_subaccounts($current_user, array($current_user))));
 		    	}
 
 		    	// if current account is subaccount AND has permission to view all account orders, add parent account + all subaccounts orders
@@ -3448,7 +3448,7 @@ class B2bking {
 	    return ( $allcaps );
 	}
 
-	function get_all_subaccounts($user_id, $final_list = array()){
+	function codematrix_b2b_get_all_subaccounts($user_id, $final_list = array()){
 
 		$list_meta = get_user_meta($user_id, 'b2bking_subaccounts_list', true);
 
@@ -3457,7 +3457,7 @@ class B2bking {
 			$sublist = array_filter(explode(',', $list_meta));
 
 			foreach ($sublist as $subaccount_id){
-				$final_list = array_merge($final_list, $this->get_all_subaccounts($subaccount_id, $sublist));
+				$final_list = array_merge($final_list, $this->codematrix_b2b_get_all_subaccounts($subaccount_id, $sublist));
 			}
 
 		}
@@ -3478,7 +3478,7 @@ class B2bking {
 
 		    	// if multiple levels, add all subaccounts orders to main query
 		    	if (apply_filters('b2bking_allow_multiple_subaccount_levels', false)){
-		    		$subaccounts_list = array_filter(array_unique($this->get_all_subaccounts($current_user, array($current_user))));
+		    		$subaccounts_list = array_filter(array_unique($this->codematrix_b2b_get_all_subaccounts($current_user, array($current_user))));
 		    	}
 
 		    	// if current account is subaccount AND has permission to view all account orders, add parent account + all subaccounts orders
@@ -12999,7 +12999,7 @@ class B2bking {
 		$allow_multiple_levels = apply_filters( 'b2bking_allow_multiple_subaccount_levels', false );
 
 		if ( $allow_multiple_levels ) {
-			$all_subaccounts = $this->get_all_subaccounts( $current_user_id, array( $current_user_id ) );
+			$all_subaccounts = $this->codematrix_b2b_get_all_subaccounts( $current_user_id, array( $current_user_id ) );
 			$allowed_accounts = is_array( $all_subaccounts ) ? $all_subaccounts : array( $current_user_id );
 		}
 
@@ -13209,7 +13209,7 @@ class B2bking {
 		$allow_multiple_levels = apply_filters( 'b2bking_allow_multiple_subaccount_levels', false );
 
 		if ( $allow_multiple_levels ) {
-			$all_subaccounts = $this->get_all_subaccounts( $current_user, array( $current_user ) );
+			$all_subaccounts = $this->codematrix_b2b_get_all_subaccounts( $current_user, array( $current_user ) );
 			$allowed_accounts = is_array( $all_subaccounts ) ? $all_subaccounts : array( $current_user );
 		}
 
@@ -13291,7 +13291,7 @@ class B2bking {
 		$allow_multiple_levels = apply_filters( 'b2bking_allow_multiple_subaccount_levels', false );
 
 		if ( $allow_multiple_levels ) {
-			$all_subaccounts = $this->get_all_subaccounts( $current_user, array( $current_user ) );
+			$all_subaccounts = $this->codematrix_b2b_get_all_subaccounts( $current_user, array( $current_user ) );
 			$allowed_accounts = is_array( $all_subaccounts ) ? $all_subaccounts : array( $current_user );
 		}
 
