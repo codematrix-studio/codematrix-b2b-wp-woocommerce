@@ -571,3 +571,15 @@ Updated the four calls to the current Admin declarations:
 - `B2bking_Admin::register_post_type_custom_field()`
 
 Added `tests/js/mcp-post-type-registration.test.js` to assert that each current declaration and MCP call exists and that the stale prefixed call is absent. This is a consumer-reference correction, not a new method rename. The four Admin method names themselves remain unchanged in this pass.
+
+
+## 10. PRO-only callback classification — integrations and modules (2026-12-30)
+
+| Class / file | Verified registration surface | Method classification | Naming boundary |
+|---|---|---|---|
+| `B2bking_Email_Controls` — `includes/components/class-b2bking-email-controls.php` | `woocommerce_locate_template`, `b2bking_recipient_new_message`, `b2bking_recipient_new_message_quote`, WooCommerce email subject/heading filters, `wp_ajax_b2bking_send_test_email` | `maybe_use_custom_template`, recipient methods, subject replacement and test-email method are hook/AJAX callbacks; remaining methods are internal helpers/renderers | Preserve registered hook/action identifiers and callback argument contracts. PHP method names can only change together with all callback arrays/consumers. |
+| `B2bking_Mcp` — `includes/components/class-b2bking-mcp.php` | `wp_abilities_api_categories_init`, `wp_abilities_api_init`; ability definitions registered through `wp_register_ability` | `register_category` and `register_abilities` are WordPress hook callbacks; registered ability handlers are callable methods; schema, permission and formatting helpers are internal | Preserve externally visible Ability IDs, schemas, permission behavior and result shapes. A PHP handler rename requires updating every ability callback reference. |
+| `B2bking_Shopify_Rest` — `includes/components/class-b2bking-shopify-rest.php` | `rest_api_init`; routes `wc/v3/b2bking/status` and `wc/v3/b2bking/mappings` | `register_routes` is a WordPress hook callback; permission, validation and route response methods are REST callbacks/helpers | Preserve REST namespace, route paths, HTTP methods, permissions, schemas and response formats. PHP callback names are internal linkage, not route identifiers. |
+| `B2BKing_Customer_Pricing_Module` — `modules/customer-pricing/class-customer-pricing.php` | `admin_enqueue_scripts`, `woocommerce_product_options_pricing`, `woocommerce_variation_options_pricing`, five `wp_ajax_b2bking_*` actions | `enqueue`, product/variation link renderers and AJAX methods are registered callbacks; price normalization, authorization and row-rendering methods are internal | Preserve AJAX action names, nonce/capability checks, hook arguments and response formats. Callback method names may change only with their registrations updated. |
+
+**Review note:** these classes expose many public PHP methods, but public visibility alone does not establish an external PHP API. The actual integration boundary is the registered WordPress/WooCommerce hook, REST route, Ability ID/schema or AJAX action. No method in this batch was renamed. The remaining modules and all additional methods in the seven classes still require per-method consumer review before a rename decision.
