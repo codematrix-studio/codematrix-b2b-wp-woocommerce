@@ -419,3 +419,7 @@ Renamed five Admin helper methods to `codematrix_b2b_*`: `append_saved_rule_term
 ## Naming pass 30 — remaining Admin CRM/category helpers
 
 Renamed five Admin helper methods to the CodeMatrix namespace: `get_all_categories_and_children`, `show_user_meta_profile_demo`, `set_offer_credit_visible`, `get_crm_rule_type_label` and `get_crm_rule_howmuch`. Updated all in-class calls. The targeted scan found no direct consumers in Core, Global Helper, Public, Dynamic Rules, Group Rules, runtime fixtures or the checked CRM/profile tests. Added `tests/js/admin-crm-category-helper-method-naming.test.js`.
+
+## Naming pass 31 — CRM rule helper methods
+
+Renamed five Admin CRM helper methods to `codematrix_b2b_*`: `get_crm_rule_edit_url`, `crm_add_rule_ids`, `get_crm_rule_match_labels`, `get_crm_replace_quote_rules`, and `get_crm_customer_rules`. Updated all in-class direct calls. The active-source scan found no consumers outside Admin. Added `tests/js/admin-crm-rule-helper-method-naming.test.js`.
