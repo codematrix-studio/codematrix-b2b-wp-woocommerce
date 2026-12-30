@@ -737,7 +737,7 @@ Reviewed `public/class-b2bking-public.php`: **219 class-level PHP methods**.
 
 - **199 distinct methods** are referenced through callable arrays using `$this` (267 occurrences). These cover frontend hooks/filters, product-owned shortcodes, WooCommerce cart/checkout/order callbacks, Store API/REST visibility integration, registration and account endpoints, pricing/stock behavior, and third-party theme/plugin integrations.
 - Preserve actual WordPress/WooCommerce hook names, Store API contracts, third-party integration contracts, accepted arguments and callback signatures. Rename product-owned shortcode tags, endpoint/query-var names, AJAX action suffixes, custom metadata keys and all PHP callback methods with their consumers.
-- **9 remaining non-constructor methods** have no callable-array reference in Public and still require direct-call/cross-class mapping before renaming: `b2bking_approval_pending_frontend_text`, `b2bking_registration_file_upload_failed_notice`, `b2bking_internal_bulkorder_shortcode`, `get_all_subaccounts`, `b2bking_init_set_excluded_categories`, `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method`.
+- **4 remaining non-constructor methods** have no callable-array reference in Public and still require direct-call/cross-class mapping before renaming: `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method`.
 
 Four nested PHP global functions in this file (`add_price_suffix`, `add_price_suffixtwo`, `buildCategoryHierarchy`, `flattenCategoryHierarchy`) are tracked separately in section 14. The three commented-out method-shaped declarations are not executable. Two inline JavaScript functions are tracked by the JS naming audit.
 
@@ -868,3 +868,7 @@ The Public no-callable-array inventory now has **14 remaining methods** to map: 
 ## 33. Tiered pricing helper consumer correction (2026-12-30)
 
 Renamed five Public tiered-pricing helpers to `codematrix_b2b_*` and updated their internal calls. Updated the single direct test reference in `tests/js/tiered-pricing-utils.test.js` and added a dedicated naming test. The Public no-callable-array inventory now has **9 remaining methods** to map: `b2bking_approval_pending_frontend_text`, `b2bking_registration_file_upload_failed_notice`, `b2bking_internal_bulkorder_shortcode`, `get_all_subaccounts`, `b2bking_init_set_excluded_categories`, `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method`.
+
+## 34. Public account and registration helper consumer correction (2026-12-30)
+
+Renamed five Public helpers to `codematrix_b2b_*`, including the subaccount listing helper. Updated Core's direct subaccount calls and added regression coverage. The Public no-callable-array inventory now has **4 remaining methods** to map: `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method`.
