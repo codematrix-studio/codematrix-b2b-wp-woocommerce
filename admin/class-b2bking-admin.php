@@ -13067,7 +13067,7 @@ class B2bking_Admin{
 	        esc_html__('Dashboard','b2bking'), //menu title
 	        apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'), //capability,
 	        'b2bking_dashboard',//menu slug
-	        array( $this, 'b2bking_dashboard_page_content' ), //callback function
+	        array( $this, 'codematrix_b2b_dashboard_page_content' ), //callback function
 	    	0
 	    );
 
@@ -15378,7 +15378,7 @@ class B2bking_Admin{
 		return B2bking_Dashboard_Stats::get_data($force);
 	}
 
-	public static function b2bking_dashboard_page_content(){
+	public static function codematrix_b2b_dashboard_page_content(){
 
 		echo self::codematrix_b2b_get_header_bar();
 
