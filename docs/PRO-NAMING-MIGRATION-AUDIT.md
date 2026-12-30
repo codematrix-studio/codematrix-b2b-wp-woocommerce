@@ -450,7 +450,7 @@ Renamed `check_user_is_agent_with_access`, `get_current_agent_id` and `dynamic_r
 
 ## Pass 35 follow-up — exact-token verification of Public direct-call inventory
 
-A stricter token-boundary scan showed that four names in the historical Public inventory were already CodeMatrix-prefixed before pass 35: `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method`. They were false positives from substring-based inventory matching and were not renamed in pass 35. The five actual legacy methods were renamed; all 19 methods from this no-callable-array inventory now have CodeMatrix-prefixed declarations and mapped consumers.
+A stricter token-boundary scan reconciled the historical 14 / 9 / 4 remaining-method checkpoints. The five tiered-pricing helpers and five account/registration helpers were renamed in earlier passes. Pass 35 renamed the four remaining actual legacy methods — `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method` — in Public/Core and synchronized their direct consumers. All 19 methods from this no-callable-array inventory now have CodeMatrix-prefixed declarations and mapped consumers.
 
 ## Naming pass 36 — Approval-message Settings callbacks
 
