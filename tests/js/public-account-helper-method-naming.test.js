@@ -14,20 +14,18 @@ const publicSource = read('../../public/class-b2bking-public.php');
 const coreSource = read('../../includes/class-b2bking.php');
 
 test('Public account and registration helpers use CodeMatrix names across Core consumers', () => {
-  const publicMethods = [
-    'approval_pending_frontend_text',
-    'registration_file_upload_failed_notice',
-    'internal_bulkorder_shortcode',
-    'get_all_subaccounts',
-    'init_set_excluded_categories'
+  const mappings = [
+    ['b2bking_approval_pending_frontend_text', 'codematrix_b2b_approval_pending_frontend_text'],
+    ['b2bking_registration_file_upload_failed_notice', 'codematrix_b2b_registration_file_upload_failed_notice'],
+    ['b2bking_internal_bulkorder_shortcode', 'codematrix_b2b_internal_bulkorder_shortcode'],
+    ['get_all_subaccounts', 'codematrix_b2b_get_all_subaccounts'],
+    ['b2bking_init_set_excluded_categories', 'codematrix_b2b_init_set_excluded_categories']
   ];
 
-  for (const method of publicMethods) {
-    const currentMethod = 'codematrix_b2b_' + method;
-    const legacyMethod = 'b2bking_' + method;
+  for (const [legacyMethod, currentMethod] of mappings) {
     assert.match(publicSource, new RegExp('function\\s+' + currentMethod + '\\s*\\('));
     assert.doesNotMatch(publicSource, new RegExp('function\\s+' + legacyMethod + '\\s*\\('));
-    assert.ok(publicSource.includes(currentMethod));
+    assert.equal(new RegExp('(?<![A-Za-z0-9_])' + legacyMethod + '(?![A-Za-z0-9_])').test(publicSource), false);
   }
 
   assert.match(coreSource, /codematrix_b2b_get_all_subaccounts\s*\(/);
