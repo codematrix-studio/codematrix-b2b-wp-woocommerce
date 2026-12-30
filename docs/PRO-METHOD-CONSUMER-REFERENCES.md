@@ -517,3 +517,7 @@ The five Admin helper methods were declared and consumed only in `admin/class-b2
 ## Consumer correction — CRM rule helper methods (2026-12-30)
 
 The five CRM rule helpers were declared and consumed only inside `admin/class-b2bking-admin.php`. Targeted scans across Core, Global Helper, Public, Dynamic Rules, Group Rules and the CRM response/order-count tests found no external direct references. All in-class calls were updated; dedicated regression coverage was added.
+
+## Consumer correction — final CRM/dashboard helpers (2026-12-30)
+
+The CRM panel renderer, dashboard data provider and header renderer had Core static consumers; all were updated to the CodeMatrix method names. The shared admin script dependency builder was private and Admin-only, but had direct references in script-declaration tests and a runtime ReflectionMethod fixture; all were updated. The CRM panel response and order-count tests also use the renderer/data-provider method names as source-section boundaries and were updated.
