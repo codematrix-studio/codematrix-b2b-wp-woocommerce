@@ -423,3 +423,7 @@ Renamed five Admin helper methods to the CodeMatrix namespace: `get_all_categori
 ## Naming pass 31 — CRM rule helper methods
 
 Renamed five Admin CRM helper methods to `codematrix_b2b_*`: `get_crm_rule_edit_url`, `crm_add_rule_ids`, `get_crm_rule_match_labels`, `get_crm_replace_quote_rules`, and `get_crm_customer_rules`. Updated all in-class direct calls. The active-source scan found no consumers outside Admin. Added `tests/js/admin-crm-rule-helper-method-naming.test.js`.
+
+## Naming pass 32 — remaining CRM/dashboard helper methods
+
+Renamed the final four Admin direct-call methods in the tracked no-callable-array inventory: `b2bking_render_crm_panel`, `b2bking_get_dashboard_data`, `get_header_bar`, and `get_global_admin_script_dependencies` to CodeMatrix-prefixed methods. Updated Admin internal calls and Core static consumers. Updated CRM panel/order-count tests, global script dependency tests, Admin script-declaration tests and the runtime smoke fixture's ReflectionMethod lookup. Added `tests/js/admin-dashboard-crm-helper-method-naming.test.js`.
