@@ -31,7 +31,7 @@ const reports = section(
 const phpHandler = section(
   phpSource,
   'function b2bking_reports_get_data(){',
-  'public function clear_rules_caches(){'
+  'public function codematrix_b2b_clear_rules_caches(){'
 );
 
 test('reports response errors release the request, hide the loader, restore opacity and notify', () => {
