@@ -136,7 +136,7 @@ The complete structural register is in [`docs/PRO-PHP-METHOD-CROSS-REFERENCE.md`
 ### Verified inventory
 
 - **37 PRO classes** inventoried.
-- **1,612 method declarations** inventoried across those classes.
+- **1,587 class-level PHP method declarations** inventoried across those classes.
 - **174 class-scoped historical Core method mappings** recorded (147 original plus 27 later mappings).
 - 164 old declarations are present in the corresponding PRO class.
 - 2 methods are implemented in a different PRO class from the historical Core location:
@@ -268,10 +268,27 @@ No additional production rename was made during this reconciliation. Further ren
 - `B2bking_Public`: 229 → 228;
 - `B2BKing_Dynamic_Rules_Pro`: 30 → 27.
 
-**Текущий пересчитанный итог: 37 классов, 1 612 объявлений методов.** Это инвентаризационный пересчёт, а не утверждение, что все 1 612 методов уже семантически классифицированы или что все их consumers прослежены. Полная PRO-only карта остаётся следующим этапом.
+**Текущий пересчитанный итог: 37 классов, 1 587 объявлений методов класса.** Это инвентаризационный пересчёт, а не утверждение, что все 1 612 методов уже семантически классифицированы или что все их consumers прослежены. Полная PRO-only карта остаётся следующим этапом.
 
 ## 28. Исправление устаревших consumers после pass 1 (2026-12-30)
 
 При повторной проверке consumers найдено четыре устаревших статических вызова в `B2bking_Mcp::ensure_post_types()`: MCP fallback продолжал вызывать старые имена методов регистрации типов записей после их переименования в Admin. Исправлены вызовы на актуальные методы `B2bking_Admin::register_post_type_*`. Добавлен отдельный регрессионный тест `tests/js/mcp-post-type-registration.test.js`, проверяющий наличие актуальных вызовов/объявлений и отсутствие прежних вызовов.
 
 Это реальная ошибка в consumer references, пропущенная предыдущим проходом. Исправление сделано без дополнительного переименования production-методов. Проверка CI для новых commit ещё ожидается.
+
+
+## 29. Исправление единицы подсчёта инвентаря (2026-12-30)
+
+Повторная проверка всех 37 исходных файлов показала, что прежний regex-подсчёт включал не только методы классов, но и вложенные PHP-функции, file-level bootstrap function и функции JavaScript внутри inline script. Для инвентаря методов использован подсчёт объявлений `function` на глубине тела класса в PHP-коде с учётом переходов PHP/HTML.
+
+Исправлены значения шести строк в `PRO-PHP-METHOD-CROSS-REFERENCE.md`:
+- `B2bking`: 255 → 251;
+- `B2bking_Admin`: 174 → 171;
+- `B2bking_Public`: 228 → 219;
+- `B2bking_Dynamic_Rules`: 38 → 36;
+- `B2BKing_Purchase_Order_Gateway`: 14 → 8;
+- `B2bking_Email_Controls`: 19 → 18.
+
+**Точный текущий инвентарь: 37 классов, 1 587 class-level PHP methods.** Отдельно остаются 25 деклараций, которые regex ошибочно относил к методам: вложенные PHP-функции и file-level функция подлежат отдельному аудиту глобальных идентификаторов; inline JavaScript-функции относятся к JS-аудиту. Код продукта в этой сверке не менялся.
+
+Это исправление заменяет предыдущий пересчёт 1 612, который тоже был недостаточно точен. Следующий этап — завершить consumer-карту оставшихся методов и отдельно проследить 25 исключённых деклараций по их фактическим контрактам.
