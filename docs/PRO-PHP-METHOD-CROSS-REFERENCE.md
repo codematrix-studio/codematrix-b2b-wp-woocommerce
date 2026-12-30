@@ -150,11 +150,11 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_content` | `render_registration_roles_dropdown_setting_content` | same class: declared |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_content` | `render_approval_required_all_users_setting_content` | same class: declared |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_content` | `render_registration_at_checkout_setting_content` | same class: declared |
-| CodeMatrixB2B_GlobalHelper | `includes/class-b2bking-global-helper.php` | `b2bking_wc_get_price_to_display` | `wc_get_price_to_display` | same class: declared |
+| CodeMatrixB2B_GlobalHelper | `includes/class-b2bking-global-helper.php` | `b2bking_wc_get_price_to_display` | `wc_get_price_to_display` | renamed in pass 3 |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_save_posts_per_page` | `save_posts_per_page` | same class: declared |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingsavefieldlabel` | `save_field_label_ajax` | same class: declared |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingsavefieldplaceholder` | `save_field_placeholder_ajax` | same class: declared |
-| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_clear_rules_caches` | `clear_rules_caches` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_clear_rules_caches` | `clear_rules_caches` | renamed in pass 3 |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_update_sort_menu_order` | `update_sort_menu_order` | same class: declared |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_reports_get_data` | `get_reports_data` | same class: declared |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_refresh_dashboard_data` | `refresh_dashboard_data` | same class: declared |
@@ -242,8 +242,8 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_fields_page_content` | `fields_page_content` | not found in mapped class |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversations_page_content` | `conversations_page_content` | not found in mapped class |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_onboarding_notification` | `onboarding_notification` | same class: declared |
-| Global Helper — `includes/class-codematrix-b2b-global-helper.php` | `includes/class-b2bking-global-helper.php` | `b2bking_has_taxonomy` | `has_taxonomy` | same class: declared |
-| Global Helper — `includes/class-codematrix-b2b-global-helper.php` | `includes/class-b2bking-global-helper.php` | `b2bking_clear_rules_caches` | `clear_rules_caches` | same class: declared |
+| Global Helper — `includes/class-codematrix-b2b-global-helper.php` | `includes/class-b2bking-global-helper.php` | `b2bking_has_taxonomy` | `has_taxonomy` | renamed in pass 3 |
+| Global Helper — `includes/class-codematrix-b2b-global-helper.php` | `includes/class-b2bking-global-helper.php` | `b2bking_clear_rules_caches` | `clear_rules_caches` | renamed in pass 3 |
 | Dynamic Rules — `public/class-codematrix-b2b-dynamic-rules.php` | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_hidden_price` | `dynamic_rule_hidden_price` | same class: declared |
 | Dynamic Rules — `public/class-codematrix-b2b-dynamic-rules.php` | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_hidden_price_disable_purchasable` | `dynamic_rule_hidden_price_disable_purchasable` | same class: declared |
 
@@ -350,3 +350,26 @@ Post-change literal verification: each old name has **zero** occurrences in thes
 Post-change literal verification: each old name has zero occurrences in all three files. Each new name appears twice in Admin, once in Public and once in Activator. PRO static declarations were preserved; no B2BKing wrappers were introduced.
 
 **Validation:** runtime run `52647981453` passed on PHP 8.2 and PHP 8.5; storage compatibility run `52647981500` passed all four Legacy/HPOS × PHP 8.2/8.5 jobs; static run `52647981380` passed. All checks ran against code commit `a0c839ad5edfbdd4c92261e091a2dd003c9ae5a0`.
+
+
+## 8. Naming pass 3 — Global Helper methods
+
+**Methods renamed:**
+
+- `b2bking_wc_get_price_to_display()` → `wc_get_price_to_display()`
+- `b2bking_has_taxonomy()` → `has_taxonomy()`
+- `b2bking_clear_rules_caches()` → `clear_rules_caches()`
+
+**Updated source files:**
+
+- `includes/class-b2bking-global-helper.php`
+- `includes/class-b2bking.php`
+- `admin/class-b2bking-admin.php`
+- `public/class-b2bking-public.php`
+- `public/class-b2bking-dynamic-rules.php`
+- `includes/components/class-b2bking-dynamic-rule-conditions.php`
+- `modules/group-rules/class-group-rules-pro.php`
+
+Post-change literal verification: all three old names have zero occurrences across all seven files. Method visibility, staticness and parameter lists were preserved. `wc_get_price_to_display()` is a method on the Global Helper object; call sites remain object-method calls and do not replace WooCommerce's global function.
+
+**Code commit:** `d5fd99aa8d75036b11873b01ea708c97321421a9`. CI validation is running.
