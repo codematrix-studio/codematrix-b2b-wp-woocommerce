@@ -118,9 +118,9 @@ class B2bking_Admin{
 					// Save groups
 					add_action('save_post', array($this, 'save_groups_metaboxes'), 10, 1);
 					// Add custom columns to groups admin menu
-					add_filter( 'manage_b2bking_group_posts_columns', array($this, 'b2bking_add_columns_group_menu') );
+					add_filter( 'manage_b2bking_group_posts_columns', array($this, 'add_columns_group_menu') );
 					// Add groups custom columns data
-					add_action( 'manage_b2bking_group_posts_custom_column' , array($this, 'b2bking_columns_group_data'), 10, 2 );
+					add_action( 'manage_b2bking_group_posts_custom_column' , array($this, 'columns_group_data'), 10, 2 );
 
 					/* Group Rules */
 					// Register new post type
@@ -7212,7 +7212,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_offer_access_metabox'
 	               ,esc_html__( 'Offer Access', 'b2bking' )
-	               ,array( $this, 'b2bking_offer_access_metabox_content' )
+	               ,array( $this, 'offer_access_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -7220,7 +7220,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_offer_details_metabox'
 	               ,esc_html__( 'Offer Details', 'b2bking' )
-	               ,array( $this, 'b2bking_offer_details_metabox_content' )
+	               ,array( $this, 'offer_details_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -7228,7 +7228,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_offer_customtext_metabox'
 	               ,esc_html__( 'Offer Custom Text (optional)', 'b2bking' )
-	               ,array( $this, 'b2bking_offer_customtext_metabox_content' )
+	               ,array( $this, 'offer_customtext_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -7280,7 +7280,7 @@ class B2bking_Admin{
 	}
 
 	// Offer Details Metabox Content
-	function b2bking_offer_details_metabox_content(){
+	function offer_details_metabox_content(){
 		global $post;
 		?>
 		<textarea id="b2bking_admin_offer_textarea" name="b2bking_admin_offer_textarea"><?php 
@@ -7625,7 +7625,7 @@ class B2bking_Admin{
 		<?php
 	}
 
-	function b2bking_offer_customtext_metabox_content(){
+	function offer_customtext_metabox_content(){
 		global $post;
 		?>
 		<div class="b2bking_offers_metabox_padding">
@@ -7873,7 +7873,7 @@ class B2bking_Admin{
 	}
 
 	// Offer Access Metabox Content
-	function b2bking_offer_access_metabox_content(){
+	function offer_access_metabox_content(){
 
 		global $post;
 		if ( ! current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') ) ) { return; }
@@ -8615,7 +8615,7 @@ class B2bking_Admin{
 	}
 
 	// Add custom columns to Groups menu
-	function b2bking_add_columns_group_menu($columns) {
+	function add_columns_group_menu($columns) {
 
 		$columns_initial = $columns;
 		
@@ -8631,7 +8631,7 @@ class B2bking_Admin{
 	}
 
 	// Add groups custom columns data
-	function b2bking_columns_group_data( $column, $post_id ) {
+	function columns_group_data( $column, $post_id ) {
 		
 	    switch ( $column ) {
 	        case 'b2bking_user_number' :
