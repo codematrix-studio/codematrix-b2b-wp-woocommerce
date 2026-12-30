@@ -499,3 +499,9 @@ Dedicated regression tests now cover these groups. Platform hook names remain un
 ## Consumer corrections — user-group, common Admin and metabox helpers (2026-12-30)
 
 The four user-group methods were confined to Admin except `b2bking_handle_change_user_group_action`, which was directly referenced by the existing profile/bulk-save security test; that test was updated. The five common Admin callbacks were registered and consumed in Admin, with the WooCommerce dependency notice method also used as a section boundary in `admin-script-declarations.test.js`; those test boundaries were updated. The five metabox transport/security helpers were called in Admin and referenced by `admin-metabox-save-security.test.js`; all test references were updated. Dedicated regression tests now check each group.
+
+## Consumer corrections — visibility and offer/user-list callbacks (2026-12-30)
+
+Visibility consumers were found in Admin and Core. The WPML visibility synchronization methods also have same-named custom filter identifiers; those filter strings were deliberately preserved while only method declarations and `$this->` calls were renamed. A targeted second scan found and corrected one missed page-visibility `add_meta_boxes` callback.
+
+The offer/user-list methods were registered in Admin, except `hide_offer_post`, which is separately registered in Public as well. Both class declarations and callback references were updated. No other direct consumers were found in the checked tests, runtime fixtures or Admin JS. Dedicated tests cover the updated callbacks and verify platform hooks remain unchanged.
