@@ -229,10 +229,10 @@ class B2bking_Settings {
 		add_settings_section('b2bking_languagesettings_approval_section', '',	'',	'b2bking');
 
 		register_setting('b2bking', 'b2bking_approval_pending_frontend_text_setting');
-		add_settings_field('b2bking_approval_pending_frontend_text_setting', $this->b2bking_approval_pending_frontend_text_setting_description(), array($this,'b2bking_approval_pending_frontend_text_setting_content'), 'b2bking', 'b2bking_languagesettings_approval_section');
+		add_settings_field('b2bking_approval_pending_frontend_text_setting', $this->codematrix_b2b_approval_pending_frontend_text_setting_description(), array($this,'codematrix_b2b_approval_pending_frontend_text_setting_content'), 'b2bking', 'b2bking_languagesettings_approval_section');
 
 		register_setting('b2bking', 'b2bking_approval_pending_email_text_setting');
-		add_settings_field('b2bking_approval_pending_email_text_setting', $this->b2bking_approval_pending_email_text_setting_description(), array($this,'b2bking_approval_pending_email_text_setting_content'), 'b2bking', 'b2bking_languagesettings_approval_section');
+		add_settings_field('b2bking_approval_pending_email_text_setting', $this->codematrix_b2b_approval_pending_email_text_setting_description(), array($this,'codematrix_b2b_approval_pending_email_text_setting_content'), 'b2bking', 'b2bking_languagesettings_approval_section');
 
 
 		add_settings_section('b2bking_languagesettings_purchaselists_section', '',	'',	'b2bking');
@@ -1885,36 +1885,36 @@ class B2bking_Settings {
 	}
 
 
-	public static function b2bking_approval_pending_frontend_default(){
+	public static function codematrix_b2b_approval_pending_frontend_default(){
 		return esc_html__('Thank you for registering. Your account requires manual approval. Please wait to be approved.', 'b2bking');
 	}
 
-	public static function b2bking_approval_pending_email_default(){
+	public static function codematrix_b2b_approval_pending_email_default(){
 		return esc_html__('Attention! Your account requires manual approval. Our team will review it as soon as possible. Thank you for understanding.', 'b2bking');
 	}
 
-	function b2bking_approval_pending_frontend_text_setting_description(){
+	function codematrix_b2b_approval_pending_frontend_text_setting_description(){
 		ob_start();
 		echo esc_html__('After registration', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Shown on screen after signup.', 'b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function b2bking_approval_pending_frontend_text_setting_content(){
+	function codematrix_b2b_approval_pending_frontend_text_setting_content(){
 		$value = get_option('b2bking_approval_pending_frontend_text_setting', '');
-		echo '<div class="ui form"><div class="field"><textarea class="b2bking_approval_message_textarea" rows="2" cols="60" name="b2bking_approval_pending_frontend_text_setting" placeholder="'.esc_attr( self::b2bking_approval_pending_frontend_default() ).'">'.esc_textarea( $value ).'</textarea></div></div>';
+		echo '<div class="ui form"><div class="field"><textarea class="b2bking_approval_message_textarea" rows="2" cols="60" name="b2bking_approval_pending_frontend_text_setting" placeholder="'.esc_attr( self::codematrix_b2b_approval_pending_frontend_default() ).'">'.esc_textarea( $value ).'</textarea></div></div>';
 	}
 
-	function b2bking_approval_pending_email_text_setting_description(){
+	function codematrix_b2b_approval_pending_email_text_setting_description(){
 		ob_start();
 		echo esc_html__('New account email', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Added to the WooCommerce welcome email.', 'b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function b2bking_approval_pending_email_text_setting_content(){
+	function codematrix_b2b_approval_pending_email_text_setting_content(){
 		$value = get_option('b2bking_approval_pending_email_text_setting', '');
-		echo '<div class="ui form"><div class="field"><textarea class="b2bking_approval_message_textarea" rows="2" cols="60" name="b2bking_approval_pending_email_text_setting" placeholder="'.esc_attr( self::b2bking_approval_pending_email_default() ).'">'.esc_textarea( $value ).'</textarea></div></div>';
+		echo '<div class="ui form"><div class="field"><textarea class="b2bking_approval_message_textarea" rows="2" cols="60" name="b2bking_approval_pending_email_text_setting" placeholder="'.esc_attr( self::codematrix_b2b_approval_pending_email_default() ).'">'.esc_textarea( $value ).'</textarea></div></div>';
 	}
 
 	function b2bking_hide_prices_guests_text_setting_description(){
