@@ -2586,7 +2586,7 @@ class B2bking_Public{
 		remove_filter( 'woocommerce_product_variation_get_price', array('WC_Subscriptions_Cart', 'set_subscription_prices_for_calculation'), 100000 );
 	}
 
-	private function b2bking_tiered_range_price_will_be_replaced($product){
+	private function codematrix_b2b_tiered_range_price_will_be_replaced($product){
 		$is_guest = !is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta(get_current_user_id(), 'b2bking_b2buser', true) !== 'yes');
 		$guest_hide_priority = has_filter('woocommerce_get_price_html', array($this, 'b2bking_hide_prices_guest_users'));
 		if ($is_guest && $guest_hide_priority !== false && $guest_hide_priority > 10000 && !has_filter('b2bking_hide_price_product_text')){
@@ -2614,7 +2614,7 @@ class B2bking_Public{
 		if (!is_a($product,'WC_Product_Variation') && !is_a($product,'WC_Product')){
 			return $price;
 		}
-		if ($this->b2bking_tiered_range_price_will_be_replaced($product)){
+		if ($this->codematrix_b2b_tiered_range_price_will_be_replaced($product)){
 			return $price;
 		}
 
@@ -3351,7 +3351,7 @@ class B2bking_Public{
 	}
 
 
-	private static function b2bking_get_tiered_quantity_grid( $product ) {
+	private static function codematrix_b2b_get_tiered_quantity_grid( $product ) {
 		$quantity_args = function_exists( 'wc_get_quantity_input_args' ) ? wc_get_quantity_input_args( array(), $product ) : array();
 		$minimum = isset( $quantity_args['min_value'] ) && is_numeric( $quantity_args['min_value'] ) ? (float) $quantity_args['min_value'] : 1.0;
 		$step_value = isset( $quantity_args['step'] ) ? $quantity_args['step'] : 1;
@@ -3360,7 +3360,7 @@ class B2bking_Public{
 		return array( 'min' => $minimum, 'step' => $step, 'any' => $any_step );
 	}
 
-	private static function b2bking_get_tiered_quantity_start( $threshold, $grid ) {
+	private static function codematrix_b2b_get_tiered_quantity_start( $threshold, $grid ) {
 		$minimum = (float) $grid['min'];
 		$threshold = max( (float) $threshold, $minimum );
 		if ( ! empty( $grid['any'] ) ) {
@@ -3371,8 +3371,8 @@ class B2bking_Public{
 		return round( $minimum + ( $steps * (float) $grid['step'] ), 8 );
 	}
 
-	private static function b2bking_get_tiered_quantity_range( $lower_threshold, $upper_threshold, $grid ) {
-		$start = self::b2bking_get_tiered_quantity_start( $lower_threshold, $grid );
+	private static function codematrix_b2b_get_tiered_quantity_range( $lower_threshold, $upper_threshold, $grid ) {
+		$start = self::codematrix_b2b_get_tiered_quantity_start( $lower_threshold, $grid );
 		if ( ! empty( $grid['any'] ) ) {
 			$end = (float) $upper_threshold;
 			if ( $start >= $end - 1e-8 ) {
@@ -3391,7 +3391,7 @@ class B2bking_Public{
 		return array( 'start' => $start, 'end' => $end, 'exclusive' => false );
 	}
 
-	private static function b2bking_format_tiered_quantity( $quantity ) {
+	private static function codematrix_b2b_format_tiered_quantity( $quantity ) {
 		$formatted = number_format( (float) $quantity, 8, '.', '' );
 		return rtrim( rtrim( $formatted, '0' ), '.' );
 	}
@@ -3437,7 +3437,7 @@ class B2bking_Public{
 		if ($b2bking_has_run3 === false || $disable_multirun_check_tables || $shortcodeusage === true){
 
 			if (is_object($product)){
-				$quantity_grid = self::b2bking_get_tiered_quantity_grid( $product );
+				$quantity_grid = self::codematrix_b2b_get_tiered_quantity_grid( $product );
 
 				if (intval($post_id) === intval(b2bking()->safe_get_queried_object_id()) || $shortcodeusage === true || wp_doing_ajax()){
 
@@ -3654,7 +3654,7 @@ class B2bking_Public{
 											$tier_values = explode(':', $price_tiers_array[0]);
 											?>
 											<tr>
-												<td data-range="<?php $single_tier_start = self::b2bking_get_tiered_quantity_start( $tier_values[0], $quantity_grid ); $single_tier_label = self::b2bking_format_tiered_quantity( $single_tier_start ); echo esc_attr( $single_tier_label . '+' ); ?>"><?php echo esc_html( $single_tier_label ).apply_filters('b2bking_tiered_pricing_table_show_direct_qty', '+'); do_action('b2bking_tiered_table_after_quantity', $post_id); ?></td>
+												<td data-range="<?php $single_tier_start = self::codematrix_b2b_get_tiered_quantity_start( $tier_values[0], $quantity_grid ); $single_tier_label = self::codematrix_b2b_format_tiered_quantity( $single_tier_start ); echo esc_attr( $single_tier_label . '+' ); ?>"><?php echo esc_html( $single_tier_label ).apply_filters('b2bking_tiered_pricing_table_show_direct_qty', '+'); do_action('b2bking_tiered_table_after_quantity', $post_id); ?></td>
 												<?php
 												// adjust price for tax
 												$tier_values[1] = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $tier_values[1] ) ); // get sale price
@@ -3700,7 +3700,7 @@ class B2bking_Public{
 
 
 													// check that tier price is better than group price, else don't show tier
-													$tier_range = self::b2bking_get_tiered_quantity_range( $previous_tier, $tier_values[0], $quantity_grid );
+													$tier_range = self::codematrix_b2b_get_tiered_quantity_range( $previous_tier, $tier_values[0], $quantity_grid );
 										$show_row = false === $tier_range ? 'no' : 'yes';
 													if (!empty($user_price)){
 														if ($previous_value > $user_price){
@@ -3711,8 +3711,8 @@ class B2bking_Public{
 														?>
 															<tr>
 																<td data-range="<?php
-										$range_start_label = self::b2bking_format_tiered_quantity( $tier_range['start'] );
-										$range_end_label = self::b2bking_format_tiered_quantity( $tier_range['end'] );
+										$range_start_label = self::codematrix_b2b_format_tiered_quantity( $tier_range['start'] );
+										$range_end_label = self::codematrix_b2b_format_tiered_quantity( $tier_range['end'] );
 										$range_attribute = $range_start_label;
 										if ( ! empty( $tier_range['exclusive'] ) ) {
 											$range_attribute .= ' - < ' . $range_end_label;
@@ -3771,7 +3771,7 @@ class B2bking_Public{
 
 													?>
 													<tr>
-														<td data-range="<?php $last_tier_start = self::b2bking_get_tiered_quantity_start( $previous_tier, $quantity_grid ); $last_tier_label = self::b2bking_format_tiered_quantity( $last_tier_start ); echo esc_attr( $last_tier_label . '+' ); ?>"><?php echo esc_html( $last_tier_label ).apply_filters('b2bking_tiered_pricing_table_show_direct_qty','+'); do_action('b2bking_tiered_table_after_quantity', $post_id);?></td>
+														<td data-range="<?php $last_tier_start = self::codematrix_b2b_get_tiered_quantity_start( $previous_tier, $quantity_grid ); $last_tier_label = self::codematrix_b2b_format_tiered_quantity( $last_tier_start ); echo esc_attr( $last_tier_label . '+' ); ?>"><?php echo esc_html( $last_tier_label ).apply_filters('b2bking_tiered_pricing_table_show_direct_qty','+'); do_action('b2bking_tiered_table_after_quantity', $post_id);?></td>
 														<?php 
 														// adjust price for tax
 
@@ -3955,7 +3955,7 @@ class B2bking_Public{
 		ob_start();
 		$variation_id = $variation->get_id();
 		$product_id = wp_get_post_parent_id($variation_id);
-		$quantity_grid = self::b2bking_get_tiered_quantity_grid( $variation );
+		$quantity_grid = self::codematrix_b2b_get_tiered_quantity_grid( $variation );
 
 		// hide table when a fixed-price dynamic rule is applicable to this variation/user — the fixed price overrides all tier prices, so the table would mislead
 		if (apply_filters('b2bking_hide_tier_table_when_fixed_price_applies', true, $variation)){
@@ -4177,7 +4177,7 @@ class B2bking_Public{
 	    						$tier_values = explode(':', $price_tiers_array[0]);
 	    						?>
 	    						<tr>
-	    							<td data-range="<?php $single_tier_start = self::b2bking_get_tiered_quantity_start( $tier_values[0], $quantity_grid ); $single_tier_label = self::b2bking_format_tiered_quantity( $single_tier_start ); echo esc_attr( $single_tier_label . '+' ); ?>"><?php echo esc_html( $single_tier_label ).apply_filters('b2bking_tiered_pricing_table_show_direct_qty','+');
+	    							<td data-range="<?php $single_tier_start = self::codematrix_b2b_get_tiered_quantity_start( $tier_values[0], $quantity_grid ); $single_tier_label = self::codematrix_b2b_format_tiered_quantity( $single_tier_start ); echo esc_attr( $single_tier_label . '+' ); ?>"><?php echo esc_html( $single_tier_label ).apply_filters('b2bking_tiered_pricing_table_show_direct_qty','+');
 	    								do_action('b2bking_tiered_table_after_quantity', $variation_id); ?></td>
 
 	    							<?php 
@@ -4225,7 +4225,7 @@ class B2bking_Public{
 	    								$previous_value = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $previous_value ) ); // get sale price
 
 	    								// check that tier price is better than group price, else don't show tier
-	    								$tier_range = self::b2bking_get_tiered_quantity_range( $previous_tier, $tier_values[0], $quantity_grid );
+	    								$tier_range = self::codematrix_b2b_get_tiered_quantity_range( $previous_tier, $tier_values[0], $quantity_grid );
 								$show_row = false === $tier_range ? 'no' : 'yes';
 	    								if (!empty($user_price)){
 	    									if ($previous_value > $user_price){
@@ -4236,8 +4236,8 @@ class B2bking_Public{
 	    									?>
 		    									<tr>
 		    										<td data-range="<?php
-		    									$range_start_label = self::b2bking_format_tiered_quantity( $tier_range['start'] );
-		    									$range_end_label = self::b2bking_format_tiered_quantity( $tier_range['end'] );
+		    									$range_start_label = self::codematrix_b2b_format_tiered_quantity( $tier_range['start'] );
+		    									$range_end_label = self::codematrix_b2b_format_tiered_quantity( $tier_range['end'] );
 		    									$range_attribute = $range_start_label;
 		    									if ( ! empty( $tier_range['exclusive'] ) ) {
 		    										$range_attribute .= ' - < ' . $range_end_label;
@@ -4294,7 +4294,7 @@ class B2bking_Public{
 	    							if (intval($index+1) === intval($number_of_tiers)){
 	    								?>
 	    								<tr>
-	    									<td data-range="<?php $last_tier_start = self::b2bking_get_tiered_quantity_start( $previous_tier, $quantity_grid ); $last_tier_label = self::b2bking_format_tiered_quantity( $last_tier_start ); echo esc_attr( $last_tier_label . '+' ); ?>"><?php
+	    									<td data-range="<?php $last_tier_start = self::codematrix_b2b_get_tiered_quantity_start( $previous_tier, $quantity_grid ); $last_tier_label = self::codematrix_b2b_format_tiered_quantity( $last_tier_start ); echo esc_attr( $last_tier_label . '+' ); ?>"><?php
 	    										echo esc_html( $last_tier_label ).apply_filters('b2bking_tiered_pricing_table_show_direct_qty','+');
 	    										do_action('b2bking_tiered_table_after_quantity', $variation_id);
 	    									?></td>
