@@ -79,11 +79,11 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_custom_role_menu` | `add_columns_custom_role_menu` | renamed in pass 4 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_custom_role_data` | `columns_custom_role_data` | renamed in pass 4 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_customer_groups` | `register_post_type_customer_groups` | renamed in pass 1 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_metaboxes` | `groups_metaboxes` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_payment_shipping_metabox_content` | `group_payment_shipping_metabox_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_users_metabox_content` | `group_users_metabox_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_rules_metabox_content` | `group_rules_metabox_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_groups_metaboxes` | `save_groups_metaboxes` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_metaboxes` | `groups_metaboxes` | renamed in pass 5 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_payment_shipping_metabox_content` | `group_payment_shipping_metabox_content` | renamed in pass 5 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_users_metabox_content` | `group_users_metabox_content` | renamed in pass 5 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_rules_metabox_content` | `group_rules_metabox_content` | renamed in pass 5 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_groups_metaboxes` | `save_groups_metaboxes` | renamed in pass 5 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_dynamic_rules` | `register_post_type_dynamic_rules` | renamed in pass 1 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rules_metaboxes` | `rules_metaboxes` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rule_details_metabox_content` | `rule_details_metabox_content` | same class: declared |
@@ -388,4 +388,20 @@ Post-change literal verification: all three old names have zero occurrences acro
 **Updated files:** `admin/class-b2bking-admin.php` and `tests/js/admin-metabox-save-security.test.js`. All five declarations and their Admin hook/callback references were updated. The metabox security test now targets the renamed save method. Verified zero occurrences of all five old method names in the Admin source; no compatibility wrappers were added.
 
 **Validation:** runtime run `52651533654` SUCCESS on PHP 8.2 and PHP 8.5; Legacy/HPOS run `52651533596` SUCCESS across both storage modes and PHP versions; static run `52651573570` SUCCESS on PHP 8.2–8.5.
+
+
+
+## 10. Naming pass 5 — customer-group Admin methods
+
+**Methods renamed:**
+
+- `b2bking_groups_metaboxes()` → `groups_metaboxes()`
+- `b2bking_group_payment_shipping_metabox_content()` → `group_payment_shipping_metabox_content()`
+- `b2bking_group_users_metabox_content()` → `group_users_metabox_content()`
+- `b2bking_group_rules_metabox_content()` → `group_rules_metabox_content()`
+- `b2bking_save_groups_metaboxes()` → `save_groups_metaboxes()`
+
+**Updated files:** `admin/class-b2bking-admin.php` and `tests/js/admin-metabox-save-security.test.js`. Updated Admin hook registrations, three metabox callbacks and the security regression test. The consumer reference scan showed all five identifiers confined to the Admin class; no external method consumers were found. No B2BKing wrappers were added.
+
+**Validation:** runtime `52652479485` SUCCESS on PHP 8.2 and 8.5; Legacy/HPOS `52652479423` SUCCESS across both storage modes and PHP versions; static `52652485399` SUCCESS on PHP 8.2–8.5.
 
