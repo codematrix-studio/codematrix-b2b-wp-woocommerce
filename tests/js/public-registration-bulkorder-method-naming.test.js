@@ -24,7 +24,7 @@ test('Public registration and bulk-order helpers use CodeMatrix method names', (
     assert.doesNotMatch(source, new RegExp(String.raw`(?<![A-Za-z0-9_])${legacyMethod}(?![A-Za-z0-9_])`));
   }
 
-  assert.ok(source.includes("'codematrix_b2b_init_set_excluded_categories'"));
+  assert.ok(source.includes('$this->codematrix_b2b_init_set_excluded_categories();'));
   assert.ok(source.includes("add_shortcode('b2bking_bulkorder'"));
   assert.ok(source.includes("add_shortcode('b2bking_variations_table'"));
   assert.ok(source.includes("do_action( 'b2bking_registration_file_upload_failed'"));
