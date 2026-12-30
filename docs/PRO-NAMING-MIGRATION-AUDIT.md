@@ -337,3 +337,17 @@ The 37-class inventory now has a class-level review covering:
 - internal service/helper methods requiring consumer graph review.
 
 This completes the **class-level classification pass** for all 37 inventoried classes. It does **not** mean all 1,587 methods are individually cleared for rename. The next work unit is method-by-method consumer mapping for internal helpers and dynamically registered callbacks, with tests for each changed consumer path. No blanket prefix-based rename is authorized by this milestone.
+
+
+## 34. Исправление границы миграции: платформенные контракты против собственных идентификаторов (2026-12-30)
+
+В предыдущих формулировках cross-reference некоторые собственные идентификаторы ошибочно описывались как сохраняемые контракты: custom AJAX action names, CPT/meta/option IDs, REST namespace/routes, Ability IDs, CLI command root, cron hook IDs, shortcode tags, email IDs/settings keys, custom hooks and filters. Это было слишком консервативно и противоречило актуальному решению о самостоятельном CodeMatrix B2B без B2BKing compatibility.
+
+Теперь правило единое:
+- сохраняются реальные имена hooks WordPress/WooCommerce/WPML и обязательные inherited method names/signatures платформенных классов;
+- собственные B2BKing-branded identifiers и generic product-owned PHP methods переводятся на CodeMatrix B2B namespace вместе со всеми consumers;
+- custom AJAX action suffixes, CPT/meta/option/transient keys, settings IDs, admin/menu/page slugs, REST namespaces/routes, Ability IDs, WP-CLI roots, cron hooks, shortcode tags, email IDs, CSS/JS handles and branded files are migration targets;
+- сохраняются поведение, security checks, callback signatures, schema/data semantics and return formats, а не старые имена;
+- данные мигрируются только между версиями самого CodeMatrix B2B при необходимости; B2BKing aliases/wrappers/data compatibility не создаются.
+
+Исправлены соответствующие формулировки в `NAMING-STANDARD.md` и `PRO-PHP-METHOD-CROSS-REFERENCE.md`. Предыдущие записи о классификации остаются полезными для call graph и платформенных границ, но больше не являются основанием сохранять собственные B2BKing identifiers.
