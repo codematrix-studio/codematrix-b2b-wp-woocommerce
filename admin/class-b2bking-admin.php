@@ -87,11 +87,11 @@ class B2bking_Admin{
 					// Split orders if plugin is used in Hybrid Mode
 					if(get_option( 'b2bking_plugin_status_setting', 'disabled' ) === 'hybrid'){
 
-					    add_filter( 'manage_edit-shop_order_columns', array($this, 'b2bking_add_new_order_admin_list_column'), 10, 1 );
-					    add_action( 'manage_shop_order_posts_custom_column', array($this, 'b2bking_add_new_order_admin_list_column_content'), 10, 2 );
+					    add_filter( 'manage_edit-shop_order_columns', array($this, 'codematrix_b2b_add_new_order_admin_list_column'), 10, 1 );
+					    add_action( 'manage_shop_order_posts_custom_column', array($this, 'codematrix_b2b_add_new_order_admin_list_column_content'), 10, 2 );
 
-					    add_filter( 'manage_woocommerce_page_wc-orders_columns', array($this, 'b2bking_add_new_order_admin_list_column'), 10, 1 );
-					    add_action( 'manage_woocommerce_page_wc-orders_custom_column', array($this, 'b2bking_add_new_order_admin_list_column_content'), 10, 2 );
+					    add_filter( 'manage_woocommerce_page_wc-orders_columns', array($this, 'codematrix_b2b_add_new_order_admin_list_column'), 10, 1 );
+					    add_action( 'manage_woocommerce_page_wc-orders_custom_column', array($this, 'codematrix_b2b_add_new_order_admin_list_column_content'), 10, 2 );
 
 					}
 
@@ -257,11 +257,11 @@ class B2bking_Admin{
 
 
 					// Company column in orders backend
-					add_filter( 'manage_edit-shop_order_columns', [ $this, 'b2bking_admin_shop_order_edit_columns' ], 11 );
-					add_action( 'manage_shop_order_posts_custom_column', [ $this, 'b2bking_shop_order_custom_columns' ], 11, 2);
+					add_filter( 'manage_edit-shop_order_columns', [ $this, 'codematrix_b2b_admin_shop_order_edit_columns' ], 11 );
+					add_action( 'manage_shop_order_posts_custom_column', [ $this, 'codematrix_b2b_shop_order_custom_columns' ], 11, 2);
 
-					add_filter( 'manage_woocommerce_page_wc-orders_columns', array($this, 'b2bking_admin_shop_order_edit_columns'), 11 );
-					add_action( 'manage_woocommerce_page_wc-orders_custom_column', array($this, 'b2bking_shop_order_custom_columns'), 11, 2 );
+					add_filter( 'manage_woocommerce_page_wc-orders_columns', array($this, 'codematrix_b2b_admin_shop_order_edit_columns'), 11 );
+					add_action( 'manage_woocommerce_page_wc-orders_custom_column', array($this, 'codematrix_b2b_shop_order_custom_columns'), 11, 2 );
 
 					/* Order Meta Custom Fields */
 					// Add custom registration fields to billing order
@@ -331,8 +331,8 @@ class B2bking_Admin{
 
 					// Admin billing fields in new order
 					// Add custom fields to billing
-					add_filter('woocommerce_admin_billing_fields', array($this, 'b2bking_custom_woocommerce_billing_fields'), 9999, 1);
-					add_filter('woocommerce_billing_fields', array($this, 'b2bking_custom_woocommerce_billing_fields'), 9999, 1);	
+					add_filter('woocommerce_admin_billing_fields', array($this, 'codematrix_b2b_custom_woocommerce_billing_fields'), 9999, 1);
+					add_filter('woocommerce_billing_fields', array($this, 'codematrix_b2b_custom_woocommerce_billing_fields'), 9999, 1);	
 					// Save fields
 					add_action( 'woocommerce_process_shop_order_meta', array($this, 'woocommerce_process_shop_order'), 10, 2 );
 
@@ -1878,7 +1878,7 @@ class B2bking_Admin{
 
 
 	// add custom fields to billing
-	function b2bking_custom_woocommerce_billing_fields($fields){
+	function codematrix_b2b_custom_woocommerce_billing_fields($fields){
 
 		if (isset($_POST['_inline_edit'])){
 			if (1 === 1){
@@ -1988,11 +1988,11 @@ class B2bking_Admin{
 	    return $fields;
 	}
 
-	function b2bking_add_new_order_admin_list_column( $columns ) {
+	function codematrix_b2b_add_new_order_admin_list_column( $columns ) {
 	    $columns['b2bking_check_is_b2b_order'] = '<p style="text-align:right;">B2B</p>';
 	    return $columns;
 	}
-	function b2bking_add_new_order_admin_list_column_content( $column, $order_id = 0 ) {
+	function codematrix_b2b_add_new_order_admin_list_column_content( $column, $order_id = 0 ) {
 	  
 	    global $woocommerce, $post;
 
@@ -4269,7 +4269,7 @@ class B2bking_Admin{
 		<?php
 	}
 
-	function b2bking_shop_order_custom_columns( $col, $order_id = 0 ) {
+	function codematrix_b2b_shop_order_custom_columns( $col, $order_id = 0 ) {
 
 		if ( ! current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') ) ) {
 		    return;
@@ -4304,7 +4304,7 @@ class B2bking_Admin{
 
 	}
 
-	public function b2bking_admin_shop_order_edit_columns( $existing_columns ) {
+	public function codematrix_b2b_admin_shop_order_edit_columns( $existing_columns ) {
 
 		$columns = $existing_columns;
 
