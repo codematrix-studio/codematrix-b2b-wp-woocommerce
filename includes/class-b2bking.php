@@ -570,7 +570,7 @@ class B2bking {
 
 						// Replace prices with quotes in AJAX - copied from public
 						// Replace with Request a Quote
-						if ($this->dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($user_data_current_user_id, 'b2bking_b2buser', true) !== 'yes')) ){
+						if ($this->codematrix_b2b_dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($user_data_current_user_id, 'b2bking_b2buser', true) !== 'yes')) ){
 
 							if (intval(get_option( 'b2bking_hide_prices_quote_only_setting', 1 )) === 1){
 								// Hide prices
@@ -3628,7 +3628,7 @@ class B2bking {
 	}	
 
 	function b2bking_cream_order_form_text_quote($text, $product){
-		if ($this->dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($currentuserid, 'b2bking_b2buser', true) !== 'yes'))){
+		if ($this->codematrix_b2b_dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($currentuserid, 'b2bking_b2buser', true) !== 'yes'))){
 
 			return esc_html__('Add to quote','b2bking');
 
@@ -4127,8 +4127,8 @@ class B2bking {
 
 		$currentuserid = get_current_user_id();
 		// if salesking agent, get visibility of sales agent
-    	if ($this->check_user_is_agent_with_access()){
-			$agent_id = $this->get_current_agent_id();
+    	if ($this->codematrix_b2b_check_user_is_agent_with_access()){
+			$agent_id = $this->codematrix_b2b_get_current_agent_id();
 			$currentuserid = $agent_id;
 		}
 
@@ -4284,10 +4284,10 @@ class B2bking {
 		return $allcaps;
 	}
 
-	function dynamic_replace_prices_with_quotes(){
+	function codematrix_b2b_dynamic_replace_prices_with_quotes(){
 
 		if (apply_filters('b2bking_disable_quotes_for_agents_shopping', true)){
-			if ($this->check_user_is_agent_with_access()){
+			if ($this->codematrix_b2b_check_user_is_agent_with_access()){
 				return 'no';
 			}
 		}
@@ -11872,7 +11872,7 @@ class B2bking {
 	            			<input type="number" min="<?php echo esc_attr($min);?>" max="<?php echo esc_attr($max);?>" class="b2bking_bulkorder_form_container_content_line_qty b2bking_bulkorder_form_container_content_line_qty_indigo" step="<?php echo esc_attr($step);?>" value="<?php echo esc_attr($value);?>"><?php 
 	            			do_action('b2bking_bulkorder_column_header_mid_content', $productobj); ?><div class="b2bking_bulkorder_form_container_content_line_subtotal b2bking_bulkorder_form_container_content_line_subtotal_indigo"><?php 
 
-	            		if ($this->dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($currentuserid, 'b2bking_b2buser', true) !== 'yes'))){
+	            		if ($this->codematrix_b2b_dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($currentuserid, 'b2bking_b2buser', true) !== 'yes'))){
 	            			esc_html_e('Quote','b2bking');
 	            		} else {
 
@@ -12140,7 +12140,7 @@ class B2bking {
 			            				}
 			            				echo apply_filters('b2bking_logged_out_bulkorder_prices_text', $pricetext);
 			            			} else {
-			            				if ($this->dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($currentuserid, 'b2bking_b2buser', true) !== 'yes'))){
+			            				if ($this->codematrix_b2b_dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($currentuserid, 'b2bking_b2buser', true) !== 'yes'))){
 
 			            					esc_html_e('Quote','b2bking');
 
@@ -12563,7 +12563,7 @@ class B2bking {
 	            				}
 	            				$displayprice = apply_filters('b2bking_logged_out_bulkorder_prices_text', $pricetext);
 	            			} else {
-	            				if ($this->dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($currentuserid, 'b2bking_b2buser', true) !== 'yes'))){
+	            				if ($this->codematrix_b2b_dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($currentuserid, 'b2bking_b2buser', true) !== 'yes'))){
 	            					$displayprice = esc_html__('Quote','b2bking');
 	            				} else {
 
@@ -14087,7 +14087,7 @@ class B2bking {
 		
 	}
 
-	function check_user_is_agent_with_access(){
+	function codematrix_b2b_check_user_is_agent_with_access(){
 
 
     	// check if switch cookie is set
@@ -14118,7 +14118,7 @@ class B2bking {
         return false;
     }
 
-    function get_current_agent_id(){
+    function codematrix_b2b_get_current_agent_id(){
     	if (isset($_COOKIE['salesking_switch_cookie'])){
 	    	$switch_to = sanitize_text_field($_COOKIE['salesking_switch_cookie']);
 	    	if (!empty($switch_to)){
@@ -16260,8 +16260,8 @@ class B2bking {
 
 				$currentuserid = get_current_user_id();
 				// if salesking agent, get visibility of sales agent
-    	    	if ($this->check_user_is_agent_with_access()){
-    				$agent_id = $this->get_current_agent_id();
+    	    	if ($this->codematrix_b2b_check_user_is_agent_with_access()){
+    				$agent_id = $this->codematrix_b2b_get_current_agent_id();
     				$currentuserid = $agent_id;
     			}
 
@@ -16307,8 +16307,8 @@ class B2bking {
 
 				$currentuserid = get_current_user_id();
 				// if salesking agent, get visibility of sales agent
-    	    	if ($this->check_user_is_agent_with_access()){
-    				$agent_id = $this->get_current_agent_id();
+    	    	if ($this->codematrix_b2b_check_user_is_agent_with_access()){
+    				$agent_id = $this->codematrix_b2b_get_current_agent_id();
     				$currentuserid = $agent_id;
     			}
 
