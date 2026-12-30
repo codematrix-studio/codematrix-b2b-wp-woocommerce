@@ -111,7 +111,7 @@ class B2bking_Admin{
 
 					/* Customer Groups */
 					// Register new post type, Customer Groups: b2bking_group
-					add_action( 'init', array($this, 'register_post_type_customer_groups'), 0 );
+					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_customer_groups'), 0 );
 
 					// Add metaboxes to groups
 					add_action( 'add_meta_boxes', array($this, 'groups_metaboxes') );
@@ -136,7 +136,7 @@ class B2bking_Admin{
 					// Conversations Count
 					add_action( 'admin_head', array( $this, 'menu_order_count' ) );
 					// Register new post type, Conversations: b2bking_conversation
-					add_action( 'init', array($this, 'register_post_type_conversation'), 0 );
+					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_conversation'), 0 );
 					// Add metaboxes to conversations
 					add_action( 'add_meta_boxes', array($this, 'b2bking_conversations_metaboxes') );
 					// Save metaboxes
@@ -151,7 +151,7 @@ class B2bking_Admin{
 
 					/* Offers */
 					// Register new post type, Offers: b2bking_offer
-					add_action( 'init', array($this, 'register_post_type_offer'), 0 );
+					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_offer'), 0 );
 					// Add metaboxes to offers
 					add_action( 'add_meta_boxes', array($this, 'b2bking_offers_metaboxes') );
 					// Save metaboxes
@@ -169,7 +169,7 @@ class B2bking_Admin{
 
 					/* Dynamic Rules */
 					// Register new post type, Dynamic Rule: b2bking_rule
-					add_action( 'init', array($this, 'register_post_type_dynamic_rules'), 0 );
+					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_dynamic_rules'), 0 );
 					// Add metaboxes to dynamic rules
 					add_action( 'add_meta_boxes', array($this, 'rules_metaboxes') );
 					// Save metaboxes
@@ -184,7 +184,7 @@ class B2bking_Admin{
 
 					/* Registration Roles */
 					// Register new post type, Custom Registration Roles: b2bking_custom_role
-					add_action( 'init', array($this, 'register_post_type_custom_role'), 0 );
+					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_custom_role'), 0 );
 					// Add metaboxes to custom roles
 					add_action( 'add_meta_boxes', array($this, 'custom_role_metaboxes') );
 					// Save custom roles
@@ -196,7 +196,7 @@ class B2bking_Admin{
 
 					/* Registration Fields */
 					// Register new post type, Custom Registration Fields: b2bking_custom_field
-					add_action( 'init', array($this, 'register_post_type_custom_field'), 0 );
+					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_custom_field'), 0 );
 					// Add metaboxes to custom fields
 					add_action( 'add_meta_boxes', array($this, 'b2bking_custom_field_metaboxes') );
 					// Save metabox
@@ -2408,7 +2408,7 @@ class B2bking_Admin{
 	}
 
 	// Register new post type: Custom Registration Role (b2bking_custom_role)
-	public static function register_post_type_custom_role() {
+	public static function codematrix_b2b_register_post_type_custom_role() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Custom Registration Role', 'b2bking' ),
@@ -2719,7 +2719,7 @@ class B2bking_Admin{
 
 
 	// Register new post type: Custom Registration Field (b2bking_custom_field)
-	public static function register_post_type_custom_field() {
+	public static function codematrix_b2b_register_post_type_custom_field() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Custom Registration / Billing Field', 'b2bking' ),
@@ -3981,7 +3981,7 @@ class B2bking_Admin{
 
 
 	// Register new post type: Customer Groups (b2bking_group)
-	public static function register_post_type_customer_groups() {
+	public static function codematrix_b2b_register_post_type_customer_groups() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'B2B Groups', 'b2bking' ),
@@ -4692,7 +4692,7 @@ class B2bking_Admin{
 
 
 	// Register new post type: Dynamic Rules (b2bking_rule)
-	public static function register_post_type_dynamic_rules() {
+	public static function codematrix_b2b_register_post_type_dynamic_rules() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Dynamic Rules', 'b2bking' ),
@@ -7149,7 +7149,7 @@ class B2bking_Admin{
 	}
 
 	// Register new post type: Offers (b2bking_offer)
-	public static function register_post_type_offer() {
+	public static function codematrix_b2b_register_post_type_offer() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Offers', 'b2bking' ),
@@ -8086,7 +8086,7 @@ class B2bking_Admin{
 	}
 
 	// Register new post type: User Inquiries (b2bking_conversation)
-	public static function register_post_type_conversation() {
+	public static function codematrix_b2b_register_post_type_conversation() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Conversations', 'b2bking' ),
