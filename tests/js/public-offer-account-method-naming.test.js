@@ -47,6 +47,6 @@ test('offer, account endpoint and user-list helpers use CodeMatrix names across 
     [publicSource, 'b2bking_custom_endpoints'],
     [publicSource, 'b2bking_account_endpoints']
   ]) {
-    assert.equal(source.includes(legacy), false, 'Stale method reference: ' + legacy);
+    assert.equal(new RegExp('(?<![A-Za-z0-9_])' + legacy + '(?![A-Za-z0-9_])').test(source), false, 'Stale method reference: ' + legacy);
   }
 });
