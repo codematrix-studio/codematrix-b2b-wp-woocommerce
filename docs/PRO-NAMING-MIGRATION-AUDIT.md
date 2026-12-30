@@ -435,3 +435,7 @@ Renamed five Public/Core/Global Helper methods to the CodeMatrix namespace: `get
 ## Naming pass 34 — tiered pricing helpers
 
 Renamed five Public tiered-pricing helpers to `codematrix_b2b_*`: `tiered_range_price_will_be_replaced`, `get_tiered_quantity_grid`, `get_tiered_quantity_start`, `get_tiered_quantity_range`, and `format_tiered_quantity`. Updated all internal calls in Public. The only direct test reference was in `tests/js/tiered-pricing-utils.test.js`; it was updated. Added `tests/js/public-tiered-helper-method-naming.test.js`. Method visibility, signatures, quantity-grid calculations and output values were not changed.
+
+## Naming pass 35 — Public account, registration and bulk-order helpers
+
+Renamed five Public methods to the CodeMatrix namespace: `b2bking_approval_pending_frontend_text`, `b2bking_registration_file_upload_failed_notice`, `b2bking_internal_bulkorder_shortcode`, `get_all_subaccounts`, and `b2bking_init_set_excluded_categories`. Updated all internal Public calls and the Core cross-class calls to `get_all_subaccounts`. The targeted scan found no other direct consumers in Global Helper, Dynamic Rules, Customer Pricing, Registration Files or the checked runtime/test files. Added `tests/js/public-account-helper-method-naming.test.js`.
