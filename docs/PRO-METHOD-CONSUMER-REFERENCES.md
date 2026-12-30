@@ -572,9 +572,9 @@ The five helpers were declared and consumed only in the active Core class. The t
 
 The nine stock/visibility helpers were declared and consumed only in `includes/class-b2bking.php`. The source scan covered Public, Global Helper, price storage, Customer Pricing, Dynamic Rules, Group Rules and runtime/stock-related tests. All direct calls were updated in Core; no external direct consumers were found. Actual WooCommerce stock lifecycle hooks and filters remain unchanged.
 
-## Consumer correction — endpoint flush cache marker (2026-12-30)
+## Consumer correction — preserve endpoint flush cache marker (2026-12-30)
 
-The internal endpoint flush marker was intentionally renamed with the endpoint helper pass. Core reads and writes `codematrix_b2b_account_endpoints_flushed`; Global Helper clears the same key. The old marker is not read or deleted. Its absence on upgrade intentionally triggers one rewrite-rule rebuild, after which the new marker is stored. A targeted regression assertion covers all three operations.
+The endpoint helper method rename must not rename the separate stored option. Core continues to read/write `b2bking_account_endpoints_flushed`, and Global Helper continues to delete that same key. A broad replacement briefly changed it; the original option identifier was restored and a regression assertion now protects all three operations.
 
 ## Consumer/data-key correction — account-endpoint option (2026-12-30)
 
