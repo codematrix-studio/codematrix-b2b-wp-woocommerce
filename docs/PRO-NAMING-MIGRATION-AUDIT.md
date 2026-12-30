@@ -292,3 +292,12 @@ No additional production rename was made during this reconciliation. Further ren
 **Точный текущий инвентарь: 37 классов, 1 587 class-level PHP methods.** Отдельно остаются 25 деклараций, которые regex ошибочно относил к методам: вложенные PHP-функции и file-level функция подлежат отдельному аудиту глобальных идентификаторов; inline JavaScript-функции относятся к JS-аудиту. Код продукта в этой сверке не менялся.
 
 Это исправление заменяет предыдущий пересчёт 1 612, который тоже был недостаточно точен. Следующий этап — завершить consumer-карту оставшихся методов и отдельно проследить 25 исключённых деклараций по их фактическим контрактам.
+
+
+## 30. Исправление AJAX consumers после переименований Admin (2026-12-30)
+
+Runtime smoke на PHP 8.2 и 8.5 завершился ошибкой browser acceptance. Диагностические Playwright traces показали реальные HTTP 500 при AJAX-переключении страниц: `B2bking::b2bking_get_page_content()` вызывал уже несуществующие `B2bking_Admin::b2bking_reports_page_content()` и `B2bking_Admin::b2bking_customers_page_content()`.
+
+В том же dispatch-блоке были обнаружены ещё четыре вызова устаревших имён. Все шесть заменены на актуальные методы Admin: groups, B2C users, logged-out users, reports, customers и tools. Добавлен тест `tests/js/admin-ajax-page-renderer-methods.test.js`, который проверяет объявления, вызовы и отсутствие прежних static calls.
+
+Это второй подтверждённый пропуск consumers после MCP fallback. Предыдущий runtime run остаётся **failed**; успешные static checks и HPOS/Legacy не отменяют этот результат. После фикса нужен новый полный runtime smoke на PHP 8.2 и 8.5. Не считать baseline закрытым до его успешного завершения.
