@@ -144,7 +144,7 @@ class B2bking_Admin{
 					// Add custom columns to conversation admin menu
 					add_filter( 'manage_b2bking_conversation_posts_columns', array($this, 'codematrix_b2b_add_columns_conversation_menu') );
 					// Add conversations custom columns data
-					add_action( 'manage_b2bking_conversation_posts_custom_column' , array($this, 'b2bking_columns_conversation_data'), 10, 2 );
+					add_action( 'manage_b2bking_conversation_posts_custom_column' , array($this, 'codematrix_b2b_columns_conversation_data'), 10, 2 );
 					// Modify conversation search
 					add_filter('posts_where', array($this, 'b2bking_conversation_search_where'), 10, 2);
 					
@@ -9001,7 +9001,7 @@ class B2bking_Admin{
 	}
 
 	// Add conversations custom columns data
-	function b2bking_columns_conversation_data( $column, $post_id ) {
+	function codematrix_b2b_columns_conversation_data( $column, $post_id ) {
 	    switch ( $column ) {
 
 	    	case 'title_post' :
