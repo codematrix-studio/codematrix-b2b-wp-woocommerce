@@ -448,12 +448,12 @@ class B2bking_Admin{
 		}
 
 		if ( ! isset( $_POST['b2bking_product_form_payload'] ) ) {
-			$this->b2bking_compact_product_request_error();
+			$this->get_compact_product_request_error();
 		}
 
 		$encoded = wp_unslash( $_POST['b2bking_product_form_payload'] );
 		if ( ! is_string( $encoded ) || '' === $encoded || strlen( $encoded ) > 2097152 || preg_match( '/[^A-Za-z0-9_-]/', $encoded ) ) {
-			$this->b2bking_compact_product_request_error();
+			$this->get_compact_product_request_error();
 		}
 
 		$padding = strlen( $encoded ) % 4;
@@ -464,28 +464,28 @@ class B2bking_Admin{
 		$data = is_string( $decoded ) ? json_decode( $decoded, true, 6 ) : null;
 
 		if ( ! is_array( $data ) || 1 !== ( $data['v'] ?? 0 ) || ! isset( $data['entries'] ) || ! is_array( $data['entries'] ) || count( $data['entries'] ) > 20000 ) {
-			$this->b2bking_compact_product_request_error();
+			$this->get_compact_product_request_error();
 		}
 
 		$rebuilt = array();
 		foreach ( $data['entries'] as $entry ) {
 			if ( ! is_array( $entry ) || 2 !== count( $entry ) || ! is_string( $entry[0] ) || ! is_string( $entry[1] ) ) {
-				$this->b2bking_compact_product_request_error();
+				$this->get_compact_product_request_error();
 			}
 
 			$name = $entry[0];
 			$value = $entry[1];
 			if ( strlen( $name ) > 190 || ! preg_match( '/\Ab2bking_[A-Za-z0-9_]+(?:\[\])?\z/', $name ) ) {
-				$this->b2bking_compact_product_request_error();
+				$this->get_compact_product_request_error();
 			}
 			if ( in_array( $name, array( 'b2bking_product_form_transport', 'b2bking_product_form_payload' ), true ) ) {
-				$this->b2bking_compact_product_request_error();
+				$this->get_compact_product_request_error();
 			}
 
 			$is_array = '[]' === substr( $name, -2 );
 			$key = $is_array ? substr( $name, 0, -2 ) : $name;
 			if ( array_key_exists( $key, $_POST ) ) {
-				$this->b2bking_compact_product_request_error();
+				$this->get_compact_product_request_error();
 			}
 
 			if ( $is_array ) {
@@ -511,25 +511,25 @@ class B2bking_Admin{
 	 * Stop a compact request before any post or B2BKing data can be written if decoding failed.
 	 */
 	function b2bking_guard_compact_product_request( $post_id, $data = array() ) {
-		if ( $this->b2bking_is_undecoded_compact_product_request() ) {
-			$this->b2bking_compact_product_request_error();
+		if ( $this->is_undecoded_compact_product_request() ) {
+			$this->get_compact_product_request_error();
 		}
 	}
 
 	function b2bking_guard_compact_product_insert( $data, $postarr ) {
-		if ( $this->b2bking_is_undecoded_compact_product_request() ) {
-			$this->b2bking_compact_product_request_error();
+		if ( $this->is_undecoded_compact_product_request() ) {
+			$this->get_compact_product_request_error();
 		}
 		return $data;
 	}
 
-	private function b2bking_is_undecoded_compact_product_request() {
+	private function is_undecoded_compact_product_request() {
 		$transport = isset( $_POST['b2bking_product_form_transport'] ) ? sanitize_key( wp_unslash( $_POST['b2bking_product_form_transport'] ) ) : '';
 		$post_type = isset( $_POST['post_type'] ) ? sanitize_key( wp_unslash( $_POST['post_type'] ) ) : '';
 		return 'compact-v1' === $transport && 'product' === $post_type && ! $this->b2bking_compact_product_request_decoded;
 	}
 
-	private function b2bking_compact_product_request_error() {
+	private function get_compact_product_request_error() {
 		wp_die(
 			esc_html__( 'B2BKing could not validate the compact product data, so no changes were saved. Please refresh the product page and try again.', 'b2bking' ),
 			esc_html__( 'Product update stopped', 'b2bking' ),
@@ -537,7 +537,7 @@ class B2bking_Admin{
 		);
 	}
 
-	private function b2bking_product_post_input( $key ) {
+	private function get_product_post_input( $key ) {
 		if ( isset( $this->b2bking_compact_product_request_keys[ $key ] ) && array_key_exists( $key, $_POST ) ) {
 			return wp_unslash( $_POST[ $key ] );
 		}
@@ -1153,7 +1153,7 @@ class B2bking_Admin{
 		}
 	}
 
-	private function b2bking_is_welcome_page() {
+	private function is_welcome_page() {
 		if ( ! isset( $_GET['page'] ) ) {
 			return false;
 		}
@@ -1177,7 +1177,7 @@ class B2bking_Admin{
 		}
 
 		// If the user is already on the welcome page, consider the redirect completed.
-		if ( $this->b2bking_is_welcome_page() ) {
+		if ( $this->is_welcome_page() ) {
 			delete_user_meta( $user_id, 'b2bking_redirect_to_welcome_page' );
 			return;
 		}
@@ -11867,19 +11867,19 @@ class B2bking_Admin{
 				return;
 			}
 			// Save product visibility override (default vs manual)
-			$meta_product_visibility_override = sanitize_text_field($this->b2bking_product_post_input('b2bking_product_visibility_override'));
+			$meta_product_visibility_override = sanitize_text_field($this->get_product_post_input('b2bking_product_visibility_override'));
 			if ($meta_product_visibility_override !== NULL){
 				update_post_meta( $post_id, 'b2bking_product_visibility_override', sanitize_text_field($meta_product_visibility_override));
 			}
 
 			// Save B2C group
-			$meta_input = sanitize_text_field($this->b2bking_product_post_input('b2bking_group_b2c'));
+			$meta_input = sanitize_text_field($this->get_product_post_input('b2bking_group_b2c'));
 			if($meta_input !== NULL){
 				update_post_meta($post_id, 'b2bking_group_b2c', sanitize_text_field($meta_input));
 			}
 
 			// Save Guest group
-			$meta_input = sanitize_text_field($this->b2bking_product_post_input('b2bking_group_0'));
+			$meta_input = sanitize_text_field($this->get_product_post_input('b2bking_group_0'));
 			if($meta_input !== NULL){
 				update_post_meta($post_id, 'b2bking_group_0', sanitize_text_field($meta_input));
 			}
@@ -11893,14 +11893,14 @@ class B2bking_Admin{
 
 			// For each group option, save user's choice as post meta
 			foreach ($groups as $group){
-				$meta_input = sanitize_text_field($this->b2bking_product_post_input('b2bking_group_'.$group->ID));
+				$meta_input = sanitize_text_field($this->get_product_post_input('b2bking_group_'.$group->ID));
 				if($meta_input !== NULL){
 					update_post_meta($post_id, 'b2bking_group_'.$group->ID, sanitize_text_field($meta_input));
 				}
 			}
 
 			// Save user visibility
-			$meta_user_visibility = sanitize_text_field($this->b2bking_product_post_input('b2bking_category_users_textarea'));
+			$meta_user_visibility = sanitize_text_field($this->get_product_post_input('b2bking_category_users_textarea'));
 			if ($meta_user_visibility !== NULL){
 				// get current users list
 				$currentuserstextarea = esc_html(get_post_meta($post_id, 'b2bking_category_users_textarea', true));
