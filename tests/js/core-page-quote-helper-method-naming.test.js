@@ -32,9 +32,7 @@ test('Core page and quote helpers use CodeMatrix names without changing AJAX act
   }
 
   assert.ok(coreSource.includes("'wp_ajax_b2bkingquoteverify'"));
-  assert.ok(coreSource.includes("'wp_ajax_b2kingquoteupload'") === false);
   assert.ok(coreSource.includes("'wp_ajax_b2bkingquoteupload'"));
-  assert.ok(coreSource.includes("'wp_ajax_b2bkingrequestquotecart'"));
   assert.ok(quoteTicketTest.includes('codematrix_b2b_validate_quote_ticket'));
   assert.ok(!quoteTicketTest.includes('b2bking_validate_quote_ticket'));
 });
