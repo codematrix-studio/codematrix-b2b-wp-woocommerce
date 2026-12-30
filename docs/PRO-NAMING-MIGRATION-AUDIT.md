@@ -131,7 +131,7 @@
 
 ## 9. PRO 5.7.00 — class/method cross-reference (2026-12-30)
 
-The first complete structural register is now in [`docs/PRO-PHP-METHOD-CROSS-REFERENCE.md`](PRO-PHP-METHOD-CROSS-REFERENCE.md).
+The complete structural register is in [`docs/PRO-PHP-METHOD-CROSS-REFERENCE.md`](PRO-PHP-METHOD-CROSS-REFERENCE.md); literal consumer references across all 37 PRO class files are recorded in [`docs/PRO-METHOD-CONSUMER-REFERENCES.md`](PRO-METHOD-CONSUMER-REFERENCES.md).
 
 ### Verified inventory
 
@@ -145,7 +145,7 @@ The first complete structural register is now in [`docs/PRO-PHP-METHOD-CROSS-REF
 - 8 historical methods are absent from their mapped PRO class. These are listed in the cross-reference document and must be classified before any removal or rename.
 - Two Settings wrappers in the historical map do not have a target name recorded there; these remain unresolved naming entries.
 
-This is a class-scoped declaration inventory, not yet a complete consumer/call-chain audit. The next pass must verify visibility, signatures, static usage, callbacks/hooks and internal callers for the 174 mappings, then resolve the eight absent entries and inspect the three parallel Core-named source copies for active bootstrap inclusion. The 30 PRO-only classes have a complete class/method-count inventory; their per-method consumer map and platform-contract classification remain open.
+This is a class-scoped declaration inventory, not yet a complete consumer/call-chain audit. The consumer scan found 159 of 167 unique historical method identifiers in the 37 active PRO class files (619 literal occurrences; 37 identifiers appear in multiple files). The eight absent names have no literal occurrence in the scanned class files. Active bootstrap review also confirmed that the three parallel Core-named source copies are not loaded by the current plugin bootstrap. Remaining work is semantic: verify visibility, signatures, static usage, callbacks/hooks and internal callers for the 174 mappings; classify the eight absent names; and review platform/API contracts in the 30 PRO-only classes.
 
 ### Current naming direction
 
