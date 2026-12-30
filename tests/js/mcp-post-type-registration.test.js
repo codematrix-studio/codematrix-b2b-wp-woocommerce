@@ -22,7 +22,9 @@ test('CPT registration methods use CodeMatrix names across all consumers', () =>
     ['b2bking_register_post_type_custom_role', 'codematrix_b2b_register_post_type_custom_role'],
     ['b2bking_register_post_type_custom_field', 'codematrix_b2b_register_post_type_custom_field'],
     ['b2bking_register_post_type_offer', 'codematrix_b2b_register_post_type_offer'],
-    ['b2bking_register_post_type_conversation', 'codematrix_b2b_register_post_type_conversation']
+    ['b2bking_register_post_type_conversation', 'codematrix_b2b_register_post_type_conversation'],
+    ['b2bking_register_post_type_group_rules', 'codematrix_b2b_register_post_type_group_rules'],
+    ['b2bking_register_post_type_quote_field', 'codematrix_b2b_register_post_type_quote_field']
   ];
 
   for (const [legacyMethod, currentMethod] of mappings.slice(0, 6)) {
