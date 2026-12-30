@@ -398,3 +398,14 @@ Three additional Admin post-type registration methods were renamed, with referen
 - `b2bking_register_post_type_conversation` → `register_post_type_conversation`
 
 The old names now have zero occurrences in the three updated files. This completes the six historical Admin post-type registration method renames identified in the first two passes. Pass 2 validation passed: runtime `52647981453` (PHP 8.2/8.5), storage compatibility `52647981500` (all four Legacy/HPOS jobs), and static checks `52647981380`.
+
+
+## Post-scan update — naming pass 3 (2026-12-30)
+
+Three Global Helper methods were renamed and all discovered consumers were updated across seven files:
+
+- `b2bking_wc_get_price_to_display` → `wc_get_price_to_display`
+- `b2bking_has_taxonomy` → `has_taxonomy`
+- `b2bking_clear_rules_caches` → `clear_rules_caches`
+
+All three old names have zero occurrences across the seven updated PHP files. Two JS source-boundary assertions were updated to follow the renamed `clear_rules_caches` method. Validation passed: runtime `52649854272`, storage compatibility `52649854287`, static `52650255427`.
