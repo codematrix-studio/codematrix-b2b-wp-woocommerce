@@ -505,3 +505,7 @@ The four user-group methods were confined to Admin except `b2bking_handle_change
 Visibility consumers were found in Admin and Core. The WPML visibility synchronization methods also have same-named custom filter identifiers; those filter strings were deliberately preserved while only method declarations and `$this->` calls were renamed. A targeted second scan found and corrected one missed page-visibility `add_meta_boxes` callback.
 
 The offer/user-list methods were registered in Admin, except `hide_offer_post`, which is separately registered in Public as well. Both class declarations and callback references were updated. No other direct consumers were found in the checked tests, runtime fixtures or Admin JS. Dedicated tests cover the updated callbacks and verify platform hooks remain unchanged.
+
+## Consumer correction — rule calculation and product-list helpers (2026-12-30)
+
+The five helper methods were declared and called within Admin. `calculate_rule_numbers_database` had additional static consumers in `includes/class-b2bking.php`, `includes/class-b2bking-global-helper.php`, and `modules/dynamic-rules/class-dynamic-rules-pro.php`; all were updated to `B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database()`. The runtime fixture `tests/runtime/wp-smoke.php` contained one direct static call and was updated. No other direct references were found in the checked tests/modules. Dedicated regression coverage asserts every cross-class call.
