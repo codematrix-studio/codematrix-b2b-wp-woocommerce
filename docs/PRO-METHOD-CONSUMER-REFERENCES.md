@@ -563,3 +563,7 @@ The dashboard page renderer had one Admin menu callback registration and one Cor
 The nine how-to notice methods were declared and registered only in Admin. Their PHP callback names and `admin_notices` registrations were updated. The notice CSS classes and user dismissal metadata remain unchanged.
 
 The nine remaining Admin callbacks were mapped to their registrations: `wp_insert_post_data`, `admin_footer`, `admin_post`, `add_meta_boxes`, WooCommerce formatted billing address and coupon option hooks. The price-import runtime fixture and test source anchor were updated. The system-product release action and nonce identifiers were explicitly preserved; only the callback method changed. A declaration scan of the active Admin class now reports zero `b2bking_*` method declarations.
+
+## Consumer correction — Core coupon/account/tiered helpers (2026-12-30)
+
+The five helpers were declared and consumed only in the active Core class. The targeted scan found no direct consumers in Public, Global Helper, Customer Pricing, Dynamic Rules, Group Rules, payment gateways or the checked runtime/tests. WooCommerce Subscriptions action strings in the coupon helper remain unchanged.
