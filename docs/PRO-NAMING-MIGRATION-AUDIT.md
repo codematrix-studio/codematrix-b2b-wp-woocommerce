@@ -486,9 +486,9 @@ Renamed five Core direct-call methods to `codematrix_b2b_*`: `b2bking_coupon_val
 
 Renamed the final nine unprefixed methods from the Core no-callable-array inventory: `get_visibility_set_transient`, `get_visibility_set_transient_live`, `b2bking_direct_update_product_stock`, `b2bking_update_product_stock`, `b2bking_get_quantity_in_cart`, `b2bking_get_stock_quantity_addable_self`, `b2bking_increase_stock_levels`, `b2bking_reduce_stock_levels`, and `b2bking_trigger_stock_change_notifications`. Updated all direct in-class calls. The targeted scan found no external consumers in Public, Global Helper, modules, runtime fixtures or checked tests. WooCommerce stock hooks and filter names were preserved. Added `tests/js/core-stock-visibility-method-naming.test.js`.
 
-## Pass 33 follow-up — endpoint flush cache option
+## Pass 33 follow-up — preserve endpoint flush cache option
 
-The endpoint-method rename also moved the internal cache marker option from `b2bking_account_endpoints_flushed` to `codematrix_b2b_account_endpoints_flushed` in Core and Global Helper. This is an internal cache marker, not a user-configured setting or endpoint slug. The new key is read/written by Core and deleted by the cache-clear helper. On an existing installation the missing new marker causes one rewrite-rule flush and then records the CodeMatrix marker; no user data migration is needed. A regression test now checks all three call sites and rejects stale reads/writes/deletes.
+A broad method-name replacement had also changed the internal option `b2bking_account_endpoints_flushed`. That was outside the method-only scope and has been restored in Core and Global Helper. The existing option key remains unchanged; the endpoint helper method names and their PHP consumers remain CodeMatrix-prefixed. The regression test asserts that Core reads/writes and Global Helper deletes the original option key.
 
 ## Correction — restore the persisted account-endpoint option key
 
