@@ -186,13 +186,13 @@ class B2bking_Admin{
 					// Register new post type, Custom Registration Roles: b2bking_custom_role
 					add_action( 'init', array($this, 'register_post_type_custom_role'), 0 );
 					// Add metaboxes to custom roles
-					add_action( 'add_meta_boxes', array($this, 'b2bking_custom_role_metaboxes') );
+					add_action( 'add_meta_boxes', array($this, 'custom_role_metaboxes') );
 					// Save custom roles
-					add_action('save_post', array($this, 'b2bking_save_custom_role_metaboxes'), 10, 1);
+					add_action('save_post', array($this, 'save_custom_role_metaboxes'), 10, 1);
 					// Add custom columns to groups admin menu
-					add_filter( 'manage_b2bking_custom_role_posts_columns', array($this, 'b2bking_add_columns_custom_role_menu') );
+					add_filter( 'manage_b2bking_custom_role_posts_columns', array($this, 'add_columns_custom_role_menu') );
 					// Add groups custom columns data
-					add_action( 'manage_b2bking_custom_role_posts_custom_column' , array($this, 'b2bking_columns_custom_role_data'), 10, 2 );
+					add_action( 'manage_b2bking_custom_role_posts_custom_column' , array($this, 'columns_custom_role_data'), 10, 2 );
 
 					/* Registration Fields */
 					// Register new post type, Custom Registration Fields: b2bking_custom_field
@@ -2464,13 +2464,13 @@ class B2bking_Admin{
 	}
 
 	// Add Registration Role Metaboxes
-	function b2bking_custom_role_metaboxes($post_type) {
+	function custom_role_metaboxes($post_type) {
 	    $post_types = array('b2bking_custom_role');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
        		add_meta_box(
        		    'b2bking_custom_role_settings_metabox'
        		    ,esc_html__( 'Registration Role Settings', 'b2bking' )
-       		    ,array( $this, 'b2bking_custom_role_settings_metabox_content' )
+       		    ,array( $this, 'custom_role_settings_metabox_content' )
        		    ,$post_type
        		    ,'advanced'
        		    ,'high'
@@ -2478,7 +2478,7 @@ class B2bking_Admin{
 	    }
 	}
 
-	function b2bking_custom_role_settings_metabox_content(){
+	function custom_role_settings_metabox_content(){
 		global $post;
 		?>
 		<div class="b2bking_custom_role_settings_metabox_container">
@@ -2591,7 +2591,7 @@ class B2bking_Admin{
 	}
 
 	// Save Custom Registration Role Metabox 
-	function b2bking_save_custom_role_metaboxes($post_id){
+	function save_custom_role_metaboxes($post_id){
 		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_custom_role' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
@@ -2639,7 +2639,7 @@ class B2bking_Admin{
 	}
 
 	// Add custom columns to custom role menu
-	function b2bking_add_columns_custom_role_menu($columns) {
+	function add_columns_custom_role_menu($columns) {
 
 
 		$columns_initial = $columns;
@@ -2659,7 +2659,7 @@ class B2bking_Admin{
 	}
 
 	// Add custom role custom columns data
-	function b2bking_columns_custom_role_data( $column, $post_id ) {
+	function columns_custom_role_data( $column, $post_id ) {
 
 		$manualoverwriteclass = '';
 		$manualoverwrite = intval(get_option( 'b2bking_approval_required_all_users_setting', 0 ));
