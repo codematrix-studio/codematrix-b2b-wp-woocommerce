@@ -483,3 +483,7 @@ The only remaining old-name hits are in separate single-`b` legacy duplicate fil
 ## CPT registration method consumer correction — final two methods
 
 The repository-wide active-source scan found two remaining legacy-named CPT registration callbacks in `admin/class-b2bking-admin.php`: `b2bking_register_post_type_group_rules` and `b2bking_register_post_type_quote_field`. Both declarations and their `init` callback references were renamed to `codematrix_b2b_register_post_type_group_rules` and `codematrix_b2b_register_post_type_quote_field`. No other active PHP/JS consumers were found in the scanned files. The dedicated regression test now covers all eight CPT registration methods and its Activator fixture path was corrected to the actual filename. Manual Herd validation remains outstanding.
+
+## Consumer correction — Group Rules Admin callbacks (2026-12-30)
+
+The Group Rules CPT callback batch was checked across Admin, Group Rules module PHP, Admin JS, related JS tests and runtime fixtures. All five old method identifiers were confined to the Admin class (declaration plus callback registration). They were renamed together to `codematrix_b2b_*`; no external PHP or JS consumer required an update. Regression coverage is in `tests/js/admin-group-rule-method-naming.test.js`.
