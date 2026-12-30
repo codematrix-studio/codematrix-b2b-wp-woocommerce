@@ -455,3 +455,7 @@ A stricter token-boundary scan reconciled the historical 14 / 9 / 4 remaining-me
 ## Naming pass 36 — Approval-message Settings callbacks
 
 Renamed six product-owned approval-message methods in `admin/class-b2bking-settings.php` to the `codematrix_b2b_*` namespace: frontend/email defaults, and frontend/email text field descriptions and render callbacks. Updated their Settings API callback registrations and internal static calls. Persisted option IDs, Settings API section/group IDs, and textarea field names remain unchanged. Added `tests/js/admin-approval-settings-method-naming.test.js`.
+
+## Naming pass 37 — Core tax, fee, order-pay and sitemap helpers
+
+Renamed five direct-call methods in `includes/class-b2bking.php` to `codematrix_b2b_*`: `b2bking_get_tax_display_override`, `add_gateways_fees`, `remove_fees`, `woocommerce_order_pay`, and `get_products_hidden_from_public_sitemaps`. Updated all direct calls in Core. The method `woocommerce_order_pay` was changed only as a PHP class method and its `$this->` call; the local output variable `$woocommerce_order_pay` was left intact. No test fixtures or external class consumers used these names. Added `tests/js/core-tax-fee-sitemap-method-naming.test.js`.
