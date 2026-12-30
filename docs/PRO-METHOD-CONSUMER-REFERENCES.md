@@ -423,3 +423,8 @@ Validation passed: runtime `52651533654`, Legacy/HPOS `52651533596`, static `526
 The two Settings render callbacks `b2bking_approval_required_all_users_setting_content` and `b2bking_registration_at_checkout_setting_content` were renamed to `render_approval_required_all_users_setting_content` and `render_registration_at_checkout_setting_content`. Both registrations in `add_settings_field()` were updated. The option names and Settings API field IDs were deliberately left unchanged.
 
 Regression coverage: `tests/js/admin-settings-method-naming.test.js` checks the old names are absent and the new declarations and callback references exist. CI validation is pending.
+
+
+## Post-scan update — naming pass 11
+
+Five Settings methods were renamed in `admin/class-b2bking-settings.php`: the three registration-setting description callbacks, `b2bking_isactivetab` and `b2bking_current_tab_setting_content`. Their consumers were all within the Settings class: three direct `add_settings_field()` description callbacks, tab-template calls, and the hidden current-tab Settings API callback. All references in the class were updated. The seven-method Settings naming regression test checks absence of the old identifiers and presence of the new declarations/references. The earlier occurrence lists above remain the pre-rename scan baseline.
