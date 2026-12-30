@@ -1041,7 +1041,7 @@ class B2bking_Admin{
 					die('Sorry, you are not allowed to access this page.');
 				}
 
-				echo self::get_header_bar();
+				echo self::codematrix_b2b_get_header_bar();
 				$show = 'yes';
 			}
 		}
@@ -1055,7 +1055,7 @@ class B2bking_Admin{
 						die('Sorry, you are not allowed to access this page.');
 					}
 					
-					echo self::get_header_bar();
+					echo self::codematrix_b2b_get_header_bar();
 				}
 			}
 		}
@@ -9502,7 +9502,7 @@ class B2bking_Admin{
 			    			<?php esc_html_e('CRM Hub','b2bking'); ?>
 			    		</div>
 			    	</div>
-			    	<?php echo self::b2bking_render_crm_panel($user_id); ?>
+			    	<?php echo self::codematrix_b2b_render_crm_panel($user_id); ?>
 			    </div>
 			    <?php
 
@@ -13638,7 +13638,7 @@ class B2bking_Admin{
 
 	public static function codematrix_b2b_render_groups_page(){
 
-		echo self::get_header_bar();
+		echo self::codematrix_b2b_get_header_bar();
 
 		?>
 		<div id="b2bking_admin_groups_main_container">
@@ -13701,7 +13701,7 @@ class B2bking_Admin{
 
 	public static function codematrix_b2b_render_b2c_users_page(){
 
-		echo self::get_header_bar();
+		echo self::codematrix_b2b_get_header_bar();
 
 		?>
 		<!-- User-specific shipping and payment methods -->
@@ -13866,7 +13866,7 @@ class B2bking_Admin{
 
 	public static function codematrix_b2b_render_logged_out_users_page(){
 
-		echo self::get_header_bar();
+		echo self::codematrix_b2b_get_header_bar();
 
 		?>
 		<!-- User-specific shipping and payment methods -->
@@ -14032,7 +14032,7 @@ class B2bking_Admin{
 
 	public static function codematrix_b2b_render_reports_page(){
 
-		echo self::get_header_bar();
+		echo self::codematrix_b2b_get_header_bar();
 
 		// preloader if not in ajax - in ajax preloader is added via JS for smoother animations
 		if (!wp_doing_ajax()){
@@ -14379,7 +14379,7 @@ class B2bking_Admin{
 
 	public static function codematrix_b2b_render_customers_page(){
 
-		echo self::get_header_bar();
+		echo self::codematrix_b2b_get_header_bar();
 
 		// if more than 500 users, get only the first 500.
 		if (intval(get_option('b2bking_customers_panel_ajax_setting', 0)) !== 1){
@@ -15022,7 +15022,7 @@ class B2bking_Admin{
 	}
 	// RULES TAB HELPERS END
 
-	static function b2bking_render_crm_panel($user_id = 0, $active_tab = 'overview'){
+	static function codematrix_b2b_render_crm_panel($user_id = 0, $active_tab = 'overview'){
 		$user = get_userdata($user_id);
 		if (!$user) {
 			return '';
@@ -15373,14 +15373,14 @@ class B2bking_Admin{
 	}
 
 
-	public static function b2bking_get_dashboard_data($force = false){
+	public static function codematrix_b2b_get_dashboard_data($force = false){
 		require_once B2BKING_DIR . '/admin/class-b2bking-dashboard-stats.php';
 		return B2bking_Dashboard_Stats::get_data($force);
 	}
 
 	public static function b2bking_dashboard_page_content(){
 
-		echo self::get_header_bar();
+		echo self::codematrix_b2b_get_header_bar();
 
 
 		// preloader if not in ajax - in ajax preloader is added via JS for smoother animations
@@ -15392,7 +15392,7 @@ class B2bking_Admin{
 			<?php
 		}
 
-		$data = self::b2bking_get_dashboard_data();
+		$data = self::codematrix_b2b_get_dashboard_data();
 
 		// Send data to JS. The inline assignment also updates AJAX-loaded dashboard pages.
 		$translation_array = array(
@@ -15703,7 +15703,7 @@ class B2bking_Admin{
 		<?php
 	}
 
-	public static function get_header_bar(){
+	public static function codematrix_b2b_get_header_bar(){
 		
 		?>
 		<div id="b2bking_admin_header_bar">
@@ -15846,7 +15846,7 @@ class B2bking_Admin{
 	 * @param bool   $load_color_picker           Whether WordPress Color Picker assets are needed. Defaults to false; integrations can opt in through b2bking_load_color_picker_assets.
 	 * @return array
 	 */
-	private static function get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert, $load_color_picker = false, $load_select2 = true, $load_tooltips = true ) {
+	private static function codematrix_b2b_get_global_admin_script_dependencies( $hook, $is_dashboard_or_reports_page, $load_sweetalert, $load_color_picker = false, $load_select2 = true, $load_tooltips = true ) {
 		$dependencies = array( 'jquery' );
 
 		if ( $load_tooltips ) {
@@ -16222,7 +16222,7 @@ class B2bking_Admin{
 					true
 				);
 			}
-			$global_admin_dependencies = self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, $load_b2bking_color_picker, !$is_user_profile_screen, !$is_user_profile_screen );
+			$global_admin_dependencies = self::codematrix_b2b_get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, $load_b2bking_color_picker, !$is_user_profile_screen, !$is_user_profile_screen );
 			if ( $is_b2bking_crm_hub_screen ) {
 				$global_admin_dependencies[] = 'b2bking_crm_hub_admin_script';
 			}
