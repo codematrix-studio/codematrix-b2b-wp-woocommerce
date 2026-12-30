@@ -1301,7 +1301,7 @@ class B2bking_Globalhelper{
 		return $icons;
 	}
 
-	public static function get_all_offer_products_integrations(){
+	public static function codematrix_b2b_get_all_offer_products_integrations(){
 		// dokan and wcfm integration
 		$dokan_offer_products = get_option('b2bking_dokan_hidden_offer_product_ids', 'string');
 		$dokan_offer_products_clean = array();
@@ -1335,7 +1335,7 @@ class B2bking_Globalhelper{
 
 		$offer_id = intval(get_option('b2bking_offer_product_id_setting', 0));
 
-		$offer_products_integrations = b2bking()->get_all_offer_products_integrations();
+		$offer_products_integrations = b2bking()->codematrix_b2b_get_all_offer_products_integrations();
 		
 		if (is_object( WC()->cart )){
 
@@ -2929,7 +2929,7 @@ class B2bking_Globalhelper{
 		}
 
 		// A full cache clear also requests one rewrite rebuild after endpoint registration.
-		delete_option('b2bking_account_endpoints_flushed');
+		delete_option('codematrix_b2b_account_endpoints_flushed');
 
 		delete_transient('webwizards_dashboard_data_cache');
 		delete_transient('webwizards_dashboard_data_cache_time');
