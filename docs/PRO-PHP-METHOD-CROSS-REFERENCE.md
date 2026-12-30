@@ -101,11 +101,11 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_user_table` | `add_columns_user_table` | renamed in pass 8 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_retrieve_group_column_contents_users_table` | `retrieve_group_column_contents_users_table` | renamed in pass 8 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_add_category` | `enable_visibility_settings_add_category` | renamed in pass 8 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_edit_category` | `enable_visibility_settings_edit_category` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_category_visibility_meta_settings` | `save_category_visibility_meta_settings` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_metabox` | `product_visibility_metabox` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_dynamic_rules_metabox_content` | `product_dynamic_rules_metabox_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_metabox_content` | `product_visibility_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_edit_category` | `enable_visibility_settings_edit_category` | renamed in pass 9 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_category_visibility_meta_settings` | `save_category_visibility_meta_settings` | renamed in pass 9 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_metabox` | `product_visibility_metabox` | renamed in pass 9 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_dynamic_rules_metabox_content` | `product_dynamic_rules_metabox_content` | renamed in pass 9 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_metabox_content` | `product_visibility_metabox_content` | renamed in pass 9 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_meta_update` | `product_visibility_meta_update` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_individual_product_pricing_data_save` | `individual_product_pricing_data_save` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_additional_panel_in_product_page` | `additional_panel_in_product_page` | same class: declared |
@@ -452,4 +452,20 @@ Post-change literal verification: all three old names have zero occurrences acro
 **Updated files:** `admin/class-b2bking-admin.php` and `tests/js/admin-profile-bulk-save-security.test.js`. Updated profile hooks, user-table column hooks and category visibility callback. The test's two direct references to the group-save method were updated. The similarly named `b2bking_show_user_meta_profile_demo()` method was intentionally left untouched; the rename matched only the exact method identifier, not its suffix. No B2BKing wrappers were added.
 
 **Validation:** runtime `52656424156` SUCCESS on PHP 8.2 and 8.5; Legacy/HPOS `52656424148` SUCCESS across both storage modes and PHP versions; static `52656629040` SUCCESS on PHP 8.2–8.5.
+
+
+
+## 14. Naming pass 9 — category and product visibility Admin methods
+
+**Methods renamed:**
+
+- `b2bking_enable_visibility_settings_edit_category()` → `enable_visibility_settings_edit_category()`
+- `b2bking_save_category_visibility_meta_settings()` → `save_category_visibility_meta_settings()`
+- `b2bking_product_visibility_metabox()` → `product_visibility_metabox()`
+- `b2bking_product_dynamic_rules_metabox_content()` → `product_dynamic_rules_metabox_content()`
+- `b2bking_product_visibility_metabox_content()` → `product_visibility_metabox_content()`
+
+**Updated file:** `admin/class-b2bking-admin.php`. Updated category visibility and product metabox hook/callback references. The consumer scan showed all five methods confined to the Admin class; no test or runtime-fixture references were found. Exact identifier replacement preserved neighboring methods with longer names. Verified zero occurrences of the five old identifiers in the Admin source. No B2BKing wrappers were added.
+
+**Validation:** runtime `52657788886` SUCCESS on PHP 8.2 and 8.5; Legacy/HPOS `52657788952` SUCCESS across both storage modes and PHP versions; static `52657788980` SUCCESS on PHP 8.2–8.5.
 
