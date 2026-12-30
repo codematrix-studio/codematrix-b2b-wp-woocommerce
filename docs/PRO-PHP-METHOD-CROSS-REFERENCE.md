@@ -73,11 +73,11 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | Reference class/section | PRO file | Historical method | Prior CodeMatrix target | PRO check |
 |---|---|---|---|---|
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_role` | `register_post_type_custom_role` | renamed in pass 1 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_metaboxes` | `custom_role_metaboxes` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_settings_metabox_content` | `custom_role_settings_metabox_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_custom_role_metaboxes` | `save_custom_role_metaboxes` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_custom_role_menu` | `add_columns_custom_role_menu` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_custom_role_data` | `columns_custom_role_data` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_metaboxes` | `custom_role_metaboxes` | renamed in pass 4 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_settings_metabox_content` | `custom_role_settings_metabox_content` | renamed in pass 4 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_custom_role_metaboxes` | `save_custom_role_metaboxes` | renamed in pass 4 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_custom_role_menu` | `add_columns_custom_role_menu` | renamed in pass 4 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_custom_role_data` | `columns_custom_role_data` | renamed in pass 4 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_customer_groups` | `register_post_type_customer_groups` | renamed in pass 1 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_metaboxes` | `groups_metaboxes` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_payment_shipping_metabox_content` | `group_payment_shipping_metabox_content` | same class: declared |
@@ -373,3 +373,19 @@ Post-change literal verification: each old name has zero occurrences in all thre
 Post-change literal verification: all three old names have zero occurrences across all seven files. Method visibility, staticness and parameter lists were preserved. `wc_get_price_to_display()` is a method on the Global Helper object; call sites remain object-method calls and do not replace WooCommerce's global function.
 
 **Code commit:** `d5fd99aa8d75036b11873b01ea708c97321421a9`. Validation passed: runtime `52649854272` SUCCESS on PHP 8.2/8.5; storage compatibility `52649854287` SUCCESS in all four Legacy/HPOS × PHP jobs; static checks `52650255427` SUCCESS. Two source-boundary assertions in JS tests were updated to the new method name.
+
+
+## 9. Naming pass 4 — custom-role Admin methods
+
+**Methods renamed:**
+
+- `b2bking_custom_role_metaboxes()` → `custom_role_metaboxes()`
+- `b2bking_custom_role_settings_metabox_content()` → `custom_role_settings_metabox_content()`
+- `b2bking_save_custom_role_metaboxes()` → `save_custom_role_metaboxes()`
+- `b2bking_add_columns_custom_role_menu()` → `add_columns_custom_role_menu()`
+- `b2bking_columns_custom_role_data()` → `columns_custom_role_data()`
+
+**Updated files:** `admin/class-b2bking-admin.php` and `tests/js/admin-metabox-save-security.test.js`. All five declarations and their Admin hook/callback references were updated. The metabox security test now targets the renamed save method. Verified zero occurrences of all five old method names in the Admin source; no compatibility wrappers were added.
+
+**Validation:** runtime run `52651533654` SUCCESS on PHP 8.2 and PHP 8.5; Legacy/HPOS run `52651533596` SUCCESS across both storage modes and PHP versions; static run `52651573570` SUCCESS on PHP 8.2–8.5.
+
