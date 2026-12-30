@@ -795,11 +795,11 @@ class B2bking_Public{
 									$list = get_option('b2bking_have_renamep_rules_list', 'yes');
 									if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 
-										if ($this->dynamic_rename_purchase_order_method() !== 'no'){
+										if ($this->codematrix_b2b_dynamic_rename_purchase_order_method() !== 'no'){
 											add_filter( 'woocommerce_available_payment_gateways', function($available_gateways){
 												if (! is_checkout() ) { return $available_gateways; }
 
-												$available_gateways = $this->dynamic_rename_purchase_order_method($available_gateways);
+												$available_gateways = $this->codematrix_b2b_dynamic_rename_purchase_order_method($available_gateways);
 
 												return $available_gateways;
 												
@@ -18839,7 +18839,7 @@ class B2bking_Public{
 
 	}
 
-	function dynamic_rename_purchase_order_method($available_gateways = array()){
+	function codematrix_b2b_dynamic_rename_purchase_order_method($available_gateways = array()){
 
 		// Get current user
 		$user_id = get_current_user_id();
