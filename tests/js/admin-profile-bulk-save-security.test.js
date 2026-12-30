@@ -21,7 +21,7 @@ function methodBody(name) {
 }
 
 test('user profile group changes accept only B2C or a published B2B group', () => {
-  const handler = methodBody('b2bking_save_user_meta_customer_group');
+  const handler = methodBody('save_user_meta_customer_group');
   assert.ok(handler.includes("current_user_can( 'edit_user', $user_id )"));
   assert.ok(handler.includes("is_scalar( $_POST['b2bking_customergroup'] )"));
   assert.ok(handler.includes("wp_unslash( (string) $_POST['b2bking_customergroup'] )"));
@@ -32,7 +32,7 @@ test('user profile group changes accept only B2C or a published B2B group', () =
 });
 
 test('user profile shipping and payment settings accept only known override and binary values', () => {
-  const handler = methodBody('b2bking_save_user_meta_customer_group');
+  const handler = methodBody('save_user_meta_customer_group');
   assert.ok(handler.includes("array( 'default', 'manual' )"));
   assert.ok(handler.includes("is_scalar( $_POST[ $meta_key ] )"));
   assert.ok(handler.includes("array( '0', '1' )"));
