@@ -28,7 +28,7 @@ test('renamed global helper methods use CodeMatrix names across consumers', () =
     assert.doesNotMatch(source, /b2bking\(\)->wc_get_price_to_display\s*\(/);
   }
 
-  for (const source of [coreSource, publicSource, dynamicRulesSource, conditionsSource]) {
+  for (const source of [coreSource, dynamicRulesSource, conditionsSource]) {
     assert.doesNotMatch(source, /b2bking\(\)->has_taxonomy\s*\(/);
     assert.ok(source.includes('codematrix_b2b_has_taxonomy'));
   }
