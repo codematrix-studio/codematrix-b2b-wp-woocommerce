@@ -882,7 +882,7 @@ Three duplicated helpers were renamed in both Public and Core: agent access chec
 
 ## Public direct-call inventory exact-token correction (2026-12-30)
 
-The earlier “14 / 9 / 4 remaining” counts are historical checkpoints based on substring matching. An exact-token scan confirmed that `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method` already existed as `codematrix_b2b_*` methods; they were not renamed in pass 35. The five actual legacy methods were renamed in that pass. **Zero remaining methods** from the original Public no-callable-array inventory require renaming or consumer mapping.
+The earlier “14 / 9 / 4 remaining” counts were historical checkpoints based on substring matching and were superseded by exact-token consumer mapping. The five tiered-pricing helpers and the five Public account/registration helpers were renamed in their respective passes. Pass 35 then renamed the remaining four actual legacy methods — `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method` — with their Public/Core consumers. **Zero remaining methods** from the original Public no-callable-array inventory require renaming or consumer mapping.
 
 ## 27. Approval-message Settings callback naming (2026-12-30)
 
