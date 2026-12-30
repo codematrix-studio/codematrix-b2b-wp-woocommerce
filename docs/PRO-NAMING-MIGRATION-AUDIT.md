@@ -415,3 +415,7 @@ Dedicated regression tests were added for each batch. These are callback/method 
 ## Naming pass 29 — rule calculation and product-list helpers
 
 Renamed five Admin helper methods to `codematrix_b2b_*`: `append_saved_rule_terms`, `calculate_rule_numbers_database`, `refresh_minmaxmultiple_rules_products`, `build_minmaxmultiple_products_string`, and `get_all_products_in_category_list`. Updated all in-class calls. The static rule-number recalculation method is also called by Core, Global Helper and Dynamic Rules; all four cross-class consumers were updated. The runtime smoke fixture's direct static call was updated too. Added `tests/js/admin-rule-cache-helper-method-naming.test.js`. The method signatures and rule calculations were not changed.
+
+## Naming pass 30 — remaining Admin CRM/category helpers
+
+Renamed five Admin helper methods to the CodeMatrix namespace: `get_all_categories_and_children`, `show_user_meta_profile_demo`, `set_offer_credit_visible`, `get_crm_rule_type_label` and `get_crm_rule_howmuch`. Updated all in-class calls. The targeted scan found no direct consumers in Core, Global Helper, Public, Dynamic Rules, Group Rules, runtime fixtures or the checked CRM/profile tests. Added `tests/js/admin-crm-category-helper-method-naming.test.js`.
