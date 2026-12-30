@@ -103,8 +103,12 @@ jobs:
                   foreach ( $wp_filter['init']->callbacks as $priority => $callbacks ) {
                       foreach ( $callbacks as $entry ) {
                           $callback = $entry['function'] ?? null;
-                          if ( is_array( $callback ) && is_object( $callback[0] ?? null ) && get_class( $callback[0] ) === 'B2bking_Admin' && is_string( $callback[1] ?? null ) && strpos( $callback[1], 'b2bking_register_post_type_' ) === 0 ) {
-                              error_log( 'CODEMATRIX_DIAG_OLD_CALLBACK=' . $callback[1] . ';FILE=' . ( new ReflectionClass( $callback[0] ) )->getFileName() );
+                          if ( is_array( $callback ) && is_string( $callback[1] ?? null ) && strpos( $callback[1], 'b2bking_register_post_type_' ) === 0 ) {
+                              $callback_class = is_object( $callback[0] ?? null ) ? get_class( $callback[0] ) : ( is_string( $callback[0] ?? null ) ? $callback[0] : 'unknown' );
+                              if ( $callback_class === 'B2bking_Admin' ) {
+                                  $reflection_target = is_object( $callback[0] ) ? $callback[0] : $callback_class;
+                                  error_log( 'CODEMATRIX_DIAG_OLD_CALLBACK=' . $callback[1] . ';CLASS=' . $callback_class . ';FILE=' . ( new ReflectionClass( $reflection_target ) )->getFileName() );
+                              }
                           }
                       }
                   }
