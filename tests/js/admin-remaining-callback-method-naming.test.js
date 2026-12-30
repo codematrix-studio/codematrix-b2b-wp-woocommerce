@@ -47,4 +47,6 @@ test('remaining Admin callbacks use CodeMatrix PHP method names and preserve pla
   assert.ok(source.includes("value=\"b2bking_release_system_product\""));
   assert.ok(source.includes("wp_nonce_field('b2bking_release_system_product_'"));
   assert.ok(source.includes("check_admin_referer('b2bking_release_system_product_'"));
+  assert.doesNotMatch(source, /function\\s+b2bking_release_system_product\\s*\\(/);
+  assert.doesNotMatch(source, /array\\(\\$this,\\s*'b2bking_release_system_product'\\)/);
 });
