@@ -713,7 +713,7 @@ Reviewed `admin/class-b2bking-admin.php`: **171 class-level methods**.
 
 - Found **143 distinct methods** referenced in callable arrays using `$this` (156 occurrences). These are admin hooks, menu/page callbacks, metabox render/save callbacks, user/order/product callbacks and AJAX handlers.
 - Their PHP names are product-owned callback linkage and are renamed with all registrations/consumers. Preserve actual WordPress hook/action/filter names, capability/nonce checks, argument counts and data semantics. Rename product-owned CPT slugs, metabox IDs, screen IDs, AJAX action suffixes and persisted key names; migrate CodeMatrix data only if necessary.
-- **4 remaining non-constructor methods** have no callable-array reference in this class and still require direct-call/cross-class mapping before renaming: `b2bking_render_crm_panel`, `b2bking_get_dashboard_data`, `get_header_bar`, and `get_global_admin_script_dependencies`.
+- **0 remaining methods** from this Admin no-callable-array inventory remain unmapped; all previously listed methods now have CodeMatrix-prefixed declarations and synchronized direct consumers. Other class methods still require independent review.
 
 The three nested PHP functions `error_handler`, `sortCategories` and `bkmoveElement` are not class methods and are covered by the separate procedural-function inventory in section 14. This review also includes the earlier MCP correction: all four static MCP fallback calls now target the current Admin post-type registration methods.
 
@@ -852,3 +852,9 @@ The direct-call inventory for Admin now has nine remaining methods without calla
 ## 30. CRM rule helper consumer correction (2026-12-30)
 
 Renamed the five Admin-only CRM rule helper methods to `codematrix_b2b_*` and updated their direct in-class consumers. The remaining Admin methods from the no-callable-array inventory are now four: `b2bking_render_crm_panel`, `b2bking_get_dashboard_data`, `get_header_bar`, and `get_global_admin_script_dependencies`. These still require consumer mapping before renaming.
+
+## 31. Admin direct-call inventory closed (2026-12-30)
+
+Renamed the final four Admin methods without callable-array references: `b2bking_render_crm_panel`, `b2bking_get_dashboard_data`, `get_header_bar`, and `get_global_admin_script_dependencies`. Updated Admin internal calls, Core static consumers, CRM panel/order-count test section markers, script dependency tests and the runtime ReflectionMethod fixture.
+
+The Admin no-callable-array direct-call inventory is now closed: **0 remaining methods** from the previous list require mapping before renaming. This does not mean every method in every class has been migrated; remaining class methods still need their own consumer and framework-override review.
