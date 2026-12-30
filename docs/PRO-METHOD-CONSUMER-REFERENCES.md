@@ -245,3 +245,45 @@ This is a navigation scan, not a semantic proof. Counts include declarations, ca
 - `b2bking_register_post_type_offer`: 1 occurrence(s), line(s) 21
 - `b2bking_register_post_type_conversation`: 1 occurrence(s), line(s) 20
 
+
+## Batch 2 — Dashboard, gateways, Blocks and components
+
+### `admin/class-b2bking-dashboard-stats.php`
+
+No historical mapped identifiers found.
+
+### `includes/blocks/class-b2bking-company-approval-gateway-blocks.php`
+
+No historical mapped identifiers found.
+
+### `includes/blocks/class-b2bking-credit-gateway-blocks.php`
+
+No historical mapped identifiers found.
+
+### `includes/blocks/class-b2bking-invoice-gateway-blocks.php`
+
+No historical mapped identifiers found.
+
+### `includes/blocks/class-b2bking-purchase-order-gateway-blocks.php`
+
+No historical mapped identifiers found.
+
+### `includes/class-b2bking-company-approval-gateway.php`
+
+No historical mapped identifiers found.
+
+### `includes/class-b2bking-invoice-gateway.php`
+
+No historical mapped identifiers found.
+
+### `includes/class-b2bking-purchase-order-gateway.php`
+
+No historical mapped identifiers found.
+
+### `includes/components/class-b2bking-dynamic-rule-conditions.php`
+
+- `b2bking_has_taxonomy`: 2 occurrence(s), line(s) 280, 281
+
+### `includes/components/class-b2bking-email-controls.php`
+
+No historical mapped identifiers found.
