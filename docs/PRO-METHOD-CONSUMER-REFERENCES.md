@@ -416,3 +416,10 @@ All three old names have zero occurrences across the seven updated PHP files. Tw
 Five custom-role Admin methods were renamed in `admin/class-b2king-admin.php`. The pre-rename scan showed all five identifiers confined to this file, with two occurrences each. Post-change verification found zero old-name occurrences. The JS metabox-security test was aligned to the new `save_custom_role_metaboxes` method name.
 
 Validation passed: runtime `52651533654`, Legacy/HPOS `52651533596`, static `52651573570`.
+
+
+## Post-scan update — naming pass 10
+
+The two Settings render callbacks `b2bking_approval_required_all_users_setting_content` and `b2bking_registration_at_checkout_setting_content` were renamed to `render_approval_required_all_users_setting_content` and `render_registration_at_checkout_setting_content`. Both registrations in `add_settings_field()` were updated. The option names and Settings API field IDs were deliberately left unchanged.
+
+Regression coverage: `tests/js/admin-settings-method-naming.test.js` checks the old names are absent and the new declarations and callback references exist. CI validation is pending.
