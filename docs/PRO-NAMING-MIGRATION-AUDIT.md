@@ -129,45 +129,26 @@
 7. После каждого слоя обновлять этот документ и профильные audit maps.
 
 
-## 9. PRO 5.7.00 — первый проход class/method cross-reference (2026-12-30)
+## 9. PRO 5.7.00 — class/method cross-reference (2026-12-30)
 
-### Проверенная область
+The first complete structural register is now in [`docs/PRO-PHP-METHOD-CROSS-REFERENCE.md`](PRO-PHP-METHOD-CROSS-REFERENCE.md).
 
-Проведена статическая сверка семи основных PHP-файлов PRO с исторической картой `docs/PHP-METHOD-CROSS-REFERENCE.md` из ветки `reference-codematrixb2b`:
+### Verified inventory
 
-| PRO-файл | Объявлений методов |
-|---|---:|
-| `includes/class-b2bking.php` | 258 |
-| `includes/class-b2bking-global-helper.php` | 109 |
-| `admin/class-b2bking-admin.php` | 175 |
-| `admin/class-b2bking-settings.php` | 162 |
-| `public/class-b2bking-public.php` | 229 |
-| `public/class-b2bking-dynamic-rules.php` | 38 |
-| `includes/class-b2bking-activator.php` | 2 |
-| **Всего** | **973** |
+- **37 PRO classes** inventoried.
+- **1,620 method declarations** inventoried across those classes.
+- **174 class-scoped historical Core method mappings** recorded (147 original plus 27 later mappings).
+- 164 old declarations are present in the corresponding PRO class.
+- 2 methods are implemented in a different PRO class from the historical Core location:
+  - `b2bking_individual_pricing_fixed_price()`: Core → Public.
+  - `b2bking_disable_payment_methods()`: Public → Core.
+- 8 historical methods are absent from their mapped PRO class. These are listed in the cross-reference document and must be classified before any removal or rename.
+- Two Settings wrappers in the historical map do not have a target name recorded there; these remain unresolved naming entries.
 
-Из исторического cross-reference извлечено 160 уникальных B2BKing-prefixed method identifiers (глобальная функция `b2bking_limit_groups_number_text()` исключена). По точным объявлениям `function name(` в семи основных PRO-файлах:
+This is a class-scoped declaration inventory, not yet a complete consumer/call-chain audit. The next pass must verify visibility, signatures, static usage, callbacks/hooks and internal callers for the 174 mappings, then resolve the eight absent entries and inspect the three parallel Core-named source copies for active bootstrap inclusion. The 30 PRO-only classes have a complete class/method-count inventory; their per-method consumer map and platform-contract classification remain open.
 
-- 152 из 160 имён найдены как объявления;
-- 8 имён в этих семи файлах не объявлены;
-- семь имён объявлены более чем в одном из семи файлов и требуют проверки класса/контекста, а не автоматического сведения к одной реализации.
+### Current naming direction
 
-Имена, не найденные среди объявлений семи основных файлов: `b2bking_offers_page_content`, `b2bking_fields_page_content`, `b2bking_conversations_page_content`, `b2bking_display_modules_cards`, `b2bking_profeatures_page_content`, `b2bking_orderform_page_content`, `b2bking_tieredpricing_page_content`, `b2bking_businessregistration_page_content`. Это пока статус **не найдено в семи проверенных файлах**, а не вывод об отсутствии во всём PRO: перед окончательной классификацией проверяются остальные PRO classes и call sites.
+The user decision recorded above supersedes the historical Core reference's compatibility-wrapper approach: do not preserve B2BKing aliases or wrappers. Use the old mapping only as a navigation source for CodeMatrix naming. Keep required WordPress/WooCommerce and third-party contracts; rename product-owned internal and stored identifiers to CodeMatrix B2B.
 
-### Что это доказывает и чего не доказывает
-
-- PRO содержит значительную часть методов, отмеченных в Core naming map; для 152 имён подтверждены объявления в семи основных файлах.
-- Совпадение имени не подтверждает совпадение реализации, сигнатуры, visibility, callback registration или поведения.
-- Повторные объявления в разных классах — отдельные class-scoped методы; нельзя переименовывать их одним общим поиском/заменой.
-- Проверка пока не является полным cross-reference всех 37 PRO classes. PRO-only classes, gateways, Blocks, email classes, MCP, Shopify REST, Price Storage, Customer Pricing, Group Rules и Registration Files должны быть включены в следующий проход.
-- Исторические 174 Core mappings не переносятся механически. Текущая цель — CodeMatrix identifiers без B2BKing wrappers/aliases; platform contracts WooCommerce/WordPress проверяются отдельно.
-
-### Следующий пакет сверки
-
-1. Сопоставить все 160 исторических method identifiers с фактическими объявлениями и call sites во всех PRO class files.
-2. Для каждого метода записать class/file, visibility, signature, callbacks/hooks, internal callers и CodeMatrix target name.
-3. Разобрать восемь имён, не найденных в семи основных файлах, по всему PRO source и классифицировать: PRO-only location, Core-only placeholder, removed/obsolete или unresolved.
-4. Отдельно зафиксировать 37 PRO classes и их собственные методы; отделить WordPress/WooCommerce interface overrides и сторонние API contracts от внутренних методов.
-5. После закрытия cross-reference перейти к sequential rename passes (не более пяти логических изменений за проход), начиная с согласованного слоя и прогоняя соответствующие CI.
-
-**Validation source:** GitHub `main` на commit `1df3251875d0e26e0f28ff1f12ff9942fad314f0`; этот cross-reference pass — статический анализ исходников, не runtime acceptance.
+**Validation source:** GitHub `main` at source commit `1df3251875d0e26e0f28ff1f12ff9942fad314f0`. This cross-reference is static analysis, not runtime acceptance.
