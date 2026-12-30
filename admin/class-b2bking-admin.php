@@ -218,27 +218,27 @@ class B2bking_Admin{
 					/* Custom User Meta */
 					if (current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') ) || current_user_can( 'edit_users' ) ){ 
 						// Show the new user meta in New User, User Profile and Edit
-						add_action( 'user_new_form', array($this, 'b2bking_show_user_meta_profile'), 1000, 1 );
-						add_action( 'show_user_profile', array($this, 'b2bking_show_user_meta_profile'), 1000, 1 );
-						add_action( 'edit_user_profile', array($this, 'b2bking_show_user_meta_profile'), 1000, 1 );
+						add_action( 'user_new_form', array($this, 'show_user_meta_profile'), 1000, 1 );
+						add_action( 'show_user_profile', array($this, 'show_user_meta_profile'), 1000, 1 );
+						add_action( 'edit_user_profile', array($this, 'show_user_meta_profile'), 1000, 1 );
 						// Save the new user meta (Update or Create)
-						add_action( 'personal_options_update', array($this, 'b2bking_save_user_meta_customer_group') );
-						add_action( 'edit_user_profile_update', array($this, 'b2bking_save_user_meta_customer_group') );
-						add_action( 'user_register', array($this, 'b2bking_save_user_meta_customer_group') );
-						add_action( 'profile_update', array($this, 'b2bking_save_user_meta_customer_group'), 100000 );
+						add_action( 'personal_options_update', array($this, 'save_user_meta_customer_group') );
+						add_action( 'edit_user_profile_update', array($this, 'save_user_meta_customer_group') );
+						add_action( 'user_register', array($this, 'save_user_meta_customer_group') );
+						add_action( 'profile_update', array($this, 'save_user_meta_customer_group'), 100000 );
 						// Add columns to Users Table
-						add_filter( 'manage_users_columns',  array($this, 'b2bking_add_columns_user_table') );
+						add_filter( 'manage_users_columns',  array($this, 'add_columns_user_table') );
 						add_filter( 'manage_users_sortable_columns',  array($this, 'b2bking_add_columns_user_table_sortable') );
 						add_action( 'pre_get_users', array($this, 'b2bking_users_sortable_orderby' ));
 						// Retrieve group column content (user meta) in the Users Table
-						add_filter( 'manage_users_custom_column', array($this, 'b2bking_retrieve_group_column_contents_users_table'), 10, 3 );
+						add_filter( 'manage_users_custom_column', array($this, 'retrieve_group_column_contents_users_table'), 10, 3 );
 					}
 
 
 					/* Custom Category Meta (Category visibility: groups and users)	*/
 					// Enable visibility settings in Add Category
 					if (intval(get_option( 'b2bking_all_products_visible_all_users_setting', 1 )) !== 1){
-						add_action( 'product_cat_add_form_fields', array($this, 'b2bking_enable_visibility_settings_add_category'), 10, 2 );
+						add_action( 'product_cat_add_form_fields', array($this, 'enable_visibility_settings_add_category'), 10, 2 );
 						// Enable visibility settings in Edit Category
 						add_action( 'product_cat_edit_form_fields', array($this, 'b2bking_enable_visibility_settings_edit_category'), 10, 1);
 						// Save category visibility meta settings
@@ -9108,7 +9108,7 @@ class B2bking_Admin{
 	/*
 	* Functions dealing with custom user meta data START
 	*/
-	function b2bking_show_user_meta_profile($user){
+	function show_user_meta_profile($user){
 		if (isset($user->ID)){
 			$user_id = $user->ID;
 		} else {
@@ -10271,7 +10271,7 @@ class B2bking_Admin{
 		<?php 
 	}
 
-	function b2bking_save_user_meta_customer_group( $user_id ) {
+	function save_user_meta_customer_group( $user_id ) {
 		$user_id = absint( $user_id );
 		$target_user = $user_id ? get_userdata( $user_id ) : false;
 		if ( ! $target_user || ! current_user_can( 'edit_user', $user_id ) ) {
@@ -10406,7 +10406,7 @@ class B2bking_Admin{
 		return true;
 	}
 
-	function b2bking_add_columns_user_table ($columns){
+	function add_columns_user_table ($columns){
 
 		$columns['b2bking_company'] = esc_html__('Company','b2bking');
 	    $columns['b2bking_customergroup'] = esc_html__('Customer Group','b2bking');
@@ -10436,7 +10436,7 @@ class B2bking_Admin{
                 break;
         }
 	}
-	function b2bking_retrieve_group_column_contents_users_table( $val, $column_name, $user_id ) {
+	function retrieve_group_column_contents_users_table( $val, $column_name, $user_id ) {
 	    switch ($column_name) {
 	        case 'b2bking_customergroup' :
 
@@ -10501,7 +10501,7 @@ class B2bking_Admin{
 	* Functions dealing with custom category meta data START
 	*/
 	// Enable visibility settings in Add Category
-	function b2bking_enable_visibility_settings_add_category(){
+	function enable_visibility_settings_add_category(){
 	    if ( ! current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') ) ) { return; }
 	    ?>
 	    <div class="b2bking_group_visibility_container">
