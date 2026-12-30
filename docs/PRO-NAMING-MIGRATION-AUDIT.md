@@ -397,3 +397,11 @@ Updated all five declarations and the matching Admin hook/callback references. T
 **Pass 23 — Order-meta callbacks:** renamed five product-owned methods for saving order metadata, retrieving order filter metadata, search fields, processing the order filter and rendering its dropdown. Updated declarations, internal calls and callback arrays. Explicitly preserved the WooCommerce action `woocommerce_process_shop_order_meta`, WordPress `restrict_manage_posts` and WooCommerce order-list/search hooks.
 
 Dedicated regression tests were added for each batch. These are callback/method renames only; no CPT slugs, REST bases or stored data keys were changed.
+
+## Naming passes 24–26 — user-group, common Admin and metabox helpers
+
+**Pass 24 — User-group Admin callbacks:** renamed `b2bking_add_change_user_group_action`, `b2bking_handle_change_user_group_action`, `add_filter_by_group_filter` and `filter_users_by_filter_by_group` to their `codematrix_b2b_*` names. Updated Admin callback references and the two bulk-action security test references.
+
+**Pass 25 — Common Admin callbacks:** renamed `b2bking_show_header_bar_b2bking_posts` to `codematrix_b2b_render_post_type_header_bar`, `b2bking_hide_backend_page` to `codematrix_b2b_hide_backend_page`, `b2bking_reorder_menu` to `codematrix_b2b_reorder_menu`, `b2bking_options_capability` to `codematrix_b2b_filter_options_capability`, and `b2bking_plugin_dependencies` to `codematrix_b2b_show_woocommerce_dependency_notice`. Updated Admin registrations and the script-declaration test's section boundaries.
+
+**Pass 26 — Metabox transport/security helpers:** renamed `b2bking_product_form_transport_fields`, `b2bking_admin_metabox_security_fields`, `b2bking_verify_admin_metabox_save`, `b2bking_decode_compact_product_request` and `b2bking_guard_compact_product_request` to `codematrix_b2b_*`. Updated all in-class calls and the metabox security test. Added dedicated naming tests for all three batches. Nonce actions, request validation, capabilities, platform hook names and data behavior were not changed.
