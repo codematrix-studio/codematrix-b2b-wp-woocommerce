@@ -7478,7 +7478,7 @@ $crm_rules_match_labels = array(
 	'all_registered' => 'All registered customers',
 	'everyone_registered_b2b' => 'All registered B2B customers',
 );
-$crm_rules_match_method = new ReflectionMethod( 'B2BKing_Admin', 'b2bking_get_crm_replace_quote_rules' );
+$crm_rules_match_method = new ReflectionMethod( 'B2BKing_Admin', 'codematrix_b2b_get_crm_replace_quote_rules' );
 $crm_rules_match_method->setAccessible( true );
 $crm_rules_match_result = $crm_rules_match_method->invoke(
 	null,
