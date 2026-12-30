@@ -40,6 +40,8 @@ test('offer, account endpoint and user-list helpers use CodeMatrix names across 
   assert.ok(helperSource.includes("delete_option('b2bking_account_endpoints_flushed')"));
   assert.ok(coreSource.includes("b2bking_account_endpoints_flushed"));
   assert.ok(helperSource.includes("b2bking_account_endpoints_flushed"));
+  assert.equal(coreSource.includes('codematrix_b2b_account_endpoints_flushed'), false);
+  assert.equal(helperSource.includes('codematrix_b2b_account_endpoints_flushed'), false);
 
   for (const [source, legacy] of [
     [publicSource, 'get_all_offer_products_integrations'],
