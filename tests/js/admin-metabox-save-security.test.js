@@ -23,8 +23,8 @@ function methodBody(name) {
 }
 
 test('B2B metabox forms emit per-post security nonces for protected post types', () => {
-  assert.ok(php.includes("add_action( 'edit_form_top', array( $this, 'b2bking_admin_metabox_security_fields' ), 1 )"));
-  const renderer = methodBody('b2bking_admin_metabox_security_fields');
+  assert.ok(php.includes("add_action( 'edit_form_top', array( $this, 'codematrix_b2b_admin_metabox_security_fields' ), 1 )"));
+  const renderer = methodBody('codematrix_b2b_admin_metabox_security_fields');
   assert.ok(renderer.includes("'b2bking_group'"));
   assert.ok(renderer.includes("'b2bking_rule'"));
   assert.ok(renderer.includes("'b2bking_custom_role'"));
@@ -36,7 +36,7 @@ test('B2B metabox forms emit per-post security nonces for protected post types',
 });
 
 test('metabox save authorization checks allowed post type, autosave, edit capability and nonce', () => {
-  const helper = methodBody('b2bking_verify_admin_metabox_save');
+  const helper = methodBody('codematrix_b2b_verify_admin_metabox_save');
   assert.ok(helper.includes("in_array( $post->post_type, $allowed_post_types, true )"));
   assert.ok(helper.includes("DOING_AUTOSAVE"));
   assert.ok(helper.includes("wp_is_post_autosave( $post_id )"));
@@ -55,7 +55,7 @@ test('custom role, field, group, rule, offer and conversation metabox saves requ
     'codematrix_b2b_save_offers_metaboxes',
     'codematrix_b2b_save_conversations_metaboxes',
   ]) {
-    assert.ok(methodBody(name).includes('b2bking_verify_admin_metabox_save'), name);
+    assert.ok(methodBody(name).includes('codematrix_b2b_verify_admin_metabox_save'), name);
   }
 });
 
@@ -65,7 +65,7 @@ test('product visibility, information-table and group-pricing saves require prod
     'additional_panel_product_save',
     'individual_product_pricing_data_save',
   ]) {
-    assert.ok(methodBody(name).includes("b2bking_verify_admin_metabox_save"), name);
+    assert.ok(methodBody(name).includes("codematrix_b2b_verify_admin_metabox_save"), name);
   }
 });
 
@@ -76,5 +76,5 @@ test('runtime smoke fixture calls the renamed Dynamic Rules save method', () => 
 
 test('additional product panel normalizes WooCommerce product objects before authorization', () => {
   const handler = methodBody('additional_panel_product_save');
-  assert.ok(handler.indexOf("$post_id = $post_id->get_id()") < handler.indexOf("b2bking_verify_admin_metabox_save"));
+  assert.ok(handler.indexOf("$post_id = $post_id->get_id()") < handler.indexOf("codematrix_b2b_verify_admin_metabox_save"));
 });
