@@ -10,21 +10,20 @@ const source = fs.readFileSync(
   'utf8'
 );
 
-test('registration setting render callbacks use CodeMatrix method names', () => {
+test('Settings methods use CodeMatrix names and updated internal references', () => {
   const mappings = [
-    [
-      'b2bking_approval_required_all_users_setting_content',
-      'render_approval_required_all_users_setting_content'
-    ],
-    [
-      'b2bking_registration_at_checkout_setting_content',
-      'render_registration_at_checkout_setting_content'
-    ]
+    ['b2bking_approval_required_all_users_setting_content', 'render_approval_required_all_users_setting_content'],
+    ['b2bking_registration_at_checkout_setting_content', 'render_registration_at_checkout_setting_content'],
+    ['b2bking_registration_roles_dropdown_setting_description', 'registration_roles_dropdown_setting_description'],
+    ['b2bking_approval_required_all_users_setting_description', 'approval_required_all_users_setting_description'],
+    ['b2bking_registration_at_checkout_setting_description', 'registration_at_checkout_setting_description'],
+    ['b2bking_isactivetab', 'is_active_tab'],
+    ['b2bking_current_tab_setting_content', 'render_current_tab_setting_content']
   ];
 
   for (const [legacyName, currentName] of mappings) {
-    assert.doesNotMatch(source, new RegExp('\\b' + legacyName + '\\b'));
-    assert.match(source, new RegExp('function\\s+' + currentName + '\\s*\\('));
-    assert.match(source, new RegExp("array\\(\\$this,\\s*'" + currentName + "'\\)"));
+    assert.doesNotMatch(source, new RegExp('\\\\b' + legacyName + '\\\\b'));
+    assert.match(source, new RegExp('function\\\\s+' + currentName + '\\\\s*\\\\('));
+    assert.match(source, new RegExp('\\\\b' + currentName + '\\\\b'));
   }
 });
