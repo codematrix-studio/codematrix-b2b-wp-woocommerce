@@ -9,6 +9,10 @@ const php = fs.readFileSync(
   path.resolve(__dirname, '../../admin/class-b2bking-admin.php'),
   'utf8'
 );
+const runtimeSmoke = fs.readFileSync(
+  path.resolve(__dirname, '../runtime/wp-smoke.php'),
+  'utf8'
+);
 
 function methodBody(name) {
   const start = php.indexOf('function ' + name + '(');
@@ -63,6 +67,11 @@ test('product visibility, information-table and group-pricing saves require prod
   ]) {
     assert.ok(methodBody(name).includes("b2bking_verify_admin_metabox_save"), name);
   }
+});
+
+test('runtime smoke fixture calls the renamed Dynamic Rules save method', () => {
+  assert.ok(runtimeSmoke.includes('->codematrix_b2b_save_rules_metaboxes('));
+  assert.ok(!runtimeSmoke.includes('->save_rules_metaboxes('));
 });
 
 test('additional product panel normalizes WooCommerce product objects before authorization', () => {
