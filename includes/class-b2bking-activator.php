@@ -16,12 +16,12 @@ class B2bking_Activator {
 		// Register post types used by the activation setup below.
 		require_once ( B2BKING_DIR . 'admin/class-b2bking-admin.php' );
 		$adminobj = new B2bking_Admin;
-		$adminobj->register_post_type_customer_groups();
-		$adminobj->register_post_type_conversation();
-		$adminobj->register_post_type_offer();
-		$adminobj->register_post_type_dynamic_rules();
-		$adminobj->register_post_type_custom_role();
-		$adminobj->register_post_type_custom_field();
+		$adminobj->codematrix_b2b_register_post_type_customer_groups();
+		$adminobj->codematrix_b2b_register_post_type_conversation();
+		$adminobj->codematrix_b2b_register_post_type_offer();
+		$adminobj->codematrix_b2b_register_post_type_dynamic_rules();
+		$adminobj->codematrix_b2b_register_post_type_custom_role();
+		$adminobj->codematrix_b2b_register_post_type_custom_field();
 
 		// Rebuild rules on the next request, after normal endpoint registration has run.
 		delete_option('b2bking_account_endpoints_flushed');
