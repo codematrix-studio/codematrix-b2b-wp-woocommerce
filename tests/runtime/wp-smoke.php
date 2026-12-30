@@ -2027,7 +2027,7 @@ $customer_pricing_import_endpoint_code .= "\$output = '';\n";
 $customer_pricing_import_endpoint_code .= "try {\n";
 $customer_pricing_import_endpoint_code .= "    if ( ! class_exists( 'B2bking_Admin' ) || function_exists( 'error_handler' ) ) { throw new RuntimeException( 'Importer class unavailable or error handler already declared.' ); }\n";
 $customer_pricing_import_endpoint_code .= "    \$admin = ( new ReflectionClass( 'B2bking_Admin' ) )->newInstanceWithoutConstructor();\n";
-$customer_pricing_import_endpoint_code .= "    ob_start(); \$admin->b2bking_save_price_import(); \$output = ob_get_clean();\n";
+$customer_pricing_import_endpoint_code .= "    ob_start(); \$admin->codematrix_b2b_save_price_import(); \$output = ob_get_clean();\n";
 $customer_pricing_import_endpoint_code .= "} catch ( Throwable \$exception ) { if ( ob_get_level() > 0 ) { \$output = ob_get_clean(); } http_response_code( 500 ); \$output .= \$exception->getMessage(); }\n";
 $customer_pricing_import_endpoint_code .= "header( 'Content-Type: application/json; charset=utf-8' );\n";
 $customer_pricing_import_endpoint_code .= "echo wp_json_encode( array( 'output' => \$output, 'redirect' => \$redirect ) );\n";
