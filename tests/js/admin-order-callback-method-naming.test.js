@@ -22,15 +22,15 @@ test('order and billing callbacks use CodeMatrix method names without changing W
   ];
 
   for (const [legacyMethod, currentMethod] of adminMappings) {
-    assert.match(adminSource, new RegExp('function\s+' + currentMethod + '\s*\('));
+    assert.match(adminSource, new RegExp(String.raw`function\s+${currentMethod}\s*\(`));
     assert.equal(adminSource.split(currentMethod).length - 1, 2);
-    assert.doesNotMatch(adminSource, new RegExp('function\s+' + legacyMethod + '\s*\('));
+    assert.doesNotMatch(adminSource, new RegExp(String.raw`function\s+${legacyMethod}\s*\(`));
     assert.ok(!adminSource.includes("'" + legacyMethod + "'"));
   }
 
   const billingMethod = 'codematrix_b2b_custom_woocommerce_billing_fields';
-  assert.match(adminSource, new RegExp('function\s+' + billingMethod + '\s*\('));
-  assert.match(publicSource, new RegExp('function\s+' + billingMethod + '\s*\('));
+  assert.match(adminSource, new RegExp(String.raw`function\s+${billingMethod}\s*\(`));
+  assert.match(publicSource, new RegExp(String.raw`function\s+${billingMethod}\s*\(`));
   assert.equal((adminSource.match(/function\s+codematrix_b2b_custom_woocommerce_billing_fields\s*\(/g) || []).length, 1);
   assert.equal((publicSource.match(/function\s+codematrix_b2b_custom_woocommerce_billing_fields\s*\(/g) || []).length, 1);
   assert.ok(adminSource.includes("'" + billingMethod + "'"));
