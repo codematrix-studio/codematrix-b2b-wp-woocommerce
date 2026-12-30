@@ -629,3 +629,23 @@ Corrected class-level method counts:
 **Corrected inventory: 37 classes; 1,587 class-level PHP method declarations.** The 25 excluded declarations are not discarded from the product audit: nested PHP functions and file-level functions remain separate procedural identifiers and must be reviewed under the global-function/consumer track; JavaScript declarations belong to the JS identifier audit, not the PHP method inventory.
 
 The recount does not alter source code. It corrects the unit being counted and supersedes the earlier regex-only totals in this document.
+
+
+## 14. Separate procedural-function track — non-method declarations (2026-12-30)
+
+The 25 declarations excluded from the class-method total were individually separated into four categories. The nine nested PHP functions below are real global function declarations at runtime, not methods. Their global names and callback references must be audited separately from class methods.
+
+| File / enclosing method | Global function | Observed role / consumer | Rename constraint |
+|---|---|---|---|
+| `admin/class-b2bking-admin.php` / `B2bking_Admin::b2bking_save_price_import` | `error_handler` | Registered with PHP `set_error_handler('error_handler')` for the price import operation | Preserve error-handler signature/restore behavior; rename the global callback and its registration together. |
+| `admin/class-b2bking-admin.php` / `B2bking_Admin::rule_details_metabox_content` | `sortCategories`, `bkmoveElement` | Recursive category sorter; `sortCategories` calls `bkmoveElement` | Both are global functions despite being declared inside a method; check runtime redeclaration/collision behavior and update both names/calls together. |
+| `public/class-b2bking-public.php` / `B2bking_Public::b2bking_modify_suffix_vat` | `add_price_suffix`, `add_price_suffixtwo` | Registered as `woocommerce_get_price_suffix` callbacks | Preserve callback signature and filter behavior; update callback strings and function declarations together. |
+| `public/class-b2bking-public.php` / order-form category rendering | `buildCategoryHierarchy`, `flattenCategoryHierarchy` | Guarded global helpers; hierarchy builder and recursive flattener | Preserve data shape and recursive consumer relationship; rename guarded declarations and every call together. |
+| `public/class-b2bking-dynamic-rules.php` / `B2bking_Dynamic_Rules::b2bking_dynamic_rule_tax_exemption` | `add_price_suffixb`, `add_price_suffixtwob` | Guarded global functions registered as `woocommerce_get_price_suffix` callbacks | Preserve callback signature and filter behavior; update callback strings and guarded declarations together. |
+| `includes/components/class-b2bking-email-controls.php` | `b2bking_email_controls` | File-level guarded bootstrap function; called immediately after declaration and returns `B2bking_Email_Controls::init()` | Treat as a global plugin entry point; update declaration, guard and invocation atomically if renamed. |
+
+Three additional method-shaped declarations in `public/class-b2bking-public.php` (`b2bking_product_information_shortcode`, `b2bking_show_custom_information_table_shortcode_content`, `b2bking_tiered_pricing_table_shortcode_content`) are inside a block comment and are not executable declarations. They are not included in the method count or procedural-function rename scope.
+
+Twelve other matches are JavaScript function declarations embedded in inline scripts, not PHP identifiers: `valid`, `setCookie`, `getCookie`, `urlWithVat`; `createCookie`, `addContentAfterBillingCheckbox`; and `preventDefaults`, `highlight`, `unhighlight`, `handleDrop`, `handleFile`, `displayFile`. They belong to the separate JS/DOM naming audit.
+
+**Count reconciliation:** 1,587 class-level PHP methods + 9 nested PHP global functions + 1 file-level PHP global function + 3 commented-out declarations + 12 inline JavaScript declarations = 1,612 raw regex matches. This explains the earlier inflated total and preserves the non-method identifiers for their proper audit tracks.
