@@ -27,7 +27,7 @@ class B2bking_Admin{
 		// Review B2BKing
 		//add_action( 'admin_notices', array( $this, 'b2bking_review_notification' ) );
 		// After activation, redirect first-time users to the welcome page.
-		add_action( 'admin_init', array( $this, 'b2bking_maybe_redirect_to_welcome_page' ) );
+		add_action( 'admin_init', array( $this, 'maybe_redirect_to_welcome_page' ) );
 
 		// Deactivate Private Store Plugin Notice
 		add_action('admin_notices', array( $this, 'b2bking_private_store_deactivated_notification') );
@@ -1161,7 +1161,7 @@ class B2bking_Admin{
 		return 'b2bking_welcome' === sanitize_key( wp_unslash( $_GET['page'] ) );
 	}
 
-	public function b2bking_maybe_redirect_to_welcome_page() {
+	public function maybe_redirect_to_welcome_page() {
 		$user_id = get_current_user_id();
 		$welcome_shown_count = intval( get_user_meta( $user_id, 'b2bking_pro_welcome_page_shown_count', true ) );
 
@@ -13100,7 +13100,7 @@ class B2bking_Admin{
             esc_html__('Reports','b2bking'), //menu title
             apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'), //capability,
             'b2bking_reports',//menu slug
-            array( $this, 'b2bking_reports_page_content' ), //callback function
+            array( $this, 'render_reports_page' ), //callback function
         	4
         );
 
@@ -13144,7 +13144,7 @@ class B2bking_Admin{
 	        esc_html__('Welcome','b2bking'), //menu title
 	        apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'), //capability,
 	        'b2bking_welcome', //menu slug
-	        array( $this, 'b2bking_welcome_page_content' ), //callback function
+	        array( $this, 'render_welcome_page' ), //callback function
 	    	1
 	    );
 
@@ -13155,7 +13155,7 @@ class B2bking_Admin{
             esc_html__('Tools','b2bking'), //menu title
             apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'), //capability,
             'b2bking_tools',//menu slug
-            array( $this, 'b2bking_tools_page_content' ), //callback function
+            array( $this, 'render_tools_page' ), //callback function
         	11
         );
 
@@ -13246,7 +13246,7 @@ class B2bking_Admin{
 		$settings-> render_settings_page_content();
 	}
 
-	function b2bking_welcome_page_content() {
+	function render_welcome_page() {
 		require_once B2BKING_DIR . 'admin/welcome/welcome-page.php';
 	}
 
@@ -13275,7 +13275,7 @@ class B2bking_Admin{
 		exit;
 	}
 
-	public static function b2bking_tools_page_content(){
+	public static function render_tools_page(){
 		?>
 		<!-- Admin Menu Page Content -->
 			<div id="b2bking_admin_wrapper_import" >
@@ -14030,7 +14030,7 @@ class B2bking_Admin{
 		<?php
 	}
 
-	public static function b2bking_reports_page_content(){
+	public static function render_reports_page(){
 
 		echo self::get_header_bar();
 
