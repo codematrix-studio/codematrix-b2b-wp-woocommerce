@@ -4693,19 +4693,19 @@ class B2bking {
 		ob_start();
 
 		if ($page === 'groups'){
-			B2bking_Admin::b2bking_groups_page_content();
+			B2bking_Admin::codematrix_b2b_render_groups_page();
 		} else if ($page === 'b2c_users'){
-			B2bking_Admin::b2bking_b2c_users_page_content();
+			B2bking_Admin::codematrix_b2b_render_b2c_users_page();
 		} else if ($page === 'logged_out_users'){
-			B2bking_Admin::b2bking_logged_out_users_page_content();
+			B2bking_Admin::codematrix_b2b_render_logged_out_users_page();
 		} else if ($page === 'dashboard'){
 			B2bking_Admin::b2bking_dashboard_page_content();
 		} else if ($page === 'reports'){
-			B2bking_Admin::b2bking_reports_page_content();
+			B2bking_Admin::codematrix_b2b_render_reports_page();
 		} else if ($page === 'customers'){
-			B2bking_Admin::b2bking_customers_page_content();
+			B2bking_Admin::codematrix_b2b_render_customers_page();
 		} else if ($page === 'tools'){
-			B2bking_Admin::b2bking_tools_page_content();
+			B2bking_Admin::codematrix_b2b_render_tools_page();
 		} else if ($page === 'group_rules_pro'){
 			$rules = B2BKing_Group_Rules_Pro::get_instance();
 			$rules->group_rules_pro_page_content();
