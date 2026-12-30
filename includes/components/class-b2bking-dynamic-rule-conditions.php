@@ -277,8 +277,8 @@ final class B2bking_Dynamic_Rule_Conditions {
 		}
 
 		$taxonomy = b2bking()->get_taxonomy_name( $type );
-		return b2bking()->has_taxonomy( $selector_id, $taxonomy, $product_id )
-			|| ( $variation_id && b2bking()->has_taxonomy( $selector_id, $taxonomy, $variation_id ) );
+		return b2bking()->codematrix_b2b_has_taxonomy( $selector_id, $taxonomy, $product_id )
+			|| ( $variation_id && b2bking()->codematrix_b2b_has_taxonomy( $selector_id, $taxonomy, $variation_id ) );
 	}
 
 	/**
