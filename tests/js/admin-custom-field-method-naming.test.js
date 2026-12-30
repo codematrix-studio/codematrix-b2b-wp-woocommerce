@@ -16,7 +16,8 @@ test('Custom Field Admin callbacks use CodeMatrix names and retain their registr
     ['b2bking_custom_field_settings_metabox_content', 'codematrix_b2b_custom_field_settings_metabox_content'],
     ['b2bking_custom_field_billing_connection_metabox_content', 'codematrix_b2b_custom_field_billing_connection_metabox_content'],
     ['b2bking_save_custom_field_metaboxes', 'codematrix_b2b_save_custom_field_metaboxes'],
-    ['b2bking_add_columns_custom_field_menu', 'codematrix_b2b_add_columns_custom_field_menu']
+    ['b2bking_add_columns_custom_field_menu', 'codematrix_b2b_add_columns_custom_field_menu'],
+    ['b2bking_columns_custom_field_data', 'codematrix_b2b_columns_custom_field_data']
   ];
 
   for (const [legacyMethod, currentMethod] of mappings) {
