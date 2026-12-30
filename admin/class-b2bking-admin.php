@@ -114,13 +114,13 @@ class B2bking_Admin{
 					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_customer_groups'), 0 );
 
 					// Add metaboxes to groups
-					add_action( 'add_meta_boxes', array($this, 'groups_metaboxes') );
+					add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_groups_metaboxes') );
 					// Save groups
-					add_action('save_post', array($this, 'save_groups_metaboxes'), 10, 1);
+					add_action('save_post', array($this, 'codematrix_b2b_save_groups_metaboxes'), 10, 1);
 					// Add custom columns to groups admin menu
-					add_filter( 'manage_b2bking_group_posts_columns', array($this, 'add_columns_group_menu') );
+					add_filter( 'manage_b2bking_group_posts_columns', array($this, 'codematrix_b2b_add_columns_group_menu') );
 					// Add groups custom columns data
-					add_action( 'manage_b2bking_group_posts_custom_column' , array($this, 'columns_group_data'), 10, 2 );
+					add_action( 'manage_b2bking_group_posts_custom_column' , array($this, 'codematrix_b2b_columns_group_data'), 10, 2 );
 
 					/* Group Rules */
 					// Register new post type
@@ -171,28 +171,28 @@ class B2bking_Admin{
 					// Register new post type, Dynamic Rule: b2bking_rule
 					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_dynamic_rules'), 0 );
 					// Add metaboxes to dynamic rules
-					add_action( 'add_meta_boxes', array($this, 'rules_metaboxes') );
+					add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_rules_metaboxes') );
 					// Save metaboxes
-					add_action('save_post', array($this, 'save_rules_metaboxes'), 10, 1);
+					add_action('save_post', array($this, 'codematrix_b2b_save_rules_metaboxes'), 10, 1);
 					// dynamic rules product metabox
 					add_action( 'add_meta_boxes', array($this, 'b2bking_product_rules_metabox') );
 
 					// Add custom columns to dynamic rules in admin menu
-					add_filter( 'manage_b2bking_rule_posts_columns', array($this, 'add_columns_rule_menu') );
+					add_filter( 'manage_b2bking_rule_posts_columns', array($this, 'codematrix_b2b_add_columns_rule_menu') );
 					// Add dynamic rules custom columns data
-					add_action( 'manage_b2bking_rule_posts_custom_column' , array($this, 'columns_rule_data'), 10, 2 );
+					add_action( 'manage_b2bking_rule_posts_custom_column' , array($this, 'codematrix_b2b_columns_rule_data'), 10, 2 );
 
 					/* Registration Roles */
 					// Register new post type, Custom Registration Roles: b2bking_custom_role
 					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_custom_role'), 0 );
 					// Add metaboxes to custom roles
-					add_action( 'add_meta_boxes', array($this, 'custom_role_metaboxes') );
+					add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_custom_role_metaboxes') );
 					// Save custom roles
-					add_action('save_post', array($this, 'save_custom_role_metaboxes'), 10, 1);
+					add_action('save_post', array($this, 'codematrix_b2b_save_custom_role_metaboxes'), 10, 1);
 					// Add custom columns to groups admin menu
-					add_filter( 'manage_b2bking_custom_role_posts_columns', array($this, 'add_columns_custom_role_menu') );
+					add_filter( 'manage_b2bking_custom_role_posts_columns', array($this, 'codematrix_b2b_add_columns_custom_role_menu') );
 					// Add groups custom columns data
-					add_action( 'manage_b2bking_custom_role_posts_custom_column' , array($this, 'columns_custom_role_data'), 10, 2 );
+					add_action( 'manage_b2bking_custom_role_posts_custom_column' , array($this, 'codematrix_b2b_columns_custom_role_data'), 10, 2 );
 
 					/* Registration Fields */
 					// Register new post type, Custom Registration Fields: b2bking_custom_field
@@ -218,36 +218,36 @@ class B2bking_Admin{
 					/* Custom User Meta */
 					if (current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') ) || current_user_can( 'edit_users' ) ){ 
 						// Show the new user meta in New User, User Profile and Edit
-						add_action( 'user_new_form', array($this, 'show_user_meta_profile'), 1000, 1 );
-						add_action( 'show_user_profile', array($this, 'show_user_meta_profile'), 1000, 1 );
-						add_action( 'edit_user_profile', array($this, 'show_user_meta_profile'), 1000, 1 );
+						add_action( 'user_new_form', array($this, 'codematrix_b2b_show_user_meta_profile'), 1000, 1 );
+						add_action( 'show_user_profile', array($this, 'codematrix_b2b_show_user_meta_profile'), 1000, 1 );
+						add_action( 'edit_user_profile', array($this, 'codematrix_b2b_show_user_meta_profile'), 1000, 1 );
 						// Save the new user meta (Update or Create)
-						add_action( 'personal_options_update', array($this, 'save_user_meta_customer_group') );
-						add_action( 'edit_user_profile_update', array($this, 'save_user_meta_customer_group') );
-						add_action( 'user_register', array($this, 'save_user_meta_customer_group') );
-						add_action( 'profile_update', array($this, 'save_user_meta_customer_group'), 100000 );
+						add_action( 'personal_options_update', array($this, 'codematrix_b2b_save_user_meta_customer_group') );
+						add_action( 'edit_user_profile_update', array($this, 'codematrix_b2b_save_user_meta_customer_group') );
+						add_action( 'user_register', array($this, 'codematrix_b2b_save_user_meta_customer_group') );
+						add_action( 'profile_update', array($this, 'codematrix_b2b_save_user_meta_customer_group'), 100000 );
 						// Add columns to Users Table
-						add_filter( 'manage_users_columns',  array($this, 'add_columns_user_table') );
+						add_filter( 'manage_users_columns',  array($this, 'codematrix_b2b_add_columns_user_table') );
 						add_filter( 'manage_users_sortable_columns',  array($this, 'b2bking_add_columns_user_table_sortable') );
 						add_action( 'pre_get_users', array($this, 'b2bking_users_sortable_orderby' ));
 						// Retrieve group column content (user meta) in the Users Table
-						add_filter( 'manage_users_custom_column', array($this, 'retrieve_group_column_contents_users_table'), 10, 3 );
+						add_filter( 'manage_users_custom_column', array($this, 'codematrix_b2b_retrieve_group_column_contents_users_table'), 10, 3 );
 					}
 
 
 					/* Custom Category Meta (Category visibility: groups and users)	*/
 					// Enable visibility settings in Add Category
 					if (intval(get_option( 'b2bking_all_products_visible_all_users_setting', 1 )) !== 1){
-						add_action( 'product_cat_add_form_fields', array($this, 'enable_visibility_settings_add_category'), 10, 2 );
+						add_action( 'product_cat_add_form_fields', array($this, 'codematrix_b2b_enable_visibility_settings_add_category'), 10, 2 );
 						// Enable visibility settings in Edit Category
-						add_action( 'product_cat_edit_form_fields', array($this, 'enable_visibility_settings_edit_category'), 10, 1);
+						add_action( 'product_cat_edit_form_fields', array($this, 'codematrix_b2b_enable_visibility_settings_edit_category'), 10, 1);
 						// Save category visibility meta settings
-						add_action('edited_product_cat', array($this, 'save_category_visibility_meta_settings'), 10, 1);
-						add_action('create_product_cat', array($this, 'save_category_visibility_meta_settings'), 10, 1);
+						add_action('edited_product_cat', array($this, 'codematrix_b2b_save_category_visibility_meta_settings'), 10, 1);
+						add_action('create_product_cat', array($this, 'codematrix_b2b_save_category_visibility_meta_settings'), 10, 1);
 
 						/* Custom Product Meta	*/
 						// Add Visibility Metabox to Products
-						add_action( 'add_meta_boxes', array($this, 'product_visibility_metabox') );
+						add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_product_visibility_metabox') );
 					}
 
 					// Page visibility
@@ -2464,13 +2464,13 @@ class B2bking_Admin{
 	}
 
 	// Add Registration Role Metaboxes
-	function custom_role_metaboxes($post_type) {
+	function codematrix_b2b_custom_role_metaboxes($post_type) {
 	    $post_types = array('b2bking_custom_role');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
        		add_meta_box(
        		    'b2bking_custom_role_settings_metabox'
        		    ,esc_html__( 'Registration Role Settings', 'b2bking' )
-       		    ,array( $this, 'custom_role_settings_metabox_content' )
+       		    ,array( $this, 'codematrix_b2b_custom_role_settings_metabox_content' )
        		    ,$post_type
        		    ,'advanced'
        		    ,'high'
@@ -2478,7 +2478,7 @@ class B2bking_Admin{
 	    }
 	}
 
-	function custom_role_settings_metabox_content(){
+	function codematrix_b2b_custom_role_settings_metabox_content(){
 		global $post;
 		?>
 		<div class="b2bking_custom_role_settings_metabox_container">
@@ -2591,7 +2591,7 @@ class B2bking_Admin{
 	}
 
 	// Save Custom Registration Role Metabox 
-	function save_custom_role_metaboxes($post_id){
+	function codematrix_b2b_save_custom_role_metaboxes($post_id){
 		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_custom_role' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
@@ -2639,7 +2639,7 @@ class B2bking_Admin{
 	}
 
 	// Add custom columns to custom role menu
-	function add_columns_custom_role_menu($columns) {
+	function codematrix_b2b_add_columns_custom_role_menu($columns) {
 
 
 		$columns_initial = $columns;
@@ -2659,7 +2659,7 @@ class B2bking_Admin{
 	}
 
 	// Add custom role custom columns data
-	function columns_custom_role_data( $column, $post_id ) {
+	function codematrix_b2b_columns_custom_role_data( $column, $post_id ) {
 
 		$manualoverwriteclass = '';
 		$manualoverwrite = intval(get_option( 'b2bking_approval_required_all_users_setting', 0 ));
@@ -4040,13 +4040,13 @@ class B2bking_Admin{
 
 
 	// Add Groups Metaboxes
-	function groups_metaboxes($post_type) {
+	function codematrix_b2b_groups_metaboxes($post_type) {
 	    $post_types = array('b2bking_group');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
        		add_meta_box(
        		    'b2bking_group_payment_shipping_metabox'
        		    ,esc_html__( 'Shipping and Payment Methods', 'b2bking' )
-       		    ,array( $this, 'group_payment_shipping_metabox_content' )
+       		    ,array( $this, 'codematrix_b2b_group_payment_shipping_metabox_content' )
        		    ,$post_type
        		    ,'advanced'
        		    ,'high'
@@ -4056,7 +4056,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_group_users_metabox'
 	               ,esc_html__( 'Users in this group', 'b2bking' )
-	               ,array( $this, 'group_users_metabox_content' )
+	               ,array( $this, 'codematrix_b2b_group_users_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'low'
@@ -4064,7 +4064,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_group_rules_metabox'
 	               ,esc_html__( 'Dynamic rules applied to this group', 'b2bking' )
-	               ,array( $this, 'group_rules_metabox_content' )
+	               ,array( $this, 'codematrix_b2b_group_rules_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'low'
@@ -4074,7 +4074,7 @@ class B2bking_Admin{
 	}
 
 	// Group Payment and Shipping Methods Metabox content
-	function group_payment_shipping_metabox_content(){
+	function codematrix_b2b_group_payment_shipping_metabox_content(){
 		?>
 		<div class="b2bking_group_payment_shipping_methods_container">
 			<div class="b2bking_group_payment_shipping_methods_container_element">
@@ -4228,7 +4228,7 @@ class B2bking_Admin{
 	}
 
 	// Group Users Metabox Content
-	function group_users_metabox_content(){
+	function codematrix_b2b_group_users_metabox_content(){
 		?>
 		<div id="b2bking_metabox_product_categories_wrapper">
 			<div id="b2bking_metabox_product_categories_wrapper_content">
@@ -4320,7 +4320,7 @@ class B2bking_Admin{
 
 	
 	// Group Rules Metabox Content
-	function group_rules_metabox_content(){
+	function codematrix_b2b_group_rules_metabox_content(){
 		global $post;
 
 		// Get all Dynamic Rules applicable to the group
@@ -4567,7 +4567,7 @@ class B2bking_Admin{
 	}
 
 	// Save Groups Metabox Content
-	function save_groups_metaboxes($post_id){
+	function codematrix_b2b_save_groups_metaboxes($post_id){
 		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_group' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
@@ -4754,13 +4754,13 @@ class B2bking_Admin{
 	}
 
 	// Add Rule Details Metabox to Rules
-	function rules_metaboxes($post_type) {
+	function codematrix_b2b_rules_metaboxes($post_type) {
 	    $post_types = array('b2bking_rule');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
 	               'b2bking_rule_details_metabox'
 	               ,esc_html__( 'Rule Details', 'b2bking' )
-	               ,array( $this, 'rule_details_metabox_content' )
+	               ,array( $this, 'codematrix_b2b_rule_details_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -4801,7 +4801,7 @@ class B2bking_Admin{
 	}
 	
 	// Rule Details Metabox Content
-	function rule_details_metabox_content(){
+	function codematrix_b2b_rule_details_metabox_content(){
 
 		if (!function_exists('sortCategories')){
 
@@ -6328,7 +6328,7 @@ class B2bking_Admin{
 	}
 
 	// Save Rules Metabox Content
-	function save_rules_metaboxes($post_id){
+	function codematrix_b2b_save_rules_metaboxes($post_id){
 		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_rule', 'product' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
@@ -7212,7 +7212,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_offer_access_metabox'
 	               ,esc_html__( 'Offer Access', 'b2bking' )
-	               ,array( $this, 'offer_access_metabox_content' )
+	               ,array( $this, 'codematrix_b2b_offer_access_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -7220,7 +7220,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_offer_details_metabox'
 	               ,esc_html__( 'Offer Details', 'b2bking' )
-	               ,array( $this, 'offer_details_metabox_content' )
+	               ,array( $this, 'codematrix_b2b_offer_details_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -7228,7 +7228,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_offer_customtext_metabox'
 	               ,esc_html__( 'Offer Custom Text (optional)', 'b2bking' )
-	               ,array( $this, 'offer_customtext_metabox_content' )
+	               ,array( $this, 'codematrix_b2b_offer_customtext_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -7280,7 +7280,7 @@ class B2bking_Admin{
 	}
 
 	// Offer Details Metabox Content
-	function offer_details_metabox_content(){
+	function codematrix_b2b_offer_details_metabox_content(){
 		global $post;
 		?>
 		<textarea id="b2bking_admin_offer_textarea" name="b2bking_admin_offer_textarea"><?php 
@@ -7625,7 +7625,7 @@ class B2bking_Admin{
 		<?php
 	}
 
-	function offer_customtext_metabox_content(){
+	function codematrix_b2b_offer_customtext_metabox_content(){
 		global $post;
 		?>
 		<div class="b2bking_offers_metabox_padding">
@@ -7873,7 +7873,7 @@ class B2bking_Admin{
 	}
 
 	// Offer Access Metabox Content
-	function offer_access_metabox_content(){
+	function codematrix_b2b_offer_access_metabox_content(){
 
 		global $post;
 		if ( ! current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') ) ) { return; }
@@ -8615,7 +8615,7 @@ class B2bking_Admin{
 	}
 
 	// Add custom columns to Groups menu
-	function add_columns_group_menu($columns) {
+	function codematrix_b2b_add_columns_group_menu($columns) {
 
 		$columns_initial = $columns;
 		
@@ -8631,7 +8631,7 @@ class B2bking_Admin{
 	}
 
 	// Add groups custom columns data
-	function columns_group_data( $column, $post_id ) {
+	function codematrix_b2b_columns_group_data( $column, $post_id ) {
 		
 	    switch ( $column ) {
 	        case 'b2bking_user_number' :
@@ -8656,7 +8656,7 @@ class B2bking_Admin{
 
 
 	// Add custom columns to Dynamic Rules menu
-	function add_columns_rule_menu($columns) {
+	function codematrix_b2b_add_columns_rule_menu($columns) {
 
 		$columns_initial = $columns;
 	
@@ -8678,7 +8678,7 @@ class B2bking_Admin{
 	}
 
 	// Add dynamic rule custom columns data
-	function columns_rule_data( $column, $post_id ) {
+	function codematrix_b2b_columns_rule_data( $column, $post_id ) {
 
 		$raisepricemeta = get_post_meta($post_id,'b2bking_rule_raise_price', true);
 		$what = get_post_meta($post_id, 'b2bking_rule_what', true);
@@ -9108,7 +9108,7 @@ class B2bking_Admin{
 	/*
 	* Functions dealing with custom user meta data START
 	*/
-	function show_user_meta_profile($user){
+	function codematrix_b2b_show_user_meta_profile($user){
 		if (isset($user->ID)){
 			$user_id = $user->ID;
 		} else {
@@ -10271,7 +10271,7 @@ class B2bking_Admin{
 		<?php 
 	}
 
-	function save_user_meta_customer_group( $user_id ) {
+	function codematrix_b2b_save_user_meta_customer_group( $user_id ) {
 		$user_id = absint( $user_id );
 		$target_user = $user_id ? get_userdata( $user_id ) : false;
 		if ( ! $target_user || ! current_user_can( 'edit_user', $user_id ) ) {
@@ -10406,7 +10406,7 @@ class B2bking_Admin{
 		return true;
 	}
 
-	function add_columns_user_table ($columns){
+	function codematrix_b2b_add_columns_user_table ($columns){
 
 		$columns['b2bking_company'] = esc_html__('Company','b2bking');
 	    $columns['b2bking_customergroup'] = esc_html__('Customer Group','b2bking');
@@ -10436,7 +10436,7 @@ class B2bking_Admin{
                 break;
         }
 	}
-	function retrieve_group_column_contents_users_table( $val, $column_name, $user_id ) {
+	function codematrix_b2b_retrieve_group_column_contents_users_table( $val, $column_name, $user_id ) {
 	    switch ($column_name) {
 	        case 'b2bking_customergroup' :
 
@@ -10501,7 +10501,7 @@ class B2bking_Admin{
 	* Functions dealing with custom category meta data START
 	*/
 	// Enable visibility settings in Add Category
-	function enable_visibility_settings_add_category(){
+	function codematrix_b2b_enable_visibility_settings_add_category(){
 	    if ( ! current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') ) ) { return; }
 	    ?>
 	    <div class="b2bking_group_visibility_container">
@@ -10583,7 +10583,7 @@ class B2bking_Admin{
 	}
 
 	// Enable visibility settings in Edit Category
-	function enable_visibility_settings_edit_category($term) {
+	function codematrix_b2b_enable_visibility_settings_edit_category($term) {
 	
 	    //getting term ID
 	    $term_id = $term->term_id;
@@ -10688,7 +10688,7 @@ class B2bking_Admin{
     }
 
 	// Save category visibility meta settings
-	function save_category_visibility_meta_settings( $term_id ) {
+	function codematrix_b2b_save_category_visibility_meta_settings( $term_id ) {
 		$term_id = absint( $term_id );
 		$taxonomy = get_taxonomy( 'product_cat' );
 		if ( ! $term_id || ! $taxonomy ) {
@@ -10809,7 +10809,7 @@ class B2bking_Admin{
 			           add_meta_box(
 			               'b2bking_product_dynamic_rules_metabox'
 			               ,esc_html__( 'Dynamic Rules (B2BKing)', 'b2bking' )
-			               ,array( $this, 'product_dynamic_rules_metabox_content' )
+			               ,array( $this, 'codematrix_b2b_product_dynamic_rules_metabox_content' )
 			               ,$post_type
 			               ,'advanced'
 			               ,'high'
@@ -10819,16 +10819,16 @@ class B2bking_Admin{
 	       }
 	}
 	// Add Product Visibility Metabox
-	function product_visibility_metabox($post_type) {
+	function codematrix_b2b_product_visibility_metabox($post_type) {
 	    $post_types = array('product');     //limit meta box to certain post types
 
 	    $box_title = esc_html__( 'Product Visibility (B2BKing)', 'b2bking' );
 
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
-	               'product_visibility_metabox'
+	               'codematrix_b2b_product_visibility_metabox'
 	               ,$box_title
-	               ,array( $this, 'product_visibility_metabox_content' )
+	               ,array( $this, 'codematrix_b2b_product_visibility_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -10853,7 +10853,7 @@ class B2bking_Admin{
 	       }
 	}
 	// Product Dynamic Rules Metabox Content
-	function product_dynamic_rules_metabox_content(){
+	function codematrix_b2b_product_dynamic_rules_metabox_content(){
 		global $post;
 
 		// Get all Dynamic Rules applicable to the product
@@ -11104,7 +11104,7 @@ class B2bking_Admin{
 
 	}
 	// Product Visibility Metabox Content
-	function product_visibility_metabox_content(){
+	function codematrix_b2b_product_visibility_metabox_content(){
 
 		if (get_current_screen() === null){
 			$action  = '';
