@@ -2929,7 +2929,7 @@ class B2bking_Globalhelper{
 		}
 
 		// A full cache clear also requests one rewrite rebuild after endpoint registration.
-		delete_option('codematrix_b2b_account_endpoints_flushed');
+		delete_option('b2bking_account_endpoints_flushed');
 
 		delete_transient('webwizards_dashboard_data_cache');
 		delete_transient('webwizards_dashboard_data_cache_time');
