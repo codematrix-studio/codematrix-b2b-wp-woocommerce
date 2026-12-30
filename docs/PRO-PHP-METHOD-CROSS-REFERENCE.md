@@ -621,7 +621,7 @@ Corrected class-level method counts:
 
 - `B2bking`: 255 → 251 (four inline JavaScript functions excluded).
 - `B2bking_Admin`: 174 → 171 (three nested PHP helper functions excluded).
-- `B2bking_Public`: 228 → 219 (four nested PHP helper functions and five inline JavaScript functions excluded).
+- `B2bking_Public`: 228 → 219 (four nested PHP helper functions, two inline JavaScript functions and three commented-out declarations excluded).
 - `B2bking_Dynamic_Rules`: 38 → 36 (two nested PHP global callbacks excluded).
 - `B2BKing_Purchase_Order_Gateway`: 14 → 8 (six inline JavaScript functions excluded).
 - `B2bking_Email_Controls`: 19 → 18 (one file-level bootstrap function excluded).
