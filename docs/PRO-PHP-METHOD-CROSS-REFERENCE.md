@@ -895,3 +895,9 @@ Renamed five Core-only helpers: tax display override, gateway fee add/remove, or
 ## 36. Core page and quote helper consumer correction (2026-12-30)
 
 Renamed five Core direct-call helpers and updated their in-class calls. Updated `tests/js/quote-turnstile-ticket.test.js` and added a dedicated method-naming test. The Core no-callable-array inventory now has **14 remaining unprefixed methods** to map: `b2bking_coupon_value_features_apply`, `b2bking_coupon_is_loading_for_subscription_cart`, `b2bking_destroy_account_sessions`, `b2bking_send_feedback`, `b2bking_tiered_pricing_calculate_value`, `get_visibility_set_transient`, `b2bking_direct_update_product_stock`, `b2bking_update_product_stock`, `b2bking_get_quantity_in_cart`, `b2bking_get_stock_quantity_addable_self`, `b2bking_increase_stock_levels`, `b2bking_reduce_stock_levels`, `b2bking_trigger_stock_change_notifications`, and `get_visibility_set_transient_live`.
+
+## 28. Dashboard and remaining Admin callback method naming (2026-12-30)
+
+The dashboard page renderer was renamed and its Admin callback/Core static consumer synchronized. Nine Admin how-to notice callbacks were renamed; their HTML CSS classes and dismissal metadata were preserved. Nine further Admin callback methods were renamed with their registrations and the price-import runtime/test references updated. The system-product release admin-post action and nonce identifiers remain unchanged, separate from the renamed PHP callback.
+
+The active `admin/class-b2bking-admin.php` class now has zero PHP method declarations beginning with the old `b2bking_*` prefix. This declaration check is scoped to the active class and does not imply that all other product identifiers or every class in the plugin have been migrated.
