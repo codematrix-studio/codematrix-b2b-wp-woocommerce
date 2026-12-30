@@ -5800,3 +5800,14 @@ Updated the three description callbacks, all tab-template calls and the hidden c
 Renamed `b2bking_registration_roles_dropdown_setting_content` to `render_registration_roles_dropdown_setting_content`. Updated the corresponding `add_settings_field()` callback and method declaration. The Settings API field ID, option name and stored value remain unchanged. Extended the Settings naming regression test to assert absence of the old identifier and presence of the new method/reference. No B2BKing compatibility wrapper was introduced.
 
 **Validation:** pending CI.
+
+
+## 377. CodeMatrix B2B naming pass 13 — Admin menu and Settings entry methods (2026-12-30)
+
+**Code commit:** `b4b22d5e5dc59883bacffdc4f9d04ab50eff44ba`.
+**Test commit:** `4adc9075f510df702f1aab18892e9fc318a08c81`.
+**Files:** `admin/class-b2bking-admin.php`, `tests/js/admin-settings-method-naming.test.js`.
+
+Renamed four Admin methods: `b2bking_settings_page` → `register_admin_menu`, `b2bking_action_links` → `filter_plugin_action_links`, `b2bking_settings_init` → `initialize_plugin_settings`, and `b2bking_settings_page_content` → `render_settings_page`. Updated the exact two references for each identifier (registration/callback and declaration). Added regression coverage against the Admin class. WordPress menu slugs, plugin file paths, filter names, option names and stored values were not changed.
+
+**Validation:** CI pending.
