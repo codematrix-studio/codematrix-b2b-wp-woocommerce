@@ -409,3 +409,10 @@ Three Global Helper methods were renamed and all discovered consumers were updat
 - `b2bking_clear_rules_caches` → `clear_rules_caches`
 
 All three old names have zero occurrences across the seven updated PHP files. Two JS source-boundary assertions were updated to follow the renamed `clear_rules_caches` method. Validation passed: runtime `52649854272`, storage compatibility `52649854287`, static `52650255427`.
+
+
+## Post-scan update — naming pass 4 (2026-12-30)
+
+Five custom-role Admin methods were renamed in `admin/class-b2king-admin.php`. The pre-rename scan showed all five identifiers confined to this file, with two occurrences each. Post-change verification found zero old-name occurrences. The JS metabox-security test was aligned to the new `save_custom_role_metaboxes` method name.
+
+Validation passed: runtime `52651533654`, Legacy/HPOS `52651533596`, static `52651573570`.
