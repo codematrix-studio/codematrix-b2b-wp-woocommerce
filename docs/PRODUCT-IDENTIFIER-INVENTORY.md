@@ -65,3 +65,47 @@ The following categories still require repository-wide extraction and consumer m
 - This document is a starting register, not a completed repository-wide inventory.
 - No production identifiers were changed as part of this inventory pass.
 - The local Herd/browser baseline remains unverified. Automated CI results do not replace that manual check.
+
+
+## 2. Confirmed additional identifiers and cleanup dependencies
+
+Further source inspection on the same branch confirmed the following producer/consumer areas.
+
+### Admin registrations: `admin/class-b2bking-admin.php`
+
+- Product-owned admin-post actions: `b2bking_price_import`, `b2bking_release_system_product`.
+- Registered custom post-type identifiers visible in the registration flow: `b2bking_group`, `b2bking_grule`, `b2bking_conversation`, `b2bking_offer`, `b2bking_rule`, `b2bking_custom_role`, `b2bking_custom_field`, `b2bking_quote_field`.
+- The post-type names are consumed by WordPress-generated admin hooks such as `manage_b2bking_group_posts_columns` and `manage_b2bking_rule_posts_columns`. These are not platform contracts; they are derived from our own CPT slugs and must be updated with the CPT registration and all admin queries, links, capabilities and uninstall cleanup.
+- Admin also registers the product-owned user profile metadata UI. The exact meta keys still need to be extracted from the corresponding save/read methods and templates before any key migration.
+
+### Public account metadata: `public/class-b2bking-public.php`
+
+Confirmed user-meta reads include `b2bking_account_type` and `b2bking_b2buser`. The former controls subaccount behavior; both are persisted identifiers and must be traced through every write/read, account switching, admin profile, registration and uninstall path.
+
+### Per-user product prices: `includes/class-b2bking-global-helper.php`
+
+The helper reads and writes product meta using dynamic keys:
+- `b2bking_regular_price_user_{user_id-or-login}`
+- `b2bking_sale_price_user_{user_id-or-login}`
+
+These dynamic patterns must be searched as templates, not only as literal full keys. The helper currently contains legacy-login fallback handling; do not remove or alter that behavior accidentally while changing the namespace. The product decision still excludes compatibility with B2BKing, so any transition logic must be explicitly scoped to CodeMatrix B2B release-to-release migration rather than silently preserving upstream keys.
+
+### Uninstall behavior: `uninstall.php`
+
+The uninstall script is tightly coupled to current identifiers:
+- `b2bking_keepdata_uninstall` filter and `b2bking_keepdata_setting` option.
+- Legacy license option reads: `b2bking_license_email_setting`, `b2bking_license_key_setting`.
+- Transient `b2bking_use_fallback_updates` and multisite option `b2bking_addon_updates`.
+- Explicit CPT deletion list: `b2bking_custom_role`, `b2bking_custom_field`, `b2bking_group`, `b2bking_rule`, `b2bking_offer`, `b2bking_conversation`.
+- Usermeta and postmeta are deleted by wildcard matching `%b2bking%`; options are also selected by a broad wildcard. This is a high-impact cleanup boundary and needs redesign around the final CodeMatrix-owned namespaces and exact product-owned keys. Do not blindly replace the substring: doing so could leave current product data behind or delete unrelated records.
+- The custom price table is `{$wpdb->prefix}b2bking_customer_prices`; multisite tracking option is `b2bking_price_storage_active_sites`.
+
+### Newly confirmed external/derived identifiers
+
+- The helper plugin paths in the bootstrap refer to a separate third-party/private-store plugin. Treat them as an integration boundary, not as CodeMatrix identifiers.
+- Hooks beginning with actual WordPress/WooCommerce names in the reviewed code (for example `init`, `plugins_loaded`, `woocommerce_add_to_cart_validation`, `wp_authenticate_user`, `added_post_meta`, `rest_request_before_callbacks`) remain unchanged.
+- WPML/WCML hook names (for example `wcml_after_duplicate_product_post_meta`, `wcml_synchronize_product_variation_translations`, `wpml_pro_translation_completed`) remain unchanged.
+
+## 3. Next audit batch
+
+The next bounded batch is to extract every producer and consumer for the eight CPT slugs above, including registration callbacks, `WP_Query`/get_posts queries, post type checks, capability maps, admin links, REST exposure and uninstall cleanup. After that, trace user/order/product metadata writes and reads, including dynamic key builders. No production rename has been made in this batch.
