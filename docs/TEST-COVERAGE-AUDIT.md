@@ -1075,3 +1075,16 @@ Post-rename CI validation on the active `main` branch:
 Both runtime runs include the persistent Redis Group Rules test. The pass 2 storage run completed all four combinations: Legacy PHP 8.2, Legacy PHP 8.5, HPOS PHP 8.2, HPOS PHP 8.5.
 
 The temporary callback diagnostics used to locate a stale Public callback were removed from the workflow before the clean pass 1 run. Local Herd remains NOT TESTED.
+
+
+## 2026-12-30 — CodeMatrix B2B naming pass 3
+
+Pass 3 renamed three Global Helper methods and updated all discovered consumers in seven PHP files. Two JavaScript source-boundary assertions were updated to the new `clear_rules_caches` name.
+
+| Validation | Run | Result |
+|---|---:|---|
+| Static checks (after test updates) | `52650255427` | SUCCESS |
+| Runtime PHP 8.2 + 8.5 | `52649854272` | SUCCESS |
+| Legacy/HPOS PHP 8.2 + 8.5 | `52649854287` | SUCCESS — all four jobs |
+
+The runtime workflow includes the Redis-backed Group Rules integration test. Local Herd remains NOT TESTED.
