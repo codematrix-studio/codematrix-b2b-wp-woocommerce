@@ -333,3 +333,46 @@ No historical mapped identifiers found.
 ### `modules/customer-pricing/class-customer-pricing.php`
 
 No historical mapped identifiers found.
+
+## Batch 4 — Dynamic Rules Pro, Early Access, Group Rules, Price Storage and Registration Files
+
+### `modules/dynamic-rules/class-dynamic-rules-pro.php`
+
+- `b2bking_calculate_rule_numbers_database`: 6 occurrence(s), line(s) 432, 476, 1234, 1329, 1364, 1398
+- `b2bkingchangefield`: 3 occurrence(s), line(s) 420, 1323, 1357
+
+### `modules/early-access/access.php`
+
+No historical mapped identifiers found.
+
+### `modules/group-rules/class-group-rules-pro-log.php`
+
+No historical mapped identifiers found.
+
+### `modules/group-rules/class-group-rules-pro.php`
+
+- `b2bking_clear_rules_caches`: 2 occurrence(s), line(s) 2098, 2982
+
+### `modules/price-storage/class-b2bking-price-storage-admin.php`
+
+No historical mapped identifiers found.
+
+### `modules/price-storage/class-b2bking-price-storage-cli.php`
+
+No historical mapped identifiers found.
+
+### `modules/price-storage/class-b2bking-price-storage-job.php`
+
+No historical mapped identifiers found.
+
+### `modules/price-storage/class-b2bking-price-storage-myisam.php`
+
+No historical mapped identifiers found.
+
+### `modules/price-storage/class-b2bking-price-storage.php`
+
+No historical mapped identifiers found.
+
+### `modules/registration-files/class-b2bking-registration-files.php`
+
+No historical mapped identifiers found.
