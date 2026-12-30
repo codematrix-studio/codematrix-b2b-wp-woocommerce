@@ -40,7 +40,7 @@ test('user profile shipping and payment settings accept only known override and 
 });
 
 test('bulk group action is exact, capability-checked and validates the destination group', () => {
-  const handler = methodBody('b2bking_handle_change_user_group_action');
+  const handler = methodBody('codematrix_b2b_handle_change_user_group_action');
   assert.ok(handler.includes("preg_match"));
   assert.ok(handler.includes("b2bking_change_group_"));
   assert.ok(handler.includes("(b2c|[1-9][0-9]*)"));
@@ -52,7 +52,7 @@ test('bulk group action is exact, capability-checked and validates the destinati
 });
 
 test('bulk group action skips privileged users and counts only processed customer accounts', () => {
-  const handler = methodBody('b2bking_handle_change_user_group_action');
+  const handler = methodBody('codematrix_b2b_handle_change_user_group_action');
   assert.ok(handler.includes("user_can( $user, 'manage_options' )"));
   assert.ok(handler.includes("user_can( $user, 'manage_woocommerce' )"));
   assert.ok(handler.includes("$processed_user_ids[] = $user_id"));
