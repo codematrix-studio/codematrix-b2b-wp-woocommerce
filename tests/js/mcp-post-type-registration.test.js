@@ -16,19 +16,16 @@ const adminSource = fs.readFileSync(
 );
 
 test('MCP fallback registers post types through the current Admin methods', () => {
-  const methods = [
-    'register_post_type_customer_groups',
-    'register_post_type_dynamic_rules',
-    'register_post_type_custom_role',
-    'register_post_type_custom_field'
+  const mappings = [
+    ['b2bking_register_post_type_customer_groups', 'register_post_type_customer_groups'],
+    ['b2bking_register_post_type_dynamic_rules', 'register_post_type_dynamic_rules'],
+    ['b2bking_register_post_type_custom_role', 'register_post_type_custom_role'],
+    ['b2bking_register_post_type_custom_field', 'register_post_type_custom_field']
   ];
 
-  for (const method of methods) {
-    assert.match(adminSource, new RegExp('function\\s+' + method + '\\s*\\('));
-    assert.match(mcpSource, new RegExp('B2bking_Admin::' + method + '\\s*\\('));
-    assert.doesNotMatch(
-      mcpSource,
-      new RegExp('B2bking_Admin::b2bking_' + method.replace(/^register_/, 'register_') + '\\s*\\(')
-    );
+  for (const [legacyMethod, currentMethod] of mappings) {
+    assert.match(adminSource, new RegExp('function\\s+' + currentMethod + '\\s*\\('));
+    assert.match(mcpSource, new RegExp('B2bking_Admin::' + currentMethod + '\\s*\\('));
+    assert.doesNotMatch(mcpSource, new RegExp('B2bking_Admin::' + legacyMethod + '\\s*\\('));
   }
 });
