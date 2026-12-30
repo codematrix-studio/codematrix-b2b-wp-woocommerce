@@ -114,9 +114,9 @@ class B2bking_Admin{
 					add_action( 'init', array($this, 'register_post_type_customer_groups'), 0 );
 
 					// Add metaboxes to groups
-					add_action( 'add_meta_boxes', array($this, 'b2bking_groups_metaboxes') );
+					add_action( 'add_meta_boxes', array($this, 'groups_metaboxes') );
 					// Save groups
-					add_action('save_post', array($this, 'b2bking_save_groups_metaboxes'), 10, 1);
+					add_action('save_post', array($this, 'save_groups_metaboxes'), 10, 1);
 					// Add custom columns to groups admin menu
 					add_filter( 'manage_b2bking_group_posts_columns', array($this, 'b2bking_add_columns_group_menu') );
 					// Add groups custom columns data
@@ -4040,13 +4040,13 @@ class B2bking_Admin{
 
 
 	// Add Groups Metaboxes
-	function b2bking_groups_metaboxes($post_type) {
+	function groups_metaboxes($post_type) {
 	    $post_types = array('b2bking_group');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
        		add_meta_box(
        		    'b2bking_group_payment_shipping_metabox'
        		    ,esc_html__( 'Shipping and Payment Methods', 'b2bking' )
-       		    ,array( $this, 'b2bking_group_payment_shipping_metabox_content' )
+       		    ,array( $this, 'group_payment_shipping_metabox_content' )
        		    ,$post_type
        		    ,'advanced'
        		    ,'high'
@@ -4056,7 +4056,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_group_users_metabox'
 	               ,esc_html__( 'Users in this group', 'b2bking' )
-	               ,array( $this, 'b2bking_group_users_metabox_content' )
+	               ,array( $this, 'group_users_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'low'
@@ -4064,7 +4064,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_group_rules_metabox'
 	               ,esc_html__( 'Dynamic rules applied to this group', 'b2bking' )
-	               ,array( $this, 'b2bking_group_rules_metabox_content' )
+	               ,array( $this, 'group_rules_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'low'
@@ -4074,7 +4074,7 @@ class B2bking_Admin{
 	}
 
 	// Group Payment and Shipping Methods Metabox content
-	function b2bking_group_payment_shipping_metabox_content(){
+	function group_payment_shipping_metabox_content(){
 		?>
 		<div class="b2bking_group_payment_shipping_methods_container">
 			<div class="b2bking_group_payment_shipping_methods_container_element">
@@ -4228,7 +4228,7 @@ class B2bking_Admin{
 	}
 
 	// Group Users Metabox Content
-	function b2bking_group_users_metabox_content(){
+	function group_users_metabox_content(){
 		?>
 		<div id="b2bking_metabox_product_categories_wrapper">
 			<div id="b2bking_metabox_product_categories_wrapper_content">
@@ -4320,7 +4320,7 @@ class B2bking_Admin{
 
 	
 	// Group Rules Metabox Content
-	function b2bking_group_rules_metabox_content(){
+	function group_rules_metabox_content(){
 		global $post;
 
 		// Get all Dynamic Rules applicable to the group
@@ -4567,7 +4567,7 @@ class B2bking_Admin{
 	}
 
 	// Save Groups Metabox Content
-	function b2bking_save_groups_metaboxes($post_id){
+	function save_groups_metaboxes($post_id){
 		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_group' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
