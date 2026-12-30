@@ -57,15 +57,15 @@ test('custom role, field, group, rule, offer and conversation metabox saves requ
 
 test('product visibility, information-table and group-pricing saves require product edit authorization', () => {
   for (const name of [
-    'b2bking_product_visibility_meta_update',
-    'b2bking_additional_panel_product_save',
-    'b2bking_individual_product_pricing_data_save',
+    'product_visibility_meta_update',
+    'additional_panel_product_save',
+    'individual_product_pricing_data_save',
   ]) {
     assert.ok(methodBody(name).includes("b2bking_verify_admin_metabox_save"), name);
   }
 });
 
 test('additional product panel normalizes WooCommerce product objects before authorization', () => {
-  const handler = methodBody('b2bking_additional_panel_product_save');
+  const handler = methodBody('additional_panel_product_save');
   assert.ok(handler.indexOf("$post_id = $post_id->get_id()") < handler.indexOf("b2bking_verify_admin_metabox_save"));
 });
