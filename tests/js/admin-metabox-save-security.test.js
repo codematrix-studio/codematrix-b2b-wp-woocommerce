@@ -47,7 +47,7 @@ test('custom role, field, group, rule, offer and conversation metabox saves requ
     'save_custom_role_metaboxes',
     'b2bking_save_custom_field_metaboxes',
     'save_groups_metaboxes',
-    'b2bking_save_rules_metaboxes',
+    'save_rules_metaboxes',
     'b2bking_save_offers_metaboxes',
     'b2bking_save_conversations_metaboxes',
   ]) {
