@@ -796,3 +796,12 @@ Rename product-owned admin parent/menu/page slugs, all eight AJAX action suffixe
 The other **15 methods** comprise singleton/constructor, private metadata transaction helpers `persist_rule_meta` and `restore_rule_meta_snapshot`, ID validation helpers, rule-condition/display formatters and WPML item expansion. These are plugin-internal methods, but direct call graphs and metadata contracts must be reviewed before renaming.
 
 No production code was changed in this review.
+
+
+## Naming pass 18 — remaining CPT registration callbacks
+
+Renamed the two remaining product-owned CPT registration methods in `admin/class-b2bking-admin.php`:
+- `b2bking_register_post_type_group_rules()` → `codematrix_b2b_register_post_type_group_rules()`
+- `b2bking_register_post_type_quote_field()` → `codematrix_b2b_register_post_type_quote_field()`
+
+Updated the matching `init` callback registrations in the same class. A targeted scan across active PHP and JS files found no additional consumers. The dedicated CPT regression test was expanded to include both methods and its Activator fixture path was corrected from the nonexistent single-`b` filename to `includes/class-b2bking-activator.php`. CPT slugs and REST bases were not changed.
