@@ -10,8 +10,8 @@ const source = fs.readFileSync(
   'utf8'
 );
 
-const start = source.indexOf('static function b2bking_render_crm_panel');
-const end = source.indexOf('\n\tpublic static function b2bking_get_dashboard_data', start);
+const start = source.indexOf('static function codematrix_b2b_render_crm_panel');
+const end = source.indexOf('\n\tpublic static function codematrix_b2b_get_dashboard_data', start);
 assert.notEqual(start, -1, 'Missing CRM panel renderer');
 assert.notEqual(end, -1, 'Missing end of CRM panel renderer');
 const renderer = source.slice(start, end);
