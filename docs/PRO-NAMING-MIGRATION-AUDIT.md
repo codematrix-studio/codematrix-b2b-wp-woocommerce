@@ -201,3 +201,8 @@ Renamed four methods in `admin/class-b2bking-admin.php`: `b2bking_settings_page`
 ## 20. Naming pass 14 — Admin welcome, tools and reports callbacks (2026-12-30)
 
 Renamed four Admin callbacks in `admin/class-b2bking-admin.php`: `b2bking_maybe_redirect_to_welcome_page` → `maybe_redirect_to_welcome_page`, `b2bking_welcome_page_content` → `render_welcome_page`, `b2bking_tools_page_content` → `render_tools_page`, and `b2bking_reports_page_content` → `render_reports_page`. Updated declarations and hook/menu callback references; regression coverage checks old names are absent and new methods/references exist. WordPress hooks, admin menu slugs and stored identifiers remain unchanged. CI validation pending.
+
+
+## 21. Naming pass 15 — Admin customer and user page callbacks (2026-12-30)
+
+Renamed four Admin page callbacks in `admin/class-b2bking-admin.php`: `b2bking_customers_page_content` → `render_customers_page`, `b2bking_groups_page_content` → `render_groups_page`, `b2bking_b2c_users_page_content` → `render_b2c_users_page`, and `b2bking_logged_out_users_page_content` → `render_logged_out_users_page`. Updated both menu callback references and declarations; regression test expanded. Menu slugs and persisted identifiers were preserved. CI validation pending.
