@@ -1088,3 +1088,16 @@ Pass 3 renamed three Global Helper methods and updated all discovered consumers 
 | Legacy/HPOS PHP 8.2 + 8.5 | `52649854287` | SUCCESS — all four jobs |
 
 The runtime workflow includes the Redis-backed Group Rules integration test. Local Herd remains NOT TESTED.
+
+
+## 2026-12-30 — CodeMatrix B2B naming pass 4
+
+Five custom-role Admin metabox/columns methods were renamed in `admin/class-b2king-admin.php`; all old names were verified absent from that file. The metabox security JS test was updated to the new `save_custom_role_metaboxes` name.
+
+| Validation | Run | Result |
+|---|---:|---|
+| Static checks | `52651573570` | SUCCESS |
+| Runtime PHP 8.2 + 8.5 | `52651533654` | SUCCESS |
+| Legacy/HPOS PHP 8.2 + 8.5 | `52651533596` | SUCCESS — all four jobs |
+
+Local Herd remains NOT TESTED.
