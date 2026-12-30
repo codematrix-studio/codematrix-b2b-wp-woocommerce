@@ -20,7 +20,11 @@ test('Admin menu and settings entry methods use CodeMatrix names', () => {
     ['b2bking_settings_page', 'register_admin_menu'],
     ['b2bking_action_links', 'filter_plugin_action_links'],
     ['b2bking_settings_init', 'initialize_plugin_settings'],
-    ['b2bking_settings_page_content', 'render_settings_page']
+    ['b2bking_settings_page_content', 'render_settings_page'],
+    ['b2bking_maybe_redirect_to_welcome_page', 'maybe_redirect_to_welcome_page'],
+    ['b2bking_welcome_page_content', 'render_welcome_page'],
+    ['b2bking_tools_page_content', 'render_tools_page'],
+    ['b2bking_reports_page_content', 'render_reports_page']
   ];
 
   for (const [legacyName, currentName] of mappings) {
