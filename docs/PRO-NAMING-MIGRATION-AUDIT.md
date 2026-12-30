@@ -367,3 +367,10 @@ This completes the **class-level classification pass** for all 37 inventoried cl
 Для `wc_get_price_to_display` переименованы только методы CodeMatrix, вызываемые через `b2bking()->`. Глобальная функция WooCommerce `wc_get_price_to_display()` оставлена без изменений. AJAX action `wp_ajax_clear_rules_caches` и `wp_ajax_nopriv_clear_rules_caches` также не менялись — обновлены только callback-методы.
 
 Добавлены регрессионные проверки для Admin, Settings и Global Helper. Это исправление нейминга и ссылок, а не подтверждение полного ручного прохождения всех сценариев в Herd.
+
+
+## Ретроспективная проверка регистрации всех восьми CPT
+
+Повторная сверка показала, что два собственных метода регистрации CPT остались с исходным префиксом: `b2bking_register_post_type_group_rules` и `b2bking_register_post_type_quote_field`. Исправлены их объявления и соответствующие `init` callback references в `admin/class-b2bking-admin.php`. Для этих двух методов других PHP/JS consumers в проверенных активных файлах не найдено. Регрессионный тест дополнен проверкой обоих методов. Одновременно исправлен неверный относительный путь к Activator в тесте: тест теперь читает фактический файл `includes/class-b2bking-activator.php`.
+
+Итоговая проверка Admin source: все восемь CPT registration methods имеют ровно одно CodeMatrix-prefixed declaration и одну соответствующую `init` registration; старые имена восьми методов в Admin source отсутствуют. Runtime/CI и локальная Herd-проверка после этого изменения ещё должны быть подтверждены.
