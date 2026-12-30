@@ -539,3 +539,7 @@ The five methods were declared and consumed in Public. `get_all_subaccounts` als
 The Public approval-message helper, registration-upload-failure notice helper, internal bulk-order shortcode renderer and excluded-category initializer were referenced only inside the Public class. The initializer is registered as a callback from the same class; all calls and registration were updated. Public shortcode tags and the custom upload-failure action were deliberately preserved.
 
 The agent-access check, current-agent-ID helper and dynamic-price replacement helper each have separate Public and Core implementations; declarations and direct calls were updated in both classes. The purchase-order method rename helper is Public-only and its calls are internal to Public. The subaccount traversal helper was already renamed in both Public and Core to `codematrix_b2b_get_all_subaccounts`; the cross-class scan found no remaining unprefixed calls. Dedicated regression tests were added.
+
+## Consumer inventory correction — Public direct-call methods (2026-12-30)
+
+An exact-token scan corrected the earlier remaining-count estimate. Four names (`check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, `dynamic_rename_purchase_order_method`) were already prefixed with `codematrix_b2b_`; substring matching had incorrectly counted them as legacy. Pass 35 renamed the other five. The Public no-callable-array inventory is therefore closed with zero remaining methods.
