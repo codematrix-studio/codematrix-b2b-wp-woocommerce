@@ -1054,7 +1054,7 @@ class B2bking {
 			require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
 			global $b2bking_admin;
 			$b2bking_admin = new B2bking_Admin();
-		} else if ( !$this->b2bking_is_login_page() ) {
+		} else if ( !$this->codematrix_b2b_is_login_page() ) {
 			global $b2bking_public;
 			$b2bking_public = new B2bking_Public();
 		}
@@ -4428,7 +4428,7 @@ class B2bking {
 
 	}
 
-	function b2bking_get_edit_post_type_page($post_type_input){
+	function codematrix_b2b_get_edit_post_type_page($post_type_input){
 
 		// prevent conflict with Salient Core theme
 		if (class_exists('Nectar_Global_Sections_Render')){
@@ -4729,7 +4729,7 @@ class B2bking {
 			$pageexplode = explode('_', $page, 2);
 			if ($pageexplode[0] === 'edit'){
 				$page = $pageexplode[1];
-				$this->b2bking_get_edit_post_type_page($page);
+				$this->codematrix_b2b_get_edit_post_type_page($page);
 			}
 		}
 		
@@ -5951,7 +5951,7 @@ class B2bking {
 		exit();
 	}
 
-	function b2bking_price_is_already_formatted($price){
+	function codematrix_b2b_price_is_already_formatted($price){
 
 		$symbol = get_woocommerce_currency_symbol();
 		if (strpos($price, $symbol) !== false) {
@@ -7035,7 +7035,7 @@ class B2bking {
 
 
 	// Helps prevent public code from running on login / register pages, where is_admin() returns false
-	function b2bking_is_login_page() {
+	function codematrix_b2b_is_login_page() {
 		if(isset($GLOBALS['pagenow'])){
 	    	return in_array( $GLOBALS['pagenow'],array( 'wp-login.php', 'wp-register.php', 'admin.php' ),  true  );
 	    }
@@ -7642,7 +7642,7 @@ class B2bking {
 	/**
 	 * Whether quote requests require a Cloudflare Turnstile challenge for this visitor.
 	 */
-	private function b2bking_quote_turnstile_required() {
+	private function codematrix_b2b_quote_turnstile_required() {
 		return 'cloudflare' === get_option( 'b2bking_captcha_provider_setting', 'disabled' )
 			&& 1 === (int) get_option( 'b2bking_turnstile_apply_quotes_setting', 1 )
 			&& ( 1 !== (int) get_option( 'b2bking_turnstile_guests_only_setting', 1 ) || ! is_user_logged_in() );
@@ -7655,7 +7655,7 @@ class B2bking {
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
 			wp_send_json_error( 'Invalid security token sent.', 403 );
 		}
-		if ( ! $this->b2bking_quote_turnstile_required() ) {
+		if ( ! $this->codematrix_b2b_quote_turnstile_required() ) {
 			wp_send_json_success( array( 'ticket' => '' ) );
 		}
 
@@ -7709,8 +7709,8 @@ class B2bking {
 	/**
 	 * Validate a Turnstile ticket. Uploads reuse it; the final quote request consumes it.
 	 */
-	private function b2bking_validate_quote_ticket( $consume = false ) {
-		if ( ! $this->b2bking_quote_turnstile_required() ) {
+	private function codematrix_b2b_validate_quote_ticket( $consume = false ) {
+		if ( ! $this->codematrix_b2b_quote_turnstile_required() ) {
 			return true;
 		}
 		$ticket = isset( $_POST['quote_ticket'] ) && is_scalar( $_POST['quote_ticket'] )
@@ -7738,7 +7738,7 @@ class B2bking {
 			wp_send_json_error( 'Invalid security token sent.', 403 );
 			wp_die();
 		}
-		if ( ! $this->b2bking_validate_quote_ticket() ) {
+		if ( ! $this->codematrix_b2b_validate_quote_ticket() ) {
 			wp_send_json_error( 'The quote security session is missing or expired. Please retry the request.', 403 );
 		}
 		// Quote attachments are permitted for guests too; validate the file itself.
@@ -7779,7 +7779,7 @@ class B2bking {
 				wp_die();
 			}
 			$file_url = esc_url_raw( $file_url );
-			if ( $this->b2bking_quote_turnstile_required() ) {
+			if ( $this->codematrix_b2b_quote_turnstile_required() ) {
 				$attachment_type = get_post_type( $attachment_id );
 				if ( 'quote' === get_post_meta( $attachment_id, '_b2bking_rf_context', true ) || 'attachment' === $attachment_type ) {
 					update_post_meta( $attachment_id, '_b2bking_rf_context', 'quote' );
@@ -7809,7 +7809,7 @@ class B2bking {
 		    wp_die();
 		}
 
-		if ( ! $this->b2bking_validate_quote_ticket( true ) ) {
+		if ( ! $this->codematrix_b2b_validate_quote_ticket( true ) ) {
 			wp_send_json_error( 'The quote security session is missing or expired. Please retry the request.', 403 );
 			wp_die();
 		}
@@ -7981,7 +7981,7 @@ class B2bking {
         	$field_key = 'b2bking_field_' . $field_id;
         	$field_input = isset( $_POST[ $field_key ] ) && is_scalar( $_POST[ $field_key ] ) ? wp_unslash( (string) $_POST[ $field_key ] ) : '';
         	$value = esc_url_raw( sanitize_text_field( $field_input ) );
-        	if ( '' !== $value && $this->b2bking_quote_turnstile_required() ) {
+        	if ( '' !== $value && $this->codematrix_b2b_quote_turnstile_required() ) {
         		$ticket = isset( $_POST['quote_ticket'] ) && is_scalar( $_POST['quote_ticket'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['quote_ticket'] ) ) : '';
         		$file_key = 'b2bking_quote_upload_' . hash( 'sha256', $ticket . "\\0" . $value );
         		$file_id = absint( get_transient( $file_key ) );
