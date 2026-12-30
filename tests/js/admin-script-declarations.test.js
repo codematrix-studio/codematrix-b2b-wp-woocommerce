@@ -167,7 +167,7 @@ test('Customers table stylesheet is enqueued only by the Customers resource load
     .split("if ( $is_b2bking_admin_screen ) {")[0];
   const customersResources = adminPhpSource
     .split('function load_customers_resources($hook)')[1]
-    .split('function b2bking_plugin_dependencies()')[0];
+    .split('function codematrix_b2b_show_woocommerce_dependency_notice()')[0];
 
   assert.equal(globalResources.includes('customers-table.css'), false, 'Reports export resources must not enqueue Customers-only CSS');
   assert.ok(customersResources.includes("plugins_url( 'assets/css/customers-table.css', __FILE__ )"), 'the direct Customers screen must enqueue its dedicated stylesheet');
@@ -335,7 +335,7 @@ test('Customers export assets use the dedicated loader without duplicate shared 
 
   const customerResources = adminPhpSource
     .split('function load_customers_resources($hook)')[1]
-    .split('function b2bking_plugin_dependencies()')[0];
+    .split('function codematrix_b2b_show_woocommerce_dependency_notice()')[0];
   assert.ok(customerResources.includes("wp_enqueue_script('dataTables'"));
   assert.ok(customerResources.includes("wp_enqueue_script('dataTablesButtonsHTML'"));
   assert.ok(customerResources.includes("wp_enqueue_script('pdfmake'"));
@@ -359,7 +359,7 @@ test('DataTables HTML5 exports do not load JSZip unless an extension opts in', (
 
   const customerResources = adminPhpSource
     .split('function load_customers_resources($hook)')[1]
-    .split('function b2bking_plugin_dependencies()')[0];
+    .split('function codematrix_b2b_show_woocommerce_dependency_notice()')[0];
   assert.ok(customerResources.includes("apply_filters('b2bking_load_jszip', false, $hook)"));
   assert.ok(customerResources.includes("$html5_button_dependencies[] = 'jszip'"));
   assert.ok(customerResources.includes("wp_enqueue_script('jszip'"));
@@ -372,7 +372,7 @@ test('DataTables HTML5 exports do not load JSZip unless an extension opts in', (
 
   const customersEnqueueBlock = adminPhpSource
     .split('function load_customers_resources($hook)')[1]
-    .split('function b2bking_plugin_dependencies()')[0];
+    .split('function codematrix_b2b_show_woocommerce_dependency_notice()')[0];
   assert.ok(customersEnqueueBlock.includes("apply_filters('b2bking_load_jszip', false, $hook)"));
   assert.ok(customersEnqueueBlock.includes("$html5_button_dependencies[] = 'jszip'"));
 
