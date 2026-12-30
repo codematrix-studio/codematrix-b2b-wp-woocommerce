@@ -1,7 +1,7 @@
 # PRO 5.7.00 — PHP class/method cross-reference
 
 **Branch:** `main`  
-**Source commit checked:** `1df3251875d0e26e0f28ff1f12ff9942fad314f0`  
+**Source commit checked:** `bdbce814d8f1ff4b5e4c0c0af9621c2d66a837ce`  
 **Reference:** `reference-codematrixb2b:docs/PHP-METHOD-CROSS-REFERENCE.md`  
 **Purpose:** map the previous Core CodeMatrix method work onto the actual PRO 5.7.00 classes before the new CodeMatrix B2B naming pass. This is a static source inventory, not a runtime test.
 
@@ -142,11 +142,11 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_roles_howto` | `roles_howto` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_fields_howto` | `fields_howto` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_customers_howto` | `customers_howto` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_description` | `registration_roles_dropdown_setting_description` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_description` | `approval_required_all_users_setting_description` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_description` | `registration_at_checkout_setting_description` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_isactivetab` | `is_active_tab` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_current_tab_setting_content` | `render_current_tab_setting_content` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_description` | `registration_roles_dropdown_setting_description` | renamed in pass 11 |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_description` | `approval_required_all_users_setting_description` | renamed in pass 11 |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_description` | `registration_at_checkout_setting_description` | renamed in pass 11 |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_isactivetab` | `is_active_tab` | renamed in pass 11 |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_current_tab_setting_content` | `render_current_tab_setting_content` | renamed in pass 11 |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_content` | `render_registration_roles_dropdown_setting_content` | same class: declared |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_content` | `render_approval_required_all_users_setting_content` | same class: declared |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_content` | `render_registration_at_checkout_setting_content` | same class: declared |
@@ -485,3 +485,15 @@ Updated both method declarations and their `add_settings_field()` callback refer
 Added `tests/js/admin-settings-method-naming.test.js` to assert the old identifiers are absent and both new declarations and callback references are present.
 
 **Validation:** pending CI for commit `845261384b80487dd21b58c63a3c274e5ebbe032` and test commit `33fe050895e894ff1ea79367b73931fbcc21f404`.
+
+
+## 16. Naming pass 11 — Settings descriptions and tab helpers
+
+Renamed five Settings methods in `admin/class-b2bking-settings.php`:
+- `b2bking_registration_roles_dropdown_setting_description` → `registration_roles_dropdown_setting_description`
+- `b2bking_approval_required_all_users_setting_description` → `approval_required_all_users_setting_description`
+- `b2bking_registration_at_checkout_setting_description` → `registration_at_checkout_setting_description`
+- `b2bking_isactivetab` → `is_active_tab`
+- `b2bking_current_tab_setting_content` → `render_current_tab_setting_content`
+
+Updated all internal method calls and Settings API callback references in the same class. Settings IDs, option names and stored values were not changed. The naming regression test now covers all seven renamed Settings methods. Validation is pending for code commit `bdbce814d8f1ff4b5e4c0c0af9621c2d66a837ce` and test commits `e71ce92d7c63eca8875cca045b47051e692d144b`, `b6a451fab010e7adce89b8b633ab1bd4997f85d1`, and `ea827906b5b4e697527ed5ec9729f84c3146e183`.
