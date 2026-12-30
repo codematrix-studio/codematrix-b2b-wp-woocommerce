@@ -44,7 +44,7 @@ test('metabox save authorization checks allowed post type, autosave, edit capabi
 
 test('custom role, field, group, rule, offer and conversation metabox saves require the shared guard', () => {
   for (const name of [
-    'b2bking_save_custom_role_metaboxes',
+    'save_custom_role_metaboxes',
     'b2bking_save_custom_field_metaboxes',
     'b2bking_save_groups_metaboxes',
     'b2bking_save_rules_metaboxes',
