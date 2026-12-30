@@ -5340,7 +5340,7 @@ class B2bking {
 		// regenerate calculations, clear caches etc.
 		b2bking()->clear_caches_transients();
 		require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-		B2bking_Admin::b2bking_calculate_rule_numbers_database();
+		B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
 
 		echo 'success';
 		exit();
@@ -5363,7 +5363,7 @@ class B2bking {
 			b2bking()->update_status( 'true' === $enabled_input ? 'publish' : 'draft', $field_id );
 			b2bking()->clear_caches_transients();
 			require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-			B2bking_Admin::b2bking_calculate_rule_numbers_database();
+			B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
 		} elseif ( in_array( $post_type, array( 'b2bking_custom_field', 'b2bking_custom_role', 'b2bking_quote_field' ), true ) ) {
 			$status = 'true' === $enabled_input ? 1 : 0;
 			update_post_meta( $field_id, 'b2bking_custom_field_status', $status );
@@ -6512,7 +6512,7 @@ class B2bking {
     		b2bking()->clear_caches_transients();
 
     		require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-    		B2bking_Admin::b2bking_calculate_rule_numbers_database();
+    		B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
     	}
 	    
 	}
@@ -6537,7 +6537,7 @@ class B2bking {
 		    	b2bking()->clear_caches_transients();
 
 		    	require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-		    	B2bking_Admin::b2bking_calculate_rule_numbers_database();
+		    	B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
 		    	
 		    }
 		    
