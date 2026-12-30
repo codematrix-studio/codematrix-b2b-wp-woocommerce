@@ -664,11 +664,11 @@ Reviewed `includes/class-b2bking.php` against its 251 class-level PHP methods.
 - **218 distinct instance methods** are referenced through callable arrays using `$this` (302 callable-array occurrences, including repeated registrations).
 - **One additional static method**, `b2bking_prefix_upload_filename`, is referenced through a static callable array and registered on `wp_handle_upload_prefilter`.
 - Thus **219 methods have an explicit callable-array consumer** in this source file. Actual WordPress/WooCommerce hook names, Store API contracts and callback argument signatures are platform contracts. Product-owned shortcode tags, AJAX action suffixes and custom REST namespaces/routes are migration targets. PHP callback method names are also renamed with every registration/reference updated.
-- **14 unprefixed methods** remain without callable-array references in this file and require direct-call/cross-class mapping before rename.
+- **9 unprefixed methods** remain without callable-array references in this file and require direct-call/cross-class mapping before rename.
 
-The 14 remaining unprefixed methods requiring that additional consumer map are:
+The 9 remaining unprefixed methods requiring that additional consumer map are:
 
-`b2bking_coupon_value_features_apply`, `b2bking_coupon_is_loading_for_subscription_cart`, `b2bking_destroy_account_sessions`, `b2bking_send_feedback`, `b2bking_tiered_pricing_calculate_value`, `get_visibility_set_transient`, `b2bking_direct_update_product_stock`, `b2bking_update_product_stock`, `b2bking_get_quantity_in_cart`, `b2bking_get_stock_quantity_addable_self`, `b2bking_increase_stock_levels`, `b2bking_reduce_stock_levels`, `b2bking_trigger_stock_change_notifications`, and `get_visibility_set_transient_live`.
+`get_visibility_set_transient`, `b2bking_direct_update_product_stock`, `b2bking_update_product_stock`, `b2bking_get_quantity_in_cart`, `b2bking_get_stock_quantity_addable_self`, `b2bking_increase_stock_levels`, `b2bking_reduce_stock_levels`, `b2bking_trigger_stock_change_notifications`, and `get_visibility_set_transient_live`.
 
 `b2bking_prefix_upload_filename` is not in the 31-method helper list because it is the static callback identified above.
 
@@ -901,3 +901,7 @@ Renamed five Core direct-call helpers and updated their in-class calls. Updated 
 The dashboard page renderer was renamed and its Admin callback/Core static consumer synchronized. Nine Admin how-to notice callbacks were renamed; their HTML CSS classes and dismissal metadata were preserved. Nine further Admin callback methods were renamed with their registrations and the price-import runtime/test references updated. The system-product release admin-post action and nonce identifiers remain unchanged, separate from the renamed PHP callback.
 
 The active `admin/class-b2bking-admin.php` class now has zero PHP method declarations beginning with the old `b2bking_*` prefix. This declaration check is scoped to the active class and does not imply that all other product identifiers or every class in the plugin have been migrated.
+
+## 37. Core coupon/account helper consumer correction (2026-12-30)
+
+Renamed five Core-only helpers to `codematrix_b2b_*` and updated their direct in-class calls. The subscription-cart detection helper still checks the original WooCommerce Subscriptions actions. The Core no-callable-array inventory now has **9 remaining unprefixed methods**: `get_visibility_set_transient`, `b2bking_direct_update_product_stock`, `b2bking_update_product_stock`, `b2bking_get_quantity_in_cart`, `b2bking_get_stock_quantity_addable_self`, `b2bking_increase_stock_levels`, `b2bking_reduce_stock_levels`, `b2bking_trigger_stock_change_notifications`, and `get_visibility_set_transient_live`.
