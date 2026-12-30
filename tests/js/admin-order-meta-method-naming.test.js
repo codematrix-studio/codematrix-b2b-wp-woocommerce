@@ -23,6 +23,7 @@ test('order-meta callbacks use CodeMatrix method names and preserve platform hoo
     assert.match(adminSource, new RegExp('function\\s+' + currentMethod + '\\s*\\('));
     assert.doesNotMatch(adminSource, new RegExp('function\\s+' + legacyMethod + '\\s*\\('));
     assert.ok(!adminSource.includes("'" + legacyMethod + "'"));
+    assert.ok(adminSource.includes(currentMethod));
   }
 
   assert.ok(adminSource.includes("'woocommerce_process_shop_order_meta'"));
