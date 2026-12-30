@@ -431,3 +431,7 @@ Renamed the final four Admin direct-call methods in the tracked no-callable-arra
 ## Naming pass 33 — Public offer/account helper methods
 
 Renamed five Public/Core/Global Helper methods to the CodeMatrix namespace: `get_all_offer_products_integrations`, `user_has_offer_in_cart`, `b2bking_user_is_in_list`, `b2bking_custom_endpoints`, and `b2bking_account_endpoints`. The offer-product integration helper exists separately in Public, Core and Global Helper; all three declarations and calls were updated. The cart-offer and user-list helpers exist in both Public and Core; both copies and their consumers were updated. The two account-endpoint static methods in Public and Core static calls were synchronized. Updated the runtime smoke fixture's user-list calls. Added `tests/js/public-offer-account-method-naming.test.js`.
+
+## Naming pass 34 — tiered pricing helpers
+
+Renamed five Public tiered-pricing helpers to `codematrix_b2b_*`: `tiered_range_price_will_be_replaced`, `get_tiered_quantity_grid`, `get_tiered_quantity_start`, `get_tiered_quantity_range`, and `format_tiered_quantity`. Updated all internal calls in Public. The only direct test reference was in `tests/js/tiered-pricing-utils.test.js`; it was updated. Added `tests/js/public-tiered-helper-method-naming.test.js`. Method visibility, signatures, quantity-grid calculations and output values were not changed.
