@@ -493,3 +493,7 @@ A broad method-name replacement had also changed the internal option `b2bking_ac
 ## Correction — restore the persisted account-endpoint option key
 
 A full base-to-current source diff found one collateral string replacement from the `b2bking_account_endpoints()` method rename: the existing option key `b2bking_account_endpoints_flushed` had also been changed to `codematrix_b2b_account_endpoints_flushed` in Core reads/writes and Global Helper cleanup. This was outside the method-only pass and would stop the existing option from being read/deleted. Restored the original key in all three locations and added regression assertions in `tests/js/public-offer-account-method-naming.test.js`. The method remains CodeMatrix-prefixed; the persisted option identifier remains unchanged pending a separately planned migration.
+
+## Correction — approval message option key preservation (2026-12-30)
+
+Renaming the Public method `b2bking_approval_pending_frontend_text` had also changed the similarly prefixed option string inside `get_option()`. That was outside the method-only scope and did not match the Settings registration. The original `b2bking_approval_pending_frontend_text_setting` option key has been restored; the PHP method and its two call sites remain `codematrix_b2b_approval_pending_frontend_text`. A regression test now protects the stored option key.
