@@ -5811,3 +5811,14 @@ Renamed `b2bking_registration_roles_dropdown_setting_content` to `render_registr
 Renamed four Admin methods: `b2bking_settings_page` → `register_admin_menu`, `b2bking_action_links` → `filter_plugin_action_links`, `b2bking_settings_init` → `initialize_plugin_settings`, and `b2bking_settings_page_content` → `render_settings_page`. Updated the exact two references for each identifier (registration/callback and declaration). Added regression coverage against the Admin class. WordPress menu slugs, plugin file paths, filter names, option names and stored values were not changed.
 
 **Validation:** CI pending.
+
+
+## 378. CodeMatrix B2B naming pass 14 — Admin welcome, tools and reports callbacks (2026-12-30)
+
+**Code commit:** `1e4cb94c630f1b249acf47319171429fb062a149`.
+**Test commit:** `f88f171364a2c704d22cec072bf9e3538038dbff`.
+**Files:** `admin/class-b2bking-admin.php`, `tests/js/admin-settings-method-naming.test.js`.
+
+Renamed four Admin methods: `b2bking_maybe_redirect_to_welcome_page` → `maybe_redirect_to_welcome_page`, `b2bking_welcome_page_content` → `render_welcome_page`, `b2bking_tools_page_content` → `render_tools_page`, and `b2bking_reports_page_content` → `render_reports_page`. Updated the two exact occurrences of each method and extended the Admin naming regression test. WordPress admin hook names, menu slugs and persisted data identifiers were not changed.
+
+**Validation:** CI pending.
