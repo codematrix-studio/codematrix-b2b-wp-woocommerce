@@ -754,7 +754,7 @@ Corrected all six dispatch branches, not only the two observed failures:
 - `customers` → `codematrix_b2b_render_customers_page`;
 - `tools` → `codematrix_b2b_render_tools_page`.
 
-Added `tests/js/admin-ajax-page-renderer-methods.test.js` to verify each current Admin declaration, the matching AJAX dispatch call, and the absence of the old static call. This is a consumer-reference fix; no additional method rename was performed. Runtime smoke that exposed the failures is now recorded as failed on both PHP 8.2 and PHP 8.5; the fix requires a fresh runtime run before it can be considered verified.
+Added `tests/js/admin-ajax-page-renderer-methods.test.js` to verify each current Admin declaration, the matching AJAX dispatch call, and the absence of the old static call. This is a consumer-reference fix; no additional method rename was performed. The first runtime smoke was failed on both PHP 8.2 and PHP 8.5. After the six dispatch calls were corrected, a fresh runtime run passed on PHP 8.2 and PHP 8.5 (run `52763565990`). Static checks for the dedicated regression test also passed (run `52763599875`).
 
 
 ## 22. PRO modules — Group Rules, Price Storage and Registration Files callback counts (2026-12-30)
