@@ -30,4 +30,7 @@ test('Public account and registration helpers use CodeMatrix names across Core c
 
   assert.match(coreSource, /codematrix_b2b_get_all_subaccounts\s*\(/);
   assert.doesNotMatch(coreSource, /(?<![A-Za-z0-9_])get_all_subaccounts\s*\(/);
+
+  assert.ok(publicSource.includes("get_option( 'b2bking_approval_pending_frontend_text_setting', '' )"));
+  assert.ok(!publicSource.includes("get_option( 'codematrix_b2b_approval_pending_frontend_text_setting', '' )"));
 });
