@@ -10747,12 +10747,12 @@ class B2bking_Admin{
 			}
 		}
 		if ( apply_filters( 'b2bking_sync_wpml_category_visibility_meta', true, $term_id ) ) {
-			$this->b2bking_sync_wpml_category_visibility_meta( $term_id, $groups );
+			$this->codematrix_b2b_sync_wpml_category_visibility_meta( $term_id, $groups );
 		}
 		b2bking()->clear_caches_transients();
 	}
 
-	function b2bking_sync_wpml_category_visibility_meta($term_id, $groups){
+	function codematrix_b2b_sync_wpml_category_visibility_meta($term_id, $groups){
 		$original_id = apply_filters('wpml_original_element_id', null, $term_id, 'tax_product_cat');
 		if (!empty($original_id) && intval($original_id) !== intval($term_id)){
 			return;
@@ -10836,7 +10836,7 @@ class B2bking_Admin{
 	       }
 	}
 
-	function b2bking_page_visibility_metabox($post_type) {
+	function codematrix_b2b_page_visibility_metabox($post_type) {
 	    $post_types = array('page');     //limit meta box to certain post types
 
 	   	$box_title = esc_html__( 'Page Visibility (B2BKing)', 'b2bking' );
@@ -10845,7 +10845,7 @@ class B2bking_Admin{
 	           add_meta_box(
 	               'b2bking_page_visibility_metabox'
 	               ,$box_title
-	               ,array( $this, 'b2bking_page_visibility_metabox_content' )
+	               ,array( $this, 'codematrix_b2b_page_visibility_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -11597,7 +11597,7 @@ class B2bking_Admin{
 	}
 
 	// Page Visibility Metabox Content
-	function b2bking_page_visibility_metabox_content(){
+	function codematrix_b2b_page_visibility_metabox_content(){
 
 		if (get_current_screen() === null){
 			$action  = '';
@@ -11921,7 +11921,7 @@ class B2bking_Admin{
 			}
 
 			if (apply_filters('b2bking_sync_wpml_product_visibility_meta', true, $post_id)){
-				$this->b2bking_sync_wpml_product_visibility_meta($post_id, $groups);
+				$this->codematrix_b2b_sync_wpml_product_visibility_meta($post_id, $groups);
 			}
 
 			b2bking()->clear_caches_transients();
@@ -11929,7 +11929,7 @@ class B2bking_Admin{
 		}
 	}
 
-	function b2bking_sync_wpml_product_visibility_meta($post_id, $groups){
+	function codematrix_b2b_sync_wpml_product_visibility_meta($post_id, $groups){
 		B2bking_Globalhelper::sync_wpml_product_meta($post_id);
 	}
 	/*
