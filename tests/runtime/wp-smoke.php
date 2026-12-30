@@ -130,11 +130,11 @@ $runtime_dynamic_rules_enabled = 'b2b' === $runtime_dynamic_rules_status
 $runtime_dynamic_minmax_enabled = $runtime_dynamic_rules_enabled
 	&& 0 === intval( get_option( 'b2bking_disable_dynamic_rule_minmax_setting', 0 ) )
 	&& ( 'yes' === get_option( 'b2bking_have_minmax_rules', 'yes' ) || apply_filters( 'b2bking_auto_activate_minmaxstep_rules_meta', true ) )
-	&& ( 'yes' === b2bking()->b2bking_user_is_in_list( get_option( 'b2bking_have_minmax_rules_list', 'yes' ) ) || apply_filters( 'b2bking_auto_activate_minmaxstep_rules_meta', true ) );
+	&& ( 'yes' === b2bking()->codematrix_b2b_user_is_in_list( get_option( 'b2bking_have_minmax_rules_list', 'yes' ) ) || apply_filters( 'b2bking_auto_activate_minmaxstep_rules_meta', true ) );
 $runtime_dynamic_required_multiple_enabled = $runtime_dynamic_rules_enabled
 	&& 0 === intval( get_option( 'b2bking_disable_dynamic_rule_requiredmultiple_setting', 0 ) )
 	&& ( 'yes' === get_option( 'b2bking_have_required_multiple_rules', 'yes' ) || apply_filters( 'b2bking_auto_activate_minmaxstep_rules_meta', true ) )
-	&& ( 'yes' === b2bking()->b2bking_user_is_in_list( get_option( 'b2bking_have_required_multiple_rules_list', 'yes' ) ) || apply_filters( 'b2bking_auto_activate_minmaxstep_rules_meta', true ) );
+	&& ( 'yes' === b2bking()->codematrix_b2b_user_is_in_list( get_option( 'b2bking_have_required_multiple_rules_list', 'yes' ) ) || apply_filters( 'b2bking_auto_activate_minmaxstep_rules_meta', true ) );
 
 if ( $runtime_dynamic_minmax_enabled ) {
 	codematrix_runtime_assert(
