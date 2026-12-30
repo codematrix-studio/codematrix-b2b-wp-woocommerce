@@ -111,24 +111,24 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_additional_panel_in_product_page` | `additional_panel_in_product_page` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_additional_panel_in_product_page_content` | `additional_panel_in_product_page_content` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_additional_panel_product_save` | `additional_panel_product_save` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_settings_page` | `settings_page` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_action_links` | `add_plugin_action_links` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_settings_init` | `register_settings` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_settings_page_content` | `settings_page_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_maybe_redirect_to_welcome_page` | `maybe_redirect_to_welcome_page` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_welcome_page_content` | `welcome_page_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_tools_page_content` | `tools_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_settings_page` | `codematrix_b2b_register_admin_menu` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_action_links` | `codematrix_b2b_filter_plugin_action_links` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_settings_init` | `codematrix_b2b_initialize_plugin_settings` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_settings_page_content` | `codematrix_b2b_render_settings_page` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_maybe_redirect_to_welcome_page` | `codematrix_b2b_maybe_redirect_to_welcome_page` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_welcome_page_content` | `codematrix_b2b_render_welcome_page` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_tools_page_content` | `codematrix_b2b_render_tools_page` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_display_modules_cards` | `display_modules_cards` | not found in mapped class |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_profeatures_page_content` | `profeatures_page_content` | not found in mapped class |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_reports_page_content` | `reports_page_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_page_content` | `groups_page_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_b2c_users_page_content` | `b2c_users_page_content` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_logged_out_users_page_content` | `logged_out_users_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_reports_page_content` | `codematrix_b2b_render_reports_page` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_page_content` | `codematrix_b2b_render_groups_page` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_b2c_users_page_content` | `codematrix_b2b_render_b2c_users_page` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_logged_out_users_page_content` | `codematrix_b2b_render_logged_out_users_page` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_show_header_bar_b2bking_posts` | `show_plugin_post_type_header_bar` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_orderform_page_content` | `orderform_page_content` | not found in mapped class |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_tieredpricing_page_content` | `tieredpricing_page_content` | not found in mapped class |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_businessregistration_page_content` | `businessregistration_page_content` | not found in mapped class |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_customers_page_content` | `customers_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_customers_page_content` | `codematrix_b2b_render_customers_page` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_render_crm_panel` | `render_crm_panel` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_dashboard_page_content` | `dashboard_page_content` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_get_dashboard_data` | `get_dashboard_data` | same class: declared |
@@ -147,7 +147,7 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_description` | `registration_at_checkout_setting_description` | renamed in pass 11 |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_isactivetab` | `is_active_tab` | renamed in pass 11 |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_current_tab_setting_content` | `render_current_tab_setting_content` | renamed in pass 11 |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_content` | `render_registration_roles_dropdown_setting_content` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_content` | `codematrix_b2b_render_registration_roles_dropdown_setting_content` | same class: declared |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_content` | `render_approval_required_all_users_setting_content` | same class: declared |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_content` | `render_registration_at_checkout_setting_content` | same class: declared |
 | CodeMatrixB2B_GlobalHelper | `includes/class-b2bking-global-helper.php` | `b2bking_wc_get_price_to_display` | `wc_get_price_to_display` | renamed in pass 3 |
