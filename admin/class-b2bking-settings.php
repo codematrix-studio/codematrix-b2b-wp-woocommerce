@@ -103,7 +103,7 @@ class B2bking_Settings {
 		
 		// Enable custom registration in checkout 
 		register_setting('b2bking', 'b2bking_registration_at_checkout_setting');
-		add_settings_field('b2bking_registration_at_checkout_setting', $this->codematrix_b2b_registration_at_checkout_setting_description(), array($this,'render_registration_at_checkout_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
+		add_settings_field('b2bking_registration_at_checkout_setting', $this->codematrix_b2b_registration_at_checkout_setting_description(), array($this,'codematrix_b2b_render_registration_at_checkout_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
 
 		// allow loggedin b2c to apply for b2b
 		// do not show if b2b shop + remove b2c
@@ -118,7 +118,7 @@ class B2bking_Settings {
 
 		// Require approval for all users' registration
 		register_setting('b2bking', 'b2bking_approval_required_all_users_setting');
-		add_settings_field('b2bking_approval_required_all_users_setting', $this->codematrix_b2b_approval_required_all_users_setting_description(), array($this,'render_approval_required_all_users_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
+		add_settings_field('b2bking_approval_required_all_users_setting', $this->codematrix_b2b_approval_required_all_users_setting_description(), array($this,'codematrix_b2b_render_approval_required_all_users_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
 
 
 		// Separate my account page for b2b users
@@ -1409,7 +1409,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function render_approval_required_all_users_setting_content(){
+	function codematrix_b2b_render_approval_required_all_users_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_approval_required_all_users_setting" value="1" '.checked(1,get_option( 'b2bking_approval_required_all_users_setting', 0 ), false).'">
@@ -1424,7 +1424,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function render_registration_at_checkout_setting_content(){
+	function codematrix_b2b_render_registration_at_checkout_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_registration_at_checkout_setting" value="1" '.checked(1,get_option( 'b2bking_registration_at_checkout_setting', 0 ), false).'">
