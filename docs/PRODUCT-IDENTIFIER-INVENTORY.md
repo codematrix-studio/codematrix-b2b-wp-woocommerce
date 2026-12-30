@@ -109,3 +109,27 @@ The uninstall script is tightly coupled to current identifiers:
 ## 3. Next audit batch
 
 The next bounded batch is to extract every producer and consumer for the eight CPT slugs above, including registration callbacks, `WP_Query`/get_posts queries, post type checks, capability maps, admin links, REST exposure and uninstall cleanup. After that, trace user/order/product metadata writes and reads, including dynamic key builders. No production rename has been made in this batch.
+
+
+## 4. CPT registration and in-file consumer map
+
+The eight custom post types were traced to their active registrations in `admin/class-b2bking-admin.php`. All eight registrations expose the post types through the WordPress REST posts controller (`show_in_rest => true`, `rest_controller_class => WP_REST_Posts_Controller`) and all set `capability_type => product` with `map_meta_cap => true` where present. Their `rest_base` values currently mirror the CPT slug. These REST bases are product-owned API identifiers and must be renamed together with the CPTs; changing the CPT alone is not sufficient.
+
+| Current CPT | Registration method / source lines | REST base | Confirmed in-file consumer groups |
+|---|---:|---|---|
+| `b2bking_grule` | `b2bking_register_post_type_group_rules()`, 1201–1259 | `b2bking_grule` | registration hook at 127; admin columns at 132–133; metabox registration and save/read flow at 1263–1627; screen notice at 1731–1740; dashboard link at 16317 |
+| `b2bking_custom_role` | `register_post_type_custom_role()`, 2410–2463 | `b2bking_custom_role` | registration hook at 186; admin columns at 193–195; protected-post and query/screen filters; role metabox/save/read flow from 2467 onward; sortable-screen checks at 16042–16055; uninstall list |
+| `b2bking_custom_field` | registration around 2710–2774 | `b2bking_custom_field` | registration hook at 198; admin columns at 205–207; checkout/billing field queries and metadata; protected-post and query/screen filters; metabox/save/read flow; sortable-screen checks at 16042–16055; uninstall list |
+| `b2bking_quote_field` | registration around 3600–3673 | `b2bking_quote_field` | registration hook at 213; admin columns at 215–216; metabox and quote-field consumers; screen checks at 1750 and 1115; sortable-screen checks at 16042–16055; dashboard link at 16327 |
+| `b2bking_group` | registration around 3980–4036 | `b2bking_group` | registration hook at 113; admin columns at 121–123; numerous group queries and type checks; group-rule selectors; bulk group operations; profile/checkout and product-rule consumers; uninstall list |
+| `b2bking_rule` | registration around 4700–4753 | `b2bking_rule` | registration hook at 171; admin columns at 181–183; rule metabox/save/read and product-pricing queries; screen filters; dashboard link at 16318; uninstall list |
+| `b2bking_offer` | registration around 7150–7205 | `b2bking_offer` | registration hook at 153; admin columns at 160–162; offer metabox, editor, PDF/product selectors and account links; screen-specific asset loading; dashboard links at 16320 and 16325 |
+| `b2bking_conversation` | registration around 8080–8140 | `b2bking_conversation` | registration hook at 138; admin columns at 145–147; search WHERE filter at 149; conversation metabox and message/status queries; dashboard list/link; uninstall list |
+
+Additional confirmed coupling:
+
+- WordPress-generated list-table hooks are derived from the CPT slugs, for example `manage_b2bking_group_posts_columns` and `manage_b2bking_conversation_posts_custom_column`. They must be updated in lockstep with each CPT registration.
+- The admin file contains explicit protected-post-type arrays, post-type comparisons, `get_posts()` / query arguments, `get_post_type()` checks, admin-screen allowlists, sortable-screen allowlists, and generated admin URLs for these types. These are not all represented by the registration callbacks and need a repository-wide exact/dynamic consumer scan before a rename.
+- The `rest_base` is explicitly set to the old slug on every CPT registration inspected. REST exposure is therefore confirmed, not merely inferred from WordPress defaults.
+- `b2bking_group` and `b2bking_rule` are especially high-coupling types: they participate in group assignment, dynamic rule evaluation, product visibility/pricing, and admin bulk operations. They should not be renamed as an isolated one-file change.
+- This pass confirms registrations and consumers visible in the active Admin class. It does not yet certify that every cross-file consumer, JS request, external integration, export/import path, or persisted post row has been mapped. No CPT rename is authorized by this audit entry.
