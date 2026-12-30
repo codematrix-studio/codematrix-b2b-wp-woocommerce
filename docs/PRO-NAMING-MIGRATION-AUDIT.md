@@ -459,3 +459,7 @@ Renamed six product-owned approval-message methods in `admin/class-b2bking-setti
 ## Naming pass 37 — Core tax, fee, order-pay and sitemap helpers
 
 Renamed five direct-call methods in `includes/class-b2bking.php` to `codematrix_b2b_*`: `b2bking_get_tax_display_override`, `add_gateways_fees`, `remove_fees`, `woocommerce_order_pay`, and `get_products_hidden_from_public_sitemaps`. Updated all direct calls in Core. The method `woocommerce_order_pay` was changed only as a PHP class method and its `$this->` call; the local output variable `$woocommerce_order_pay` was left intact. No test fixtures or external class consumers used these names. Added `tests/js/core-tax-fee-sitemap-method-naming.test.js`.
+
+## Naming pass 38 — Core page and quote validation helpers
+
+Renamed five Core methods to the CodeMatrix namespace: `b2bking_get_edit_post_type_page`, `b2bking_price_is_already_formatted`, `b2bking_is_login_page`, `b2bking_quote_turnstile_required`, and `b2bking_validate_quote_ticket`. Updated all direct calls in Core and the Turnstile ticket test's source-section and helper references. AJAX action identifiers `wp_ajax_b2bkingquoteverify` and `wp_ajax_b2bkingquoteupload` remain unchanged. Added `tests/js/core-page-quote-helper-method-naming.test.js`.
