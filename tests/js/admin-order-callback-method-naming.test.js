@@ -31,8 +31,8 @@ test('order and billing callbacks use CodeMatrix method names without changing W
   const billingMethod = 'codematrix_b2b_custom_woocommerce_billing_fields';
   assert.match(adminSource, new RegExp('function\\s+' + billingMethod + '\\s*\\('));
   assert.match(publicSource, new RegExp('function\\s+' + billingMethod + '\\s*\\('));
-  assert.equal((adminSource.match(new RegExp('function\\\\s+' + billingMethod + '\\\\s*\\\\(')) || []).length, 1);
-  assert.equal((publicSource.match(new RegExp('function\\\\s+' + billingMethod + '\\\\s*\\\\(')) || []).length, 1);
+  assert.equal((adminSource.match(/function\\s+codematrix_b2b_custom_woocommerce_billing_fields\\s*\\(/g) || []).length, 1);
+  assert.equal((publicSource.match(/function\\s+codematrix_b2b_custom_woocommerce_billing_fields\\s*\\(/g) || []).length, 1);
   assert.ok(adminSource.includes("'" + billingMethod + "'"));
   assert.ok(publicSource.includes("'" + billingMethod + "'"));
   assert.ok(!adminSource.includes("'b2bking_custom_woocommerce_billing_fields'"));
