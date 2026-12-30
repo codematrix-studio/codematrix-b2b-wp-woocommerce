@@ -18,7 +18,7 @@ class B2bking_Settings {
 
 		// Current Tab Setting - Misc setting, hidden, only saves the last opened menu tab
 		register_setting( 'b2bking', 'b2bking_current_tab_setting');
-		add_settings_field('b2bking_current_tab_setting', '', array($this, 'b2bking_current_tab_setting_content'), 'b2bking', 'b2bking_hiddensettings');
+		add_settings_field('b2bking_current_tab_setting', '', array($this, 'render_current_tab_setting_content'), 'b2bking', 'b2bking_hiddensettings');
 
 		if ( function_exists( 'b2bking_email_controls' ) ) {
 			register_setting(
@@ -99,11 +99,11 @@ class B2bking_Settings {
 
 		// Registration Role Dropdown enable (enabled by default)
 		register_setting('b2bking', 'b2bking_registration_roles_dropdown_setting');
-		add_settings_field('b2bking_registration_roles_dropdown_setting', $this->b2bking_registration_roles_dropdown_setting_description(), array($this,'b2bking_registration_roles_dropdown_setting_content'), 'b2bking', 'b2bking_registration_settings_section');
+		add_settings_field('b2bking_registration_roles_dropdown_setting', $this->registration_roles_dropdown_setting_description(), array($this,'b2bking_registration_roles_dropdown_setting_content'), 'b2bking', 'b2bking_registration_settings_section');
 		
 		// Enable custom registration in checkout 
 		register_setting('b2bking', 'b2bking_registration_at_checkout_setting');
-		add_settings_field('b2bking_registration_at_checkout_setting', $this->b2bking_registration_at_checkout_setting_description(), array($this,'render_registration_at_checkout_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
+		add_settings_field('b2bking_registration_at_checkout_setting', $this->registration_at_checkout_setting_description(), array($this,'render_registration_at_checkout_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
 
 		// allow loggedin b2c to apply for b2b
 		// do not show if b2b shop + remove b2c
@@ -118,7 +118,7 @@ class B2bking_Settings {
 
 		// Require approval for all users' registration
 		register_setting('b2bking', 'b2bking_approval_required_all_users_setting');
-		add_settings_field('b2bking_approval_required_all_users_setting', $this->b2bking_approval_required_all_users_setting_description(), array($this,'render_approval_required_all_users_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
+		add_settings_field('b2bking_approval_required_all_users_setting', $this->approval_required_all_users_setting_description(), array($this,'render_approval_required_all_users_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
 
 
 		// Separate my account page for b2b users
@@ -1252,7 +1252,7 @@ class B2bking_Settings {
 	
 
 	// This function remembers the current tab as a hidden input setting. When the page loads, it goes to the saved tab
-	function b2bking_current_tab_setting_content(){
+	function render_current_tab_setting_content(){
 		echo '
 		 <input type="hidden" id="b2bking_current_tab_setting_input" name="b2bking_current_tab_setting" value="'.esc_attr(get_option( 'b2bking_current_tab_setting', 'accessrestriction' )).'">
 		';
@@ -1381,7 +1381,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function b2bking_registration_roles_dropdown_setting_description(){
+	function registration_roles_dropdown_setting_description(){
 		ob_start();
 
 		$tip = esc_html__('Shows user type dropdown on WooCommerce registration pages.','b2bking').'<br><img class="b2bking_tooltip_img" src="https://kingsplugins.com/wp-content/uploads/2024/08/enabledropdown2.jpeg">';
@@ -1399,7 +1399,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function b2bking_approval_required_all_users_setting_description(){
+	function approval_required_all_users_setting_description(){
 		ob_start();
 
 		$tip = esc_html__('Approval can be controlled for each registration option in B2BKing -> Registration Roles. This setting is only useful in cases where registration is done through external pages or plugins that do not show B2BKing registration options.','b2bking');
@@ -1417,7 +1417,7 @@ class B2bking_Settings {
 		';	
 	}
 
-	function b2bking_registration_at_checkout_setting_description(){
+	function registration_at_checkout_setting_description(){
 		ob_start();
 		echo esc_html__('Registration at Checkout', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Add B2BKing registration options to checkout registration.','b2bking').'</p>';
@@ -2110,41 +2110,41 @@ class B2bking_Settings {
 						autocomplete="off"
 						spellcheck="false"
 					>
-					<a class="green item <?php echo $this->b2bking_isactivetab('mainsettings'); ?>" data-tab="mainsettings">
+					<a class="green item <?php echo $this->is_active_tab('mainsettings'); ?>" data-tab="mainsettings">
 						<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'power off');?> icon"><?php echo $icons['power'];?></i>
 						<div class="header"><?php esc_html_e('Main Settings','b2bking'); ?></div>
 						<span class="b2bking_menu_description"><?php esc_html_e('Primary plugin settings','b2bking'); ?></span>
 					</a>
-					<a class="green item <?php echo $this->b2bking_isactivetab('accessrestriction'); ?>" data-tab="accessrestriction">
+					<a class="green item <?php echo $this->is_active_tab('accessrestriction'); ?>" data-tab="accessrestriction">
 						<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'lock');?> icon"><?php echo $icons['lock2'];?></i>
 						<div class="header"><?php esc_html_e('Access Restriction','b2bking'); ?></div>
 						<span class="b2bking_menu_description"><?php esc_html_e('Hide pricing & products','b2bking'); ?></span>
 					</a>
-					<a class="green item <?php echo $this->b2bking_isactivetab('registration'); ?>" data-tab="registration">
+					<a class="green item <?php echo $this->is_active_tab('registration'); ?>" data-tab="registration">
 						<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'users');?> icon"><?php echo $icons['users2'];?></i>
 						<div class="header"><?php esc_html_e('Registration','b2bking'); ?></div>
 						<span class="b2bking_menu_description"><?php esc_html_e('Registration settings','b2bking'); ?></span>
 					</a>
-					<a class="green item <?php echo $this->b2bking_isactivetab('bulkorderform'); ?>" data-tab="bulkorderform">
+					<a class="green item <?php echo $this->is_active_tab('bulkorderform'); ?>" data-tab="bulkorderform">
 						<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'th list');?> icon"><?php echo $icons['bulkorder2'];?></i>
 						<div class="header"><?php esc_html_e('Bulk Order Form','b2bking'); ?></div>
 						<span class="b2bking_menu_description"><?php esc_html_e('Order form settings','b2bking'); ?></span>
 					</a>
-					<a class="green item <?php echo $this->b2bking_isactivetab('tieredpricing'); ?>" data-tab="tieredpricing">
+					<a class="green item <?php echo $this->is_active_tab('tieredpricing'); ?>" data-tab="tieredpricing">
 						<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'table');?> icon"><?php echo $icons['tiered'];?></i>
 						<div class="header"><?php esc_html_e('Tiered Pricing','b2bking'); ?></div>
 						<span class="b2bking_menu_description"><?php esc_html_e('Tiered price settings','b2bking'); ?></span>
 					</a>
-					<a class="green item <?php echo $this->b2bking_isactivetab('quotesoffers'); ?>" data-tab="quotesoffers">
+					<a class="green item <?php echo $this->is_active_tab('quotesoffers'); ?>" data-tab="quotesoffers">
 						<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'table');?> icon"><?php echo $icons['quotesoffers'];?></i>
 						<div class="header"><?php esc_html_e('Quotes & Offers','b2bking'); ?></div>
 					</a>
-					<a class="green item <?php echo $this->b2bking_isactivetab('language'); ?>" data-tab="language">
+					<a class="green item <?php echo $this->is_active_tab('language'); ?>" data-tab="language">
 						<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'language');?> icon"><?php echo $icons['language'];?></i>
 						<div class="header"><?php esc_html_e('Language and Text','b2bking'); ?></div>
 						<span class="b2bking_menu_description"><?php esc_html_e('Strings & language settings','b2bking'); ?></span>
 					</a>
-					<a class="green item b2bking_emails_menu_item <?php echo $this->b2bking_isactivetab('emails'); ?>" data-tab="emails">
+					<a class="green item b2bking_emails_menu_item <?php echo $this->is_active_tab('emails'); ?>" data-tab="emails">
 						<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'envelope outline');?> icon"><?php echo $icons['emails'];?></i>
 						<div class="header"><?php esc_html_e('Emails','b2bking'); ?></div>
 						<span class="b2bking_menu_description"><?php esc_html_e('Email content and recipients','b2bking'); ?></span>
@@ -2152,7 +2152,7 @@ class B2bking_Settings {
 					<?php
 					do_action('b2bking_settings_panel_end_items');
 					?>
-					<a class="green item <?php echo $this->b2bking_isactivetab('othersettings'); ?>" data-tab="othersettings">
+					<a class="green item <?php echo $this->is_active_tab('othersettings'); ?>" data-tab="othersettings">
 						<i class="<?php echo apply_filters('b2bking_use_classic_icons', 'cog');?> icon"><?php echo $icons['other'];?></i>
 						<div class="header"><?php esc_html_e('Other & Advanced','b2bking'); ?></div>
 						<span class="b2bking_menu_description"><?php esc_html_e('Additional settings for specific workflows and advanced configurations.','b2bking'); ?></span>
@@ -2165,7 +2165,7 @@ class B2bking_Settings {
 				<div id="b2bking_tabs_wrapper">
 
 					<!-- Main Settings Tab--> 
-					<div class="ui bottom attached tab segment b2bking_enablefeatures_tab <?php echo $this->b2bking_isactivetab('mainsettings'); ?>" data-tab="mainsettings">
+					<div class="ui bottom attached tab segment b2bking_enablefeatures_tab <?php echo $this->is_active_tab('mainsettings'); ?>" data-tab="mainsettings">
 						<div class="b2bking_attached_content_wrapper">
 							<h2 class="ui block header" style="display: flex;">
 								<i class="icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="position: relative;bottom: 2px;width: 36px !important;
@@ -2249,7 +2249,7 @@ class B2bking_Settings {
 					</div>
 					
 					<!-- Access Restriction Tab--> 
-					<div class="ui bottom attached tab segment accessrestriction <?php echo $this->b2bking_isactivetab('accessrestriction'); ?>" data-tab="accessrestriction">
+					<div class="ui bottom attached tab segment accessrestriction <?php echo $this->is_active_tab('accessrestriction'); ?>" data-tab="accessrestriction">
 						<div class="b2bking_attached_content_wrapper">
 							<h2 class="ui block header">
 								<svg style="position: relative;top: 2px;width: 48px;margin-right: 4px;" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path stroke-linejoin="round" stroke-linecap="round" stroke-width="2" stroke="#333" d="M16 9V6C16 4.34315 14.6569 3 13 3H11C9.34315 3 8 4.34315 8 6V9M16 9H8M16 9C17.6569 9 19 10.3431 19 12V18C19 19.6569 17.6569 21 16 21H8C6.34315 21 5 19.6569 5 18V12C5 10.3431 6.34315 9 8 9M12 14V17M13 14C13 14.5523 12.5523 15 12 15C11.4477 15 11 14.5523 11 14C11 13.4477 11.4477 13 12 13C12.5523 13 13 13.4477 13 14Z"></path> </g></svg>
@@ -2396,7 +2396,7 @@ class B2bking_Settings {
 					</div>
 
 					<!-- Registration Tab--> 
-					<div class="ui bottom attached tab segment b2bking_registrationsettings_tab <?php echo $this->b2bking_isactivetab('registration'); ?>" data-tab="registration">
+					<div class="ui bottom attached tab segment b2bking_registrationsettings_tab <?php echo $this->is_active_tab('registration'); ?>" data-tab="registration">
 						<div class="b2bking_attached_content_wrapper">
 							<h2 class="ui block header">
 								<i class="users icon"></i>
@@ -2466,7 +2466,7 @@ class B2bking_Settings {
 					</div>
 
 					<!-- Bulk Order Form Tab--> 
-					<div class="ui bottom attached tab segment bulkorder b2bking_bulkordersettings_tab <?php echo $this->b2bking_isactivetab('bulkorderform'); ?>" data-tab="bulkorderform">
+					<div class="ui bottom attached tab segment bulkorder b2bking_bulkordersettings_tab <?php echo $this->is_active_tab('bulkorderform'); ?>" data-tab="bulkorderform">
 						<div class="b2bking_attached_content_wrapper">
 							<h2 class="ui block header">
 								<i class="th list icon" style="font-size: 1.35em;"></i>
@@ -2534,7 +2534,7 @@ class B2bking_Settings {
 					</div>
 
 					<!-- Tiered Pricing Tab--> 
-					<div class="ui bottom attached tab segment tieredpricing <?php echo $this->b2bking_isactivetab('tieredpricing'); ?>" data-tab="tieredpricing">
+					<div class="ui bottom attached tab segment tieredpricing <?php echo $this->is_active_tab('tieredpricing'); ?>" data-tab="tieredpricing">
 						<div class="b2bking_attached_content_wrapper">
 							<h2 class="ui block header" style="position:relative;">
 								<a class="ui teal right ribbon label view_documentation_ribbon" target="_blank" href="https://b2bkingplugin.com/docs/b2bking-tiered-pricing-setup-auto-generated-tiered-pricing-table/"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 15px;position: absolute;left: 12px;top: 5px;"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path fill-rule="evenodd" clip-rule="evenodd" d="M6.27103 2.11151C5.46135 2.21816 5.03258 2.41324 4.72718 2.71244C4.42179 3.01165 4.22268 3.43172 4.11382 4.225C4.00176 5.04159 4 6.12387 4 7.67568V16.2442C4.38867 15.9781 4.82674 15.7756 5.29899 15.6517C5.82716 15.513 6.44305 15.5132 7.34563 15.5135L20 15.5135V7.67568C20 6.12387 19.9982 5.04159 19.8862 4.22499C19.7773 3.43172 19.5782 3.01165 19.2728 2.71244C18.9674 2.41324 18.5387 2.21816 17.729 2.11151C16.8955 2.00172 15.7908 2 14.2069 2H9.7931C8.2092 2 7.10452 2.00172 6.27103 2.11151ZM6.75862 6.59459C6.75862 6.1468 7.12914 5.78378 7.58621 5.78378H16.4138C16.8709 5.78378 17.2414 6.1468 17.2414 6.59459C17.2414 7.04239 16.8709 7.40541 16.4138 7.40541H7.58621C7.12914 7.40541 6.75862 7.04239 6.75862 6.59459ZM7.58621 9.56757C7.12914 9.56757 6.75862 9.93058 6.75862 10.3784C6.75862 10.8262 7.12914 11.1892 7.58621 11.1892H13.1034C13.5605 11.1892 13.931 10.8262 13.931 10.3784C13.931 9.93058 13.5605 9.56757 13.1034 9.56757H7.58621Z" fill="#fff"></path> <path d="M8.68965 17.1351H7.47341C6.39395 17.1351 6.01657 17.1421 5.72738 17.218C4.93365 17.4264 4.30088 18.0044 4.02952 18.7558C4.0463 19.1382 4.07259 19.4746 4.11382 19.775C4.22268 20.5683 4.42179 20.9884 4.72718 21.2876C5.03258 21.5868 5.46135 21.7818 6.27103 21.8885C7.10452 21.9983 8.2092 22 9.7931 22H14.2069C15.7908 22 16.8955 21.9983 17.729 21.8885C18.5387 21.7818 18.9674 21.5868 19.2728 21.2876C19.5782 20.9884 19.7773 20.5683 19.8862 19.775C19.9776 19.1088 19.9956 18.2657 19.9991 17.1351H13.1034V20.1417C13.1034 20.4397 13.1034 20.5886 12.9988 20.6488C12.8941 20.709 12.751 20.6424 12.4647 20.5092L11.0939 19.8713C10.9971 19.8262 10.9486 19.8037 10.8966 19.8037C10.8445 19.8037 10.796 19.8262 10.6992 19.8713L9.32842 20.5092C9.04213 20.6424 8.89899 20.709 8.79432 20.6488C8.68965 20.5886 8.68965 20.4397 8.68965 20.1417V17.1351Z" fill="#fff"></path> </g></svg><?php esc_html_e('View Documentation','b2bking');?></a>
@@ -2554,7 +2554,7 @@ class B2bking_Settings {
 					</div>
 
 					<!-- Quotes & Offers Tab--> 
-					<div class="ui bottom attached tab segment quotesoffers <?php echo $this->b2bking_isactivetab('quotesoffers'); ?>" data-tab="quotesoffers">
+					<div class="ui bottom attached tab segment quotesoffers <?php echo $this->is_active_tab('quotesoffers'); ?>" data-tab="quotesoffers">
 						<div class="b2bking_attached_content_wrapper">
 							<h2 class="ui block header" style="position:relative;">
 								<i class="icon" style="position:relative;font-size: 1.35em;padding-top: 0;top: 3px;">
@@ -2713,7 +2713,7 @@ class B2bking_Settings {
 					</div>
 
 					<!-- Language Tab--> 
-					<div class="ui bottom attached tab segment b2bking_languagesettings_tab <?php echo $this->b2bking_isactivetab('language'); ?>" data-tab="language">
+					<div class="ui bottom attached tab segment b2bking_languagesettings_tab <?php echo $this->is_active_tab('language'); ?>" data-tab="language">
 						<div class="b2bking_attached_content_wrapper">
 							<h2 class="ui block header">
 								<i class="language icon"></i>
@@ -2814,7 +2814,7 @@ class B2bking_Settings {
 
 					<?php
 					if ( function_exists( 'b2bking_email_controls' ) ) {
-						b2bking_email_controls()->render_settings_tab( $this->b2bking_isactivetab( 'emails' ) );
+						b2bking_email_controls()->render_settings_tab( $this->is_active_tab( 'emails' ) );
 					}
 					?>
 
@@ -2825,7 +2825,7 @@ class B2bking_Settings {
 					?>
 
 					<!-- Other settings tab--> 
-					<div class="ui bottom attached tab segment b2bking_othersettings_tab <?php echo $this->b2bking_isactivetab('othersettings'); ?>" data-tab="othersettings">
+					<div class="ui bottom attached tab segment b2bking_othersettings_tab <?php echo $this->is_active_tab('othersettings'); ?>" data-tab="othersettings">
 						<div class="b2bking_attached_content_wrapper">
 							<div class="b2bking_settings_accordion_header">
 								<h2 class="ui block header">
@@ -3191,7 +3191,7 @@ class B2bking_Settings {
 		<?php
 	}
 
-	function b2bking_isactivetab($tab){
+	function is_active_tab($tab){
 		$gototab = get_option( 'b2bking_current_tab_setting', 'accessrestriction' );
 		if ($tab === $gototab){
 			return 'active';
