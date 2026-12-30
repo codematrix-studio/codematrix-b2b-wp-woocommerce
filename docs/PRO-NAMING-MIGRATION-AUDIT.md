@@ -447,3 +447,7 @@ Renamed four Public-class helpers to the CodeMatrix namespace: `b2king_approval_
 ## Naming pass 35 — Public/Core agent and dynamic-price helpers
 
 Renamed `check_user_is_agent_with_access`, `get_current_agent_id` and `dynamic_replace_prices_with_quotes` in both Public and Core classes, updating their direct calls in each class. Renamed Public's `dynamic_rename_purchase_order_method` and its internal calls. Existing `get_all_subaccounts` declarations and consumers were already using `codematrix_b2b_get_all_subaccounts` and were checked as part of this pass. Added cross-class regression coverage. No WordPress/WooCommerce hooks, endpoint slugs, shortcode tags or persisted metadata were changed.
+
+## Pass 35 follow-up — exact-token verification of Public direct-call inventory
+
+A stricter token-boundary scan showed that four names in the historical Public inventory were already CodeMatrix-prefixed before pass 35: `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method`. They were false positives from substring-based inventory matching and were not renamed in pass 35. The five actual legacy methods were renamed; all 19 methods from this no-callable-array inventory now have CodeMatrix-prefixed declarations and mapped consumers.
