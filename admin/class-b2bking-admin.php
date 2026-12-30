@@ -251,7 +251,7 @@ class B2bking_Admin{
 					}
 
 					// Page visibility
-					add_action( 'add_meta_boxes', array($this, 'b2bking_page_visibility_metabox') );
+					add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_page_visibility_metabox') );
 					// Save Visibility Product Meta
 					add_action('save_post', array($this, 'product_visibility_meta_update'), 10, 1);
 
