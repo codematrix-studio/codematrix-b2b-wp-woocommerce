@@ -204,16 +204,16 @@ class B2bking_Admin{
 					// Add custom columns to custom fields admin menu
 					add_filter( 'manage_b2bking_custom_field_posts_columns', array($this, 'codematrix_b2b_add_columns_custom_field_menu') );
 					// Add custom fields custom columns data
-					add_action( 'manage_b2bking_custom_field_posts_custom_column' , array($this, 'b2bking_columns_custom_field_data'), 10, 2 );
+					add_action( 'manage_b2bking_custom_field_posts_custom_column' , array($this, 'codematrix_b2b_columns_custom_field_data'), 10, 2 );
 
 					/* Quote Fields */
 					// Register new post type
 					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_quote_field'), 0 );
 					// Add metaboxes to rules
-					add_action( 'add_meta_boxes', array($this, 'b2bking_quote_field_metaboxes') );
+					add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_quote_field_metaboxes') );
 					// Save metaboxes
-					add_filter( 'manage_b2bking_quote_field_posts_columns', array($this, 'b2bking_add_columns_quote_field_menu') );
-					add_action( 'manage_b2bking_quote_field_posts_custom_column' , array($this, 'b2bking_columns_quote_field_data'), 10, 2 );
+					add_filter( 'manage_b2bking_quote_field_posts_columns', array($this, 'codematrix_b2b_add_columns_quote_field_menu') );
+					add_action( 'manage_b2bking_quote_field_posts_custom_column' , array($this, 'codematrix_b2b_columns_quote_field_data'), 10, 2 );
 
 					/* Custom User Meta */
 					if (current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') ) || current_user_can( 'edit_users' ) ){ 
@@ -3389,7 +3389,7 @@ class B2bking_Admin{
 	}
 
 	// Add custom field custom columns data
-	function b2bking_columns_custom_field_data( $column, $post_id ) {
+	function codematrix_b2b_columns_custom_field_data( $column, $post_id ) {
 		
 	    switch ( $column ) {
 
@@ -3674,13 +3674,13 @@ class B2bking_Admin{
 		}
 
 	// Add Quote Field Metaboxes
-	function b2bking_quote_field_metaboxes($post_type) {
+	function codematrix_b2b_quote_field_metaboxes($post_type) {
 	    $post_types = array('b2bking_quote_field');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
        		add_meta_box(
        		    'b2bking_custom_field_settings_metabox'
        		    ,esc_html__( 'Quote Field Settings', 'b2bking' )
-       		    ,array( $this, 'b2bking_quote_field_settings_metabox_content' )
+       		    ,array( $this, 'codematrix_b2b_quote_field_settings_metabox_content' )
        		    ,$post_type
        		    ,'advanced'
        		    ,'high'
@@ -3688,7 +3688,7 @@ class B2bking_Admin{
 	    }
 	}
 
-	function b2bking_quote_field_settings_metabox_content(){
+	function codematrix_b2b_quote_field_settings_metabox_content(){
 		global $post;
 		?>
 		<div class="b2bking_custom_field_settings_metabox_container">
@@ -3880,7 +3880,7 @@ class B2bking_Admin{
 
 	
 	// Add custom columns to custom field menu
-	function b2bking_add_columns_quote_field_menu($columns) {
+	function codematrix_b2b_add_columns_quote_field_menu($columns) {
 
 		$columns_initial = $columns;
 
@@ -3902,7 +3902,7 @@ class B2bking_Admin{
 	}
 
 	// Add custom field custom columns data
-	function b2bking_columns_quote_field_data( $column, $post_id ) {
+	function codematrix_b2b_columns_quote_field_data( $column, $post_id ) {
 		
 	    switch ( $column ) {
 
