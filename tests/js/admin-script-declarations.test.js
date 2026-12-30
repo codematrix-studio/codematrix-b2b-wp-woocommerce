@@ -54,7 +54,7 @@ test('B2BKing admin.js uses block-scoped declarations for local state', () => {
 
 
 test('WordPress Color Picker is disabled by default for CRM and standard admin screens', () => {
-  const helperStart = adminPhpSource.indexOf('private static function get_global_admin_script_dependencies(');
+  const helperStart = adminPhpSource.indexOf('private static function codematrix_b2b_get_global_admin_script_dependencies(');
   const helperEnd = adminPhpSource.indexOf('\n\tfunction load_global_admin_resources', helperStart);
   const helper = adminPhpSource.slice(helperStart, helperEnd);
   assert.ok(helper.includes('$load_color_picker = false'), 'the shared dependency builder must omit Color Picker by default');
@@ -62,13 +62,13 @@ test('WordPress Color Picker is disabled by default for CRM and standard admin s
 
   const enqueue = adminPhpSource.slice(adminPhpSource.indexOf('function load_global_admin_resources'));
   const pickerStart = enqueue.indexOf("$load_b2bking_color_picker = apply_filters(");
-  const pickerEnd = enqueue.indexOf("$global_admin_dependencies = self::get_global_admin_script_dependencies", pickerStart);
+  const pickerEnd = enqueue.indexOf("$global_admin_dependencies = self::codematrix_b2b_get_global_admin_script_dependencies", pickerStart);
   const pickerBlock = enqueue.slice(pickerStart, pickerEnd);
   assert.ok(pickerBlock.includes("'b2bking_load_color_picker_assets'"), 'Color Picker must be controlled by its compatibility filter');
   assert.ok(pickerBlock.includes('false'), 'the filter must default to disabled');
   assert.ok(pickerBlock.includes("if ( $load_b2bking_color_picker )"), 'the Color Picker stylesheet must be conditional');
   assert.ok(pickerBlock.includes("wp_enqueue_style( 'wp-color-picker' )"), 'integrations must retain the stylesheet when they opt in');
-  assert.ok(enqueue.includes("self::get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, $load_b2bking_color_picker, !$is_user_profile_screen, !$is_user_profile_screen );"), 'the shared admin script must only depend on Color Picker when the filter enables it');
+  assert.ok(enqueue.includes("self::codematrix_b2b_get_global_admin_script_dependencies( $hook, $is_b2bking_dashboard_or_reports_screen, !$do_not_load, $load_b2bking_color_picker, !$is_user_profile_screen, !$is_user_profile_screen );"), 'the shared admin script must only depend on Color Picker when the filter enables it');
 });
 
 
@@ -76,9 +76,9 @@ test('WordPress Color Picker assets are opt-in for admin integrations', () => {
   const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
   const enqueue = adminPhpSource.slice(enqueueStart);
   const pickerStart = enqueue.indexOf("$load_b2bking_color_picker = apply_filters(");
-  const pickerEnd = enqueue.indexOf("$global_admin_dependencies = self::get_global_admin_script_dependencies", pickerStart);
+  const pickerEnd = enqueue.indexOf("$global_admin_dependencies = self::codematrix_b2b_get_global_admin_script_dependencies", pickerStart);
   const pickerBlock = enqueue.slice(pickerStart, pickerEnd);
-  const dependencyHelperStart = adminPhpSource.indexOf('private static function get_global_admin_script_dependencies');
+  const dependencyHelperStart = adminPhpSource.indexOf('private static function codematrix_b2b_get_global_admin_script_dependencies');
   const dependencyHelperEnd = adminPhpSource.indexOf('\n\tfunction load_global_admin_resources', dependencyHelperStart);
   const dependencyHelper = adminPhpSource.slice(dependencyHelperStart, dependencyHelperEnd);
 
@@ -209,7 +209,7 @@ test('Admin PHP scripts use native DOM APIs and do not enqueue jQuery globally',
     'admin PHP must not enqueue jQuery unconditionally; dependent scripts declare their own requirements'
   );
 
-  const dependenciesStart = adminPhpSource.indexOf('private static function get_global_admin_script_dependencies(');
+  const dependenciesStart = adminPhpSource.indexOf('private static function codematrix_b2b_get_global_admin_script_dependencies(');
   const dependenciesEnd = adminPhpSource.indexOf('\n\tfunction load_global_admin_resources', dependenciesStart);
   const dependencies = adminPhpSource.slice(dependenciesStart, dependenciesEnd);
   assert.ok(dependencies.includes("$dependencies = array( 'jquery' );"), 'shared admin JS must keep its explicit jQuery dependency');
@@ -298,7 +298,7 @@ test('Chartist scripts are scoped to direct Dashboard/Reports loads and lazy-loa
   assert.ok(enqueueBlock.includes("wp_enqueue_script('chartist-plugin-tooltip'"));
 
   const dependencies = adminPhpSource
-    .split('private static function get_global_admin_script_dependencies')[1]
+    .split('private static function codematrix_b2b_get_global_admin_script_dependencies')[1]
     .split('function load_global_admin_resources')[0];
   assert.ok(dependencies.includes('if ( $is_dashboard_or_reports_page )'));
   assert.ok(dependencies.includes("$dependencies[] = 'chartist-plugin-tooltip';"));
