@@ -397,4 +397,4 @@ Three additional Admin post-type registration methods were renamed, with referen
 - `b2bking_register_post_type_offer` → `register_post_type_offer`
 - `b2bking_register_post_type_conversation` → `register_post_type_conversation`
 
-The old names now have zero occurrences in the three updated files. This completes the six historical Admin post-type registration method renames identified in the first two passes. Pass 2 validation is pending CI at commit `a0c839ad5edfbdd4c92261e091a2dd003c9ae5a0`.
+The old names now have zero occurrences in the three updated files. This completes the six historical Admin post-type registration method renames identified in the first two passes. Pass 2 validation passed: runtime `52647981453` (PHP 8.2/8.5), storage compatibility `52647981500` (all four Legacy/HPOS jobs), and static checks `52647981380`.
