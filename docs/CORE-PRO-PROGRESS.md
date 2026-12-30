@@ -5613,3 +5613,14 @@ Recorded the 37-class PRO inventory (1,620 method declarations) and all 174 clas
 The audit also records the three parallel Core-named source copies that need bootstrap/load-path verification before renaming or deletion. No production source was changed in this pass. The agreed independent-product decision is now explicit in the naming standard: no B2BKing compatibility wrappers or aliases; platform-required WordPress/WooCommerce contracts remain.
 
 **Boundary:** class/method declarations and historical mappings are inventoried. Per-method call-chain/signature review for all 174 entries, classification of eight absent methods, and PRO-only platform-contract review remain open. Local Herd acceptance remains NOT TESTED.
+
+
+## 364. PRO 5.7.00 — historical method consumer scan across all classes (2026-12-30)
+
+**Documents:** `docs/PRO-PHP-METHOD-CROSS-REFERENCE.md`, `docs/PRO-METHOD-CONSUMER-REFERENCES.md`.
+
+Scanned all 37 active PRO class files for the 174 class-scoped historical Core method mappings. The register contains 167 unique historical method identifiers; 159 have literal occurrences in the PRO class files, producing 619 occurrences. Thirty-seven identifiers appear in more than one class file and need class-scoped call-chain review. The eight names with no occurrence anywhere in the 37 scanned class files are listed in the cross-reference document.
+
+The three similarly named Core source copies were also checked against the active bootstrap: they are not loaded by the current plugin bootstrap. No production code changed.
+
+**Boundary:** this is a literal-reference/navigation scan, not a semantic call graph. Signature, visibility, static usage, hook/callback contracts and the eight absent methods still need contextual review. No B2BKing compatibility wrappers are to be introduced.
