@@ -23,7 +23,8 @@ test('order and billing callbacks use CodeMatrix method names without changing W
 
   for (const [legacyMethod, currentMethod] of adminMappings) {
     assert.match(adminSource, new RegExp(String.raw`function\s+${currentMethod}\s*\(`));
-    assert.equal(adminSource.split(currentMethod).length - 1, 2);
+    assert.equal((adminSource.match(new RegExp(String.raw`function\s+${currentMethod}\s*\(`, 'g')) || []).length, 1);
+    assert.ok(adminSource.includes("'" + currentMethod + "'"));
     assert.doesNotMatch(adminSource, new RegExp(String.raw`function\s+${legacyMethod}\s*\(`));
     assert.ok(!adminSource.includes("'" + legacyMethod + "'"));
   }
