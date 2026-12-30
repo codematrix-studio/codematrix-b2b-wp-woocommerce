@@ -1106,7 +1106,7 @@ $_POST = array(
 	'b2bking_quantity_product_max_' . $dynamic_group_id => '7.5',
 	'b2bking_quantity_product_step_' . $dynamic_group_id => '0.375',
 );
-$admin_save_instance->b2bking_individual_product_pricing_data_save( $quantity_meta_product_id );
+$admin_save_instance->individual_product_pricing_data_save( $quantity_meta_product_id );
 codematrix_runtime_assert(
 	'0' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_b2c', true )
 	&& '5.5' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_b2c', true )
@@ -1135,7 +1135,7 @@ $_POST = array(
 	'b2bking_quantity_product_max_' . $dynamic_group_id => 'NAN',
 	'b2bking_quantity_product_step_' . $dynamic_group_id => '-0.5',
 );
-$admin_save_instance->b2bking_individual_product_pricing_data_save( $quantity_meta_product_id );
+$admin_save_instance->individual_product_pricing_data_save( $quantity_meta_product_id );
 codematrix_runtime_assert(
 	'0' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_b2c', true )
 	&& '5.5' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_b2c', true )
@@ -1154,7 +1154,7 @@ $_POST = array(
 	'b2bking_quantity_product_max_' . $dynamic_group_id => '',
 	'b2bking_quantity_product_step_' . $dynamic_group_id => '',
 );
-$admin_save_instance->b2bking_individual_product_pricing_data_save( $quantity_meta_product_id );
+$admin_save_instance->individual_product_pricing_data_save( $quantity_meta_product_id );
 codematrix_runtime_assert(
 	'' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_min_b2c', true )
 	&& '' === get_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_max_b2c', true )
@@ -5544,7 +5544,7 @@ if ( ! class_exists( 'B2bking_Admin', false ) ) {
 	require_once dirname( __DIR__, 2 ) . '/admin/class-b2bking-admin.php';
 }
 codematrix_runtime_assert(
-	class_exists( 'B2bking_Admin', false ) && method_exists( 'B2bking_Admin', 'b2bking_individual_product_pricing_data_save' ),
+	class_exists( 'B2bking_Admin', false ) && method_exists( 'B2bking_Admin', 'individual_product_pricing_data_save' ),
 	'Product editor quantity settings save callback is available'
 );
 $product_settings_admin = ( new ReflectionClass( 'B2bking_Admin' ) )->newInstanceWithoutConstructor();
@@ -5572,14 +5572,14 @@ $product_settings_nonce_fields = array( 'b2bking_metabox_nonce' => $product_sett
 $previous_minmax_disabled_setting = get_option( 'b2bking_disable_product_level_minmaxstep_setting', '__codematrix_missing__' );
 
 $_POST = array_merge( $product_settings_nonce_fields, array( $product_quantity_meta_key => '1.25' ) );
-$product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
+$product_settings_admin->individual_product_pricing_data_save( $product_settings_id );
 codematrix_runtime_assert(
 	'1.25' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
 	'Product editor saves a valid fractional minimum quantity'
 );
 
 $_POST = array_merge( $product_settings_nonce_fields, array( $product_quantity_meta_key => '0' ) );
-$product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
+$product_settings_admin->individual_product_pricing_data_save( $product_settings_id );
 codematrix_runtime_assert(
 	'0' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
 	'Product editor preserves an explicit zero minimum quantity'
@@ -5588,7 +5588,7 @@ codematrix_runtime_assert(
 foreach ( array( '-1', 'not-a-number', '1e309', array( '1.5' ) ) as $invalid_product_quantity ) {
 	update_post_meta( $product_settings_id, $product_quantity_meta_key, '3.5' );
 	$_POST = array_merge( $product_settings_nonce_fields, array( $product_quantity_meta_key => $invalid_product_quantity ) );
-	$product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
+	$product_settings_admin->individual_product_pricing_data_save( $product_settings_id );
 	codematrix_runtime_assert(
 		'3.5' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
 		'Product editor preserves the saved minimum quantity for invalid input ' . ( is_array( $invalid_product_quantity ) ? 'array' : (string) $invalid_product_quantity )
@@ -5596,7 +5596,7 @@ foreach ( array( '-1', 'not-a-number', '1e309', array( '1.5' ) ) as $invalid_pro
 }
 
 $_POST = array_merge( $product_settings_nonce_fields, array( $product_quantity_meta_key => '' ) );
-$product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
+$product_settings_admin->individual_product_pricing_data_save( $product_settings_id );
 codematrix_runtime_assert(
 	'' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
 	'Product editor clears a minimum quantity when an explicit empty value is submitted'
@@ -5604,7 +5604,7 @@ codematrix_runtime_assert(
 
 update_post_meta( $product_settings_id, $product_quantity_meta_key, '4.25' );
 $_POST = $product_settings_nonce_fields;
-$product_settings_admin->b2bking_individual_product_pricing_data_save( $product_settings_id );
+$product_settings_admin->individual_product_pricing_data_save( $product_settings_id );
 codematrix_runtime_assert(
 	'4.25' === get_post_meta( $product_settings_id, $product_quantity_meta_key, true ),
 	'Product editor preserves a saved minimum quantity when the field is omitted'
