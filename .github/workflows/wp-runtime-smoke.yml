@@ -81,6 +81,27 @@ jobs:
         run: |
           set -euo pipefail
           php wp-cli.phar --path="$WP_PATH" plugin install woocommerce --activate
+          php <<'PHP'
+          <?php
+          $path = getenv( 'WP_PATH' ) . '/wp-includes/class-wp-hook.php';
+          $source = file_get_contents( $path );
+          $pattern = '/(public function add_filter\\s*\\([^)]*\\)\\s*\\{)/';
+          $inject = <<<'CODE'
+          if ( 'init' === $hook_name && is_array( $callback ) && isset( $callback[1] ) && in_array( $callback[1], array( 'b2bking_register_post_type_customer_groups', 'b2bking_register_post_type_custom_role', 'b2bking_register_post_type_dynamic_rules', 'b2bking_register_post_type_custom_field', 'b2bking_register_post_type_offer', 'b2bking_register_post_type_conversation' ), true ) ) {
+              $target = is_object( $callback[0] ?? null ) ? get_class( $callback[0] ) : ( $callback[0] ?? 'unknown' );
+              $trace = array();
+              foreach ( array_slice( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 8 ), 0, 8 ) as $frame ) {
+                  $trace[] = array( 'file' => $frame['file'] ?? '', 'line' => $frame['line'] ?? 0, 'function' => $frame['function'] ?? '' );
+              }
+              error_log( 'CODEMATRIX_REGISTER_TRACE=' . $callback[1] . ';TARGET=' . $target . ';TRACE=' . json_encode( $trace ) );
+          }
+          CODE;
+          $source = preg_replace_callback( $pattern, static function ( $match ) use ( $inject ) { return $match[1] . "\\n" . $inject; }, $source, 1, $count );
+          if ( 1 !== $count || false === file_put_contents( $path, $source ) ) {
+              fwrite( STDERR, "Could not instrument WP_Hook::add_filter for callback diagnostics.\\n" );
+              exit( 1 );
+          }
+          PHP
           mkdir -p "$WP_PATH/wp-content/plugins/codematrix-b2b"
           rsync -a --exclude='.git' --exclude='.github' --exclude='docs' --exclude='tests' ./ "$WP_PATH/wp-content/plugins/codematrix-b2b/"
           php wp-cli.phar --path="$WP_PATH" plugin list --format=table
