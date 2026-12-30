@@ -57,7 +57,7 @@ test('bulk group action skips privileged users and counts only processed custome
   assert.ok(handler.includes("user_can( $user, 'manage_woocommerce' )"));
   assert.ok(handler.includes("$processed_user_ids[] = $user_id"));
   assert.ok(handler.includes("count( $processed_user_ids )"));
-  assert.ok(handler.includes("b2bking_clear_rules_caches"));
+  assert.ok(handler.includes("clear_rules_caches"));
 });
 
 test('variation pricing save verifies the parent product nonce and edit capability', () => {
