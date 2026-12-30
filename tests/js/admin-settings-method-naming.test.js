@@ -17,21 +17,21 @@ const adminSource = fs.readFileSync(
 
 test('Admin menu and settings entry methods use CodeMatrix names', () => {
   const mappings = [
-    ['b2bking_settings_page', 'register_admin_menu'],
-    ['b2bking_action_links', 'filter_plugin_action_links'],
-    ['b2bking_settings_init', 'initialize_plugin_settings'],
-    ['b2bking_settings_page_content', 'render_settings_page'],
-    ['b2bking_maybe_redirect_to_welcome_page', 'maybe_redirect_to_welcome_page'],
-    ['b2bking_welcome_page_content', 'render_welcome_page'],
-    ['b2bking_tools_page_content', 'render_tools_page'],
-    ['b2bking_reports_page_content', 'render_reports_page'],
-    ['b2bking_customers_page_content', 'render_customers_page'],
-    ['b2bking_groups_page_content', 'render_groups_page'],
-    ['b2bking_b2c_users_page_content', 'render_b2c_users_page'],
-    ['b2bking_logged_out_users_page_content', 'render_logged_out_users_page'],
-    ['b2bking_onboarding_notification', 'show_onboarding_notice'],
-    ['b2bking_review_notification', 'show_review_notice'],
-    ['b2bking_private_store_deactivated_notification', 'show_private_store_deactivated_notice']
+    ['b2bking_settings_page', 'codematrix_b2b_register_admin_menu'],
+    ['b2bking_action_links', 'codematrix_b2b_filter_plugin_action_links'],
+    ['b2bking_settings_init', 'codematrix_b2b_initialize_plugin_settings'],
+    ['b2bking_settings_page_content', 'codematrix_b2b_render_settings_page'],
+    ['b2bking_maybe_redirect_to_welcome_page', 'codematrix_b2b_maybe_redirect_to_welcome_page'],
+    ['b2bking_welcome_page_content', 'codematrix_b2b_render_welcome_page'],
+    ['b2bking_tools_page_content', 'codematrix_b2b_render_tools_page'],
+    ['b2bking_reports_page_content', 'codematrix_b2b_render_reports_page'],
+    ['b2bking_customers_page_content', 'codematrix_b2b_render_customers_page'],
+    ['b2bking_groups_page_content', 'codematrix_b2b_render_groups_page'],
+    ['b2bking_b2c_users_page_content', 'codematrix_b2b_render_b2c_users_page'],
+    ['b2bking_logged_out_users_page_content', 'codematrix_b2b_render_logged_out_users_page'],
+    ['b2bking_onboarding_notification', 'codematrix_b2b_show_onboarding_notice'],
+    ['b2bking_review_notification', 'codematrix_b2b_show_review_notice'],
+    ['b2bking_private_store_deactivated_notification', 'codematrix_b2b_show_private_store_deactivated_notice']
   ];
 
   for (const [legacyName, currentName] of mappings) {
@@ -44,7 +44,7 @@ test('Settings methods use CodeMatrix names and updated internal references', ()
   const mappings = [
     ['b2bking_approval_required_all_users_setting_content', 'render_approval_required_all_users_setting_content'],
     ['b2bking_registration_at_checkout_setting_content', 'render_registration_at_checkout_setting_content'],
-    ['b2bking_registration_roles_dropdown_setting_content', 'render_registration_roles_dropdown_setting_content'],
+    ['b2bking_registration_roles_dropdown_setting_content', 'codematrix_b2b_render_registration_roles_dropdown_setting_content'],
     ['b2bking_registration_roles_dropdown_setting_description', 'registration_roles_dropdown_setting_description'],
     ['b2bking_approval_required_all_users_setting_description', 'approval_required_all_users_setting_description'],
     ['b2bking_registration_at_checkout_setting_description', 'registration_at_checkout_setting_description'],
@@ -61,10 +61,10 @@ test('Settings methods use CodeMatrix names and updated internal references', ()
 
 test('Private Admin helpers use CodeMatrix names', () => {
   const mappings = [
-    ['b2bking_is_undecoded_compact_product_request', 'is_undecoded_compact_product_request'],
-    ['b2bking_compact_product_request_error', 'get_compact_product_request_error'],
-    ['b2bking_product_post_input', 'get_product_post_input'],
-    ['b2bking_is_welcome_page', 'is_welcome_page']
+    ['b2bking_is_undecoded_compact_product_request', 'codematrix_b2b_is_undecoded_compact_product_request'],
+    ['b2bking_compact_product_request_error', 'codematrix_b2b_get_compact_product_request_error'],
+    ['b2bking_product_post_input', 'codematrix_b2b_get_product_post_input'],
+    ['b2bking_is_welcome_page', 'codematrix_b2b_is_welcome_page']
   ];
 
   for (const [legacyName, currentName] of mappings) {
