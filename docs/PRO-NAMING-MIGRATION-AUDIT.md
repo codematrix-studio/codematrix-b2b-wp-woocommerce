@@ -427,3 +427,7 @@ Renamed five Admin CRM helper methods to `codematrix_b2b_*`: `get_crm_rule_edit_
 ## Naming pass 32 — remaining CRM/dashboard helper methods
 
 Renamed the final four Admin direct-call methods in the tracked no-callable-array inventory: `b2bking_render_crm_panel`, `b2bking_get_dashboard_data`, `get_header_bar`, and `get_global_admin_script_dependencies` to CodeMatrix-prefixed methods. Updated Admin internal calls and Core static consumers. Updated CRM panel/order-count tests, global script dependency tests, Admin script-declaration tests and the runtime smoke fixture's ReflectionMethod lookup. Added `tests/js/admin-dashboard-crm-helper-method-naming.test.js`.
+
+## Naming pass 33 — Public offer/account helper methods
+
+Renamed five Public/Core/Global Helper methods to the CodeMatrix namespace: `get_all_offer_products_integrations`, `user_has_offer_in_cart`, `b2bking_user_is_in_list`, `b2bking_custom_endpoints`, and `b2bking_account_endpoints`. The offer-product integration helper exists separately in Public, Core and Global Helper; all three declarations and calls were updated. The cart-offer and user-list helpers exist in both Public and Core; both copies and their consumers were updated. The two account-endpoint static methods in Public and Core static calls were synchronized. Updated the runtime smoke fixture's user-list calls. Added `tests/js/public-offer-account-method-naming.test.js`.
