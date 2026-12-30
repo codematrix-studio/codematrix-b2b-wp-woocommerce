@@ -557,3 +557,17 @@ This is the first explicit PRO-only contract batch. Methods are not renamed mere
 The remaining public methods in `B2BKing_Purchase_Order_Gateway` — `preventDefaults`, `highlight`, `unhighlight`, `handleDrop`, `handleFile`, `displayFile` and `get_post` — are not classified as WooCommerce overrides by their names or parent class. Their template/JS consumers and visibility must be checked before deciding whether they are safe internal rename candidates. They remain unchanged.
 
 **Scope boundary:** this batch classifies framework contracts and flags unresolved public helpers. It does not claim that the full PRO-only inventory is complete. No production code was changed in this review.
+
+
+## 9. Consumer audit correction — MCP post-type fallback (2026-12-30)
+
+A repository-source review found four stale static method calls in `B2bking_Mcp::ensure_post_types()`. The Admin methods had already been renamed in pass 1, but this fallback path still called their old names. The defect would surface when MCP needed to create one or more missing B2B post types.
+
+Updated the four calls to the current Admin declarations:
+
+- `B2bking_Admin::register_post_type_customer_groups()`
+- `B2bking_Admin::register_post_type_dynamic_rules()`
+- `B2bking_Admin::register_post_type_custom_role()`
+- `B2bking_Admin::register_post_type_custom_field()`
+
+Added `tests/js/mcp-post-type-registration.test.js` to assert that each current declaration and MCP call exists and that the stale prefixed call is absent. This is a consumer-reference correction, not a new method rename. The four Admin method names themselves remain unchanged in this pass.
