@@ -1061,3 +1061,17 @@ The runtime smoke suite now creates an order for one customer, seeds stale order
 **Validation:** Static CI [#52506607980](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52506607980) passed on PHP 8.2–8.5. The WordPress runtime smoke step in [#52506608021](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52506608021) passed on PHP 8.2 and 8.5. The overall runtime workflow remains in the Dynamic Rules browser-acceptance step; its final result is pending.
 
 **Remaining boundary:** explicit separate HPOS-enabled and legacy CPT runtime matrix, order trash/restore/delete invalidation, and local Herd/live-admin acceptance remain **NOT TESTED**.
+
+
+## 2026-12-30 — CodeMatrix method naming passes 1–2
+
+Post-rename CI validation on the active `main` branch:
+
+| Change set | Static checks | Runtime PHP 8.2 + 8.5 | Legacy/HPOS PHP 8.2 + 8.5 |
+|---|---|---|---|
+| Pass 1 — three Admin post-type registration methods | `52646684248` SUCCESS | `52646684292` SUCCESS | covered by later run below |
+| Pass 2 — three remaining Admin post-type registration methods | `52647981380` SUCCESS | `52647981453` SUCCESS | `52647981500` SUCCESS (all four jobs) |
+
+Both runtime runs include the persistent Redis Group Rules test. The pass 2 storage run completed all four combinations: Legacy PHP 8.2, Legacy PHP 8.5, HPOS PHP 8.2, HPOS PHP 8.5.
+
+The temporary callback diagnostics used to locate a stale Public callback were removed from the workflow before the clean pass 1 run. Local Herd remains NOT TESTED.
