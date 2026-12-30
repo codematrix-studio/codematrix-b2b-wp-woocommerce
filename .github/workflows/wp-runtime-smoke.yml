@@ -81,70 +81,12 @@ jobs:
         run: |
           set -euo pipefail
           php wp-cli.phar --path="$WP_PATH" plugin install woocommerce --activate
-          python3 - <<'PY'
-          import os
-          import re
-          import sys
-
-          path = os.environ["WP_PATH"] + "/wp-includes/plugin.php"
-          with open(path, "r", encoding="utf-8") as handle:
-              source = handle.read()
-
-          match = re.search(r"function\s+add_filter\s*\([^)]*\)\s*\{", source)
-          if not match:
-              print("Could not locate add_filter() in " + path, file=sys.stderr)
-              sys.exit(1)
-
-          inject = r"""
-              if ( 'init' === $hook_name && is_array( $callback ) && isset( $callback[1] ) && in_array( $callback[1], array( 'b2bking_register_post_type_customer_groups', 'b2bking_register_post_type_custom_role', 'b2bking_register_post_type_dynamic_rules', 'b2bking_register_post_type_custom_field', 'b2bking_register_post_type_offer', 'b2bking_register_post_type_conversation' ), true ) ) {
-                  $target = is_object( $callback[0] ?? null ) ? get_class( $callback[0] ) : ( $callback[0] ?? 'unknown' );
-                  $trace = array();
-                  foreach ( array_slice( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 8 ), 0, 8 ) as $frame ) {
-                      $trace[] = array( 'file' => $frame['file'] ?? '', 'line' => $frame['line'] ?? 0, 'function' => $frame['function'] ?? '' );
-                  }
-                  error_log( 'CODEMATRIX_REGISTER_TRACE=' . $callback[1] . ';TARGET=' . $target . ';TRACE=' . json_encode( $trace ) );
-              }
-          """
-
-          source = source[:match.end()] + "\n" + inject + source[match.end():]
-          with open(path, "w", encoding="utf-8") as handle:
-              handle.write(source)
-          print("Instrumented WordPress add_filter() callback registration in " + path)
-          PY
           mkdir -p "$WP_PATH/wp-content/plugins/codematrix-b2b"
           rsync -a --exclude='.git' --exclude='.github' --exclude='docs' --exclude='tests' ./ "$WP_PATH/wp-content/plugins/codematrix-b2b/"
           php wp-cli.phar --path="$WP_PATH" plugin list --format=table
           php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php
           php wp-cli.phar --path="$WP_PATH" plugin list --format=table
           php wp-cli.phar --path="$WP_PATH" plugin install mcp-adapter --activate
-          mkdir -p "$WP_PATH/wp-content/mu-plugins"
-          cat > "$WP_PATH/wp-content/mu-plugins/codematrix-runtime-callback-diagnostic.php" <<'PHP'
-          <?php
-          add_action( 'plugins_loaded', static function () {
-              global $wp_filter;
-              $admin_file = class_exists( 'B2bking_Admin', false )
-                  ? ( new ReflectionClass( 'B2bking_Admin' ) )->getFileName()
-                  : 'not-loaded';
-              error_log( 'CODEMATRIX_DIAG_B2BKING_DIR=' . ( defined( 'B2BKING_DIR' ) ? B2BKING_DIR : 'undefined' ) );
-              error_log( 'CODEMATRIX_DIAG_ADMIN_FILE=' . $admin_file );
-              error_log( 'CODEMATRIX_DIAG_ADMIN_HAS_OLD=' . ( class_exists( 'B2bking_Admin', false ) && method_exists( 'B2bking_Admin', 'b2bking_register_post_type_customer_groups' ) ? 'yes' : 'no' ) );
-              error_log( 'CODEMATRIX_DIAG_ADMIN_HAS_NEW=' . ( class_exists( 'B2bking_Admin', false ) && method_exists( 'B2bking_Admin', 'register_post_type_customer_groups' ) ? 'yes' : 'no' ) );
-              if ( isset( $wp_filter['init']->callbacks ) ) {
-                  foreach ( $wp_filter['init']->callbacks as $priority => $callbacks ) {
-                      foreach ( $callbacks as $entry ) {
-                          $callback = $entry['function'] ?? null;
-                          if ( is_array( $callback ) && is_string( $callback[1] ?? null ) && strpos( $callback[1], 'b2bking_register_post_type_' ) === 0 ) {
-                              $callback_class = is_object( $callback[0] ?? null ) ? get_class( $callback[0] ) : ( is_string( $callback[0] ?? null ) ? $callback[0] : 'unknown' );
-                              if ( $callback_class === 'B2bking_Admin' ) {
-                                  $reflection_target = is_object( $callback[0] ) ? $callback[0] : $callback_class;
-                                  error_log( 'CODEMATRIX_DIAG_OLD_CALLBACK=' . $callback[1] . ';CLASS=' . $callback_class . ';FILE=' . ( new ReflectionClass( $reflection_target ) )->getFileName() );
-                              }
-                          }
-                      }
-                  }
-              }
-          }, PHP_INT_MAX );
-          PHP
 
       - name: Run WordPress runtime smoke tests
         env:
