@@ -153,3 +153,8 @@ This confirms a multi-layer dependency graph across PHP and JavaScript. The curr
 ## 6. Rename gate remains unchanged
 
 No CPT or persisted-data rename was performed. Before implementation, complete the exact/dynamic scan across the remaining active files and tests, decide the CodeMatrix CPT/REST slug set, and define the release-to-release data handling for existing posts. The manual Herd/browser baseline is still pending; automated checks do not replace it.
+
+
+## CPT registration method names — all eight
+
+The eight CPT registration methods in `admin/class-b2bking-admin.php` now use the `codematrix_b2b_register_post_type_*` namespace: `customer_groups`, `group_rules`, `dynamic_rules`, `custom_role`, `custom_field`, `quote_field`, `offer`, and `conversation`. Each method has one declaration and one matching `init` callback. The four methods also used by Public/Activator/MCP retain synchronized consumers. The remaining two methods (`group_rules`, `quote_field`) are registered only in Admin. This is a method-callback rename only; CPT slugs, REST bases, stored posts and data keys are unchanged.
