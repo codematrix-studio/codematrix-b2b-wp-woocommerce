@@ -1,0 +1,247 @@
+# PRO 5.7.00 — method consumer reference scan
+
+**Scope:** literal references to the 174 class-scoped historical Core method identifiers in active PRO source files.  
+**Reference map:** `reference-codematrixb2b:docs/PHP-METHOD-CROSS-REFERENCE.md`.  
+**Main source commit:** `1df3251875d0e26e0f28ff1f12ff9942fad314f0`.
+
+This is a navigation scan, not a semantic proof. Counts include declarations, call expressions, callback arrays, and other literal mentions. Each entry records the first eight source line numbers. A method appearing in multiple classes must be interpreted in its class context.
+
+## Batch 1 — seven main PRO classes
+
+### `includes/class-b2bking.php`
+
+- `b2bking_calculate_rule_numbers_database`: 4 occurrence(s), line(s) 5343, 5366, 6515, 6540
+- `b2bking_tools_page_content`: 1 occurrence(s), line(s) 4708
+- `b2bking_reports_page_content`: 1 occurrence(s), line(s) 4704
+- `b2bking_groups_page_content`: 1 occurrence(s), line(s) 4696
+- `b2bking_b2c_users_page_content`: 1 occurrence(s), line(s) 4698
+- `b2bking_logged_out_users_page_content`: 1 occurrence(s), line(s) 4700
+- `b2bking_customers_page_content`: 1 occurrence(s), line(s) 4706
+- `b2bking_render_crm_panel`: 1 occurrence(s), line(s) 7059
+- `b2bking_dashboard_page_content`: 1 occurrence(s), line(s) 4702
+- `b2bking_get_dashboard_data`: 1 occurrence(s), line(s) 5410
+- `b2bking_wc_get_price_to_display`: 14 occurrence(s), line(s) 11207, 11442, 12129, 12169, 13112, 15491, 15587, 15588 …
+- `b2bking_save_posts_per_page`: 3 occurrence(s), line(s) 830, 831, 5634
+- `b2bkingsavefieldlabel`: 3 occurrence(s), line(s) 821, 822, 5654
+- `b2bkingsavefieldplaceholder`: 3 occurrence(s), line(s) 818, 819, 5602
+- `b2bking_clear_rules_caches`: 7 occurrence(s), line(s) 812, 813, 2192, 3854, 5327, 13741, 14181
+- `b2bking_update_sort_menu_order`: 2 occurrence(s), line(s) 855, 4027
+- `b2bking_reports_get_data`: 3 occurrence(s), line(s) 838, 839, 4874
+- `b2bking_refresh_dashboard_data`: 3 occurrence(s), line(s) 834, 835, 5397
+- `b2bking_get_page_content`: 3 occurrence(s), line(s) 795, 796, 4675
+- `b2bking_disable_ajax_loading`: 2 occurrence(s), line(s) 799, 4743
+- `b2bking_get_edit_post_type_page`: 2 occurrence(s), line(s) 4431, 4732
+- `b2bking_user_is_in_list`: 9 occurrence(s), line(s) 193, 369, 389, 422, 446, 464, 485, 551 …
+- `b2bking_add_email_classes`: 2 occurrence(s), line(s) 936, 6737
+- `b2bking_add_email_actions`: 2 occurrence(s), line(s) 938, 6757
+- `b2bking_is_login_page`: 2 occurrence(s), line(s) 1057, 7038
+- `b2bking_admin_customers_ajax`: 3 occurrence(s), line(s) 741, 742, 7145
+- `b2bking_crm_panel_ajax`: 2 occurrence(s), line(s) 743, 7044
+- `b2bking_crm_download_file_ajax`: 2 occurrence(s), line(s) 745, 7064
+- `b2bking_crm_upload_file_ajax`: 2 occurrence(s), line(s) 746, 7086
+- `b2bking_crm_remove_file_ajax`: 2 occurrence(s), line(s) 747, 7107
+- `b2bking_crm_save_notes_ajax`: 2 occurrence(s), line(s) 744, 7125
+- `b2bkingapproveuser`: 3 occurrence(s), line(s) 673, 674, 8942
+- `b2bkingrejectuser`: 3 occurrence(s), line(s) 675, 676, 9166
+- `b2bkingupdateuserdata`: 3 occurrence(s), line(s) 749, 750, 13555
+- `b2bking_dismiss_activate_woocommerce_admin_notice`: 2 occurrence(s), line(s) 718, 13747
+- `b2bking_b2c_special_group_save_settings`: 3 occurrence(s), line(s) 720, 721, 13760
+- `b2bking_logged_out_special_group_save_settings`: 3 occurrence(s), line(s) 722, 723, 13818
+- `b2bking_dismiss_groups_howto_admin_notice`: 2 occurrence(s), line(s) 763, 5964
+- `b2bking_dismiss_groupsrules_howto_admin_notice`: 2 occurrence(s), line(s) 764, 5977
+- `b2bking_dismiss_quotefields_howto_admin_notice`: 2 occurrence(s), line(s) 766, 5990
+- `b2bking_dismiss_customers_howto_admin_notice`: 2 occurrence(s), line(s) 769, 6003
+- `b2bking_dismiss_conversations_howto_admin_notice`: 2 occurrence(s), line(s) 770, 6016
+- `b2bking_dismiss_rules_howto_admin_notice`: 2 occurrence(s), line(s) 771, 6029
+- `b2bking_dismiss_roles_howto_admin_notice`: 2 occurrence(s), line(s) 772, 6042
+- `b2bking_dismiss_fields_howto_admin_notice`: 2 occurrence(s), line(s) 773, 6055
+- `b2bking_dismiss_offers_howto_admin_notice`: 2 occurrence(s), line(s) 774, 6068
+- `b2bkingchangefield`: 3 occurrence(s), line(s) 809, 810, 5349
+- `b2bkingchangefieldrequired`: 3 occurrence(s), line(s) 815, 816, 5378
+- `b2bking_dismiss_review_admin_notice`: 2 occurrence(s), line(s) 777, 5924
+- `b2bking_dismiss_review_admin_notice_temporary`: 2 occurrence(s), line(s) 778, 5940
+- `b2bking_individual_pricing_discount_sale_price`: 5 occurrence(s), line(s) 523, 524, 525, 526, 15203
+- `b2bking_individual_pricing_discount_display_dynamic_price`: 2 occurrence(s), line(s) 529, 15416
+- `b2bking_individual_pricing_discount_display_dynamic_price_in_cart`: 2 occurrence(s), line(s) 531, 15619
+- `b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item`: 2 occurrence(s), line(s) 533, 15887
+- `b2bking_dynamic_rule_discount_regular_price`: 2 occurrence(s), line(s) 390, 391
+- `b2bking_dynamic_rule_discount_sale_price`: 6 occurrence(s), line(s) 395, 396, 399, 400, 401, 402
+- `b2bking_dynamic_rule_discount_sale_price_variation_hash`: 1 occurrence(s), line(s) 403
+- `b2bking_dynamic_rule_discount_display_dynamic_price`: 1 occurrence(s), line(s) 406
+- `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart`: 1 occurrence(s), line(s) 408
+- `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item`: 1 occurrence(s), line(s) 410
+- `b2bking_dynamic_rule_discount_display_dynamic_sale_badge`: 1 occurrence(s), line(s) 413
+- `b2bking_save_custom_registration_fields`: 1 occurrence(s), line(s) 3823
+- `b2bking_disable_payment_methods`: 2 occurrence(s), line(s) 1331, 2210
+- `b2bking_has_taxonomy`: 5 occurrence(s), line(s) 10960, 10987, 10987, 11003, 11009
+- `b2bking_dynamic_rule_hidden_price`: 2 occurrence(s), line(s) 448, 449
+- `b2bking_dynamic_rule_hidden_price_disable_purchasable`: 2 occurrence(s), line(s) 451, 452
+
+### `includes/class-b2bking-global-helper.php`
+
+- `b2bking_calculate_rule_numbers_database`: 1 occurrence(s), line(s) 2814
+- `b2bking_wc_get_price_to_display`: 3 occurrence(s), line(s) 1956, 2120, 2493
+- `b2bking_clear_rules_caches`: 1 occurrence(s), line(s) 2812
+- `b2bking_has_taxonomy`: 1 occurrence(s), line(s) 2755
+
+### `admin/class-b2bking-admin.php`
+
+- `b2bking_register_post_type_custom_role`: 2 occurrence(s), line(s) 187, 2411
+- `b2bking_custom_role_metaboxes`: 2 occurrence(s), line(s) 189, 2467
+- `b2bking_custom_role_settings_metabox_content`: 2 occurrence(s), line(s) 2473, 2481
+- `b2bking_save_custom_role_metaboxes`: 2 occurrence(s), line(s) 191, 2594
+- `b2bking_add_columns_custom_role_menu`: 2 occurrence(s), line(s) 193, 2642
+- `b2bking_columns_custom_role_data`: 2 occurrence(s), line(s) 195, 2662
+- `b2bking_register_post_type_customer_groups`: 2 occurrence(s), line(s) 114, 3984
+- `b2bking_groups_metaboxes`: 2 occurrence(s), line(s) 117, 4043
+- `b2bking_group_payment_shipping_metabox_content`: 2 occurrence(s), line(s) 4049, 4077
+- `b2bking_group_users_metabox_content`: 2 occurrence(s), line(s) 4059, 4231
+- `b2bking_group_rules_metabox_content`: 2 occurrence(s), line(s) 4067, 4323
+- `b2bking_save_groups_metaboxes`: 2 occurrence(s), line(s) 119, 4570
+- `b2bking_register_post_type_dynamic_rules`: 2 occurrence(s), line(s) 172, 4695
+- `b2bking_rules_metaboxes`: 2 occurrence(s), line(s) 174, 4757
+- `b2bking_rule_details_metabox_content`: 2 occurrence(s), line(s) 4763, 4804
+- `b2bking_calculate_rule_numbers_database`: 4 occurrence(s), line(s) 84, 6171, 6369, 6919
+- `b2bking_save_rules_metaboxes`: 2 occurrence(s), line(s) 176, 6331
+- `b2bking_offer_details_metabox_content`: 2 occurrence(s), line(s) 7223, 7283
+- `b2bking_offer_customtext_metabox_content`: 2 occurrence(s), line(s) 7231, 7628
+- `b2bking_offer_access_metabox_content`: 2 occurrence(s), line(s) 7215, 7876
+- `b2bking_add_columns_group_menu`: 2 occurrence(s), line(s) 121, 8618
+- `b2bking_columns_group_data`: 2 occurrence(s), line(s) 123, 8634
+- `b2bking_add_columns_rule_menu`: 2 occurrence(s), line(s) 181, 8659
+- `b2bking_columns_rule_data`: 2 occurrence(s), line(s) 183, 8681
+- `b2bking_show_user_meta_profile`: 4 occurrence(s), line(s) 221, 222, 223, 9111
+- `b2bking_save_user_meta_customer_group`: 5 occurrence(s), line(s) 225, 226, 227, 228, 10274
+- `b2bking_add_columns_user_table`: 2 occurrence(s), line(s) 230, 10409
+- `b2bking_retrieve_group_column_contents_users_table`: 2 occurrence(s), line(s) 234, 10439
+- `b2bking_enable_visibility_settings_add_category`: 2 occurrence(s), line(s) 241, 10504
+- `b2bking_enable_visibility_settings_edit_category`: 2 occurrence(s), line(s) 243, 10586
+- `b2bking_save_category_visibility_meta_settings`: 3 occurrence(s), line(s) 245, 246, 10691
+- `b2bking_product_visibility_metabox`: 3 occurrence(s), line(s) 250, 10822, 10829
+- `b2bking_product_dynamic_rules_metabox_content`: 2 occurrence(s), line(s) 10812, 10856
+- `b2bking_product_visibility_metabox_content`: 2 occurrence(s), line(s) 10831, 11107
+- `b2bking_product_visibility_meta_update`: 2 occurrence(s), line(s) 256, 11794
+- `b2bking_individual_product_pricing_data_save`: 2 occurrence(s), line(s) 280, 11939
+- `b2bking_additional_panel_in_product_page`: 2 occurrence(s), line(s) 271, 12198
+- `b2bking_additional_panel_in_product_page_content`: 2 occurrence(s), line(s) 272, 12207
+- `b2bking_additional_panel_product_save`: 2 occurrence(s), line(s) 274, 12492
+- `b2bking_settings_page`: 2 occurrence(s), line(s) 328, 13044
+- `b2bking_action_links`: 2 occurrence(s), line(s) 13171, 13175
+- `b2bking_settings_init`: 2 occurrence(s), line(s) 326, 13195
+- `b2bking_settings_page_content`: 2 occurrence(s), line(s) 13051, 13243
+- `b2bking_maybe_redirect_to_welcome_page`: 2 occurrence(s), line(s) 30, 1164
+- `b2bking_welcome_page_content`: 2 occurrence(s), line(s) 13147, 13249
+- `b2bking_tools_page_content`: 2 occurrence(s), line(s) 13158, 13278
+- `b2bking_reports_page_content`: 2 occurrence(s), line(s) 13103, 14033
+- `b2bking_groups_page_content`: 2 occurrence(s), line(s) 13114, 13639
+- `b2bking_b2c_users_page_content`: 2 occurrence(s), line(s) 13125, 13702
+- `b2bking_logged_out_users_page_content`: 2 occurrence(s), line(s) 13136, 13867
+- `b2bking_show_header_bar_b2bking_posts`: 2 occurrence(s), line(s) 54, 1032
+- `b2bking_customers_page_content`: 2 occurrence(s), line(s) 13092, 14380
+- `b2bking_render_crm_panel`: 2 occurrence(s), line(s) 9505, 15025
+- `b2bking_dashboard_page_content`: 2 occurrence(s), line(s) 13070, 15381
+- `b2bking_get_dashboard_data`: 2 occurrence(s), line(s) 15376, 15395
+- `b2bking_admin_order_meta_billing`: 2 occurrence(s), line(s) 268, 15752
+- `b2bking_plugin_dependencies`: 2 occurrence(s), line(s) 36, 16866
+- `b2bking_quotefields_howto`: 2 occurrence(s), line(s) 18, 1748
+- `b2bking_groups_howto`: 2 occurrence(s), line(s) 16, 1765
+- `b2bking_conversations_howto`: 2 occurrence(s), line(s) 19, 1781
+- `b2bking_offers_howto`: 2 occurrence(s), line(s) 20, 1797
+- `b2bking_rules_howto`: 2 occurrence(s), line(s) 21, 1813
+- `b2bking_roles_howto`: 2 occurrence(s), line(s) 22, 1829
+- `b2bking_fields_howto`: 2 occurrence(s), line(s) 23, 1845
+- `b2bking_customers_howto`: 2 occurrence(s), line(s) 24, 1861
+- `b2bking_clear_rules_caches`: 2 occurrence(s), line(s) 941, 10396
+- `b2bking_register_post_type_custom_field`: 2 occurrence(s), line(s) 199, 2722
+- `b2bking_custom_field_metaboxes`: 2 occurrence(s), line(s) 201, 2778
+- `b2bking_custom_field_settings_metabox_content`: 2 occurrence(s), line(s) 2784, 2800
+- `b2bking_custom_field_billing_connection_metabox_content`: 2 occurrence(s), line(s) 2792, 2983
+- `b2bking_save_custom_field_metaboxes`: 2 occurrence(s), line(s) 203, 3222
+- `b2bking_add_columns_custom_field_menu`: 2 occurrence(s), line(s) 205, 3367
+- `b2bking_columns_custom_field_data`: 2 occurrence(s), line(s) 207, 3392
+- `b2bking_register_post_type_offer`: 2 occurrence(s), line(s) 154, 7152
+- `b2bking_offers_metaboxes`: 2 occurrence(s), line(s) 156, 7209
+- `b2bking_save_offers_metaboxes`: 2 occurrence(s), line(s) 158, 7668
+- `b2bking_register_post_type_conversation`: 2 occurrence(s), line(s) 139, 8089
+- `b2bking_conversations_metaboxes`: 2 occurrence(s), line(s) 141, 8144
+- `b2bking_conversation_details_metabox_content`: 2 occurrence(s), line(s) 8150, 8167
+- `b2bking_conversation_messaging_metabox_content`: 2 occurrence(s), line(s) 8158, 8252
+- `b2bking_save_conversations_metaboxes`: 2 occurrence(s), line(s) 143, 8385
+- `b2bking_add_columns_offer_menu`: 2 occurrence(s), line(s) 160, 8459
+- `b2bking_columns_offer_data`: 2 occurrence(s), line(s) 162, 8480
+- `b2bking_hide_offer_post`: 2 occurrence(s), line(s) 164, 8590
+- `b2bking_add_columns_conversation_menu`: 2 occurrence(s), line(s) 145, 8985
+- `b2bking_onboarding_notification`: 2 occurrence(s), line(s) 26, 1088
+
+### `admin/class-b2bking-settings.php`
+
+- `b2bking_registration_roles_dropdown_setting_description`: 2 occurrence(s), line(s) 102, 1384
+- `b2bking_approval_required_all_users_setting_description`: 2 occurrence(s), line(s) 121, 1402
+- `b2bking_registration_at_checkout_setting_description`: 2 occurrence(s), line(s) 106, 1420
+- `b2bking_isactivetab`: 19 occurrence(s), line(s) 2113, 2118, 2123, 2128, 2133, 2138, 2142, 2147 …
+- `b2bking_current_tab_setting_content`: 2 occurrence(s), line(s) 21, 1255
+- `b2bking_registration_roles_dropdown_setting_content`: 2 occurrence(s), line(s) 102, 1394
+- `b2bking_approval_required_all_users_setting_content`: 2 occurrence(s), line(s) 121, 1412
+- `b2bking_registration_at_checkout_setting_content`: 2 occurrence(s), line(s) 106, 1427
+
+### `public/class-b2bking-public.php`
+
+- `b2bking_register_post_type_custom_role`: 1 occurrence(s), line(s) 76
+- `b2bking_register_post_type_customer_groups`: 1 occurrence(s), line(s) 72
+- `b2bking_register_post_type_dynamic_rules`: 1 occurrence(s), line(s) 75
+- `b2bking_wc_get_price_to_display`: 50 occurrence(s), line(s) 2223, 2231, 2263, 2269, 2299, 2468, 2476, 2509 …
+- `b2bking_clear_rules_caches`: 3 occurrence(s), line(s) 1303, 1591, 1907
+- `b2bking_user_is_in_list`: 16 occurrence(s), line(s) 496, 506, 517, 556, 567, 589, 602, 619 …
+- `b2bking_individual_pricing_fixed_price`: 7 occurrence(s), line(s) 890, 891, 893, 894, 895, 896, 4498
+- `b2bking_individual_pricing_discount_sale_price`: 5 occurrence(s), line(s) 903, 904, 905, 906, 4855
+- `b2bking_individual_pricing_discount_display_dynamic_price`: 2 occurrence(s), line(s) 910, 5072
+- `b2bking_individual_pricing_discount_display_dynamic_price_in_cart`: 2 occurrence(s), line(s) 912, 5283
+- `b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item`: 2 occurrence(s), line(s) 915, 5609
+- `b2bking_dynamic_rule_cart_discount`: 1 occurrence(s), line(s) 497
+- `b2bking_dynamic_rule_discount_regular_price`: 2 occurrence(s), line(s) 519, 520
+- `b2bking_dynamic_rule_discount_sale_price`: 4 occurrence(s), line(s) 522, 523, 524, 525
+- `b2bking_dynamic_rule_discount_sale_price_variation_hash`: 2 occurrence(s), line(s) 526, 917
+- `b2bking_dynamic_rule_discount_display_dynamic_price`: 1 occurrence(s), line(s) 529
+- `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart`: 1 occurrence(s), line(s) 531
+- `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item`: 1 occurrence(s), line(s) 533
+- `b2bking_dynamic_rule_discount_display_dynamic_sale_badge`: 2 occurrence(s), line(s) 536, 1962
+- `b2bking_variable_cache_bust`: 2 occurrence(s), line(s) 578, 2344
+- `b2bking_check_user_approval_on_login`: 2 occurrence(s), line(s) 147, 5860
+- `b2bking_modify_new_account_email`: 2 occurrence(s), line(s) 159, 5919
+- `b2bking_custom_registration_fields`: 4 occurrence(s), line(s) 108, 7368, 11557, 11865
+- `b2bking_custom_registration_fields_checkout`: 2 occurrence(s), line(s) 116, 7702
+- `b2bking_save_custom_registration_fields`: 3 occurrence(s), line(s) 130, 131, 8096
+- `b2bking_check_user_approval_on_registration`: 2 occurrence(s), line(s) 142, 8484
+- `b2bking_check_user_approval_on_registration_checkout`: 2 occurrence(s), line(s) 155, 8535
+- `b2bking_disable_shipping_methods`: 3 occurrence(s), line(s) 1007, 1008, 9704
+- `b2bking_register_post_type_custom_field`: 1 occurrence(s), line(s) 77
+- `b2bking_register_post_type_offer`: 1 occurrence(s), line(s) 74
+- `b2bking_register_post_type_conversation`: 1 occurrence(s), line(s) 73
+- `b2bking_hide_offer_post`: 2 occurrence(s), line(s) 178, 10650
+- `b2bking_dynamic_rule_hidden_price`: 3 occurrence(s), line(s) 604, 605, 2596
+- `b2bking_dynamic_rule_hidden_price_disable_purchasable`: 4 occurrence(s), line(s) 607, 608, 2598, 15488
+
+### `public/class-b2bking-dynamic-rules.php`
+
+- `b2bking_wc_get_price_to_display`: 1 occurrence(s), line(s) 5012
+- `b2bking_dynamic_rule_cart_discount`: 2 occurrence(s), line(s) 11, 260
+- `b2bking_dynamic_rule_discount_regular_price`: 2 occurrence(s), line(s) 13, 2478
+- `b2bking_dynamic_rule_discount_sale_price`: 3 occurrence(s), line(s) 14, 2555, 15117
+- `b2bking_dynamic_rule_discount_sale_price_variation_hash`: 1 occurrence(s), line(s) 3156
+- `b2bking_dynamic_rule_discount_display_dynamic_price`: 2 occurrence(s), line(s) 15, 3178
+- `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart`: 2 occurrence(s), line(s) 16, 3835
+- `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item`: 2 occurrence(s), line(s) 17, 4443
+- `b2bking_dynamic_rule_discount_display_dynamic_sale_badge`: 2 occurrence(s), line(s) 18, 5029
+- `b2bking_has_taxonomy`: 45 occurrence(s), line(s) 1000, 1000, 1523, 2228, 2314, 2905, 2994, 3544 …
+- `b2bking_dynamic_rule_hidden_price`: 2 occurrence(s), line(s) 8, 40
+- `b2bking_dynamic_rule_hidden_price_disable_purchasable`: 2 occurrence(s), line(s) 9, 128
+
+### `includes/class-b2bking-activator.php`
+
+- `b2bking_register_post_type_custom_role`: 1 occurrence(s), line(s) 23
+- `b2bking_register_post_type_customer_groups`: 1 occurrence(s), line(s) 19
+- `b2bking_register_post_type_dynamic_rules`: 1 occurrence(s), line(s) 22
+- `b2bking_register_post_type_custom_field`: 1 occurrence(s), line(s) 24
+- `b2bking_register_post_type_offer`: 1 occurrence(s), line(s) 21
+- `b2bking_register_post_type_conversation`: 1 occurrence(s), line(s) 20
+
