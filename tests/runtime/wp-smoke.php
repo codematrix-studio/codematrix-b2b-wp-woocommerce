@@ -25,7 +25,7 @@ codematrix_runtime_assert( function_exists( 'WC' ) && WC(), 'WooCommerce is load
 codematrix_runtime_assert( defined( 'WC_PLUGIN_FILE' ), 'WooCommerce plugin file constant is defined' );
 
 codematrix_runtime_assert( class_exists( 'B2BKing_Admin' ), 'B2BKing admin class is loaded for asset dependency checks' );
-$admin_dependency_method = new ReflectionMethod( 'B2BKing_Admin', 'get_global_admin_script_dependencies' );
+$admin_dependency_method = new ReflectionMethod( 'B2BKing_Admin', 'codematrix_b2b_get_global_admin_script_dependencies' );
 $admin_dependency_method->setAccessible( true );
 $admin_profile_dependencies = $admin_dependency_method->invoke( null, 'profile.php', false, true, false );
 codematrix_runtime_assert(
