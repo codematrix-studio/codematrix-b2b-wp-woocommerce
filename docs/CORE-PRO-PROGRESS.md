@@ -5746,3 +5746,14 @@ Renamed five Admin methods: `b2bking_show_user_meta_profile` → `show_user_meta
 
 **Validation:** runtime [#52656424156](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52656424156) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52656424148](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52656424148) — SUCCESS across both storage modes and PHP versions; static [#52656629040](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52656629040) — SUCCESS on PHP 8.2–8.5.
 
+
+
+## 373. CodeMatrix B2B naming pass 9 — category and product visibility methods (2026-12-30)
+
+**Code commit:** `257fa57beffdfdc48bebd1570f867826db18ee77`.
+**File:** `admin/class-b2bking-admin.php`.
+
+Renamed five methods: `b2bking_enable_visibility_settings_edit_category` → `enable_visibility_settings_edit_category`; `b2bking_save_category_visibility_meta_settings` → `save_category_visibility_meta_settings`; `b2bking_product_visibility_metabox` → `product_visibility_metabox`; `b2bking_product_dynamic_rules_metabox_content` → `product_dynamic_rules_metabox_content`; `b2bking_product_visibility_metabox_content` → `product_visibility_metabox_content`. Updated all category-visibility and product-metabox hook/callback references. Consumer scan found no references outside Admin and no test/runtime fixture references. Exact identifier replacement avoided touching longer neighboring names. No B2BKing wrappers were introduced.
+
+**Validation:** runtime [#52657788886](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52657788886) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52657788952](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52657788952) — SUCCESS across both storage modes and PHP versions; static [#52657788980](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52657788980) — SUCCESS on PHP 8.2–8.5.
+
