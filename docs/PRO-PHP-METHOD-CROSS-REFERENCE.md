@@ -737,7 +737,7 @@ Reviewed `public/class-b2bking-public.php`: **219 class-level PHP methods**.
 
 - **199 distinct methods** are referenced through callable arrays using `$this` (267 occurrences). These cover frontend hooks/filters, product-owned shortcodes, WooCommerce cart/checkout/order callbacks, Store API/REST visibility integration, registration and account endpoints, pricing/stock behavior, and third-party theme/plugin integrations.
 - Preserve actual WordPress/WooCommerce hook names, Store API contracts, third-party integration contracts, accepted arguments and callback signatures. Rename product-owned shortcode tags, endpoint/query-var names, AJAX action suffixes, custom metadata keys and all PHP callback methods with their consumers.
-- **4 remaining non-constructor methods** have no callable-array reference in Public and still require direct-call/cross-class mapping before renaming: `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method`.
+- **0 remaining methods** from this Public no-callable-array inventory remain unmapped. Five actual legacy methods were renamed in pass 35; four names that appeared unprefixed under substring matching were already `codematrix_b2b_*` methods.
 
 Four nested PHP global functions in this file (`add_price_suffix`, `add_price_suffixtwo`, `buildCategoryHierarchy`, `flattenCategoryHierarchy`) are tracked separately in section 14. The three commented-out method-shaped declarations are not executable. Two inline JavaScript functions are tracked by the JS naming audit.
 
@@ -878,3 +878,8 @@ Renamed five Public helpers to `codematrix_b2b_*`, including the subaccount list
 Four Public methods were renamed to `codematrix_b2b_*`: approval-pending message, registration file-upload failure notice, internal bulk-order shortcode renderer, and excluded-category initializer. All direct calls and the initializer callback registration were updated. Public shortcode tags and the custom upload-failure action were preserved.
 
 Three duplicated helpers were renamed in both Public and Core: agent access check, current agent ID, and dynamic price replacement. The Public-only purchase-order rename helper was also renamed with its internal consumers. The already-renamed subaccount traversal helper was verified in both classes. Regression tests cover exact legacy method tokens, declarations and consumer counts.
+
+
+## Public direct-call inventory exact-token correction (2026-12-30)
+
+The earlier “14 / 9 / 4 remaining” counts are historical checkpoints based on substring matching. An exact-token scan confirmed that `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method` already existed as `codematrix_b2b_*` methods; they were not renamed in pass 35. The five actual legacy methods were renamed in that pass. **Zero remaining methods** from the original Public no-callable-array inventory require renaming or consumer mapping.
