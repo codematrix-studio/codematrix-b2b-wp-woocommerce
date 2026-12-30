@@ -451,3 +451,7 @@ Renamed `check_user_is_agent_with_access`, `get_current_agent_id` and `dynamic_r
 ## Pass 35 follow-up — exact-token verification of Public direct-call inventory
 
 A stricter token-boundary scan showed that four names in the historical Public inventory were already CodeMatrix-prefixed before pass 35: `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, and `dynamic_rename_purchase_order_method`. They were false positives from substring-based inventory matching and were not renamed in pass 35. The five actual legacy methods were renamed; all 19 methods from this no-callable-array inventory now have CodeMatrix-prefixed declarations and mapped consumers.
+
+## Naming pass 36 — Approval-message Settings callbacks
+
+Renamed six product-owned approval-message methods in `admin/class-b2bking-settings.php` to the `codematrix_b2b_*` namespace: frontend/email defaults, and frontend/email text field descriptions and render callbacks. Updated their Settings API callback registrations and internal static calls. Persisted option IDs, Settings API section/group IDs, and textarea field names remain unchanged. Added `tests/js/admin-approval-settings-method-naming.test.js`.
