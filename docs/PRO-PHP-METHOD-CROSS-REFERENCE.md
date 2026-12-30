@@ -311,4 +311,4 @@ A follow-up declaration comparison was performed for the 174 mappings. It found 
 
 2. `b2bking_dynamic_rule_discount_display_dynamic_sale_badge( $text, $post = 0, $product = null )` in PRO has defaults for `$post` and `$product`, while the earlier Core target omits those defaults. Preserve the PRO defaults unless a separate behavior change is explicitly intended.
 
-The two relocated methods are class-location differences, not signature changes. The declaration check treats implicit PHP visibility as public. The remaining 165 mappings with a matching declaration were otherwise signature-aligned at the simple parameter-list level; nested/complex PHP types and full behavioral equivalence still require contextual review.
+The two relocated methods are class-location differences, not signature changes. The declaration check treats implicit PHP visibility as public. The remaining 159 mappings with a matching declaration were otherwise signature-aligned at the simple parameter-list level; nested/complex PHP types and full behavioral equivalence still require contextual review.
