@@ -182,3 +182,8 @@ Five Admin methods were renamed and the profile bulk-save security test updated.
 ## 16. Naming pass 9 — category and product visibility Admin methods (2026-12-30)
 
 Five category/product-visibility methods were renamed in `admin/class-b2bking-admin.php`; all callback references were updated. The consumer scan found no references outside Admin and no test/runtime fixture references. Runtime PHP 8.2/8.5, Legacy/HPOS and static PHP 8.2–8.5 checks passed. Nine passes have renamed thirty-nine historical methods in total. No B2BKing compatibility wrappers were introduced.
+
+
+## 17. Naming pass 11 — Settings descriptions and tab helpers
+
+Five Settings methods were renamed in `admin/class-b2bking-settings.php`: three registration description callbacks, `b2bking_isactivetab`, and `b2bking_current_tab_setting_content`. All call sites and callback references in the Settings class were updated. Existing Settings API IDs, option names, and stored values were preserved. Regression coverage was expanded to all seven Settings methods renamed in passes 10 and 11. CI validation is pending.
