@@ -323,9 +323,9 @@ class B2bking_Admin{
 
 					/* Settings */
 					// Registers settings
-					add_action( 'admin_init', array( $this, 'b2bking_settings_init' ) );
+					add_action( 'admin_init', array( $this, 'initialize_plugin_settings' ) );
 					// Renders settings 
-					add_action( 'admin_menu', array( $this, 'b2bking_settings_page' ) ); 
+					add_action( 'admin_menu', array( $this, 'register_admin_menu' ) ); 
 					// Reorder B2BKing menu items
 					add_action( 'admin_menu', array( $this, 'b2bking_reorder_menu' ), 9999999 );
 
@@ -13041,14 +13041,14 @@ class B2bking_Admin{
 		$submenu['b2bking'] = $reordered;
 	}
 
-	function b2bking_settings_page() {
+	function register_admin_menu() {
 
 		// Admin Menu Settings 
 		$page_title = esc_html__('B2BKing','b2bking');
 		$menu_title = esc_html__('B2BKing','b2bking');
 		$capability = apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce');
 		$slug = 'b2bking';
-		$callback = array( $this, 'b2bking_settings_page_content' );
+		$callback = array( $this, 'render_settings_page' );
 
 		$iconurl = plugins_url('../includes/assets/images/b2bking-icon.svg', __FILE__);
 
@@ -13168,11 +13168,11 @@ class B2bking_Admin{
 
 
 		// Add the action links
-		add_filter('plugin_action_links_'.$relativepath.'/b2bking.php', array($this, 'b2bking_action_links') );
+		add_filter('plugin_action_links_'.$relativepath.'/b2bking.php', array($this, 'filter_plugin_action_links') );
 	
 	}
 
-	function b2bking_action_links( $links ) {
+	function filter_plugin_action_links( $links ) {
 		// Build and escape the URL.
 		$url = esc_url( add_query_arg('page', 'b2bking', get_admin_url() . 'admin.php') );
 
@@ -13192,7 +13192,7 @@ class B2bking_Admin{
 	}
 
 	
-	function b2bking_settings_init(){
+	function initialize_plugin_settings(){
 		require_once ( B2BKING_DIR . 'admin/class-b2bking-settings.php' );
 		$settings = new B2bking_Settings;
 		$settings-> register_all_settings();
@@ -13240,7 +13240,7 @@ class B2bking_Admin{
 		
 	}
 	
-	function b2bking_settings_page_content() {
+	function render_settings_page() {
 		require_once ( B2BKING_DIR . 'admin/class-b2bking-settings.php' );
 		$settings = new B2bking_Settings;
 		$settings-> render_settings_page_content();
