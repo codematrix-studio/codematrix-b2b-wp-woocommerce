@@ -712,3 +712,14 @@ Reviewed `admin/class-b2bking-admin.php`: **171 class-level methods**.
 The three nested PHP functions `error_handler`, `sortCategories` and `bkmoveElement` are not class methods and are covered by the separate procedural-function inventory in section 14. This review also includes the earlier MCP correction: all four static MCP fallback calls now target the current Admin post-type registration methods.
 
 No production code was changed in this review. The 27-method set is a consumer-navigation list, not a claim that all entries are private or safe to rename.
+
+
+## 19. Settings class — Settings API callbacks and internal rendering helpers (2026-12-30)
+
+Reviewed `admin/class-b2bking-settings.php`: **162 class-level methods**.
+
+- **102 distinct methods** appear in callable arrays using `$this` (102 occurrences). They are predominantly WordPress Settings API field-render callbacks registered by `register_all_settings()`. Their PHP names are callback linkage; preserve settings group names, option IDs, field IDs, section IDs, sanitization behavior and rendered field contracts.
+- **60 methods** have no callable-array reference in this class. This set includes `register_all_settings`, setting-description renderers invoked while assembling fields, page/tab rendering helpers, `is_active_tab`, `mask_email` and `render_settings_page_content`. The initialization method is reached from the Admin settings initialization flow; page rendering is reached from the Admin settings page renderer. These are internal cross-class/helper relationships, not independent WordPress hook names.
+- The previously renamed `codematrix_b2b_render_registration_roles_dropdown_setting_content` remains a Settings API field callback. Its callback reference is current; the Settings field ID and stored option key remain unchanged.
+
+Do not rename setting IDs, option keys, setting group/section identifiers or values as part of PHP method migration. Callback method names may be changed only together with the registration arrays. The 60 non-callback methods need direct-call mapping before rename decisions. No production code was changed in this review.
