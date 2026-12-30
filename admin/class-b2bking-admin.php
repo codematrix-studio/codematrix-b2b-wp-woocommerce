@@ -107,7 +107,7 @@ class B2bking_Admin{
 
 					// Price Importer Processing
 					add_action( 'admin_post_b2bking_price_import', array($this, 'codematrix_b2b_save_price_import') );
-					add_action( 'admin_post_codematrix_b2b_release_system_product', array($this, 'codematrix_b2b_release_system_product') );
+					add_action( 'admin_post_b2bking_release_system_product', array($this, 'codematrix_b2b_release_system_product') );
 
 					/* Customer Groups */
 					// Register new post type, Customer Groups: b2bking_group
@@ -1737,7 +1737,7 @@ class B2bking_Admin{
 			// if notice has not already been dismissed once by the current user
 			if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_groupsrules_howto_notice', true)) !== 1){
 	    		?>
-	    	    <div class="codematrix_b2b_groupsrules_howto_notice notice notice-info is-dismissible">
+	    	    <div class="b2bking_groupsrules_howto_notice notice notice-info is-dismissible">
 	    	        <p><?php esc_html_e( 'Through group rules, you can automatically change a customer\'s group when they hit a particular threshold such as the total spent.', 'b2bking' ); ?></p>
 	    	    </div>
 		    	<?php
@@ -1754,7 +1754,7 @@ class B2bking_Admin{
 			// if notice has not already been dismissed once by the current user
 			if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_quotefields_howto_notice', true)) !== 1){
 	    		?>
-	    	    <div class="codematrix_b2b_quotefields_howto_notice notice notice-info is-dismissible">
+	    	    <div class="b2bking_quotefields_howto_notice notice notice-info is-dismissible">
 	    	        <p><?php esc_html_e( 'There are 3 default quote request fields the plugin uses: Name, Email, Message. Here you can add additional, custom fields, to be shown beside the default ones.', 'b2bking' ); ?></p>
 	    	    </div>
 		    	<?php
@@ -1771,7 +1771,7 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_groups_howto_notice', true)) !== 1){
     		?>
-    	    <div class="codematrix_b2b_groups_howto_notice notice notice-info is-dismissible">
+    	    <div class="b2bking_groups_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'B2B groups help you organize and manage your business customers. Create, edit, or delete groups based on your store\'s needs. To add a user to a group, go to the user\'s profile and scroll down to \'B2B User Settings\'.', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
@@ -1787,7 +1787,7 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_conversations_howto_notice', true)) !== 1){
     		?>
-    	    <div class="codematrix_b2b_conversations_howto_notice notice notice-info is-dismissible">
+    	    <div class="b2bking_conversations_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'Conversations allow you to communicate with your customers, respond to quote requests, ask or receive questions, clarify matters, queries, etc. Customers can also initiate conversations.', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
@@ -1803,7 +1803,7 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_offers_howto_notice', true)) !== 1){
     		?>
-    	    <div class="codematrix_b2b_offers_howto_notice notice notice-info is-dismissible">
+    	    <div class="b2bking_offers_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'Offers allow you to sell packages (bundles) of products in any quantities and at any price to specific customers or groups. You can use offers to create special deals, offer discounts, or sell packages.', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
@@ -1819,7 +1819,7 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_rules_howto_notice', true)) !== 1){
     		?>
-    	    <div class="codematrix_b2b_rules_howto_notice notice notice-info is-dismissible">
+    	    <div class="b2bking_rules_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'Rules allow you to apply settings or requirements to specific users, groups or products. With rules you can offer discounts, hide prices, set minimum order quantities, tax-exempt users, and much more. ', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
@@ -1835,7 +1835,7 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_roles_howto_notice', true)) !== 1){
     		?>
-    	    <div class="codematrix_b2b_roles_howto_notice notice notice-info is-dismissible">
+    	    <div class="b2bking_roles_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'Registration roles are the dropdown options users must choose from during registration. Create, edit, or delete roles as needed.', 'b2bking' ); ?>&nbsp;<a target="_blank" href="https://b2bkingplugin.com/docs/difference-between-registration-roles-and-groups/"><?php esc_html_e('Roles are public, whereas groups are private.','b2bking');?></a></p>
     	    </div>
 	    	<?php
@@ -1851,7 +1851,7 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_fields_howto_notice', true)) !== 1){
     		?>
-    	    <div class="codematrix_b2b_fields_howto_notice notice notice-info is-dismissible">
+    	    <div class="b2bking_fields_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'Registration fields are custom fields that you can configure and use to collect more info from your customers. They are visible to users in registration, my account, or checkout.', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
@@ -1868,7 +1868,7 @@ class B2bking_Admin{
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_customers_howto_notice', true)) !== 1){
     		?>
     		<br>
-    	    <div class="codematrix_b2b_customers_howto_notice notice notice-info is-dismissible">
+    	    <div class="b2bking_customers_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'This panel shows an overview of all business customers in the site. Here you will see only users that have the "customer" role and are part of a Business group. For all customers, you can go to WooCommerce -> Customers.', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
@@ -13256,7 +13256,7 @@ class B2bking_Admin{
 		}
 
 		$product_id = isset($_POST['product_id']) ? absint(wp_unslash($_POST['product_id'])) : 0;
-		check_admin_referer('codematrix_b2b_release_system_product_'.$product_id);
+		check_admin_referer('b2bking_release_system_product_'.$product_id);
 		$released = false;
 
 		foreach (array('b2bking_offer_product_id_setting', 'b2bking_credit_product_id_setting') as $option) {
@@ -13614,9 +13614,9 @@ class B2bking_Admin{
 									<div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:8px 0;">
 										<span><strong><?php echo esc_html($label); ?>:</strong> #<?php echo esc_html($product_id); ?> — <?php echo $title ? esc_html($title) : esc_html__('Product not found','b2bking'); ?></span>
 										<form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post" style="margin:0;">
-											<input type="hidden" name="action" value="codematrix_b2b_release_system_product">
+											<input type="hidden" name="action" value="b2bking_release_system_product">
 											<input type="hidden" name="product_id" value="<?php echo esc_attr($product_id); ?>">
-											<?php wp_nonce_field('codematrix_b2b_release_system_product_'.$product_id); ?>
+											<?php wp_nonce_field('b2bking_release_system_product_'.$product_id); ?>
 											<button type="submit" class="ui mini basic button" onclick="return confirm('<?php echo esc_js(__('Release this product from B2BKing? The product will not be deleted.','b2bking')); ?>');"><?php esc_html_e('Release','b2bking'); ?></button>
 										</form>
 									</div>
