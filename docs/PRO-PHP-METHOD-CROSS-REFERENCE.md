@@ -96,11 +96,11 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_group_data` | `columns_group_data` | renamed in pass 7 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_rule_menu` | `add_columns_rule_menu` | renamed in pass 6 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_rule_data` | `columns_rule_data` | renamed in pass 6 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_show_user_meta_profile` | `show_user_meta_profile` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_user_meta_customer_group` | `save_user_meta_customer_group` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_user_table` | `add_columns_user_table` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_retrieve_group_column_contents_users_table` | `retrieve_group_column_contents_users_table` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_add_category` | `enable_visibility_settings_add_category` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_show_user_meta_profile` | `show_user_meta_profile` | renamed in pass 8 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_user_meta_customer_group` | `save_user_meta_customer_group` | renamed in pass 8 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_user_table` | `add_columns_user_table` | renamed in pass 8 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_retrieve_group_column_contents_users_table` | `retrieve_group_column_contents_users_table` | renamed in pass 8 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_add_category` | `enable_visibility_settings_add_category` | renamed in pass 8 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_edit_category` | `enable_visibility_settings_edit_category` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_category_visibility_meta_settings` | `save_category_visibility_meta_settings` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_metabox` | `product_visibility_metabox` | same class: declared |
@@ -436,4 +436,20 @@ Post-change literal verification: all three old names have zero occurrences acro
 **Updated file:** `admin/class-b2bking-admin.php`. Updated three offer metabox callback references and two group-column callbacks. The consumer scan showed all five names confined to the Admin class. No additional test references were found; no B2BKing wrappers were added. Verified zero occurrences of the five old identifiers in the Admin source.
 
 **Validation:** runtime `52655229075` SUCCESS on PHP 8.2 and 8.5; Legacy/HPOS `52655229054` SUCCESS across both storage modes and PHP versions; static `52655229066` SUCCESS on PHP 8.2–8.5.
+
+
+
+## 13. Naming pass 8 — user profile and category visibility Admin methods
+
+**Methods renamed:**
+
+- `b2bking_show_user_meta_profile()` → `show_user_meta_profile()`
+- `b2bking_save_user_meta_customer_group()` → `save_user_meta_customer_group()`
+- `b2bking_add_columns_user_table()` → `add_columns_user_table()`
+- `b2bking_retrieve_group_column_contents_users_table()` → `retrieve_group_column_contents_users_table()`
+- `b2bking_enable_visibility_settings_add_category()` → `enable_visibility_settings_add_category()`
+
+**Updated files:** `admin/class-b2bking-admin.php` and `tests/js/admin-profile-bulk-save-security.test.js`. Updated profile hooks, user-table column hooks and category visibility callback. The test's two direct references to the group-save method were updated. The similarly named `b2bking_show_user_meta_profile_demo()` method was intentionally left untouched; the rename matched only the exact method identifier, not its suffix. No B2BKing wrappers were added.
+
+**Validation:** runtime `52656424156` SUCCESS on PHP 8.2 and 8.5; Legacy/HPOS `52656424148` SUCCESS across both storage modes and PHP versions; static `52656629040` SUCCESS on PHP 8.2–8.5.
 
