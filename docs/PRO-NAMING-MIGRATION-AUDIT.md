@@ -481,3 +481,7 @@ A final class-level declaration scan now finds **zero Admin methods still declar
 ## Naming pass 39 — Core coupon, account-session and tiered-pricing helpers
 
 Renamed five Core direct-call methods to `codematrix_b2b_*`: `b2bking_coupon_value_features_apply`, `b2bking_coupon_is_loading_for_subscription_cart`, `b2bking_destroy_account_sessions`, `b2bking_send_feedback`, and `b2bking_tiered_pricing_calculate_value`. Updated all direct in-class calls. The methods were confined to Core in the active-source scan; no direct references were found in Public, Global Helper, modules, runtime fixtures or checked tests. WooCommerce Subscriptions action identifiers were preserved. Added `tests/js/core-coupon-account-helper-method-naming.test.js`.
+
+## Naming pass 40 — Core stock and visibility helpers
+
+Renamed the final nine unprefixed methods from the Core no-callable-array inventory: `get_visibility_set_transient`, `get_visibility_set_transient_live`, `b2bking_direct_update_product_stock`, `b2bking_update_product_stock`, `b2bking_get_quantity_in_cart`, `b2bking_get_stock_quantity_addable_self`, `b2bking_increase_stock_levels`, `b2bking_reduce_stock_levels`, and `b2bking_trigger_stock_change_notifications`. Updated all direct in-class calls. The targeted scan found no external consumers in Public, Global Helper, modules, runtime fixtures or checked tests. WooCommerce stock hooks and filter names were preserved. Added `tests/js/core-stock-visibility-method-naming.test.js`.
