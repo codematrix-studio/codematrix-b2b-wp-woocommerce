@@ -938,7 +938,7 @@ class B2bking_Admin{
 		if ( ! empty( $processed_user_ids ) ) {
 			$redirect_url = add_query_arg( 'b2bking_change_group', count( $processed_user_ids ), $redirect_url );
 			b2bking()->clear_caches_transients();
-			b2bking()->b2bking_clear_rules_caches();
+			b2bking()->clear_rules_caches();
 		}
 		return $redirect_url;
 	}
@@ -10393,7 +10393,7 @@ class B2bking_Admin{
 
 		if ( $previous_group !== $new_group || $previous_b2b !== $new_b2b ) {
 			b2bking()->clear_caches_transients( $user_id );
-			b2bking()->b2bking_clear_rules_caches();
+			b2bking()->clear_rules_caches();
 		}
 
 		if ( apply_filters( 'b2bking_use_wp_roles', false ) ) {

@@ -2095,7 +2095,7 @@ class B2BKing_Group_Rules_Pro {
 		$changed = self::apply_group_rules_pro_for_user($user_id, array('context' => 'status_change'));
 		if ($changed){
 			b2bking()->clear_caches_transients($user_id);
-			b2bking()->b2bking_clear_rules_caches();
+			b2bking()->clear_rules_caches();
 		}
 	}
 
@@ -2979,7 +2979,7 @@ class B2BKing_Group_Rules_Pro {
 		}
 		if ($any_changed){
 			b2bking()->clear_caches_transients();
-			b2bking()->b2bking_clear_rules_caches();
+			b2bking()->clear_rules_caches();
 		}
 
 		if ($processed < $batch_size){

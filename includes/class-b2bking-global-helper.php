@@ -1953,7 +1953,7 @@ class B2bking_Globalhelper{
 				$tier_values = explode(':', $tier);
 				if (isset($tier_values[1])){
 					$tier_values[1] = b2bking()->tofloat($tier_values[1]);
-					$tier_values[1] = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $tier_values[1] ) ); 
+					$tier_values[1] = b2bking()->wc_get_price_to_display( $product, array( 'price' => $tier_values[1] ) ); 
 				}
 
 				$converted_tiers[] = implode(':', $tier_values);
@@ -2117,7 +2117,7 @@ class B2bking_Globalhelper{
 			}
 
 			// adjust price for tax
-			//$original_user_price = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $original_user_price ) ); // get sale price
+			//$original_user_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $original_user_price ) ); // get sale price
 
 
 			$price_tiers = array_filter(explode(';', $price_tiers_original));
@@ -2490,7 +2490,7 @@ class B2bking_Globalhelper{
 		}
 	}
 
-	public static function b2bking_wc_get_price_to_display( $product, $args = array() ) {
+	public static function wc_get_price_to_display( $product, $args = array() ) {
 
 		if (is_a($product,'WC_Product_Variation') || is_a($product,'WC_Product')){
 
@@ -2752,7 +2752,7 @@ class B2bking_Globalhelper{
 		return ${'b2bking_all_categories'.$taxonomy}[$product_id];
 	}
 
-	public static function b2bking_has_taxonomy( $category_id, $taxonomy, $product_id ) {
+	public static function has_taxonomy( $category_id, $taxonomy, $product_id ) {
 
 		// initialize variable
 		global ${'b2bking_all_categories'.$taxonomy};
@@ -2809,7 +2809,7 @@ class B2bking_Globalhelper{
 		return apply_filters('b2bking_is_side_cart', $side_cart);
 	}
 
-	public static function b2bking_clear_rules_caches(){
+	public static function clear_rules_caches(){
 		require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
 		B2bking_Admin::b2bking_calculate_rule_numbers_database();
 	}

@@ -809,8 +809,8 @@ class B2bking {
 	    		add_action( 'wp_ajax_nopriv_b2bkingchangefield', array($this, 'b2bkingchangefield') );
 	    		add_action( 'wp_ajax_b2bkingchangefield', array($this, 'b2bkingchangefield') );
 
-	    		add_action( 'wp_ajax_nopriv_b2bking_clear_rules_caches', array($this, 'b2bking_clear_rules_caches') );
-	    		add_action( 'wp_ajax_b2bking_clear_rules_caches', array($this, 'b2bking_clear_rules_caches') );
+	    		add_action( 'wp_ajax_nopriv_clear_rules_caches', array($this, 'clear_rules_caches') );
+	    		add_action( 'wp_ajax_clear_rules_caches', array($this, 'clear_rules_caches') );
 	    		// required
 	    		add_action( 'wp_ajax_nopriv_b2bkingchangefieldrequired', array($this, 'b2bkingchangefieldrequired') );
 	    		add_action( 'wp_ajax_b2bkingchangefieldrequired', array($this, 'b2bkingchangefieldrequired') );
@@ -2189,7 +2189,7 @@ class B2bking {
 		// Must clear transients and rules cache when user group is changed because now new rules may apply.
 		if ($update){
 			b2bking()->clear_caches_transients($user_id);
-			b2bking()->b2bking_clear_rules_caches();
+			b2bking()->clear_rules_caches();
 		}
 		
 	}
@@ -3851,7 +3851,7 @@ class B2bking {
 	    
 	    // Clear caches before redirect
 	    b2bking()->clear_caches_transients($user_id);
-	    b2bking()->b2bking_clear_rules_caches();
+	    b2bking()->clear_rules_caches();
 	    
 	    // Always redirect 
 	    wp_redirect($becomepage);
@@ -5324,7 +5324,7 @@ class B2bking {
 	}
 
 
-	public function b2bking_clear_rules_caches(){
+	public function clear_rules_caches(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -10957,7 +10957,7 @@ class B2bking {
 						$exclude = explode('_',$exclude_option);
 						if ($exclude[0] === 'category' || $exclude[0] === 'tag'){
 							$term_id = $exclude[1];
-							if(b2bking()->b2bking_has_taxonomy(intval($term_id), $exclude[0] === 'tag' ? 'product_tag' : 'product_cat', $product_id)){
+							if(b2bking()->has_taxonomy(intval($term_id), $exclude[0] === 'tag' ? 'product_tag' : 'product_cat', $product_id)){
 								// exclude
 								$continue = 'yes';
 							}
@@ -10984,7 +10984,7 @@ class B2bking {
 					if (!empty($_POST['tag'])){
 						$has_any_tag = false;
 						foreach ($tags as $tag){
-							if(b2bking()->b2bking_has_taxonomy(intval(trim($tag)), 'product_tag', $product_id) || b2bking()->b2bking_has_taxonomy(intval(b2bking()->get_tag_id_by_name(trim($tag))), 'product_tag', $product_id)){
+							if(b2bking()->has_taxonomy(intval(trim($tag)), 'product_tag', $product_id) || b2bking()->has_taxonomy(intval(b2bking()->get_tag_id_by_name(trim($tag))), 'product_tag', $product_id)){
 								$has_any_tag = true;
 								break;
 							}
@@ -11000,13 +11000,13 @@ class B2bking {
 						// 1 or more categories
 						$categories = explode(',', $category);
 						if (count($categories) ===1){
-		    				if(!b2bking()->b2bking_has_taxonomy(intval($category), apply_filters('b2bking_creamform_taxonomy_filter', 'product_cat'), $product_id)){
+		    				if(!b2bking()->has_taxonomy(intval($category), apply_filters('b2bking_creamform_taxonomy_filter', 'product_cat'), $product_id)){
 		    					continue;
 		    				}
 						} else if (count($categories)>1){
 							$has_category = 0;
 							foreach ($categories as $categoryitem){
-								if(b2bking()->b2bking_has_taxonomy(intval($categoryitem), apply_filters('b2bking_creamform_taxonomy_filter', 'product_cat'), $product_id)){
+								if(b2bking()->has_taxonomy(intval($categoryitem), apply_filters('b2bking_creamform_taxonomy_filter', 'product_cat'), $product_id)){
 									$has_category = 1;
 									break;
 								}
@@ -11204,7 +11204,7 @@ class B2bking {
 					    					}
 					    				}
 
-				    					$product_price = round(floatval(b2bking()->b2bking_wc_get_price_to_display( $productvariation, array( 'price' => $product_price))), apply_filters('b2bking_rounding_precision', wc_get_price_decimals()));
+				    					$product_price = round(floatval(b2bking()->wc_get_price_to_display( $productvariation, array( 'price' => $product_price))), apply_filters('b2bking_rounding_precision', wc_get_price_decimals()));
 				    					$product_title = apply_filters('b2bking_classic_order_form_display_title', $productvariation->get_formatted_name(), $productvariation);
 
 				    					$product_title = apply_filters('b2bking_product_title_bulk_order', $product_title, $variation_id);
@@ -11439,7 +11439,7 @@ class B2bking {
 									}
 								}
 
-					    		$product_price = round(floatval(b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $product_price))),apply_filters('b2bking_rounding_precision', wc_get_price_decimals()));
+					    		$product_price = round(floatval(b2bking()->wc_get_price_to_display( $product, array( 'price' => $product_price))),apply_filters('b2bking_rounding_precision', wc_get_price_decimals()));
 
 					    		$product_title = $product->get_formatted_name();
 
@@ -12126,7 +12126,7 @@ class B2bking {
 
 			            			$variation_min_price = $parentobj->get_variation_price( );
 
-			            			$variation_min_price = b2bking()->b2bking_wc_get_price_to_display( $parentobj, array( 'price' => $variation_min_price ) );
+			            			$variation_min_price = b2bking()->wc_get_price_to_display( $parentobj, array( 'price' => $variation_min_price ) );
 
 			            			if ($logged_out_hide_prices){
 			            				$pricetext = get_option('b2bking_hide_prices_guests_text_setting', esc_html__('Log in to view prices','b2bking'));
@@ -12166,7 +12166,7 @@ class B2bking {
 			            									$min_price = $variationprice;
 			            								}
 			            								$variation_min_price = $min_price;
-			            								$variation_min_price = b2bking()->b2bking_wc_get_price_to_display( $parentobj, array( 'price' => $variation_min_price ) );
+			            								$variation_min_price = b2bking()->wc_get_price_to_display( $parentobj, array( 'price' => $variation_min_price ) );
 
 			            							}
 
@@ -13109,7 +13109,7 @@ class B2bking {
 			$unit_price = $product->get_price();
 			$unit_price = is_numeric( $unit_price ) && is_finite( (float) $unit_price ) ? (float) $unit_price : 0;
 			$unit_price_display = function_exists( 'b2bking' )
-				? b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $unit_price ) )
+				? b2bking()->wc_get_price_to_display( $product, array( 'price' => $unit_price ) )
 				: $unit_price;
 			$unit_price_display = is_numeric( $unit_price_display ) && is_finite( (float) $unit_price_display ) ? (float) $unit_price_display : 0;
 
@@ -13738,7 +13738,7 @@ class B2bking {
 		}
 
 		b2bking()->clear_caches_transients($user_id);
-		b2bking()->b2bking_clear_rules_caches();
+		b2bking()->clear_rules_caches();
 
 		echo 'success';
 		exit();
@@ -14178,7 +14178,7 @@ class B2bking {
 		// delete all b2bking transients
 		
 		b2bking()->clear_caches_transients();
-		b2bking()->b2bking_clear_rules_caches();
+		b2bking()->clear_rules_caches();
 
 
 		echo 'success';
@@ -15488,7 +15488,7 @@ class B2bking {
 					if ($individual_meta_regular_price !== ''){
 
 						$individual_meta_regular_price = b2bking()->tofloat($individual_meta_regular_price);
-						$individual_meta_regular_price = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $individual_meta_regular_price ) );
+						$individual_meta_regular_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $individual_meta_regular_price ) );
 
 						return wc_price($individual_meta_regular_price);
 					}
@@ -15584,8 +15584,8 @@ class B2bking {
 								$max_price = $product->get_variation_price( 'max' ) / ($rate);
 
 								//
-								$min_price = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $min_price ) ); 
-								$max_price = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $max_price ) ); 
+								$min_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $min_price ) ); 
+								$max_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $max_price ) ); 
 								//
 
 
@@ -15595,9 +15595,9 @@ class B2bking {
 						} else { 
 
 							if ($product->get_sale_price() < $product->get_regular_price()) {
-			    				$price_html = wc_format_sale_price( b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => $product->get_regular_price() ) ), b2bking()->b2bking_wc_get_price_to_display(  $product, array( 'price' => $product->get_sale_price() ) ) ) . $product->get_price_suffix();
+			    				$price_html = wc_format_sale_price( b2bking()->wc_get_price_to_display( $product, array( 'price' => $product->get_regular_price() ) ), b2bking()->wc_get_price_to_display(  $product, array( 'price' => $product->get_sale_price() ) ) ) . $product->get_price_suffix();
 			    			} else {
-			    				$price_html = b2bking()->b2bking_wc_get_price_to_display( $product, array( 'price' => min($product->get_regular_price(), $product->get_sale_price())));
+			    				$price_html = b2bking()->wc_get_price_to_display( $product, array( 'price' => min($product->get_regular_price(), $product->get_sale_price())));
 			    			}
 						}
 					}
@@ -15964,7 +15964,7 @@ class B2bking {
 					}
 				}
 				$individual_meta_price = b2bking()->get_woocs_price($individual_meta_price);
-				$individual_meta_price = b2bking()->b2bking_wc_get_price_to_display( $cart_item['data'], array( 'price' => $individual_meta_price ) );
+				$individual_meta_price = b2bking()->wc_get_price_to_display( $cart_item['data'], array( 'price' => $individual_meta_price ) );
 				return wc_price($individual_meta_price);
 			} else {
 				// if we have a regular individual price, do not apply B2B / tiered prices
@@ -15974,7 +15974,7 @@ class B2bking {
 				}
 				if ($individual_meta_regular_price !== ''){
 					$individual_meta_regular_price = b2bking()->tofloat($individual_meta_regular_price);
-					$individual_meta_regular_price = b2bking()->b2bking_wc_get_price_to_display( $cart_item['data'], array( 'price' => $individual_meta_regular_price ) );
+					$individual_meta_regular_price = b2bking()->wc_get_price_to_display( $cart_item['data'], array( 'price' => $individual_meta_regular_price ) );
 
 					return wc_price($individual_meta_regular_price);
 				}
@@ -16087,7 +16087,7 @@ class B2bking {
 				} 
 				if ($have_tiered_price === 'no'){
 
-					$discount_price = b2bking()->b2bking_wc_get_price_to_display( wc_get_product($product_id_set), array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
+					$discount_price = b2bking()->wc_get_price_to_display( wc_get_product($product_id_set), array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
 					
 					if ($discount_price !== NULL && $discount_price !== ''){
 
