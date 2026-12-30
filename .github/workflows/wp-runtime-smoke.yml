@@ -87,6 +87,30 @@ jobs:
           php wp-cli.phar --path="$WP_PATH" plugin activate codematrix-b2b/b2bking.php
           php wp-cli.phar --path="$WP_PATH" plugin list --format=table
           php wp-cli.phar --path="$WP_PATH" plugin install mcp-adapter --activate
+          mkdir -p "$WP_PATH/wp-content/mu-plugins"
+          cat > "$WP_PATH/wp-content/mu-plugins/codematrix-runtime-callback-diagnostic.php" <<'PHP'
+          <?php
+          add_action( 'plugins_loaded', static function () {
+              global $wp_filter;
+              $admin_file = class_exists( 'B2bking_Admin', false )
+                  ? ( new ReflectionClass( 'B2bking_Admin' ) )->getFileName()
+                  : 'not-loaded';
+              error_log( 'CODEMATRIX_DIAG_B2BKING_DIR=' . ( defined( 'B2BKING_DIR' ) ? B2BKING_DIR : 'undefined' ) );
+              error_log( 'CODEMATRIX_DIAG_ADMIN_FILE=' . $admin_file );
+              error_log( 'CODEMATRIX_DIAG_ADMIN_HAS_OLD=' . ( class_exists( 'B2bking_Admin', false ) && method_exists( 'B2bking_Admin', 'b2bking_register_post_type_customer_groups' ) ? 'yes' : 'no' ) );
+              error_log( 'CODEMATRIX_DIAG_ADMIN_HAS_NEW=' . ( class_exists( 'B2bking_Admin', false ) && method_exists( 'B2bking_Admin', 'register_post_type_customer_groups' ) ? 'yes' : 'no' ) );
+              if ( isset( $wp_filter['init']->callbacks ) ) {
+                  foreach ( $wp_filter['init']->callbacks as $priority => $callbacks ) {
+                      foreach ( $callbacks as $entry ) {
+                          $callback = $entry['function'] ?? null;
+                          if ( is_array( $callback ) && is_object( $callback[0] ?? null ) && get_class( $callback[0] ) === 'B2bking_Admin' && is_string( $callback[1] ?? null ) && strpos( $callback[1], 'b2bking_register_post_type_' ) === 0 ) {
+                              error_log( 'CODEMATRIX_DIAG_OLD_CALLBACK=' . $callback[1] . ';FILE=' . ( new ReflectionClass( $callback[0] ) )->getFileName() );
+                          }
+                      }
+                  }
+              }
+          }, PHP_INT_MAX );
+          PHP
 
       - name: Run WordPress runtime smoke tests
         env:
