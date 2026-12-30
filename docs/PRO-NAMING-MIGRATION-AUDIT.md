@@ -301,3 +301,12 @@ Runtime smoke на PHP 8.2 и 8.5 завершился ошибкой browser ac
 В том же dispatch-блоке были обнаружены ещё четыре вызова устаревших имён. Все шесть заменены на актуальные методы Admin: groups, B2C users, logged-out users, reports, customers и tools. Добавлен тест `tests/js/admin-ajax-page-renderer-methods.test.js`, который проверяет объявления, вызовы и отсутствие прежних static calls.
 
 Это второй подтверждённый пропуск consumers после MCP fallback. Предыдущий runtime run остаётся **failed**; успешные static checks и HPOS/Legacy не отменяют этот результат. После фикса нужен новый полный runtime smoke на PHP 8.2 и 8.5. Не считать baseline закрытым до его успешного завершения.
+
+
+## 31. Repository-wide exact consumer scan for passes 1–17 (2026-12-30)
+
+Extracted 61 legacy method identifiers from the documented naming passes and checked exact identifier boundaries across all 37 active PRO class files plus the active bootstrap, admin welcome page, checkout block registration, email templates, Dynamic Rules templates, Group Rules templates, and uninstall script.
+
+**Result:** no exact legacy identifier remains in the active source files after the MCP and AJAX renderer consumer fixes. Earlier substring-only matches in Admin were false positives from longer, intentionally distinct identifiers (for example `b2bking_show_user_meta_profile_demo` and `b2bking_add_columns_user_table_sortable`); the final scan used identifier boundaries.
+
+The scan also surfaced separate, older duplicate files with single-`b` names: `admin/class-b2king-admin.php`, `includes/class-b2king.php`, `modules/registration-files/class-b2king-registration-files.php`, and the 224-byte `public/class-b2king-dynamic-rules.php` forwarding file. The active root `b2bking.php` loads `includes/class-b2bking.php` (double-`b` filename), and the active Core loads the double-`b` Admin, Public and Registration Files paths. The single-`b` duplicates are not loaded by the active entrypoint and have no internal path references found in the reviewed active source. They are recorded as orphan/legacy cleanup candidates, not treated as active consumers. They have not been deleted or modified in this pass; file removal remains a separate decision after baseline verification.
