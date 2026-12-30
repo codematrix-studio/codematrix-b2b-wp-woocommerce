@@ -171,16 +171,16 @@ class B2bking_Admin{
 					// Register new post type, Dynamic Rule: b2bking_rule
 					add_action( 'init', array($this, 'register_post_type_dynamic_rules'), 0 );
 					// Add metaboxes to dynamic rules
-					add_action( 'add_meta_boxes', array($this, 'b2bking_rules_metaboxes') );
+					add_action( 'add_meta_boxes', array($this, 'rules_metaboxes') );
 					// Save metaboxes
-					add_action('save_post', array($this, 'b2bking_save_rules_metaboxes'), 10, 1);
+					add_action('save_post', array($this, 'save_rules_metaboxes'), 10, 1);
 					// dynamic rules product metabox
 					add_action( 'add_meta_boxes', array($this, 'b2bking_product_rules_metabox') );
 
 					// Add custom columns to dynamic rules in admin menu
-					add_filter( 'manage_b2bking_rule_posts_columns', array($this, 'b2bking_add_columns_rule_menu') );
+					add_filter( 'manage_b2bking_rule_posts_columns', array($this, 'add_columns_rule_menu') );
 					// Add dynamic rules custom columns data
-					add_action( 'manage_b2bking_rule_posts_custom_column' , array($this, 'b2bking_columns_rule_data'), 10, 2 );
+					add_action( 'manage_b2bking_rule_posts_custom_column' , array($this, 'columns_rule_data'), 10, 2 );
 
 					/* Registration Roles */
 					// Register new post type, Custom Registration Roles: b2bking_custom_role
@@ -4754,13 +4754,13 @@ class B2bking_Admin{
 	}
 
 	// Add Rule Details Metabox to Rules
-	function b2bking_rules_metaboxes($post_type) {
+	function rules_metaboxes($post_type) {
 	    $post_types = array('b2bking_rule');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
 	               'b2bking_rule_details_metabox'
 	               ,esc_html__( 'Rule Details', 'b2bking' )
-	               ,array( $this, 'b2bking_rule_details_metabox_content' )
+	               ,array( $this, 'rule_details_metabox_content' )
 	               ,$post_type
 	               ,'advanced'
 	               ,'high'
@@ -4801,7 +4801,7 @@ class B2bking_Admin{
 	}
 	
 	// Rule Details Metabox Content
-	function b2bking_rule_details_metabox_content(){
+	function rule_details_metabox_content(){
 
 		if (!function_exists('sortCategories')){
 
@@ -6328,7 +6328,7 @@ class B2bking_Admin{
 	}
 
 	// Save Rules Metabox Content
-	function b2bking_save_rules_metaboxes($post_id){
+	function save_rules_metaboxes($post_id){
 		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_rule', 'product' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
@@ -8656,7 +8656,7 @@ class B2bking_Admin{
 
 
 	// Add custom columns to Dynamic Rules menu
-	function b2bking_add_columns_rule_menu($columns) {
+	function add_columns_rule_menu($columns) {
 
 		$columns_initial = $columns;
 	
@@ -8678,7 +8678,7 @@ class B2bking_Admin{
 	}
 
 	// Add dynamic rule custom columns data
-	function b2bking_columns_rule_data( $column, $post_id ) {
+	function columns_rule_data( $column, $post_id ) {
 
 		$raisepricemeta = get_post_meta($post_id,'b2bking_rule_raise_price', true);
 		$what = get_post_meta($post_id, 'b2bking_rule_what', true);
