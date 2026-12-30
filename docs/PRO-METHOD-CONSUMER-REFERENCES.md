@@ -466,3 +466,10 @@ The original pass-1 statement that the old names were absent from Admin, Public 
 ## Consumer correction — AJAX admin page renderer dispatch (2026-12-30)
 
 The first browser runtime run exposed six stale Admin renderer calls in `B2bking::b2bking_get_page_content()`. All six were corrected, and the regression test `tests/js/admin-ajax-page-renderer-methods.test.js` was added. The first run failed on PHP 8.2/8.5; the subsequent runtime run `52763565990` passed on both versions. Static checks for the test also passed in run `52763599875`.
+
+
+## Repository-wide exact scan for naming passes 1–17 (2026-12-30)
+
+The 61 legacy method identifiers documented in passes 1–17 were checked at exact identifier boundaries across all 37 active PRO class files and the active non-class PHP entry points/templates reviewed in this audit. No exact legacy identifier remains in those active source files after the MCP fallback and AJAX page-dispatch fixes. Substring matches inside longer, intentionally distinct names were excluded.
+
+The only remaining old-name hits are in separate single-`b` legacy duplicate files that are not loaded by the active root entrypoint; they are recorded in the migration audit as orphan/cleanup candidates and have not been edited or deleted.
