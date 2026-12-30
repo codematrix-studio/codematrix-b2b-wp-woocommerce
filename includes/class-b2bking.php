@@ -8278,7 +8278,7 @@ class B2bking {
 		
 	}
 
-	function b2bking_coupon_value_features_apply( $coupon ) {
+	function codematrix_b2b_coupon_value_features_apply( $coupon ) {
 		if (intval(get_option( 'b2bking_disble_coupon_for_b2b_values_setting', 1 )) === 1){
 			return false;
 		}
@@ -8296,7 +8296,7 @@ class B2bking {
 	}
 
 	function b2bking_coupon_value_by_group_filter( $amount, $coupon ) {
-		if (!$this->b2bking_coupon_value_features_apply($coupon)){
+		if (!$this->codematrix_b2b_coupon_value_features_apply($coupon)){
 			return $amount;
 		}
 
@@ -8345,7 +8345,7 @@ class B2bking {
 	}
 
 	function b2bking_coupon_loaded_group_amount_state( $coupon ) {
-		if (!$this->b2bking_coupon_value_features_apply($coupon)){
+		if (!$this->codematrix_b2b_coupon_value_features_apply($coupon)){
 			return;
 		}
 
@@ -8364,7 +8364,7 @@ class B2bking {
 
 		// Subscriptions may deliberately set the amount to the saved value after loading.
 		// Keep an amount change present so WooCommerce records that same-value override.
-		if ($this->b2bking_coupon_is_loading_for_subscription_cart() && !array_key_exists('amount', $changes)){
+		if ($this->codematrix_b2b_coupon_is_loading_for_subscription_cart() && !array_key_exists('amount', $changes)){
 			$coupon->set_amount(wc_format_decimal($group_amount));
 			$changes = $coupon->get_changes();
 			if (array_key_exists('amount', $changes)){
@@ -8379,7 +8379,7 @@ class B2bking {
 		$this->b2bking_coupon_group_amount_states[$coupon] = $state;
 	}
 
-	function b2bking_coupon_is_loading_for_subscription_cart() {
+	function codematrix_b2b_coupon_is_loading_for_subscription_cart() {
 		$subscription_cart_actions = array(
 			'woocommerce_setup_cart_for_subscription_renewal',
 			'woocommerce_setup_cart_for_subscription_initial_payment',
@@ -8411,7 +8411,7 @@ class B2bking {
 	}
 
 	function b2bking_coupon_product_ids_wpml_filter( $product_ids, $coupon ) {
-		if (!$this->b2bking_coupon_value_features_apply($coupon)){
+		if (!$this->codematrix_b2b_coupon_value_features_apply($coupon)){
 			return $product_ids;
 		}
 
@@ -9097,7 +9097,7 @@ class B2bking {
 		update_user_meta($user_id, 'b2bking_account_approved', 'no');
 		update_user_meta($user_id, 'b2bking_b2buser', 'no');
 		update_user_meta($user_id, 'b2bking_account_deactivated', 'yes');
-		$this->b2bking_destroy_account_sessions($user_id);
+		$this->codematrix_b2b_destroy_account_sessions($user_id);
 
 		echo 'success';
 		exit();	
@@ -9140,7 +9140,7 @@ class B2bking {
 		return $user;
 	}
 
-	private function b2bking_destroy_account_sessions($user_id){
+	private function codematrix_b2b_destroy_account_sessions($user_id){
 		$accounts = array(array(absint($user_id), 0));
 		$checked_accounts = array();
 
@@ -11885,7 +11885,7 @@ class B2bking {
 
 	            				$current_price_unit = b2bking()->get_woocs_price($current_price_unit);
 
-	            				$current_price_unit = $this->b2bking_tiered_pricing_calculate_value($current_price_unit, $productobj, $value);
+	            				$current_price_unit = $this->codematrix_b2b_tiered_pricing_calculate_value($current_price_unit, $productobj, $value);
 	            				
 	            				if (intval(get_option( 'b2bking_show_accounting_subtotals_setting', 0 )) === 1){
 	            					// price x quantity ($value)
@@ -12581,7 +12581,7 @@ class B2bking {
 
 	            						$current_price_unit = b2bking()->get_woocs_price($current_price_unit);
 	            						
-	            						$current_price_unit = $this->b2bking_tiered_pricing_calculate_value($current_price_unit, $productobj, $value);
+	            						$current_price_unit = $this->codematrix_b2b_tiered_pricing_calculate_value($current_price_unit, $productobj, $value);
 
 	            						$priceval = $current_price_unit*$value;
 	            						
@@ -13535,7 +13535,7 @@ class B2bking {
 		exit();
 	}
 
-	function b2bking_send_feedback(){
+	function codematrix_b2b_send_feedback(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -14646,7 +14646,7 @@ class B2bking {
 	}
 
 	// Tiered pricing for AJAX
-	function b2bking_tiered_pricing_calculate_value($price, $product, $quantity){
+	function codematrix_b2b_tiered_pricing_calculate_value($price, $product, $quantity){
 		
 		$user_id = get_current_user_id();
     	$user_id = b2bking()->get_top_parent_account($user_id);
