@@ -469,3 +469,19 @@ Post-change literal verification: all three old names have zero occurrences acro
 
 **Validation:** runtime `52657788886` SUCCESS on PHP 8.2 and 8.5; Legacy/HPOS `52657788952` SUCCESS across both storage modes and PHP versions; static `52657788980` SUCCESS on PHP 8.2–8.5.
 
+
+
+## 15. Naming pass 10 — remaining registration setting render callbacks
+
+Two historical Settings methods had no CodeMatrix target name recorded in the earlier reference. The current source confirms both are active Settings API callbacks registered through `add_settings_field()`.
+
+Renamed:
+
+- `b2bking_approval_required_all_users_setting_content()` → `render_approval_required_all_users_setting_content()`
+- `b2bking_registration_at_checkout_setting_content()` → `render_registration_at_checkout_setting_content()`
+
+Updated both method declarations and their `add_settings_field()` callback references in `admin/class-b2bking-settings.php`. No option names, settings field IDs, section IDs, values, or storage keys were changed. No B2BKing compatibility wrappers were added.
+
+Added `tests/js/admin-settings-method-naming.test.js` to assert the old identifiers are absent and both new declarations and callback references are present.
+
+**Validation:** pending CI for commit `845261384b80487dd21b58c63a3c274e5ebbe032` and test commit `33fe050895e894ff1ea79367b73931fbcc21f404`.
