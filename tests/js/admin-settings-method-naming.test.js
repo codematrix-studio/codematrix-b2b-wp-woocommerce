@@ -32,12 +32,11 @@ test('Admin menu and settings entry methods use CodeMatrix names', () => {
   ];
 
   for (const [legacyName, currentName] of mappings) {
-    assert.doesNotMatch(adminSource, new RegExp('\\\\b' + legacyName + '\\\\b'));
-    assert.match(adminSource, new RegExp('function\\\\s+' + currentName + '\\\\s*\\\\('));
-    assert.match(adminSource, new RegExp('\\\\b' + currentName + '\\\\b'));
+    assert.equal(adminSource.includes(legacyName), false);
+    assert.ok(adminSource.includes('function ' + currentName + '(') || adminSource.includes('function ' + currentName + ' ('));
+    assert.ok(adminSource.includes(currentName));
   }
 });
-
 test('Settings methods use CodeMatrix names and updated internal references', () => {
   const mappings = [
     ['b2bking_approval_required_all_users_setting_content', 'render_approval_required_all_users_setting_content'],
