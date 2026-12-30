@@ -5163,16 +5163,16 @@ class B2bking_Mcp {
 
 		require_once B2BKING_DIR . 'admin/class-b2bking-admin.php';
 		if ( ! post_type_exists( 'b2bking_group' ) ) {
-			B2bking_Admin::register_post_type_customer_groups();
+			B2bking_Admin::codematrix_b2b_register_post_type_customer_groups();
 		}
 		if ( ! post_type_exists( 'b2bking_rule' ) ) {
-			B2bking_Admin::register_post_type_dynamic_rules();
+			B2bking_Admin::codematrix_b2b_register_post_type_dynamic_rules();
 		}
 		if ( ! post_type_exists( 'b2bking_custom_role' ) ) {
-			B2bking_Admin::register_post_type_custom_role();
+			B2bking_Admin::codematrix_b2b_register_post_type_custom_role();
 		}
 		if ( ! post_type_exists( 'b2bking_custom_field' ) ) {
-			B2bking_Admin::register_post_type_custom_field();
+			B2bking_Admin::codematrix_b2b_register_post_type_custom_field();
 		}
 	}
 }
