@@ -912,3 +912,8 @@ Renamed five Core-only helpers to `codematrix_b2b_*` and updated their direct in
 Renamed the final nine Core stock/visibility methods to `codematrix_b2b_*` and updated their direct in-class calls. Added a regression test that verifies the method declarations and preserves WooCommerce stock lifecycle hooks.
 
 The original Core no-callable-array inventory is now closed: **0 remaining unprefixed methods** from the 31-method list. Seven were already CodeMatrix-prefixed, and the remaining 24 were renamed in the verified passes. This closure applies only to the direct-call inventory; other Core methods and all other classes still require their own review.
+
+
+## Persisted option key correction (2026-12-30)
+
+A source-diff audit identified a collateral change caused by replacing the method name `b2bking_account_endpoints` as a raw substring: the separate option key `b2bking_account_endpoints_flushed` was unintentionally rewritten in Core and Global Helper. This was corrected by restoring the original key in `get_option`, `update_option` and `delete_option`. The method rename remains; the option key is intentionally unchanged until a separately designed migration. Regression coverage now asserts the original key and rejects `codematrix_b2b_account_endpoints_flushed`.
