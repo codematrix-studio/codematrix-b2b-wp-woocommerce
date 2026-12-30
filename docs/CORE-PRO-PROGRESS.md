@@ -5723,3 +5723,14 @@ Renamed five Dynamic Rules Admin methods: `b2bking_rules_metaboxes` → `rules_m
 
 **Validation:** final runtime [#52653948328](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52653948328) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52653948299](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52653948299) — SUCCESS across both storage modes and PHP versions; static [#52653948311](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52653948311) — SUCCESS on PHP 8.2–8.5.
 
+
+
+## 371. CodeMatrix B2B naming pass 7 — offer metaboxes and group columns (2026-12-30)
+
+**Code commit:** `5e7b5d3044f064e294064ccd59f5e5254d85c531`.
+**File:** `admin/class-b2bking-admin.php`.
+
+Renamed five methods: `b2bking_offer_details_metabox_content` → `offer_details_metabox_content`; `b2bking_offer_customtext_metabox_content` → `offer_customtext_metabox_content`; `b2bking_offer_access_metabox_content` → `offer_access_metabox_content`; `b2bking_add_columns_group_menu` → `add_columns_group_menu`; `b2bking_columns_group_data` → `columns_group_data`. Updated all three offer metabox callbacks and both group-column callback references. Consumer scan showed all five identifiers confined to the Admin class; no additional test references were found. Verified zero old-name occurrences in the Admin source. No B2BKing wrappers were introduced.
+
+**Validation:** runtime [#52655229075](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52655229075) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52655229054](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52655229054) — SUCCESS across both storage modes and PHP versions; static [#52655229066](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52655229066) — SUCCESS on PHP 8.2–8.5.
+
