@@ -663,14 +663,14 @@ Reviewed `includes/class-b2bking.php` against its 251 class-level PHP methods.
 
 - **218 distinct instance methods** are referenced through callable arrays using `$this` (302 callable-array occurrences, including repeated registrations).
 - **One additional static method**, `b2bking_prefix_upload_filename`, is referenced through a static callable array and registered on `wp_handle_upload_prefilter`.
-- Thus **219 methods have an explicit callable-array consumer** in this source file. The WordPress/WooCommerce hook names, shortcode names, AJAX action names, REST/Store API contracts and callback argument signatures are the external contracts; PHP method names are internal callback linkage and can only be renamed with every registration/reference updated.
+- Thus **219 methods have an explicit callable-array consumer** in this source file. Actual WordPress/WooCommerce hook names, Store API contracts and callback argument signatures are platform contracts. Product-owned shortcode tags, AJAX action suffixes and custom REST namespaces/routes are migration targets. PHP callback method names are also renamed with every registration/reference updated.
 - **31 methods** have no callable-array reference in this file and need a separate direct-call / cross-class consumer map before any rename decision.
 
 The 31 methods requiring that additional consumer map (constructor and the static callback excluded) are:
 
 `b2bking_get_tax_display_override`, `add_gateways_fees`, `remove_fees`, `woocommerce_order_pay`, `get_all_subaccounts`; `get_products_hidden_from_public_sitemaps`, `dynamic_replace_prices_with_quotes`, `b2bking_get_edit_post_type_page`, `get_all_offer_products_integrations`, `user_has_offer_in_cart`, `b2bking_price_is_already_formatted`, `b2bking_user_is_in_list`, `b2bking_is_login_page`, `b2bking_quote_turnstile_required`, `b2bking_validate_quote_ticket`, `b2bking_coupon_value_features_apply`, `b2bking_coupon_is_loading_for_subscription_cart`, `b2bking_destroy_account_sessions`, `b2bking_send_feedback`, `check_user_is_agent_with_access`, `get_current_agent_id`, `b2bking_tiered_pricing_calculate_value`, `get_visibility_set_transient`, `b2bking_direct_update_product_stock`, `b2bking_update_product_stock`, `b2bking_get_quantity_in_cart`, `b2bking_get_stock_quantity_addable_self`, `b2bking_increase_stock_levels`, `b2bking_reduce_stock_levels`, `b2bking_trigger_stock_change_notifications`, `get_visibility_set_transient_live`.
 
-**Correction to the list above:** the current non-callable-array set contains 31 methods; `b2bking_prefix_upload_filename` is a callback and is not one of those 32. It is mentioned in the explanatory sentence only to make that exclusion explicit.
+`b2bking_prefix_upload_filename` is not in the 31-method helper list because it is the static callback identified above.
 
 No production methods were renamed in this review. The 31-method list is a navigation set, not an assertion that all are private or safe to rename. Each still needs call-site, visibility and extension-contract review.
 
@@ -696,7 +696,7 @@ No production code was changed in this review.
 
 Reviewed `includes/class-b2bking-global-helper.php`: **109 class-level methods**.
 
-- `init` is the singleton/bootstrap entry point returned by the global `b2bking()` accessor. Preserve singleton semantics and the accessor's return contract.
+- `init` is the singleton/bootstrap entry point returned by the global `b2bking()` accessor. Rename the product-owned accessor to the CodeMatrix B2B global name and prefix the bootstrap method; preserve singleton semantics and return behavior.
 - Four methods are registered as WordPress/WPML metadata synchronization callbacks from the main `B2bking` constructor:
   - `sync_wpml_product_meta_change` — `added_post_meta`, `updated_post_meta`, `deleted_post_meta`;
   - `sync_wpml_product_meta` — `wcml_after_duplicate_product_post_meta`;
@@ -704,7 +704,7 @@ Reviewed `includes/class-b2bking-global-helper.php`: **109 class-level methods**
   - `sync_wpml_completed_translation` — `wpml_pro_translation_completed`.
 - The remaining **104 methods** are shared plugin service/helper methods. They are invoked through the `b2bking()` instance across Core, Admin, Public, Dynamic Rules, MCP, Customer Pricing, Group Rules, Price Storage and activation flows. Representative high-fan-out methods include `get_top_parent_account`, `tofloat`, `get_user_group`, `wc_get_price_to_display`, `get_woocs_price`, `get_applicable_rules`, `clear_caches_transients` and `use_wpml_cache`.
 
-The four WPML callback method names can be changed only together with every registration and direct consumer; preserve the WordPress/WPML hook names, priorities, accepted arguments and metadata synchronization semantics. For the other 104 methods, do not treat public visibility as an external API by default, but do not rename until their cross-class consumers and return/data contracts are mapped. No production code was changed in this review.
+The four WPML callback method names are product-owned and receive the CodeMatrix B2B prefix together with every registration/direct consumer; preserve the WordPress/WPML hook names, priorities, accepted arguments and metadata synchronization semantics. The other 104 methods are also product-owned; complete their cross-class consumer and return/data mapping before renaming. No production code was changed in this review.
 
 
 ## 18. Admin class — callback map and unresolved helper methods (2026-12-30)
@@ -712,7 +712,7 @@ The four WPML callback method names can be changed only together with every regi
 Reviewed `admin/class-b2bking-admin.php`: **171 class-level methods**.
 
 - Found **143 distinct methods** referenced in callable arrays using `$this` (156 occurrences). These are admin hooks, menu/page callbacks, metabox render/save callbacks, user/order/product callbacks and AJAX handlers.
-- Their PHP names are callback linkage. Preserve the actual WordPress hook/action/filter names, CPT slugs, metabox IDs, screen IDs, AJAX action names, capability/nonce checks, argument counts and persisted values. The method name may be changed only after every callback registration and non-hook consumer is updated.
+- Their PHP names are product-owned callback linkage and are renamed with all registrations/consumers. Preserve actual WordPress hook/action/filter names, capability/nonce checks, argument counts and data semantics. Rename product-owned CPT slugs, metabox IDs, screen IDs, AJAX action suffixes and persisted key names; migrate CodeMatrix data only if necessary.
 - **27 non-constructor methods** have no callable-array reference in this class and require direct-call/cross-class mapping: `b2bking_verify_admin_metabox_save`, `codematrix_b2b_is_undecoded_compact_product_request`, `codematrix_b2b_get_compact_product_request_error`, `codematrix_b2b_get_product_post_input`, `get_filter_shop_order_meta`, `codematrix_b2b_is_welcome_page`, `b2bking_append_saved_rule_terms`, `b2bking_calculate_rule_numbers_database`, `b2bking_refresh_minmaxmultiple_rules_products`, `b2bking_build_minmaxmultiple_products_string`, `b2bking_get_all_products_in_category_list`, `b2bking_get_all_categories_and_children`, `b2bking_show_user_meta_profile_demo`, `b2bking_sync_wpml_category_visibility_meta`, `b2bking_sync_wpml_product_visibility_meta`, `set_offer_credit_visible`, `b2bking_get_crm_rule_type_label`, `b2bking_get_crm_rule_howmuch`, `b2bking_get_crm_rule_edit_url`, `b2bking_crm_add_rule_ids`, `b2bking_get_crm_rule_match_labels`, `b2bking_get_crm_replace_quote_rules`, `b2bking_get_crm_customer_rules`, `b2bking_render_crm_panel`, `b2bking_get_dashboard_data`, `get_header_bar`, `get_global_admin_script_dependencies`, and the constructor is excluded from rename consideration.
 
 The three nested PHP functions `error_handler`, `sortCategories` and `bkmoveElement` are not class methods and are covered by the separate procedural-function inventory in section 14. This review also includes the earlier MCP correction: all four static MCP fallback calls now target the current Admin post-type registration methods.
@@ -726,17 +726,17 @@ Reviewed `admin/class-b2bking-settings.php`: **162 class-level methods**.
 
 - **102 distinct methods** appear in callable arrays using `$this` (102 occurrences). They are predominantly WordPress Settings API field-render callbacks registered by `register_all_settings()`. Their PHP names are callback linkage; rename product-owned settings group names, option IDs, field IDs and section IDs; preserve sanitization behavior and rendered field value semantics.
 - **60 methods** have no callable-array reference in this class. This set includes `register_all_settings`, setting-description renderers invoked while assembling fields, page/tab rendering helpers, `is_active_tab`, `mask_email` and `render_settings_page_content`. The initialization method is reached from the Admin settings initialization flow; page rendering is reached from the Admin settings page renderer. These are internal cross-class/helper relationships, not independent WordPress hook names.
-- The previously renamed `codematrix_b2b_render_registration_roles_dropdown_setting_content` remains a Settings API field callback. Its callback reference is current; the Settings field ID and stored option key remain unchanged.
+- The previously renamed `codematrix_b2b_render_registration_roles_dropdown_setting_content` remains a Settings API field callback. Its callback reference is current; the field ID and stored option key have not yet been migrated and remain product-owned naming targets.
 
-Do not rename setting IDs, option keys, setting group/section identifiers or values as part of PHP method migration. Callback method names may be changed only together with the registration arrays. The 60 non-callback methods need direct-call mapping before rename decisions. No production code was changed in this review.
+Rename product-owned setting IDs, option keys, setting group/section identifiers and field IDs together with their registrations and any required CodeMatrix data migration. Preserve sanitization and value semantics, not B2BKing key names. Callback method names also receive the CodeMatrix prefix. The 60 non-callback methods need direct-call mapping before rename decisions. No production code was changed in this review.
 
 
 ## 20. Public class — callback map and unresolved helper methods (2026-12-30)
 
 Reviewed `public/class-b2bking-public.php`: **219 class-level PHP methods**.
 
-- **199 distinct methods** are referenced through callable arrays using `$this` (267 occurrences). These cover frontend hooks/filters, shortcodes, WooCommerce cart/checkout/order callbacks, Store API/REST visibility integration, registration and account endpoints, pricing/stock behavior, and third-party theme/plugin integrations.
-- Preserve the WordPress/WooCommerce hook names, shortcode tags, endpoint/query-var names, AJAX actions, Store API behavior, third-party integration contracts, accepted arguments and callback signatures. PHP method names are internal callback linkage only when every callable-array and direct consumer is updated.
+- **199 distinct methods** are referenced through callable arrays using `$this` (267 occurrences). These cover frontend hooks/filters, product-owned shortcodes, WooCommerce cart/checkout/order callbacks, Store API/REST visibility integration, registration and account endpoints, pricing/stock behavior, and third-party theme/plugin integrations.
+- Preserve actual WordPress/WooCommerce hook names, Store API contracts, third-party integration contracts, accepted arguments and callback signatures. Rename product-owned shortcode tags, endpoint/query-var names, AJAX action suffixes, custom metadata keys and all PHP callback methods with their consumers.
 - **19 non-constructor methods** have no callable-array reference in this class and require direct-call/cross-class mapping: `get_all_offer_products_integrations`, `user_has_offer_in_cart`, `b2bking_tiered_range_price_will_be_replaced`, `b2bking_get_tiered_quantity_grid`, `b2bking_get_tiered_quantity_start`, `b2bking_get_tiered_quantity_range`, `b2bking_format_tiered_quantity`, `b2bking_approval_pending_frontend_text`, `b2bking_registration_file_upload_failed_notice`, `b2bking_user_is_in_list`, `b2bking_custom_endpoints`, `b2bking_account_endpoints`, `b2bking_internal_bulkorder_shortcode`, `get_all_subaccounts`, `b2bking_init_set_excluded_categories`, `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, `dynamic_rename_purchase_order_method`.
 
 Four nested PHP global functions in this file (`add_price_suffix`, `add_price_suffixtwo`, `buildCategoryHierarchy`, `flattenCategoryHierarchy`) are tracked separately in section 14. The three commented-out method-shaped declarations are not executable. Two inline JavaScript functions are tracked by the JS naming audit.
