@@ -461,3 +461,8 @@ The original scan above is retained as historical evidence. The following identi
 A follow-up scan beyond the original three pass-1 files found four remaining exact references to the old Admin post-type registration method names in `includes/components/class-b2bking-mcp.php`, inside `B2bking_Mcp::ensure_post_types()`. Those references were updated to the current static Admin methods. A dedicated regression test was added at `tests/js/mcp-post-type-registration.test.js`.
 
 The original pass-1 statement that the old names were absent from Admin, Public and Activator was accurate for those files but did not establish repository-wide consumer completion. This addendum records the missed MCP consumer and its correction. Static CI for the production fix and the dedicated test has passed; runtime smoke for the production fix is still running.
+
+
+## Consumer correction — AJAX admin page renderer dispatch (2026-12-30)
+
+The first browser runtime run exposed six stale Admin renderer calls in `B2bking::b2bking_get_page_content()`. All six were corrected, and the regression test `tests/js/admin-ajax-page-renderer-methods.test.js` was added. The first run failed on PHP 8.2/8.5; the subsequent runtime run `52763565990` passed on both versions. Static checks for the test also passed in run `52763599875`.
