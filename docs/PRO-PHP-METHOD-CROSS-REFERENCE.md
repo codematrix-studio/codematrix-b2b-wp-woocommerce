@@ -664,11 +664,11 @@ Reviewed `includes/class-b2bking.php` against its 251 class-level PHP methods.
 - **218 distinct instance methods** are referenced through callable arrays using `$this` (302 callable-array occurrences, including repeated registrations).
 - **One additional static method**, `b2bking_prefix_upload_filename`, is referenced through a static callable array and registered on `wp_handle_upload_prefilter`.
 - Thus **219 methods have an explicit callable-array consumer** in this source file. Actual WordPress/WooCommerce hook names, Store API contracts and callback argument signatures are platform contracts. Product-owned shortcode tags, AJAX action suffixes and custom REST namespaces/routes are migration targets. PHP callback method names are also renamed with every registration/reference updated.
-- **9 unprefixed methods** remain without callable-array references in this file and require direct-call/cross-class mapping before rename.
+- **0 remaining unprefixed methods** from this Core no-callable-array inventory remain; all 31 methods are either CodeMatrix-prefixed or have been renamed with synchronized consumers.
 
-The 9 remaining unprefixed methods requiring that additional consumer map are:
+The original 31-method direct-call list is now closed; see naming passes 37–40 for the consumer mappings and method renames.
 
-`get_visibility_set_transient`, `b2bking_direct_update_product_stock`, `b2bking_update_product_stock`, `b2bking_get_quantity_in_cart`, `b2bking_get_stock_quantity_addable_self`, `b2bking_increase_stock_levels`, `b2bking_reduce_stock_levels`, `b2bking_trigger_stock_change_notifications`, and `get_visibility_set_transient_live`.
+Seven methods were already `codematrix_b2b_*`; 24 legacy methods were renamed in passes 37–40. No unprefixed method from this inventory remains.
 
 `b2bking_prefix_upload_filename` is not in the 31-method helper list because it is the static callback identified above.
 
@@ -905,3 +905,10 @@ The active `admin/class-b2bking-admin.php` class now has zero PHP method declara
 ## 37. Core coupon/account helper consumer correction (2026-12-30)
 
 Renamed five Core-only helpers to `codematrix_b2b_*` and updated their direct in-class calls. The subscription-cart detection helper still checks the original WooCommerce Subscriptions actions. The Core no-callable-array inventory now has **9 remaining unprefixed methods**: `get_visibility_set_transient`, `b2bking_direct_update_product_stock`, `b2bking_update_product_stock`, `b2bking_get_quantity_in_cart`, `b2bking_get_stock_quantity_addable_self`, `b2bking_increase_stock_levels`, `b2bking_reduce_stock_levels`, `b2bking_trigger_stock_change_notifications`, and `get_visibility_set_transient_live`.
+
+
+## 38. Core no-callable-array inventory closed (2026-12-30)
+
+Renamed the final nine Core stock/visibility methods to `codematrix_b2b_*` and updated their direct in-class calls. Added a regression test that verifies the method declarations and preserves WooCommerce stock lifecycle hooks.
+
+The original Core no-callable-array inventory is now closed: **0 remaining unprefixed methods** from the 31-method list. Seven were already CodeMatrix-prefixed, and the remaining 24 were renamed in the verified passes. This closure applies only to the direct-call inventory; other Core methods and all other classes still require their own review.
