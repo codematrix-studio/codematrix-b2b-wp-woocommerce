@@ -817,3 +817,9 @@ The five product-owned Group Rules Admin callback methods were moved to the Code
 - `b2bking_columns_grule_data` → `codematrix_b2b_columns_grule_data`
 
 The callback scan covered the Admin class, Group Rules module PHP, Admin JS, related tests and runtime fixtures. No consumer outside the Admin class was found. WordPress hook names, CPT slugs and stored metadata remain unchanged.
+
+## 25. Admin callback naming corrections — content types and orders (2026-12-30)
+
+The Custom Field, Quote Field, Offer and Conversation Admin callback groups were renamed to the CodeMatrix namespace, including all matching hook registrations. The Custom Field, Offer and Conversation save references in the metabox security test were updated. Five order/billing callback methods were renamed across Admin and Public, including the shared billing-fields method in both classes. Five order-meta callback/helper methods were renamed with their internal calls and callback arrays.
+
+Consumer scans found no direct consumers outside the relevant Admin class, except the shared billing-fields callback in Public. Platform hooks, CPT slugs, REST bases, the custom order-columns filter and persisted metadata were left unchanged. Dedicated tests were added for each group.
