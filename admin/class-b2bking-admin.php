@@ -111,7 +111,7 @@ class B2bking_Admin{
 
 					/* Customer Groups */
 					// Register new post type, Customer Groups: b2bking_group
-					add_action( 'init', array($this, 'b2bking_register_post_type_customer_groups'), 0 );
+					add_action( 'init', array($this, 'register_post_type_customer_groups'), 0 );
 
 					// Add metaboxes to groups
 					add_action( 'add_meta_boxes', array($this, 'b2bking_groups_metaboxes') );
@@ -169,7 +169,7 @@ class B2bking_Admin{
 
 					/* Dynamic Rules */
 					// Register new post type, Dynamic Rule: b2bking_rule
-					add_action( 'init', array($this, 'b2bking_register_post_type_dynamic_rules'), 0 );
+					add_action( 'init', array($this, 'register_post_type_dynamic_rules'), 0 );
 					// Add metaboxes to dynamic rules
 					add_action( 'add_meta_boxes', array($this, 'b2bking_rules_metaboxes') );
 					// Save metaboxes
@@ -184,7 +184,7 @@ class B2bking_Admin{
 
 					/* Registration Roles */
 					// Register new post type, Custom Registration Roles: b2bking_custom_role
-					add_action( 'init', array($this, 'b2bking_register_post_type_custom_role'), 0 );
+					add_action( 'init', array($this, 'register_post_type_custom_role'), 0 );
 					// Add metaboxes to custom roles
 					add_action( 'add_meta_boxes', array($this, 'b2bking_custom_role_metaboxes') );
 					// Save custom roles
@@ -2408,7 +2408,7 @@ class B2bking_Admin{
 	}
 
 	// Register new post type: Custom Registration Role (b2bking_custom_role)
-	public static function b2bking_register_post_type_custom_role() {
+	public static function register_post_type_custom_role() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Custom Registration Role', 'b2bking' ),
@@ -3981,7 +3981,7 @@ class B2bking_Admin{
 
 
 	// Register new post type: Customer Groups (b2bking_group)
-	public static function b2bking_register_post_type_customer_groups() {
+	public static function register_post_type_customer_groups() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'B2B Groups', 'b2bking' ),
@@ -4692,7 +4692,7 @@ class B2bking_Admin{
 
 
 	// Register new post type: Dynamic Rules (b2bking_rule)
-	public static function b2bking_register_post_type_dynamic_rules() {
+	public static function register_post_type_dynamic_rules() {
 		// Build labels and arguments
 	    $labels = array(
 	        'name'                  => esc_html__( 'Dynamic Rules', 'b2bking' ),
