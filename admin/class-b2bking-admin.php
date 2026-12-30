@@ -6,10 +6,10 @@ class B2bking_Admin{
 
 	function __construct() {
 		// Keep oversized classic product forms below PHP's input-variable limit.
-		add_action( 'edit_form_top', array( $this, 'b2bking_product_form_transport_fields' ) );
-		add_action( 'edit_form_top', array( $this, 'b2bking_admin_metabox_security_fields' ), 1 );
-		add_action( 'check_admin_referer', array( $this, 'b2bking_decode_compact_product_request' ), 10, 2 );
-		add_action( 'pre_post_update', array( $this, 'b2bking_guard_compact_product_request' ), 10, 2 );
+		add_action( 'edit_form_top', array( $this, 'codematrix_b2b_product_form_transport_fields' ) );
+		add_action( 'edit_form_top', array( $this, 'codematrix_b2b_admin_metabox_security_fields' ), 1 );
+		add_action( 'check_admin_referer', array( $this, 'codematrix_b2b_decode_compact_product_request' ), 10, 2 );
+		add_action( 'pre_post_update', array( $this, 'codematrix_b2b_guard_compact_product_request' ), 10, 2 );
 		add_filter( 'wp_insert_post_data', array( $this, 'b2bking_guard_compact_product_insert' ), 10, 2 );
 
 		// How to use notices
@@ -362,7 +362,7 @@ class B2bking_Admin{
 	/**
 	 * Add early placeholders which compact oversized product requests can fill in place.
 	 */
-	function b2bking_product_form_transport_fields( $post ) {
+	function codematrix_b2b_product_form_transport_fields( $post ) {
 		if ( ! $post || 'product' !== $post->post_type || ! apply_filters( 'b2bking_compact_oversized_product_requests', true ) ) {
 			return;
 		}
@@ -375,7 +375,7 @@ class B2bking_Admin{
 	/**
 	 * Add a per-post nonce to B2BKing metabox forms.
 	 */
-	function b2bking_admin_metabox_security_fields( $post ) {
+	function codematrix_b2b_admin_metabox_security_fields( $post ) {
 		$protected_post_types = array(
 			'product',
 			'page',
@@ -396,7 +396,7 @@ class B2bking_Admin{
 	/**
 	 * Validate that an admin metabox save belongs to the current post and editor.
 	 */
-	private function b2bking_verify_admin_metabox_save( $post_id, $allowed_post_types ) {
+	private function codematrix_b2b_verify_admin_metabox_save( $post_id, $allowed_post_types ) {
 		$post_id = absint( $post_id );
 		$post = $post_id ? get_post( $post_id ) : null;
 		if ( ! $post || ! is_array( $allowed_post_types ) || ! in_array( $post->post_type, $allowed_post_types, true ) ) {
@@ -428,7 +428,7 @@ class B2bking_Admin{
 	/**
 	 * Restore B2BKing fields before WordPress reaches edit_post() and plugin save hooks.
 	 */
-	function b2bking_decode_compact_product_request( $action, $result ) {
+	function codematrix_b2b_decode_compact_product_request( $action, $result ) {
 		if ( ! $result || ! isset( $_POST['b2bking_product_form_transport'] ) ) {
 			return;
 		}
@@ -510,7 +510,7 @@ class B2bking_Admin{
 	/**
 	 * Stop a compact request before any post or B2BKing data can be written if decoding failed.
 	 */
-	function b2bking_guard_compact_product_request( $post_id, $data = array() ) {
+	function codematrix_b2b_guard_compact_product_request( $post_id, $data = array() ) {
 		if ( $this->codematrix_b2b_is_undecoded_compact_product_request() ) {
 			$this->codematrix_b2b_get_compact_product_request_error();
 		}
@@ -2592,7 +2592,7 @@ class B2bking_Admin{
 
 	// Save Custom Registration Role Metabox 
 	function codematrix_b2b_save_custom_role_metaboxes($post_id){
-		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_custom_role' ) ) ) { return; }
+		if ( ! $this->codematrix_b2b_verify_admin_metabox_save( $post_id, array( 'b2bking_custom_role' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
 			return;
@@ -3220,7 +3220,7 @@ class B2bking_Admin{
 
 	// Save Custom Registration Field Metabox 
 	function codematrix_b2b_save_custom_field_metaboxes($post_id){
-		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_custom_field', 'b2bking_quote_field' ) ) ) { return; }
+		if ( ! $this->codematrix_b2b_verify_admin_metabox_save( $post_id, array( 'b2bking_custom_field', 'b2bking_quote_field' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
 			return;
@@ -4568,7 +4568,7 @@ class B2bking_Admin{
 
 	// Save Groups Metabox Content
 	function codematrix_b2b_save_groups_metaboxes($post_id){
-		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_group' ) ) ) { return; }
+		if ( ! $this->codematrix_b2b_verify_admin_metabox_save( $post_id, array( 'b2bking_group' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
 			return;
@@ -6329,7 +6329,7 @@ class B2bking_Admin{
 
 	// Save Rules Metabox Content
 	function codematrix_b2b_save_rules_metaboxes($post_id){
-		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_rule', 'product' ) ) ) { return; }
+		if ( ! $this->codematrix_b2b_verify_admin_metabox_save( $post_id, array( 'b2bking_rule', 'product' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
 			return;
@@ -7666,7 +7666,7 @@ class B2bking_Admin{
 
 	// Save Offers Metabox Content
 	function codematrix_b2b_save_offers_metaboxes($post_id){
-		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_offer' ) ) ) { return; }
+		if ( ! $this->codematrix_b2b_verify_admin_metabox_save( $post_id, array( 'b2bking_offer' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
 			return;
@@ -8383,7 +8383,7 @@ class B2bking_Admin{
 
 	// Save User Metabox Content
 	function codematrix_b2b_save_conversations_metaboxes($post_id){
-		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_conversation' ) ) ) { return; }
+		if ( ! $this->codematrix_b2b_verify_admin_metabox_save( $post_id, array( 'b2bking_conversation' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
 			return;
@@ -11792,7 +11792,7 @@ class B2bking_Admin{
 
 	// Update product visibility meta data
 	function product_visibility_meta_update($post_id){
-		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'product', 'page' ) ) ) { return; }
+		if ( ! $this->codematrix_b2b_verify_admin_metabox_save( $post_id, array( 'product', 'page' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
 			return;
@@ -11938,7 +11938,7 @@ class B2bking_Admin{
 
 	function individual_product_pricing_data_save( $post_id ){
 		if ( is_object( $post_id ) && method_exists( $post_id, 'get_id' ) ) { $post_id = $post_id->get_id(); }
-		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'product' ) ) ) { return; }
+		if ( ! $this->codematrix_b2b_verify_admin_metabox_save( $post_id, array( 'product' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
 			return;
@@ -12115,7 +12115,7 @@ class B2bking_Admin{
 	function save_variation_settings_fields( $post_id ){
 		$post_id = absint( $post_id );
 		$parent_product_id = $post_id ? absint( wp_get_post_parent_id( $post_id ) ) : 0;
-		if ( ! $parent_product_id || ! $this->b2bking_verify_admin_metabox_save( $parent_product_id, array( 'product' ) ) ) {
+		if ( ! $parent_product_id || ! $this->codematrix_b2b_verify_admin_metabox_save( $parent_product_id, array( 'product' ) ) ) {
 			return;
 		}
 		if (isset($_POST['_inline_edit'])){
@@ -12499,7 +12499,7 @@ class B2bking_Admin{
 	    if (is_a($post_id,'WC_Product') || is_a($post_id,'WC_Product_Variation')){
 	        $post_id = $post_id->get_id();
 	    }
-	    if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'product' ) ) ) {
+	    if ( ! $this->codematrix_b2b_verify_admin_metabox_save( $post_id, array( 'product' ) ) ) {
 	        return;
 	    }
 
