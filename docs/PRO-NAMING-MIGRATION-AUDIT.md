@@ -476,7 +476,7 @@ Renamed nine Admin how-to notice methods to `codematrix_b2b_*` and updated their
 
 Renamed nine remaining Admin product-owned callback methods to `codematrix_b2b_*`: compact product insert guard, B2C options footer helper, gateway button footer helper, price import handler, product rules metabox callback, system-product release handler, formatted billing-address callback, and two coupon callbacks. Updated the runtime smoke fixture and price-import source test. Actual WordPress/WooCommerce hooks remain unchanged. For system-product release, the existing `admin_post_b2bking_release_system_product` action, form action value and nonce action remain unchanged; only the PHP callback method name changed.
 
-A final class-level declaration scan now finds **zero Admin methods still declared with the old `b2bking_*` PHP method prefix**. This does not include the separate untracked/orphan legacy file `admin/class-b2king-admin.php`, which is not loaded by the active bootstrap.
+A final class-level declaration scan now finds **zero Admin methods still declared with the old `b2bking_*` PHP method prefix**. This does not include the separate tracked but orphaned legacy file `admin/class-b2king-admin.php`, which is not loaded by the active bootstrap.
 
 ## Naming pass 39 — Core coupon, account-session and tiered-pricing helpers
 
