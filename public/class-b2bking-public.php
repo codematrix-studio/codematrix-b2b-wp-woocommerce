@@ -184,7 +184,7 @@ class B2bking_Public{
 
 						// Add Request a Quote button
 						add_action('wp', function(){
-							if ($this->user_has_offer_in_cart() !== 'yes'){
+							if ($this->codematrix_b2b_user_has_offer_in_cart() !== 'yes'){
 								// cannot request quotes on offers
 								// if marketking is defined, pro must be defined as well
 								if (!defined('MARKETKINGCORE_DIR') || (defined('MARKETKINGCORE_DIR') && defined('MARKETKINGPRO_DIR'))){
@@ -333,7 +333,7 @@ class B2bking_Public{
 
 							add_action('wp_loaded', function(){
 								$offer_in_cart = 'no';
-								if ($this->user_has_offer_in_cart() === 'yes'){
+								if ($this->codematrix_b2b_user_has_offer_in_cart() === 'yes'){
 									$offer_in_cart = 'yes';
 								}
 								if ($offer_in_cart === 'no'){
@@ -390,7 +390,7 @@ class B2bking_Public{
 
 							    	// check if the user has an offer in CART. IF YES, make all other items except offers unpurchasable and disable purchase restrictions
 
-							    	if ($this->user_has_offer_in_cart() === 'yes'){
+							    	if ($this->codematrix_b2b_user_has_offer_in_cart() === 'yes'){
 							    		
 							    		// make all other items unpurchasable
 							    		add_filter( 'woocommerce_is_purchasable', array($this, 'b2bking_disable_purchasable_except_offers'), 9999, 2);
@@ -493,7 +493,7 @@ class B2bking_Public{
 									if (get_option('b2bking_have_discount_rules', 'yes') === 'yes'){
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_discount_rules_list', 'yes');
-										if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											add_action('woocommerce_cart_calculate_fees' , array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_cart_discount'));
 
 										}
@@ -503,7 +503,7 @@ class B2bking_Public{
 								if (get_option('b2bking_have_bogo_discount_rules', 'yes') === 'yes'){
 									// check if the user's ID or group is part of the list.
 									$list = get_option('b2bking_have_bogo_discount_rules_list', 'yes');
-									if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+									if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 										add_action('woocommerce_cart_calculate_fees' , array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_bogo_discount'));
 									}
 								}
@@ -514,7 +514,7 @@ class B2bking_Public{
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_discount_everywhere_rules_list', 'yes');
 
-										if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 
 											add_filter( 'woocommerce_product_get_regular_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
 											add_filter( 'woocommerce_product_variation_get_regular_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
@@ -553,7 +553,7 @@ class B2bking_Public{
 									if (get_option('b2bking_have_add_tax_rules', 'yes') === 'yes'){
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_add_tax_rules_list', 'yes');
-										if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Dynamic rule add tax / fee (percentage)
 											add_action('woocommerce_cart_calculate_fees' , array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_add_tax_fee'));
 										}
@@ -564,7 +564,7 @@ class B2bking_Public{
 									if (get_option('b2bking_have_fixed_price_rules', 'yes') === 'yes'){
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_fixed_price_rules_list', 'yes');
-										if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Simple, grouped and external products
 											add_filter('woocommerce_product_get_price', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_fixed_price' ), 9999, 2 );
 											add_filter('woocommerce_product_get_regular_price', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_fixed_price' ), 9999, 2 );
@@ -586,7 +586,7 @@ class B2bking_Public{
 									if (get_option('b2bking_have_free_shipping_rules', 'yes') === 'yes'){
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_free_shipping_rules_list', 'yes');
-										if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Dynamic rule Free Shipping
 											add_filter( 'woocommerce_shipping_free_shipping_is_available', array('B2bking_Dynamic_Rules','b2bking_dynamic_rule_free_shipping'), 99999, 3 );
 
@@ -599,7 +599,7 @@ class B2bking_Public{
 									if (get_option('b2bking_have_hidden_price_rules', 'yes') === 'yes'){
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_hidden_price_rules_list', 'yes');
-										if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Dynamic rule Hidden price
 											add_filter( 'woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price'), 99999, 2 );
 											add_filter( 'woocommerce_variation_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price'), 99999, 2 );
@@ -616,7 +616,7 @@ class B2bking_Public{
 								if (get_option('b2bking_have_quotes_products_rules', 'yes') === 'yes'){
 									// check if the user's ID or group is part of the list.
 									$list = get_option('b2bking_have_quotes_products_rules_list', 'yes');
-									if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+									if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 
 										// Hide prices on quote products
 										if (apply_filters('b2bking_quote_products_rules_hide_price', true)){
@@ -717,7 +717,7 @@ class B2bking_Public{
 									if (get_option('b2bking_have_unpurchasable_rules', 'yes') === 'yes'){
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_unpurchasable_rules_list', 'yes');
-										if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Dynamic rule Hidden price - disable purchasable
 											add_filter( 'woocommerce_is_purchasable', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_unpurchasable_disable_purchasable'), 99999, 2);
 											add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_unpurchasable_disable_purchasable'), 99999, 2);
@@ -731,7 +731,7 @@ class B2bking_Public{
 									if (get_option('b2bking_have_minmax_rules', 'yes') === 'yes' or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_minmax_rules_list', 'yes');
-										if (($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes') or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
+										if (($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes') or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
 											// Dynamic rule Minimum Order
 
 											if (b2bking()->has_blocks_cart() || b2bking()->has_blocks_checkout()){
@@ -756,7 +756,7 @@ class B2bking_Public{
 									if (get_option('b2bking_have_required_multiple_rules', 'yes') === 'yes' or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_required_multiple_rules_list', 'yes');
-										if (($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes') or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){ // have added meta_step, so now activate automatically
+										if (($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes') or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){ // have added meta_step, so now activate automatically
 											// Dynamic rule Required Multiple
 											add_action( 'woocommerce_check_cart_items', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple') );
 
@@ -782,7 +782,7 @@ class B2bking_Public{
 									if (get_option('b2bking_have_tax_exemption_rules', 'yes') === 'yes'){
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_tax_exemption_rules_list', 'yes');
-										if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Dynamic rule Zero Tax Product
 											add_filter( 'woocommerce_product_get_tax_class', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_zero_tax_product'), 10, 2 );
 											add_filter( 'woocommerce_product_variation_get_tax_class', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_zero_tax_product'), 10, 2 );
@@ -793,7 +793,7 @@ class B2bking_Public{
 								if (get_option('b2bking_have_renamep_rules', 'yes') === 'yes'){
 									// check if the user's ID or group is part of the list.
 									$list = get_option('b2bking_have_renamep_rules_list', 'yes');
-									if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+									if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 
 										if ($this->dynamic_rename_purchase_order_method() !== 'no'){
 											add_filter( 'woocommerce_available_payment_gateways', function($available_gateways){
@@ -813,7 +813,7 @@ class B2bking_Public{
 									if (get_option('b2bking_have_tax_exemption_user_rules', 'yes') === 'yes'){
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_tax_exemption_user_rules_list', 'yes');
-										if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Dynamic rule Tax Exemption (user)
 											add_action( 'init', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_tax_exemption') );
 
@@ -837,7 +837,7 @@ class B2bking_Public{
 								if (get_option('b2bking_have_currency_rules', 'yes') === 'yes'){
 									// check if the user's ID or group is part of the list.
 									$list = get_option('b2bking_have_currency_rules_list', 'yes');
-									if ($this->b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
+									if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 
 										add_filter('woocommerce_currency_symbol', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_currency_symbol'), 10, 2);
 
@@ -1202,7 +1202,7 @@ class B2bking_Public{
 							add_action( 'woocommerce_account_new-list_endpoint', array($this, 'b2bking_purchase_list_new_list_endpoint_content') );
 							// Add "Save cart as Purchase List" button
 							add_action('wp', function(){
-								if ($this->user_has_offer_in_cart() !== 'yes' && b2bking()->user_has_p_in_cart('quote') !== 'yes'){
+								if ($this->codematrix_b2b_user_has_offer_in_cart() !== 'yes' && b2bking()->user_has_p_in_cart('quote') !== 'yes'){
 									// cannot save offer in a purchase list
 									add_action( 'woocommerce_cart_actions', array($this, 'b2bking_purchase_list_cart_button'));
 									add_action( 'woocommerce_blocks_enqueue_cart_block_scripts_after', array($this, 'b2bking_purchase_list_cart_button') , 100000);
@@ -2051,7 +2051,7 @@ class B2bking_Public{
 	function b2bking_disable_purchasable_except_offers($purchasable, $product){
 		$offer_id = intval(get_option('b2bking_offer_product_id_setting', 0));
 		$credit_id = intval(get_option('b2bking_credit_product_id_setting', 0));
-		$offer_products_integrations = $this->get_all_offer_products_integrations();
+		$offer_products_integrations = $this->codematrix_b2b_get_all_offer_products_integrations();
 
 		$current_product_id = intval($product->get_id());
 
@@ -2074,7 +2074,7 @@ class B2bking_Public{
 		return $purchasable;
 	}
 
-	function get_all_offer_products_integrations(){
+	function codematrix_b2b_get_all_offer_products_integrations(){
 		// dokan and wcfm integration
 		$dokan_offer_products = get_option('b2bking_dokan_hidden_offer_product_ids', 'string');
 		$dokan_offer_products_clean = array();
@@ -2108,12 +2108,12 @@ class B2bking_Public{
 		return $offer_products_integrations;
 	}
 
-	function user_has_offer_in_cart(){
+	function codematrix_b2b_user_has_offer_in_cart(){
 		$has_offer = 'no';
 		$offer_id = intval(get_option('b2bking_offer_product_id_setting', 0));
 		$credit_id = intval(get_option('b2bking_credit_product_id_setting', 0));
 
-		$offer_products_integrations = $this->get_all_offer_products_integrations();
+		$offer_products_integrations = $this->codematrix_b2b_get_all_offer_products_integrations();
 		// dokan and wcfm integration end
 		
 		if (is_object( WC()->cart )){
@@ -9306,7 +9306,7 @@ class B2bking_Public{
 		return $image;
 	}
 
-	function b2bking_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list){
+	function codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list){
 		// checks based on user id, b2b status and group, if it's part of an applicable rules list
 		$is_in_list = 'no';
 		$list_array = explode(',',$list);
@@ -10856,14 +10856,14 @@ class B2bking_Public{
 	}
 
 	// Add custom endpoints
-	static function b2bking_custom_endpoints() {
-		foreach (self::b2bking_account_endpoints() as $endpoint){
+	static function codematrix_b2b_custom_endpoints() {
+		foreach (self::codematrix_b2b_account_endpoints() as $endpoint){
 			add_rewrite_endpoint( $endpoint, EP_ROOT | EP_PAGES | EP_PERMALINK );
 		}
 		do_action('b2bking_extend_endpoints');
 	}
 
-	static function b2bking_account_endpoints() {
+	static function codematrix_b2b_account_endpoints() {
 		$endpoints = array();
 		// Add conversations endpoints
 		if (intval(get_option('b2bking_enable_conversations_setting', 1)) === 1){
@@ -12080,7 +12080,7 @@ class B2bking_Public{
 	function myaccount_query_vars ($vars) {
 
 		// Use the same enabled slugs for WooCommerce queries and rewrite registration.
-		$endpoints = self::b2bking_account_endpoints();
+		$endpoints = self::codematrix_b2b_account_endpoints();
 
 		if (intval(get_option('b2bking_enable_company_credit_setting', 1)) === 1 && defined('b2bkingcredit_DIR')){
 			$endpoints[] = get_option('b2bking_credit_endpoint_setting', 'company-credit');
@@ -13084,7 +13084,7 @@ class B2bking_Public{
 
 		ob_start();
 
-		if ($this->user_has_offer_in_cart() === 'yes'){
+		if ($this->codematrix_b2b_user_has_offer_in_cart() === 'yes'){
 			if ($this->dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($user_data_current_user_id, 'b2bking_b2buser', true) !== 'yes'))){
 				wc_print_notice( esc_html__('While you have an offer / pack in cart, you cannot add products to quote', 'b2bking'), 'error' );
 			}
@@ -19263,7 +19263,7 @@ class B2bking_Public{
 				continue;
 			}
 			$endpoint_path = substr($request_path, strlen($account_path));
-			foreach (self::b2bking_account_endpoints() as $slug){
+			foreach (self::codematrix_b2b_account_endpoints() as $slug){
 				$decoded_slug = rawurldecode($slug);
 				if ($endpoint_path === $decoded_slug || strpos($endpoint_path, $decoded_slug.'/') === 0){
 					$endpoint = $slug;
