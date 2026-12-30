@@ -723,3 +723,16 @@ Reviewed `admin/class-b2bking-settings.php`: **162 class-level methods**.
 - The previously renamed `codematrix_b2b_render_registration_roles_dropdown_setting_content` remains a Settings API field callback. Its callback reference is current; the Settings field ID and stored option key remain unchanged.
 
 Do not rename setting IDs, option keys, setting group/section identifiers or values as part of PHP method migration. Callback method names may be changed only together with the registration arrays. The 60 non-callback methods need direct-call mapping before rename decisions. No production code was changed in this review.
+
+
+## 20. Public class — callback map and unresolved helper methods (2026-12-30)
+
+Reviewed `public/class-b2bking-public.php`: **219 class-level PHP methods**.
+
+- **199 distinct methods** are referenced through callable arrays using `$this` (267 occurrences). These cover frontend hooks/filters, shortcodes, WooCommerce cart/checkout/order callbacks, Store API/REST visibility integration, registration and account endpoints, pricing/stock behavior, and third-party theme/plugin integrations.
+- Preserve the WordPress/WooCommerce hook names, shortcode tags, endpoint/query-var names, AJAX actions, Store API behavior, third-party integration contracts, accepted arguments and callback signatures. PHP method names are internal callback linkage only when every callable-array and direct consumer is updated.
+- **19 non-constructor methods** have no callable-array reference in this class and require direct-call/cross-class mapping: `get_all_offer_products_integrations`, `user_has_offer_in_cart`, `b2bking_tiered_range_price_will_be_replaced`, `b2bking_get_tiered_quantity_grid`, `b2bking_get_tiered_quantity_start`, `b2bking_get_tiered_quantity_range`, `b2bking_format_tiered_quantity`, `b2bking_approval_pending_frontend_text`, `b2bking_registration_file_upload_failed_notice`, `b2bking_user_is_in_list`, `b2bking_custom_endpoints`, `b2bking_account_endpoints`, `b2bking_internal_bulkorder_shortcode`, `get_all_subaccounts`, `b2bking_init_set_excluded_categories`, `check_user_is_agent_with_access`, `get_current_agent_id`, `dynamic_replace_prices_with_quotes`, `dynamic_rename_purchase_order_method`.
+
+Four nested PHP global functions in this file (`add_price_suffix`, `add_price_suffixtwo`, `buildCategoryHierarchy`, `flattenCategoryHierarchy`) are tracked separately in section 14. The three commented-out method-shaped declarations are not executable. Two inline JavaScript functions are tracked by the JS naming audit.
+
+No production code was changed in this review. The 19-method list is a consumer-navigation set, not an assertion that these methods are safe to rename.
