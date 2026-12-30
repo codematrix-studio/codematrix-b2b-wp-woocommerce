@@ -1038,7 +1038,7 @@ class B2bking_Public{
 					add_filter('woocommerce_cart_product_not_enough_stock_already_in_cart_message', array($this, 'b2bking_csvorder_not_enough_stock'));
 
 					// Add custom fields to billing
-					add_filter('woocommerce_billing_fields', array($this, 'b2bking_custom_woocommerce_billing_fields'), 9999, 1);
+					add_filter('woocommerce_billing_fields', array($this, 'codematrix_b2b_custom_woocommerce_billing_fields'), 9999, 1);
 					// Read-only custom fields (not editable post-registration) don't show "(optional)"
 					add_filter('woocommerce_form_field', function($field, $key, $args){
 						if (strpos($key, 'b2bking_custom_field_') === 0 && isset($args['custom_attributes']['readonly'])){
@@ -1049,7 +1049,7 @@ class B2bking_Public{
 					// Add checkout VAT VIES validation + other validations
 					add_action('woocommerce_after_checkout_validation', array($this,'b2bking_checkout_vat_vies_validation'), 10, 2);
 
-					add_action('woocommerce_init', array($this, 'b2bking_custom_woocommerce_billing_fields_blocks'));
+					add_action('woocommerce_init', array($this, 'codematrix_b2b_custom_woocommerce_billing_fields_blocks'));
 					// Validate and save custom fields on address edit.
 					add_action( 'woocommerce_after_save_address_validation',array($this,'b2bking_save_custom_registration_fields_validate'),10,1);
 					add_action( 'woocommerce_customer_save_address', array($this,'b2bking_save_custom_registration_fields_edit'), 20, 1 );
@@ -6118,7 +6118,7 @@ class B2bking_Public{
 		$order->save();
 	}
 
-	function b2bking_custom_woocommerce_billing_fields_blocks(){
+	function codematrix_b2b_custom_woocommerce_billing_fields_blocks(){
 
 		// Only runs when explicitly enabled as a fallback:
 		// add_filter( 'b2bking_blocks_use_legacy_fields', '__return_true' );
@@ -6648,7 +6648,7 @@ class B2bking_Public{
 	}
 
 	// add custom fields to billing
-	function b2bking_custom_woocommerce_billing_fields($fields){
+	function codematrix_b2b_custom_woocommerce_billing_fields($fields){
 
 		$fields['b2bking_js_based_invalid'] = array(
 	        'required' => false, 
