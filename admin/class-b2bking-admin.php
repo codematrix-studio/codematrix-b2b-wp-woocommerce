@@ -13089,7 +13089,7 @@ class B2bking_Admin{
 	        esc_html__('Customers','b2bking'), //menu title
 	        apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'), //capability,
 	        'b2bking_customers',//menu slug
-	        array( $this, 'b2bking_customers_page_content' ), //callback function
+	        array( $this, 'render_customers_page' ), //callback function
 	    	3
 	    );
 
@@ -13111,7 +13111,7 @@ class B2bking_Admin{
 	        esc_html__('Groups','b2bking'), //menu title
 	        apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'), //capability,
 	        'b2bking_groups', //menu slug
-	        array( $this, 'b2bking_groups_page_content' ), //callback function
+	        array( $this, 'render_groups_page' ), //callback function
 	    	2
 	    );
 
@@ -13122,7 +13122,7 @@ class B2bking_Admin{
 	        esc_html__('Settings','b2bking'), //menu title
 	        apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'), //capability,
 	        'b2bking_b2c_users', //menu slug
-	        array( $this, 'b2bking_b2c_users_page_content' ), //callback function
+	        array( $this, 'render_b2c_users_page' ), //callback function
 	    	1
 	    );
 
@@ -13133,7 +13133,7 @@ class B2bking_Admin{
 	        esc_html__('Logged Out Users','b2bking'), //menu title
 	        apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'), //capability,
 	        'b2bking_logged_out_users', //menu slug
-	        array( $this, 'b2bking_logged_out_users_page_content' ), //callback function
+	        array( $this, 'render_logged_out_users_page' ), //callback function
 	    	1
 	    );
 
@@ -13636,7 +13636,7 @@ class B2bking_Admin{
 		<?php
 	}
 
-	public static function b2bking_groups_page_content(){
+	public static function render_groups_page(){
 
 		echo self::get_header_bar();
 
@@ -13699,7 +13699,7 @@ class B2bking_Admin{
 		<?php
 	}
 
-	public static function b2bking_b2c_users_page_content(){
+	public static function render_b2c_users_page(){
 
 		echo self::get_header_bar();
 
@@ -13864,7 +13864,7 @@ class B2bking_Admin{
 		<?php
 	}
 
-	public static function b2bking_logged_out_users_page_content(){
+	public static function render_logged_out_users_page(){
 
 		echo self::get_header_bar();
 
@@ -14377,7 +14377,7 @@ class B2bking_Admin{
 
 	}
 
-	public static function b2bking_customers_page_content(){
+	public static function render_customers_page(){
 
 		echo self::get_header_bar();
 
