@@ -206,3 +206,8 @@ Renamed four Admin callbacks in `admin/class-b2bking-admin.php`: `b2bking_maybe_
 ## 21. Naming pass 15 — Admin customer and user page callbacks (2026-12-30)
 
 Renamed four Admin page callbacks in `admin/class-b2bking-admin.php`: `b2bking_customers_page_content` → `render_customers_page`, `b2bking_groups_page_content` → `render_groups_page`, `b2bking_b2c_users_page_content` → `render_b2c_users_page`, and `b2bking_logged_out_users_page_content` → `render_logged_out_users_page`. Updated both menu callback references and declarations; regression test expanded. Menu slugs and persisted identifiers were preserved. CI validation pending.
+
+
+## 22. Naming pass 16 — Admin notification methods (2026-12-30)
+
+Renamed `b2bking_onboarding_notification` → `show_onboarding_notice`, `b2bking_review_notification` → `show_review_notice`, and `b2bking_private_store_deactivated_notification` → `show_private_store_deactivated_notice`. Updated method declarations and hook callback references; preserved WordPress hook names and all stored identifiers. Regression test expanded. The previous Admin test's dynamic regex escaping caused a Static CI failure; assertion implementation was corrected in commit `b5837af982dd19be57f867d09e11f467a58e5902` and is included in the current CI-triggering commit. Validation pending.
