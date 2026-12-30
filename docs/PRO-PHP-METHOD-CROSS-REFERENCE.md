@@ -736,3 +736,22 @@ Reviewed `public/class-b2bking-public.php`: **219 class-level PHP methods**.
 Four nested PHP global functions in this file (`add_price_suffix`, `add_price_suffixtwo`, `buildCategoryHierarchy`, `flattenCategoryHierarchy`) are tracked separately in section 14. The three commented-out method-shaped declarations are not executable. Two inline JavaScript functions are tracked by the JS naming audit.
 
 No production code was changed in this review. The 19-method list is a consumer-navigation set, not an assertion that these methods are safe to rename.
+
+
+## 21. Consumer audit correction — AJAX admin page renderer dispatch (2026-12-30)
+
+A second repository consumer scan found six stale static calls in `B2bking::b2bking_get_page_content()` (`includes/class-b2bking.php`). The Admin renderer methods had already been renamed, but AJAX navigation still called their legacy names. This caused real HTTP 500 responses when navigating to Reports and Customers; the runtime browser traces recorded:
+
+- `B2bking_Admin::b2bking_reports_page_content()` — undefined method;
+- `B2bking_Admin::b2bking_customers_page_content()` — undefined method.
+
+Corrected all six dispatch branches, not only the two observed failures:
+
+- `groups` → `codematrix_b2b_render_groups_page`;
+- `b2c_users` → `codematrix_b2b_render_b2c_users_page`;
+- `logged_out_users` → `codematrix_b2b_render_logged_out_users_page`;
+- `reports` → `codematrix_b2b_render_reports_page`;
+- `customers` → `codematrix_b2b_render_customers_page`;
+- `tools` → `codematrix_b2b_render_tools_page`.
+
+Added `tests/js/admin-ajax-page-renderer-methods.test.js` to verify each current Admin declaration, the matching AJAX dispatch call, and the absence of the old static call. This is a consumer-reference fix; no additional method rename was performed. Runtime smoke that exposed the failures is now recorded as failed on both PHP 8.2 and PHP 8.5; the fix requires a fresh runtime run before it can be considered verified.
