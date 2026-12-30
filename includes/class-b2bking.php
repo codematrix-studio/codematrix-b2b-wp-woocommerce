@@ -179,7 +179,7 @@ class B2bking {
 						   	add_filter('jet-engine/listing/grid/posts-query-args', array($this, 'b2bking_avada_theme_search_integration'), 10, 3);
 
 						   	// woocommerce blocks, general parse_query filter
-						   	add_filter('parse_query', array($this, 'b2bking_general_visibility_blocks_parse_query'));
+						   	add_filter('parse_query', array($this, 'codematrix_b2b_general_visibility_blocks_parse_query'));
 					   }
 
 			
@@ -16127,7 +16127,7 @@ class B2bking {
 	}
 
 	
-   	function b2bking_general_visibility_blocks_parse_query($wp_query) {
+   	function codematrix_b2b_general_visibility_blocks_parse_query($wp_query) {
    	    // Only modify if this is a product query    
    	    if (is_admin() || (b2bking()->is_rest_api_request() && current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce')))){
    	    	return $wp_query;
