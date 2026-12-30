@@ -5653,3 +5653,19 @@ Updated all discovered references in Admin, Public and Activator. Preserved PRO 
 **Validation:** static `52647981380` SUCCESS; runtime `52647981453` SUCCESS on PHP 8.2/8.5; storage compatibility `52647981500` SUCCESS in all four Legacy/HPOS × PHP combinations. Redis Group Rules integration passed in both runtime jobs.
 
 **Next:** continue with the next class/method group from `PRO-PHP-METHOD-CROSS-REFERENCE.md`, preserving PRO-specific signatures and checking all consumers before each rename. Local Herd remains NOT TESTED.
+
+
+## 367. CodeMatrix B2B naming pass 3 — Global Helper methods (2026-12-30)
+
+**Commit:** `d5fd99aa8d75036b11873b01ea708c97321421a9`.
+
+Renamed:
+- `b2bking_wc_get_price_to_display` → `wc_get_price_to_display`
+- `b2bking_has_taxonomy` → `has_taxonomy`
+- `b2bking_clear_rules_caches` → `clear_rules_caches`
+
+Updated all discovered references across seven files: Global Helper, Core, Admin, Public, Dynamic Rules, Dynamic Rule Conditions and Group Rules. Verified zero old-name occurrences in all seven files. Preserved method signatures and visibility/staticness. Updated two JS tests that used the old method name as a source boundary/assertion.
+
+**Validation:** runtime `52649854272` SUCCESS on PHP 8.2/8.5; storage compatibility `52649854287` SUCCESS across Legacy/HPOS × PHP 8.2/8.5; static `52650255427` SUCCESS. Redis-backed Group Rules integration passed.
+
+**Progress:** nine of the 174 historical mappings have now been renamed in three small passes. Next step: select the next bounded group from the cross-reference register, inspect consumers and signatures, then rename without preserving B2BKing wrappers. Local Herd remains NOT TESTED.
