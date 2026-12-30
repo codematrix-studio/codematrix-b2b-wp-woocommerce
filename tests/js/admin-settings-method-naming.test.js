@@ -22,8 +22,8 @@ test('Settings methods use CodeMatrix names and updated internal references', ()
   ];
 
   for (const [legacyName, currentName] of mappings) {
-    assert.doesNotMatch(source, new RegExp('\\\\b' + legacyName + '\\\\b'));
-    assert.match(source, new RegExp('function\\\\s+' + currentName + '\\\\s*\\\\('));
-    assert.match(source, new RegExp('\\\\b' + currentName + '\\\\b'));
+    assert.doesNotMatch(source, new RegExp('\\b' + legacyName + '\\b'));
+    assert.match(source, new RegExp('function\\\\s+' + currentName + '\\s*\\('));
+    assert.match(source, new RegExp('\\b' + currentName + '\\b'));
   }
 });
