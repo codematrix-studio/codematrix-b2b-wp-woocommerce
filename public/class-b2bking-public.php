@@ -5908,7 +5908,7 @@ class B2bking_Public{
 
 	// Modify new account email - Add approval needed notice
 	function codematrix_b2b_approval_pending_frontend_text() {
-		$setting = get_option( 'codematrix_b2b_approval_pending_frontend_text_setting', '' );
+		$setting = get_option( 'b2bking_approval_pending_frontend_text_setting', '' );
 		if ( trim( $setting ) === '' ){
 			$setting = esc_html__('Thank you for registering. Your account requires manual approval. Please wait to be approved.', 'b2bking');
 		}
