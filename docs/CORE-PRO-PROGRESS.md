@@ -5757,3 +5757,18 @@ Renamed five methods: `b2bking_enable_visibility_settings_edit_category` → `en
 
 **Validation:** runtime [#52657788886](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52657788886) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52657788952](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52657788952) — SUCCESS across both storage modes and PHP versions; static [#52657788980](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52657788980) — SUCCESS on PHP 8.2–8.5.
 
+
+
+## 374. CodeMatrix B2B naming pass 10 — registration setting callbacks (2026-12-30)
+
+**Code commit:** `845261384b80487dd21b58c63a3c274e5ebbe032`.
+**Test commit:** `33fe050895e894ff1ea79367b73931fbcc21f404`.
+**Files:** `admin/class-b2bking-settings.php`, `tests/js/admin-settings-method-naming.test.js`.
+
+Renamed two Settings API render methods:
+- `b2bking_approval_required_all_users_setting_content` → `render_approval_required_all_users_setting_content`
+- `b2bking_registration_at_checkout_setting_content` → `render_registration_at_checkout_setting_content`
+
+Updated both `add_settings_field()` callback references. Existing setting IDs, option names and stored values remain unchanged. Added a regression test for declarations, callback references and absence of the old identifiers. No B2BKing compatibility wrappers were introduced.
+
+**Validation:** pending CI.
