@@ -513,3 +513,7 @@ The five helper methods were declared and called within Admin. `calculate_rule_n
 ## Consumer correction — Admin CRM/category helpers (2026-12-30)
 
 The five Admin helper methods were declared and consumed only in `admin/class-b2bking-admin.php`. Targeted scans across Core, Global Helper, Public, Dynamic Rules, Group Rules, runtime fixtures, browser tests and CRM/profile JS tests found no external direct method references. All in-class calls were updated and a dedicated regression test was added.
+
+## Consumer correction — CRM rule helper methods (2026-12-30)
+
+The five CRM rule helpers were declared and consumed only inside `admin/class-b2bking-admin.php`. Targeted scans across Core, Global Helper, Public, Dynamic Rules, Group Rules and the CRM response/order-count tests found no external direct references. All in-class calls were updated; dedicated regression coverage was added.
