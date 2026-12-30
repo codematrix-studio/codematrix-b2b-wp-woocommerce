@@ -1,0 +1,282 @@
+# PRO 5.7.00 — PHP class/method cross-reference
+
+**Branch:** `main`  
+**Source commit checked:** `1df3251875d0e26e0f28ff1f12ff9942fad314f0`  
+**Reference:** `reference-codematrixb2b:docs/PHP-METHOD-CROSS-REFERENCE.md`  
+**Purpose:** map the previous Core CodeMatrix method work onto the actual PRO 5.7.00 classes before the new CodeMatrix B2B naming pass. This is a static source inventory, not a runtime test.
+
+## Current naming decision
+
+CodeMatrix B2B is an independent product. B2BKing compatibility is not a requirement. Historical old names below are recorded only to trace where Core work maps into PRO. Do not add legacy wrappers or aliases during the rename. Keep only WordPress/WooCommerce and third-party API contracts required by those platforms. Product-owned metadata, options, transients, hooks and internal identifiers are in scope for CodeMatrix naming; any migration is only between our own CodeMatrix B2B versions if needed.
+
+## 1. PRO class inventory
+
+The 37 PRO classes are inventoried below. Method counts are declaration counts from the corresponding PHP source files; the count includes constructors and platform overrides.
+
+| Class | File | Methods |
+|---|---|---:|
+| `B2bking` | `includes/class-b2bking.php` | 258 |
+| `B2bking_Globalhelper` | `includes/class-b2bking-global-helper.php` | 109 |
+| `B2bking_Admin` | `admin/class-b2bking-admin.php` | 175 |
+| `B2bking_Settings` | `admin/class-b2bking-settings.php` | 162 |
+| `B2bking_Public` | `public/class-b2bking-public.php` | 229 |
+| `B2bking_Dynamic_Rules` | `public/class-b2bking-dynamic-rules.php` | 38 |
+| `B2bking_Activator` | `includes/class-b2bking-activator.php` | 2 |
+| `B2bking_Dashboard_Stats` | `admin/class-b2bking-dashboard-stats.php` | 19 |
+| `B2BKing_Approval_Gateway_Blocks` | `includes/blocks/class-b2bking-company-approval-gateway-blocks.php` | 4 |
+| `B2BKing_Credit_Gateway_Blocks` | `includes/blocks/class-b2bking-credit-gateway-blocks.php` | 4 |
+| `B2BKing_Invoice_Gateway_Blocks` | `includes/blocks/class-b2bking-invoice-gateway-blocks.php` | 5 |
+| `B2BKing_Purchase_Order_Gateway_Blocks` | `includes/blocks/class-b2bking-purchase-order-gateway-blocks.php` | 5 |
+| `B2BKing_Approval_Gateway` | `includes/class-b2bking-company-approval-gateway.php` | 4 |
+| `B2BKing_Invoice_Gateway` | `includes/class-b2bking-invoice-gateway.php` | 3 |
+| `B2BKing_Purchase_Order_Gateway` | `includes/class-b2bking-purchase-order-gateway.php` | 14 |
+| `B2bking_Dynamic_Rule_Conditions` | `includes/components/class-b2bking-dynamic-rule-conditions.php` | 14 |
+| `B2bking_Email_Controls` | `includes/components/class-b2bking-email-controls.php` | 19 |
+| `B2bking_Mcp` | `includes/components/class-b2bking-mcp.php` | 126 |
+| `B2bking_Shopify_Rest` | `includes/components/class-b2bking-shopify-rest.php` | 9 |
+| `B2bking_New_Customer_Email` | `includes/emails/class-b2bking-new-customer-email.php` | 5 |
+| `B2bking_New_Customer_Requires_Approval_Email` | `includes/emails/class-b2bking-new-customer-requires-approval-email.php` | 5 |
+| `B2bking_New_Message_Email` | `includes/emails/class-b2bking-new-message-email.php` | 6 |
+| `B2bking_New_Offer_Email` | `includes/emails/class-b2bking-new-offer-email.php` | 6 |
+| `B2bking_Quote_Received_Email` | `includes/emails/class-b2bking-quote-received-email.php` | 5 |
+| `B2bking_Your_Account_Approved_Email` | `includes/emails/class-b2bking-your-account-approved-email.php` | 9 |
+| `B2bking_Your_Account_Rejected_Email` | `includes/emails/class-b2bking-your-account-rejected-email.php` | 9 |
+| `B2BKing_Customer_Pricing_Module` | `modules/customer-pricing/class-customer-pricing.php` | 24 |
+| `B2BKing_Dynamic_Rules_Pro` | `modules/dynamic-rules/class-dynamic-rules-pro.php` | 30 |
+| `B2BKing_Early_Access_Module` | `modules/early-access/access.php` | 13 |
+| `B2BKing_Group_Rules_Log` | `modules/group-rules/class-group-rules-pro-log.php` | 10 |
+| `B2BKing_Group_Rules_Pro` | `modules/group-rules/class-group-rules-pro.php` | 80 |
+| `B2bking_Price_Storage_Admin` | `modules/price-storage/class-b2bking-price-storage-admin.php` | 16 |
+| `B2bking_Price_Storage_CLI` | `modules/price-storage/class-b2bking-price-storage-cli.php` | 11 |
+| `B2bking_Price_Storage_Job` | `modules/price-storage/class-b2bking-price-storage-job.php` | 45 |
+| `B2bking_Price_Storage_MyISAM` | `modules/price-storage/class-b2bking-price-storage-myisam.php` | 3 |
+| `B2bking_Price_Storage` | `modules/price-storage/class-b2bking-price-storage.php` | 45 |
+| `B2bking_Registration_Files` | `modules/registration-files/class-b2bking-registration-files.php` | 99 |
+
+**Inventory total:** 37 classes; 1,620 method declarations.
+
+The separate Core-named source copies `admin/class-b2king-admin.php`, `includes/class-b2king.php`, and `modules/registration-files/class-b2king-registration-files.php` are not counted as separate PRO classes here. They declare class names also present in the PRO files and require a bootstrap/load-path check before any rename or deletion. `public/class-b2king-dynamic-rules.php` is a 224-byte compatibility include shim, not a separate class. The checkout-fields registration file defines a function, not a class.
+
+## 2. Historical Core method mapping against PRO
+
+The reference document yields **174 class-scoped legacy method mapping entries** (147 original mappings plus 27 later mappings). The check is class-scoped: each old method is tested against the corresponding PRO class file, not merely searched across the repository.
+
+| Result | Entries |
+|---|---:|
+| Old declaration exists in the corresponding PRO class | 164 |
+| Declaration moved to another PRO class | 1 |
+| Not found in mapped PRO class | 8 |
+| **Total** | **174** |
+
+### Complete mapping register
+
+| Reference class/section | PRO file | Historical method | Prior CodeMatrix target | PRO check |
+|---|---|---|---|---|
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_role` | `register_post_type_custom_role` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_metaboxes` | `custom_role_metaboxes` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_settings_metabox_content` | `custom_role_settings_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_custom_role_metaboxes` | `save_custom_role_metaboxes` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_custom_role_menu` | `add_columns_custom_role_menu` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_custom_role_data` | `columns_custom_role_data` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_customer_groups` | `register_post_type_customer_groups` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_metaboxes` | `groups_metaboxes` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_payment_shipping_metabox_content` | `group_payment_shipping_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_users_metabox_content` | `group_users_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_rules_metabox_content` | `group_rules_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_groups_metaboxes` | `save_groups_metaboxes` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_dynamic_rules` | `register_post_type_dynamic_rules` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rules_metaboxes` | `rules_metaboxes` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rule_details_metabox_content` | `rule_details_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_calculate_rule_numbers_database` | `calculate_rule_numbers_database` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_rules_metaboxes` | `save_rules_metaboxes` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_details_metabox_content` | `offer_details_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_customtext_metabox_content` | `offer_customtext_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_access_metabox_content` | `offer_access_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_group_menu` | `add_columns_group_menu` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_group_data` | `columns_group_data` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_rule_menu` | `add_columns_rule_menu` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_rule_data` | `columns_rule_data` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_show_user_meta_profile` | `show_user_meta_profile` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_user_meta_customer_group` | `save_user_meta_customer_group` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_user_table` | `add_columns_user_table` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_retrieve_group_column_contents_users_table` | `retrieve_group_column_contents_users_table` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_add_category` | `enable_visibility_settings_add_category` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_edit_category` | `enable_visibility_settings_edit_category` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_category_visibility_meta_settings` | `save_category_visibility_meta_settings` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_metabox` | `product_visibility_metabox` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_dynamic_rules_metabox_content` | `product_dynamic_rules_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_metabox_content` | `product_visibility_metabox_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_meta_update` | `product_visibility_meta_update` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_individual_product_pricing_data_save` | `individual_product_pricing_data_save` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_additional_panel_in_product_page` | `additional_panel_in_product_page` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_additional_panel_in_product_page_content` | `additional_panel_in_product_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_additional_panel_product_save` | `additional_panel_product_save` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_settings_page` | `settings_page` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_action_links` | `add_plugin_action_links` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_settings_init` | `register_settings` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_settings_page_content` | `settings_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_maybe_redirect_to_welcome_page` | `maybe_redirect_to_welcome_page` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_welcome_page_content` | `welcome_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_tools_page_content` | `tools_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_display_modules_cards` | `display_modules_cards` | not found in mapped class |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_profeatures_page_content` | `profeatures_page_content` | not found in mapped class |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_reports_page_content` | `reports_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_page_content` | `groups_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_b2c_users_page_content` | `b2c_users_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_logged_out_users_page_content` | `logged_out_users_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_show_header_bar_b2bking_posts` | `show_plugin_post_type_header_bar` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_orderform_page_content` | `orderform_page_content` | not found in mapped class |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_tieredpricing_page_content` | `tieredpricing_page_content` | not found in mapped class |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_businessregistration_page_content` | `businessregistration_page_content` | not found in mapped class |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_customers_page_content` | `customers_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_render_crm_panel` | `render_crm_panel` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_dashboard_page_content` | `dashboard_page_content` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_get_dashboard_data` | `get_dashboard_data` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_admin_order_meta_billing` | `append_custom_fields_to_billing_address` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_plugin_dependencies` | `plugin_dependencies` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_quotefields_howto` | `quotefields_howto` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_howto` | `groups_howto` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_conversations_howto` | `conversations_howto` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offers_howto` | `offers_howto` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rules_howto` | `rules_howto` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_roles_howto` | `roles_howto` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_fields_howto` | `fields_howto` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_customers_howto` | `customers_howto` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_description` | `registration_roles_dropdown_setting_description` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_description` | `approval_required_all_users_setting_description` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_description` | `registration_at_checkout_setting_description` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_isactivetab` | `is_active_tab` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_current_tab_setting_content` | `is_active_tab` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_content` | `is_active_tab` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_content` | `не указан в reference map` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_content` | `не указан в reference map` | same class: declared |
+| CodeMatrixB2B_GlobalHelper | `includes/class-b2bking-global-helper.php` | `b2bking_wc_get_price_to_display` | `wc_get_price_to_display` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_save_posts_per_page` | `save_posts_per_page` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingsavefieldlabel` | `save_field_label_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingsavefieldplaceholder` | `save_field_placeholder_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_clear_rules_caches` | `clear_rules_caches` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_update_sort_menu_order` | `update_sort_menu_order` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_reports_get_data` | `get_reports_data` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_refresh_dashboard_data` | `refresh_dashboard_data` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_get_page_content` | `get_page_content` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_disable_ajax_loading` | `disable_ajax_loading` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_get_edit_post_type_page` | `get_edit_post_type_page` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_user_is_in_list` | `user_is_in_list` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_add_email_classes` | `add_email_classes` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_add_email_actions` | `add_email_actions` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_is_login_page` | `is_login_page` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_admin_customers_ajax` | `handle_admin_customers_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_crm_panel_ajax` | `handle_crm_panel_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_crm_download_file_ajax` | `download_crm_file_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_crm_upload_file_ajax` | `upload_crm_file_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_crm_remove_file_ajax` | `remove_crm_file_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_crm_save_notes_ajax` | `save_crm_notes_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingapproveuser` | `approve_user_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingrejectuser` | `reject_user_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingupdateuserdata` | `update_user_data_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_activate_woocommerce_admin_notice` | `dismiss_activate_woocommerce_admin_notice` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_b2c_special_group_save_settings` | `save_b2c_special_group_settings` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_logged_out_special_group_save_settings` | `save_logged_out_special_group_settings` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_individual_pricing_fixed_price` | `individual_pricing_fixed_price` | moved: public/class-b2bking-public.php |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_groups_howto_admin_notice` | `dismiss_groups_howto_admin_notice` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_groupsrules_howto_admin_notice` | `dismiss_groupsrules_howto_admin_notice` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_quotefields_howto_admin_notice` | `dismiss_quotefields_howto_admin_notice` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_customers_howto_admin_notice` | `dismiss_customers_howto_admin_notice` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_conversations_howto_admin_notice` | `dismiss_conversations_howto_admin_notice` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_rules_howto_admin_notice` | `dismiss_rules_howto_admin_notice` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_roles_howto_admin_notice` | `dismiss_roles_howto_admin_notice` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_fields_howto_admin_notice` | `dismiss_fields_howto_admin_notice` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_offers_howto_admin_notice` | `dismiss_offers_howto_admin_notice` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingchangefield` | `change_field_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingchangefieldrequired` | `change_field_required_ajax` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_review_admin_notice` | `dismiss_review_admin_notice` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_dismiss_review_admin_notice_temporary` | `dismiss_review_admin_notice_temporary` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_individual_pricing_discount_sale_price` | `individual_pricing_discount_sale_price` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_individual_pricing_discount_display_dynamic_price` | `individual_pricing_discount_display_dynamic_price` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_individual_pricing_discount_display_dynamic_price_in_cart` | `individual_pricing_discount_display_dynamic_price_in_cart` | same class: declared |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item` | `individual_pricing_discount_display_dynamic_price_in_cart_item` | same class: declared |
+| CodeMatrixB2B_Dynamic_Rules | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_cart_discount` | `dynamic_rule_cart_discount` | same class: declared |
+| CodeMatrixB2B_Dynamic_Rules | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_discount_regular_price` | `dynamic_rule_discount_regular_price` | same class: declared |
+| CodeMatrixB2B_Dynamic_Rules | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_discount_sale_price` | `dynamic_rule_discount_sale_price` | same class: declared |
+| CodeMatrixB2B_Dynamic_Rules | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_discount_sale_price_variation_hash` | `dynamic_rule_discount_sale_price_variation_hash` | same class: declared |
+| CodeMatrixB2B_Dynamic_Rules | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_discount_display_dynamic_price` | `dynamic_rule_discount_display_dynamic_price` | same class: declared |
+| CodeMatrixB2B_Dynamic_Rules | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart` | `dynamic_rule_discount_display_dynamic_price_in_cart` | same class: declared |
+| CodeMatrixB2B_Dynamic_Rules | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item` | `dynamic_rule_discount_display_dynamic_price_in_cart_item` | same class: declared |
+| CodeMatrixB2B_Dynamic_Rules | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_discount_display_dynamic_sale_badge` | `dynamic_rule_discount_display_dynamic_sale_badge` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_variable_cache_bust` | `bust_variable_price_cache` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_individual_pricing_fixed_price` | `individual_pricing_fixed_price` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_individual_pricing_discount_sale_price` | `individual_pricing_discount_sale_price` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_individual_pricing_discount_display_dynamic_price` | `individual_pricing_discount_display_dynamic_price` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_individual_pricing_discount_display_dynamic_price_in_cart` | `individual_pricing_discount_display_dynamic_price_in_cart` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item` | `individual_pricing_discount_display_dynamic_price_in_cart_item` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_check_user_approval_on_login` | `filter_login_errors_for_user_approval` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_modify_new_account_email` | `modify_new_account_email_footer` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_custom_registration_fields` | `render_registration_fields` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_custom_registration_fields_checkout` | `render_checkout_registration_fields` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_save_custom_registration_fields` | `save_registration_fields` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_check_user_approval_on_registration` | `filter_registration_redirect_for_user_approval` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_check_user_approval_on_registration_checkout` | `handle_user_approval_after_checkout` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_user_is_in_list` | `user_is_in_list` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_disable_shipping_methods` | `filter_shipping_rates` | same class: declared |
+| CodeMatrixB2B_Public | `public/class-b2bking-public.php` | `b2bking_disable_payment_methods` | `filter_available_payment_gateways` | moved: includes/class-b2bking.php |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_field` | `register_post_type_custom_field` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_custom_field_metaboxes` | `custom_field_metaboxes` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_custom_field_settings_metabox_content` | `custom_field_settings_metabox_content` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_custom_field_billing_connection_metabox_content` | `custom_field_billing_connection_metabox_content` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_save_custom_field_metaboxes` | `save_custom_field_metaboxes` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_add_columns_custom_field_menu` | `add_columns_custom_field_menu` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_columns_custom_field_data` | `columns_custom_field_data` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_offer` | `register_post_type_offer` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_offers_metaboxes` | `offers_metaboxes` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_save_offers_metaboxes` | `save_offers_metaboxes` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_conversation` | `register_post_type_conversation` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversations_metaboxes` | `conversations_metaboxes` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversation_details_metabox_content` | `conversation_details_metabox_content` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversation_messaging_metabox_content` | `conversation_messaging_metabox_content` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_save_conversations_metaboxes` | `save_conversations_metaboxes` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_add_columns_offer_menu` | `add_columns_offer_menu` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_columns_offer_data` | `columns_offer_data` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_hide_offer_post` | `hide_offer_post` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_add_columns_conversation_menu` | `add_columns_conversation_menu` | same class: declared |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_offers_page_content` | `offers_page_content` | not found in mapped class |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_fields_page_content` | `fields_page_content` | not found in mapped class |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversations_page_content` | `conversations_page_content` | not found in mapped class |
+| Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_onboarding_notification` | `onboarding_notification` | same class: declared |
+| Global Helper — `includes/class-codematrix-b2b-global-helper.php` | `includes/class-b2bking-global-helper.php` | `b2bking_has_taxonomy` | `has_taxonomy` | same class: declared |
+| Global Helper — `includes/class-codematrix-b2b-global-helper.php` | `includes/class-b2bking-global-helper.php` | `b2bking_clear_rules_caches` | `clear_rules_caches` | same class: declared |
+| Dynamic Rules — `public/class-codematrix-b2b-dynamic-rules.php` | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_hidden_price` | `dynamic_rule_hidden_price` | same class: declared |
+| Dynamic Rules — `public/class-codematrix-b2b-dynamic-rules.php` | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_hidden_price_disable_purchasable` | `dynamic_rule_hidden_price_disable_purchasable` | same class: declared |
+
+### 2.1. Moved implementations
+
+Two methods are not in the class where the Core reference places them, but are declared in another main PRO class:
+
+- `b2bking_individual_pricing_fixed_price()`: Core reference section `CodeMatrixB2B_Core`; PRO declaration is in `public/class-b2bking-public.php`.
+- `b2bking_disable_payment_methods()`: Core reference section `CodeMatrixB2B_Public`; PRO declaration is in `includes/class-b2bking.php`.
+
+These are relocation findings, not missing functionality. Their actual call sites and signatures still need a dedicated check during the relevant rename pass.
+
+### 2.2. Eight historical methods not found in the mapped PRO class
+
+- `b2bking_display_modules_cards()`
+- `b2bking_profeatures_page_content()`
+- `b2bking_orderform_page_content()`
+- `b2bking_tieredpricing_page_content()`
+- `b2bking_businessregistration_page_content()`
+- `b2bking_offers_page_content()`
+- `b2bking_fields_page_content()`
+- `b2bking_conversations_page_content()`
+
+These are not to be copied automatically. Several are Core/Premium placeholder page renderers that have no role in the unified PRO product. The exact call-site/feature classification is to be completed before any source removal or rename.
+
+Two Settings wrappers in the historical reference have no corresponding new target name recorded in that reference: `b2bking_approval_required_all_users_setting_content()` and `b2bking_registration_at_checkout_setting_content()`. They are retained in the register as unresolved target naming, not as a reason to preserve B2BKing compatibility.
+
+## 3. Remaining cross-reference work
+
+1. Verify signatures, visibility, static/non-static usage, and call sites for all 174 mapped entries, especially the two moved methods and the two Settings methods with no target name.
+2. Resolve the eight absent methods by checking all references and classifying them as Core-only placeholders, obsolete, or genuinely missing PRO behavior.
+3. Review the 30 PRO-only classes against their internal methods, hooks, interfaces, gateway/Blocks contracts, email contracts, MCP and Shopify routes. The class inventory is complete; the per-method consumer map for these classes is not yet complete.
+4. Inspect the three parallel Core-named source copies and confirm whether they are loaded by the active PRO bootstrap. Do not rename or delete them until that is proven.
+5. After the cross-reference is closed, begin sequential CodeMatrix naming passes in small batches (maximum five logical changes per pass), with focused tests after each pass.
+
+**Boundary:** this document does not claim that all 1,620 methods have had every consumer traced. It records the full 37-class inventory and the 174 historical Core mapping entries; remaining call-site and platform-contract analysis is explicit above.
