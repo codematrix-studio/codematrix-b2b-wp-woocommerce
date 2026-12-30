@@ -79,39 +79,39 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | Reference class/section | PRO file | Historical method | Prior CodeMatrix target | PRO check |
 |---|---|---|---|---|
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_role` | `codematrix_b2b_register_post_type_custom_role` | renamed in pass 1 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_metaboxes` | `custom_role_metaboxes` | renamed in pass 4 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_settings_metabox_content` | `custom_role_settings_metabox_content` | renamed in pass 4 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_custom_role_metaboxes` | `save_custom_role_metaboxes` | renamed in pass 4 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_custom_role_menu` | `add_columns_custom_role_menu` | renamed in pass 4 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_custom_role_data` | `columns_custom_role_data` | renamed in pass 4 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_metaboxes` | `codematrix_b2b_custom_role_metaboxes` | renamed in pass 4 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_settings_metabox_content` | `codematrix_b2b_custom_role_settings_metabox_content` | renamed in pass 4 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_custom_role_metaboxes` | `codematrix_b2b_save_custom_role_metaboxes` | renamed in pass 4 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_custom_role_menu` | `codematrix_b2b_add_columns_custom_role_menu` | renamed in pass 4 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_custom_role_data` | `codematrix_b2b_columns_custom_role_data` | renamed in pass 4 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_customer_groups` | `codematrix_b2b_register_post_type_customer_groups` | renamed in pass 1 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_metaboxes` | `groups_metaboxes` | renamed in pass 5 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_payment_shipping_metabox_content` | `group_payment_shipping_metabox_content` | renamed in pass 5 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_users_metabox_content` | `group_users_metabox_content` | renamed in pass 5 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_rules_metabox_content` | `group_rules_metabox_content` | renamed in pass 5 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_groups_metaboxes` | `save_groups_metaboxes` | renamed in pass 5 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_metaboxes` | `codematrix_b2b_groups_metaboxes` | renamed in pass 5 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_payment_shipping_metabox_content` | `codematrix_b2b_group_payment_shipping_metabox_content` | renamed in pass 5 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_users_metabox_content` | `codematrix_b2b_group_users_metabox_content` | renamed in pass 5 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_rules_metabox_content` | `codematrix_b2b_group_rules_metabox_content` | renamed in pass 5 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_groups_metaboxes` | `codematrix_b2b_save_groups_metaboxes` | renamed in pass 5 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_dynamic_rules` | `codematrix_b2b_register_post_type_dynamic_rules` | renamed in pass 1 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rules_metaboxes` | `rules_metaboxes` | renamed in pass 6 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rule_details_metabox_content` | `rule_details_metabox_content` | renamed in pass 6 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rules_metaboxes` | `codematrix_b2b_rules_metaboxes` | renamed in pass 6 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rule_details_metabox_content` | `codematrix_b2b_rule_details_metabox_content` | renamed in pass 6 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_calculate_rule_numbers_database` | `calculate_rule_numbers_database` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_rules_metaboxes` | `save_rules_metaboxes` | renamed in pass 6 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_details_metabox_content` | `offer_details_metabox_content` | renamed in pass 7 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_customtext_metabox_content` | `offer_customtext_metabox_content` | renamed in pass 7 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_access_metabox_content` | `offer_access_metabox_content` | renamed in pass 7 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_group_menu` | `add_columns_group_menu` | renamed in pass 7 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_group_data` | `columns_group_data` | renamed in pass 7 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_rule_menu` | `add_columns_rule_menu` | renamed in pass 6 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_rule_data` | `columns_rule_data` | renamed in pass 6 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_show_user_meta_profile` | `show_user_meta_profile` | renamed in pass 8 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_user_meta_customer_group` | `save_user_meta_customer_group` | renamed in pass 8 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_user_table` | `add_columns_user_table` | renamed in pass 8 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_retrieve_group_column_contents_users_table` | `retrieve_group_column_contents_users_table` | renamed in pass 8 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_add_category` | `enable_visibility_settings_add_category` | renamed in pass 8 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_edit_category` | `enable_visibility_settings_edit_category` | renamed in pass 9 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_category_visibility_meta_settings` | `save_category_visibility_meta_settings` | renamed in pass 9 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_metabox` | `product_visibility_metabox` | renamed in pass 9 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_dynamic_rules_metabox_content` | `product_dynamic_rules_metabox_content` | renamed in pass 9 |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_metabox_content` | `product_visibility_metabox_content` | renamed in pass 9 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_rules_metaboxes` | `codematrix_b2b_save_rules_metaboxes` | renamed in pass 6 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_details_metabox_content` | `codematrix_b2b_offer_details_metabox_content` | renamed in pass 7 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_customtext_metabox_content` | `codematrix_b2b_offer_customtext_metabox_content` | renamed in pass 7 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_offer_access_metabox_content` | `codematrix_b2b_offer_access_metabox_content` | renamed in pass 7 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_group_menu` | `codematrix_b2b_add_columns_group_menu` | renamed in pass 7 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_group_data` | `codematrix_b2b_columns_group_data` | renamed in pass 7 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_rule_menu` | `codematrix_b2b_add_columns_rule_menu` | renamed in pass 6 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_rule_data` | `codematrix_b2b_columns_rule_data` | renamed in pass 6 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_show_user_meta_profile` | `codematrix_b2b_show_user_meta_profile` | renamed in pass 8 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_user_meta_customer_group` | `codematrix_b2b_save_user_meta_customer_group` | renamed in pass 8 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_user_table` | `codematrix_b2b_add_columns_user_table` | renamed in pass 8 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_retrieve_group_column_contents_users_table` | `codematrix_b2b_retrieve_group_column_contents_users_table` | renamed in pass 8 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_add_category` | `codematrix_b2b_enable_visibility_settings_add_category` | renamed in pass 8 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_enable_visibility_settings_edit_category` | `codematrix_b2b_enable_visibility_settings_edit_category` | renamed in pass 9 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_category_visibility_meta_settings` | `codematrix_b2b_save_category_visibility_meta_settings` | renamed in pass 9 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_metabox` | `codematrix_b2b_product_visibility_metabox` | renamed in pass 9 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_dynamic_rules_metabox_content` | `codematrix_b2b_product_dynamic_rules_metabox_content` | renamed in pass 9 |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_metabox_content` | `codematrix_b2b_product_visibility_metabox_content` | renamed in pass 9 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_product_visibility_meta_update` | `product_visibility_meta_update` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_individual_product_pricing_data_save` | `individual_product_pricing_data_save` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_additional_panel_in_product_page` | `additional_panel_in_product_page` | same class: declared |
@@ -148,19 +148,19 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_roles_howto` | `roles_howto` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_fields_howto` | `fields_howto` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_customers_howto` | `customers_howto` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_description` | `registration_roles_dropdown_setting_description` | renamed in pass 11 |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_description` | `approval_required_all_users_setting_description` | renamed in pass 11 |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_description` | `registration_at_checkout_setting_description` | renamed in pass 11 |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_isactivetab` | `is_active_tab` | renamed in pass 11 |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_current_tab_setting_content` | `render_current_tab_setting_content` | renamed in pass 11 |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_description` | `codematrix_b2b_registration_roles_dropdown_setting_description` | renamed in pass 11 |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_description` | `codematrix_b2b_approval_required_all_users_setting_description` | renamed in pass 11 |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_description` | `codematrix_b2b_registration_at_checkout_setting_description` | renamed in pass 11 |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_isactivetab` | `codematrix_b2b_is_active_tab` | renamed in pass 11 |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_current_tab_setting_content` | `codematrix_b2b_render_current_tab_setting_content` | renamed in pass 11 |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_content` | `codematrix_b2b_render_registration_roles_dropdown_setting_content` | same class: declared |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_content` | `render_approval_required_all_users_setting_content` | same class: declared |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_content` | `render_registration_at_checkout_setting_content` | same class: declared |
-| CodeMatrixB2B_GlobalHelper | `includes/class-b2bking-global-helper.php` | `b2bking_wc_get_price_to_display` | `wc_get_price_to_display` | renamed in pass 3 |
+| CodeMatrixB2B_GlobalHelper | `includes/class-b2bking-global-helper.php` | `b2bking_wc_get_price_to_display` | `codematrix_b2b_wc_get_price_to_display` | renamed in pass 3 |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_save_posts_per_page` | `save_posts_per_page` | same class: declared |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingsavefieldlabel` | `save_field_label_ajax` | same class: declared |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingsavefieldplaceholder` | `save_field_placeholder_ajax` | same class: declared |
-| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_clear_rules_caches` | `clear_rules_caches` | renamed in pass 3 |
+| CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_clear_rules_caches` | `codematrix_b2b_clear_rules_caches` | renamed in pass 3 |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_update_sort_menu_order` | `update_sort_menu_order` | same class: declared |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_reports_get_data` | `get_reports_data` | same class: declared |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_refresh_dashboard_data` | `refresh_dashboard_data` | same class: declared |
@@ -248,8 +248,8 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_fields_page_content` | `fields_page_content` | not found in mapped class |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_conversations_page_content` | `conversations_page_content` | not found in mapped class |
 | Admin — `admin/class-codematrix-b2b-admin.php` | `admin/class-b2bking-admin.php` | `b2bking_onboarding_notification` | `onboarding_notification` | same class: declared |
-| Global Helper — `includes/class-codematrix-b2b-global-helper.php` | `includes/class-b2bking-global-helper.php` | `b2bking_has_taxonomy` | `has_taxonomy` | renamed in pass 3 |
-| Global Helper — `includes/class-codematrix-b2b-global-helper.php` | `includes/class-b2bking-global-helper.php` | `b2bking_clear_rules_caches` | `clear_rules_caches` | renamed in pass 3 |
+| Global Helper — `includes/class-codematrix-b2b-global-helper.php` | `includes/class-b2bking-global-helper.php` | `b2bking_has_taxonomy` | `codematrix_b2b_has_taxonomy` | renamed in pass 3 |
+| Global Helper — `includes/class-codematrix-b2b-global-helper.php` | `includes/class-b2bking-global-helper.php` | `b2bking_clear_rules_caches` | `codematrix_b2b_clear_rules_caches` | renamed in pass 3 |
 | Dynamic Rules — `public/class-codematrix-b2b-dynamic-rules.php` | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_hidden_price` | `dynamic_rule_hidden_price` | same class: declared |
 | Dynamic Rules — `public/class-codematrix-b2b-dynamic-rules.php` | `public/class-b2bking-dynamic-rules.php` | `b2bking_dynamic_rule_hidden_price_disable_purchasable` | `dynamic_rule_hidden_price_disable_purchasable` | same class: declared |
 
@@ -362,9 +362,9 @@ Post-change literal verification: each old name has zero occurrences in all thre
 
 **Methods renamed:**
 
-- `b2bking_wc_get_price_to_display()` → `wc_get_price_to_display()`
-- `b2bking_has_taxonomy()` → `has_taxonomy()`
-- `b2bking_clear_rules_caches()` → `clear_rules_caches()`
+- `b2bking_wc_get_price_to_display()` → `codematrix_b2b_wc_get_price_to_display()`
+- `b2bking_has_taxonomy()` → `codematrix_b2b_has_taxonomy()`
+- `b2bking_clear_rules_caches()` → `codematrix_b2b_clear_rules_caches()`
 
 **Updated source files:**
 
@@ -376,7 +376,7 @@ Post-change literal verification: each old name has zero occurrences in all thre
 - `includes/components/class-b2bking-dynamic-rule-conditions.php`
 - `modules/group-rules/class-group-rules-pro.php`
 
-Post-change literal verification: all three old names have zero occurrences across all seven files. Method visibility, staticness and parameter lists were preserved. `wc_get_price_to_display()` is a method on the Global Helper object; call sites remain object-method calls and do not replace WooCommerce's global function.
+Post-change literal verification: all three old names have zero occurrences across all seven files. Method visibility, staticness and parameter lists were preserved. `codematrix_b2b_wc_get_price_to_display()` is a method on the Global Helper object; call sites remain object-method calls and do not replace WooCommerce's global function.
 
 **Code commit:** `d5fd99aa8d75036b11873b01ea708c97321421a9`. Validation passed: runtime `52649854272` SUCCESS on PHP 8.2/8.5; storage compatibility `52649854287` SUCCESS in all four Legacy/HPOS × PHP jobs; static checks `52650255427` SUCCESS. Two source-boundary assertions in JS tests were updated to the new method name.
 
@@ -385,11 +385,11 @@ Post-change literal verification: all three old names have zero occurrences acro
 
 **Methods renamed:**
 
-- `b2bking_custom_role_metaboxes()` → `custom_role_metaboxes()`
-- `b2bking_custom_role_settings_metabox_content()` → `custom_role_settings_metabox_content()`
-- `b2bking_save_custom_role_metaboxes()` → `save_custom_role_metaboxes()`
-- `b2bking_add_columns_custom_role_menu()` → `add_columns_custom_role_menu()`
-- `b2bking_columns_custom_role_data()` → `columns_custom_role_data()`
+- `b2bking_custom_role_metaboxes()` → `codematrix_b2b_custom_role_metaboxes()`
+- `b2bking_custom_role_settings_metabox_content()` → `codematrix_b2b_custom_role_settings_metabox_content()`
+- `b2bking_save_custom_role_metaboxes()` → `codematrix_b2b_save_custom_role_metaboxes()`
+- `b2bking_add_columns_custom_role_menu()` → `codematrix_b2b_add_columns_custom_role_menu()`
+- `b2bking_columns_custom_role_data()` → `codematrix_b2b_columns_custom_role_data()`
 
 **Updated files:** `admin/class-b2bking-admin.php` and `tests/js/admin-metabox-save-security.test.js`. All five declarations and their Admin hook/callback references were updated. The metabox security test now targets the renamed save method. Verified zero occurrences of all five old method names in the Admin source; no compatibility wrappers were added.
 
@@ -401,11 +401,11 @@ Post-change literal verification: all three old names have zero occurrences acro
 
 **Methods renamed:**
 
-- `b2bking_groups_metaboxes()` → `groups_metaboxes()`
-- `b2bking_group_payment_shipping_metabox_content()` → `group_payment_shipping_metabox_content()`
-- `b2bking_group_users_metabox_content()` → `group_users_metabox_content()`
-- `b2bking_group_rules_metabox_content()` → `group_rules_metabox_content()`
-- `b2bking_save_groups_metaboxes()` → `save_groups_metaboxes()`
+- `b2bking_groups_metaboxes()` → `codematrix_b2b_groups_metaboxes()`
+- `b2bking_group_payment_shipping_metabox_content()` → `codematrix_b2b_group_payment_shipping_metabox_content()`
+- `b2bking_group_users_metabox_content()` → `codematrix_b2b_group_users_metabox_content()`
+- `b2bking_group_rules_metabox_content()` → `codematrix_b2b_group_rules_metabox_content()`
+- `b2bking_save_groups_metaboxes()` → `codematrix_b2b_save_groups_metaboxes()`
 
 **Updated files:** `admin/class-b2bking-admin.php` and `tests/js/admin-metabox-save-security.test.js`. Updated Admin hook registrations, three metabox callbacks and the security regression test. The consumer reference scan showed all five identifiers confined to the Admin class; no external method consumers were found. No B2BKing wrappers were added.
 
@@ -417,11 +417,11 @@ Post-change literal verification: all three old names have zero occurrences acro
 
 **Methods renamed:**
 
-- `b2bking_rules_metaboxes()` → `rules_metaboxes()`
-- `b2bking_rule_details_metabox_content()` → `rule_details_metabox_content()`
-- `b2bking_save_rules_metaboxes()` → `save_rules_metaboxes()`
-- `b2bking_add_columns_rule_menu()` → `add_columns_rule_menu()`
-- `b2bking_columns_rule_data()` → `columns_rule_data()`
+- `b2bking_rules_metaboxes()` → `codematrix_b2b_rules_metaboxes()`
+- `b2bking_rule_details_metabox_content()` → `codematrix_b2b_rule_details_metabox_content()`
+- `b2bking_save_rules_metaboxes()` → `codematrix_b2b_save_rules_metaboxes()`
+- `b2bking_add_columns_rule_menu()` → `codematrix_b2b_add_columns_rule_menu()`
+- `b2bking_columns_rule_data()` → `codematrix_b2b_columns_rule_data()`
 
 **Updated files:** `admin/class-b2bking-admin.php`, `tests/js/admin-metabox-save-security.test.js`, and `tests/runtime/wp-smoke.php`. The runtime fixture contained three direct calls to the old save method; all were updated after the first CI run exposed them. The consumer scan showed all five names confined to the Admin class; the runtime test fixture was the only additional direct caller found.
 
@@ -433,11 +433,11 @@ Post-change literal verification: all three old names have zero occurrences acro
 
 **Methods renamed:**
 
-- `b2bking_offer_details_metabox_content()` → `offer_details_metabox_content()`
-- `b2bking_offer_customtext_metabox_content()` → `offer_customtext_metabox_content()`
-- `b2bking_offer_access_metabox_content()` → `offer_access_metabox_content()`
-- `b2bking_add_columns_group_menu()` → `add_columns_group_menu()`
-- `b2bking_columns_group_data()` → `columns_group_data()`
+- `b2bking_offer_details_metabox_content()` → `codematrix_b2b_offer_details_metabox_content()`
+- `b2bking_offer_customtext_metabox_content()` → `codematrix_b2b_offer_customtext_metabox_content()`
+- `b2bking_offer_access_metabox_content()` → `codematrix_b2b_offer_access_metabox_content()`
+- `b2bking_add_columns_group_menu()` → `codematrix_b2b_add_columns_group_menu()`
+- `b2bking_columns_group_data()` → `codematrix_b2b_columns_group_data()`
 
 **Updated file:** `admin/class-b2bking-admin.php`. Updated three offer metabox callback references and two group-column callbacks. The consumer scan showed all five names confined to the Admin class. No additional test references were found; no B2BKing wrappers were added. Verified zero occurrences of the five old identifiers in the Admin source.
 
@@ -449,11 +449,11 @@ Post-change literal verification: all three old names have zero occurrences acro
 
 **Methods renamed:**
 
-- `b2bking_show_user_meta_profile()` → `show_user_meta_profile()`
-- `b2bking_save_user_meta_customer_group()` → `save_user_meta_customer_group()`
-- `b2bking_add_columns_user_table()` → `add_columns_user_table()`
-- `b2bking_retrieve_group_column_contents_users_table()` → `retrieve_group_column_contents_users_table()`
-- `b2bking_enable_visibility_settings_add_category()` → `enable_visibility_settings_add_category()`
+- `b2bking_show_user_meta_profile()` → `codematrix_b2b_show_user_meta_profile()`
+- `b2bking_save_user_meta_customer_group()` → `codematrix_b2b_save_user_meta_customer_group()`
+- `b2bking_add_columns_user_table()` → `codematrix_b2b_add_columns_user_table()`
+- `b2bking_retrieve_group_column_contents_users_table()` → `codematrix_b2b_retrieve_group_column_contents_users_table()`
+- `b2bking_enable_visibility_settings_add_category()` → `codematrix_b2b_enable_visibility_settings_add_category()`
 
 **Updated files:** `admin/class-b2bking-admin.php` and `tests/js/admin-profile-bulk-save-security.test.js`. Updated profile hooks, user-table column hooks and category visibility callback. The test's two direct references to the group-save method were updated. The similarly named `b2bking_show_user_meta_profile_demo()` method was intentionally left untouched; the rename matched only the exact method identifier, not its suffix. No B2BKing wrappers were added.
 
@@ -465,11 +465,11 @@ Post-change literal verification: all three old names have zero occurrences acro
 
 **Methods renamed:**
 
-- `b2bking_enable_visibility_settings_edit_category()` → `enable_visibility_settings_edit_category()`
-- `b2bking_save_category_visibility_meta_settings()` → `save_category_visibility_meta_settings()`
-- `b2bking_product_visibility_metabox()` → `product_visibility_metabox()`
-- `b2bking_product_dynamic_rules_metabox_content()` → `product_dynamic_rules_metabox_content()`
-- `b2bking_product_visibility_metabox_content()` → `product_visibility_metabox_content()`
+- `b2bking_enable_visibility_settings_edit_category()` → `codematrix_b2b_enable_visibility_settings_edit_category()`
+- `b2bking_save_category_visibility_meta_settings()` → `codematrix_b2b_save_category_visibility_meta_settings()`
+- `b2bking_product_visibility_metabox()` → `codematrix_b2b_product_visibility_metabox()`
+- `b2bking_product_dynamic_rules_metabox_content()` → `codematrix_b2b_product_dynamic_rules_metabox_content()`
+- `b2bking_product_visibility_metabox_content()` → `codematrix_b2b_product_visibility_metabox_content()`
 
 **Updated file:** `admin/class-b2bking-admin.php`. Updated category visibility and product metabox hook/callback references. The consumer scan showed all five methods confined to the Admin class; no test or runtime-fixture references were found. Exact identifier replacement preserved neighboring methods with longer names. Verified zero occurrences of the five old identifiers in the Admin source. No B2BKing wrappers were added.
 
@@ -496,11 +496,11 @@ Added `tests/js/admin-settings-method-naming.test.js` to assert the old identifi
 ## 16. Naming pass 11 — Settings descriptions and tab helpers
 
 Renamed five Settings methods in `admin/class-b2bking-settings.php`:
-- `b2bking_registration_roles_dropdown_setting_description` → `registration_roles_dropdown_setting_description`
-- `b2bking_approval_required_all_users_setting_description` → `approval_required_all_users_setting_description`
-- `b2bking_registration_at_checkout_setting_description` → `registration_at_checkout_setting_description`
-- `b2bking_isactivetab` → `is_active_tab`
-- `b2bking_current_tab_setting_content` → `render_current_tab_setting_content`
+- `b2bking_registration_roles_dropdown_setting_description` → `codematrix_b2b_registration_roles_dropdown_setting_description`
+- `b2bking_approval_required_all_users_setting_description` → `codematrix_b2b_approval_required_all_users_setting_description`
+- `b2bking_registration_at_checkout_setting_description` → `codematrix_b2b_registration_at_checkout_setting_description`
+- `b2bking_isactivetab` → `codematrix_b2b_is_active_tab`
+- `b2bking_current_tab_setting_content` → `codematrix_b2b_render_current_tab_setting_content`
 
 Updated all internal method calls and Settings API callback references in the same class. Settings IDs, option names and stored values were not changed. The naming regression test now covers all seven renamed Settings methods. Validation is pending for code commit `bdbce814d8f1ff4b5e4c0c0af9621c2d66a837ce` and test commits `e71ce92d7c63eca8875cca045b47051e692d144b`, `b6a451fab010e7adce89b8b633ab1bd4997f85d1`, and `ea827906b5b4e697527ed5ec9729f84c3146e183`.
 
@@ -644,7 +644,7 @@ The 25 declarations excluded from the class-method total were individually separ
 | File / enclosing method | Global function | Observed role / consumer | Rename constraint |
 |---|---|---|---|
 | `admin/class-b2bking-admin.php` / `B2bking_Admin::b2bking_save_price_import` | `error_handler` | Registered with PHP `set_error_handler('error_handler')` for the price import operation | Preserve PHP error-handler signature/restore behavior; rename the global callback and its registration together. |
-| `admin/class-b2bking-admin.php` / `B2bking_Admin::rule_details_metabox_content` | `sortCategories`, `bkmoveElement` | Recursive category sorter; `sortCategories` calls `bkmoveElement` | Both are global functions despite being declared inside a method; check runtime redeclaration/collision behavior and update both names/calls together. |
+| `admin/class-b2bking-admin.php` / `B2bking_Admin::codematrix_b2b_rule_details_metabox_content` | `sortCategories`, `bkmoveElement` | Recursive category sorter; `sortCategories` calls `bkmoveElement` | Both are global functions despite being declared inside a method; check runtime redeclaration/collision behavior and update both names/calls together. |
 | `public/class-b2bking-public.php` / `B2bking_Public::b2bking_modify_suffix_vat` | `add_price_suffix`, `add_price_suffixtwo` | Registered as `woocommerce_get_price_suffix` callbacks | Preserve the WooCommerce filter name, callback signature and behavior; rename the product-owned global callback and update callback strings/declarations together. |
 | `public/class-b2bking-public.php` / order-form category rendering | `buildCategoryHierarchy`, `flattenCategoryHierarchy` | Guarded global helpers; hierarchy builder and recursive flattener | Preserve data shape and recursive consumer relationship; rename guarded declarations and every call together. |
 | `public/class-b2bking-dynamic-rules.php` / `B2bking_Dynamic_Rules::b2bking_dynamic_rule_tax_exemption` | `add_price_suffixb`, `add_price_suffixtwob` | Guarded global functions registered as `woocommerce_get_price_suffix` callbacks | Preserve callback signature and filter behavior; update callback strings and guarded declarations together. |
@@ -702,7 +702,7 @@ Reviewed `includes/class-b2bking-global-helper.php`: **109 class-level methods**
   - `sync_wpml_product_meta` — `wcml_after_duplicate_product_post_meta`;
   - `sync_wpml_variation_meta` — `wcml_synchronize_product_variation_translations`;
   - `sync_wpml_completed_translation` — `wpml_pro_translation_completed`.
-- The remaining **104 methods** are shared plugin service/helper methods. They are invoked through the `b2bking()` instance across Core, Admin, Public, Dynamic Rules, MCP, Customer Pricing, Group Rules, Price Storage and activation flows. Representative high-fan-out methods include `get_top_parent_account`, `tofloat`, `get_user_group`, `wc_get_price_to_display`, `get_woocs_price`, `get_applicable_rules`, `clear_caches_transients` and `use_wpml_cache`.
+- The remaining **104 methods** are shared plugin service/helper methods. They are invoked through the `b2bking()` instance across Core, Admin, Public, Dynamic Rules, MCP, Customer Pricing, Group Rules, Price Storage and activation flows. Representative high-fan-out methods include `get_top_parent_account`, `tofloat`, `get_user_group`, `codematrix_b2b_wc_get_price_to_display`, `get_woocs_price`, `get_applicable_rules`, `clear_caches_transients` and `use_wpml_cache`.
 
 The four WPML callback method names are product-owned and receive the CodeMatrix B2B prefix together with every registration/direct consumer; preserve the WordPress/WPML hook names, priorities, accepted arguments and metadata synchronization semantics. The other 104 methods are also product-owned; complete their cross-class consumer and return/data mapping before renaming. No production code was changed in this review.
 
@@ -725,7 +725,7 @@ No production code was changed in this review. The 27-method set is a consumer-n
 Reviewed `admin/class-b2bking-settings.php`: **162 class-level methods**.
 
 - **102 distinct methods** appear in callable arrays using `$this` (102 occurrences). They are predominantly WordPress Settings API field-render callbacks registered by `register_all_settings()`. Their PHP names are callback linkage; rename product-owned settings group names, option IDs, field IDs and section IDs; preserve sanitization behavior and rendered field value semantics.
-- **60 methods** have no callable-array reference in this class. This set includes `register_all_settings`, setting-description renderers invoked while assembling fields, page/tab rendering helpers, `is_active_tab`, `mask_email` and `render_settings_page_content`. The initialization method is reached from the Admin settings initialization flow; page rendering is reached from the Admin settings page renderer. These are internal cross-class/helper relationships, not independent WordPress hook names.
+- **60 methods** have no callable-array reference in this class. This set includes `register_all_settings`, setting-description renderers invoked while assembling fields, page/tab rendering helpers, `codematrix_b2b_is_active_tab`, `mask_email` and `render_settings_page_content`. The initialization method is reached from the Admin settings initialization flow; page rendering is reached from the Admin settings page renderer. These are internal cross-class/helper relationships, not independent WordPress hook names.
 - The previously renamed `codematrix_b2b_render_registration_roles_dropdown_setting_content` remains a Settings API field callback. Its callback reference is current; the field ID and stored option key have not yet been migrated and remain product-owned naming targets.
 
 Rename product-owned setting IDs, option keys, setting group/section identifiers and field IDs together with their registrations and any required CodeMatrix data migration. Preserve sanitization and value semantics, not B2BKing key names. Callback method names also receive the CodeMatrix prefix. The 60 non-callback methods need direct-call mapping before rename decisions. No production code was changed in this review.
