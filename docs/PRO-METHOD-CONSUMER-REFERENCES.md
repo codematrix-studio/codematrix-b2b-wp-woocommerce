@@ -4,7 +4,7 @@
 **Reference map:** `reference-codematrixb2b:docs/PHP-METHOD-CROSS-REFERENCE.md`.  
 **Main source commit:** `1df3251875d0e26e0f28ff1f12ff9942fad314f0`.
 
-This is a navigation scan, not a semantic proof. Counts include declarations, call expressions, callback arrays, and other literal mentions. Each entry records the first eight source line numbers. A method appearing in multiple classes must be interpreted in its class context.
+This is a navigation scan, not a semantic proof. Counts include declarations, call expressions, callback arrays, and other literal mentions. The original line-number snapshot predates naming passes 12–17; entries for renamed methods below are superseded by the current-state addendum at the end of this file. A method appearing in multiple classes must be interpreted in its class context.
 
 ## Batch 1 — seven main PRO classes
 
@@ -428,3 +428,29 @@ Regression coverage: `tests/js/admin-settings-method-naming.test.js` checks the 
 ## Post-scan update — naming pass 11
 
 Five Settings methods were renamed in `admin/class-b2bking-settings.php`: the three registration-setting description callbacks, `b2bking_isactivetab` and `b2bking_current_tab_setting_content`. Their consumers were all within the Settings class: three direct `add_settings_field()` description callbacks, tab-template calls, and the hidden current-tab Settings API callback. All references in the class were updated. The seven-method Settings naming regression test checks absence of the old identifiers and presence of the new declarations/references. The earlier occurrence lists above remain the pre-rename scan baseline.
+
+
+## Current-state addendum — passes 12–17 (2026-12-30)
+
+The original scan above is retained as historical evidence. The following identifiers were verified against current `main`; the counts below are exact literal occurrences in the two affected class files, including declarations and consumers.
+
+- `codematrix_b2b_register_admin_menu`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_filter_plugin_action_links`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_initialize_plugin_settings`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_render_settings_page`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_maybe_redirect_to_welcome_page`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_render_welcome_page`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_render_tools_page`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_render_reports_page`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_render_groups_page`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_render_b2c_users_page`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_render_logged_out_users_page`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_render_customers_page`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_show_onboarding_notice`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_show_review_notice`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_show_private_store_deactivated_notice`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_render_registration_roles_dropdown_setting_content`: 2 occurrence(s) in current `admin/class-b2bking-settings.php`.
+- `codematrix_b2b_is_undecoded_compact_product_request`: 3 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_get_compact_product_request_error`: 10 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_get_product_post_input`: 6 occurrence(s) in current `admin/class-b2bking-admin.php`.
+- `codematrix_b2b_is_welcome_page`: 2 occurrence(s) in current `admin/class-b2bking-admin.php`.
