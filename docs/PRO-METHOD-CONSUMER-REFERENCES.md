@@ -420,7 +420,7 @@ Validation passed: runtime `52651533654`, Legacy/HPOS `52651533596`, static `526
 
 ## Post-scan update — naming pass 10
 
-The two Settings render callbacks `b2bking_approval_required_all_users_setting_content` and `b2bking_registration_at_checkout_setting_content` were renamed to `render_approval_required_all_users_setting_content` and `render_registration_at_checkout_setting_content`. Both registrations in `add_settings_field()` were updated. The option names and Settings API field IDs were deliberately left unchanged.
+The two Settings render callbacks `b2bking_approval_required_all_users_setting_content` and `b2bking_registration_at_checkout_setting_content` were renamed to `codematrix_b2b_render_approval_required_all_users_setting_content` and `codematrix_b2b_render_registration_at_checkout_setting_content`. Both registrations in `add_settings_field()` were updated. The option names and Settings API field IDs were deliberately left unchanged.
 
 Regression coverage: `tests/js/admin-settings-method-naming.test.js` checks the old names are absent and the new declarations and callback references exist. CI validation is pending.
 
