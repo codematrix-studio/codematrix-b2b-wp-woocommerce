@@ -829,3 +829,9 @@ Consumer scans found no direct consumers outside the relevant Admin class, excep
 Renamed four user-group filter/bulk-action methods, five common Admin callbacks and five metabox transport/security helpers to the CodeMatrix namespace. Updated all in-class callback arrays and calls. Updated the existing user-group bulk-save, Admin script-declaration and metabox security tests where they directly referenced the old method names or used them as section delimiters. Dedicated regression tests cover all three groups.
 
 The callback names are product-owned; WordPress hooks such as `admin_menu`, `in_admin_header`, `admin_head`, `edit_form_top` and `save_post` were preserved. Nonce actions, capabilities, request validation and persistence semantics were not changed.
+
+## 27. Visibility and offer/user-list method naming corrections (2026-12-30)
+
+Renamed four Admin visibility methods and one Core visibility query callback to `codematrix_b2b_*`. Updated declarations, internal calls and hooks. Preserved the WPML filter identifiers, metabox DOM identifier and WordPress hooks. The consumer scan identified one missed Page Visibility callback on the first pass; it was fixed in a follow-up commit and explicitly covered by the regression test.
+
+Renamed five Offer/user-list methods in Admin and Public. The offer-hiding callback is declared separately in both classes and both registrations now use the CodeMatrix method name. Other callbacks cover the system-product row notice, conversation search, sortable user columns and user-list ordering. Platform hook names were preserved. Dedicated regression tests were added for both groups.
