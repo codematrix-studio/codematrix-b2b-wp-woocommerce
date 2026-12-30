@@ -69,12 +69,12 @@ class B2bking_Public{
 
 						// register post types in frontend, for API access
 						require_once ( B2BKING_DIR . 'admin/class-b2bking-admin.php' );
-						add_action( 'init', array('B2bking_Admin', 'register_post_type_customer_groups'), 0 );
-						add_action( 'init', array('B2bking_Admin', 'register_post_type_conversation'), 0 );
-						add_action( 'init', array('B2bking_Admin', 'register_post_type_offer'), 0 );
-						add_action( 'init', array('B2bking_Admin', 'register_post_type_dynamic_rules'), 0 );
-						add_action( 'init', array('B2bking_Admin', 'register_post_type_custom_role'), 0 );
-						add_action( 'init', array('B2bking_Admin', 'register_post_type_custom_field'), 0 );
+						add_action( 'init', array('B2bking_Admin', 'codematrix_b2b_register_post_type_customer_groups'), 0 );
+						add_action( 'init', array('B2bking_Admin', 'codematrix_b2b_register_post_type_conversation'), 0 );
+						add_action( 'init', array('B2bking_Admin', 'codematrix_b2b_register_post_type_offer'), 0 );
+						add_action( 'init', array('B2bking_Admin', 'codematrix_b2b_register_post_type_dynamic_rules'), 0 );
+						add_action( 'init', array('B2bking_Admin', 'codematrix_b2b_register_post_type_custom_role'), 0 );
+						add_action( 'init', array('B2bking_Admin', 'codematrix_b2b_register_post_type_custom_field'), 0 );
 
 						// set hidden categories transient
 						add_action('init', function(){
