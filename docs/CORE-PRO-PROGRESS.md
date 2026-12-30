@@ -5772,3 +5772,22 @@ Renamed two Settings API render methods:
 Updated both `add_settings_field()` callback references. Existing setting IDs, option names and stored values remain unchanged. Added a regression test for declarations, callback references and absence of the old identifiers. No B2BKing compatibility wrappers were introduced.
 
 **Validation:** pending CI.
+
+
+## 375. CodeMatrix B2B naming pass 11 — Settings descriptions and tab helpers (2026-12-30)
+
+**Code commit:** `bdbce814d8f1ff4b5e4c0c0af9621c2d66a837ce`.
+**Test commits:** `e71ce92d7c63eca8875cca045b47051e692d144b`, `b6a451fab010e7adce89b8b633ab1bd4997f85d1`, `ea827906b5b4e697527ed5ec9729f84c3146e183`.
+**Files:** `admin/class-b2bking-settings.php`, `tests/js/admin-settings-method-naming.test.js`.
+
+Renamed five Settings methods:
+- `b2bking_registration_roles_dropdown_setting_description` → `registration_roles_dropdown_setting_description`
+- `b2bking_approval_required_all_users_setting_description` → `approval_required_all_users_setting_description`
+- `b2bking_registration_at_checkout_setting_description` → `registration_at_checkout_setting_description`
+- `b2bking_isactivetab` → `is_active_tab`
+- `b2bking_current_tab_setting_content` → `render_current_tab_setting_content`
+
+Updated the three description callbacks, all tab-template calls and the hidden current-tab callback reference within the Settings class. Settings API IDs, option names and stored values were left unchanged. Expanded the Settings naming regression test to cover all seven renamed methods from passes 10 and 11.
+
+**Validation:** static checks [#52729478138](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52729478138) — **SUCCESS** on PHP 8.2, 8.3, 8.4 and 8.5. Runtime [#52729383672](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52729383672) and Legacy/HPOS [#52729383658](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52729383658) remain in progress. The separate runtime validation for pass 10 [#52728765552](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52728765552) also remains in progress; it is not recorded as passed.
+
