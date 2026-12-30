@@ -429,7 +429,7 @@ class B2BKing_Dynamic_Rules_Pro {
         // Regenerate calculations, clear caches etc.
         b2bking()->clear_caches_transients();
         require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-        B2bking_Admin::b2bking_calculate_rule_numbers_database();
+        B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
 
         wp_send_json_success([
             'message' => $enabled === 'true' ? esc_html__('Rule enabled successfully!', 'b2bking') : esc_html__('Rule disabled successfully!', 'b2bking')
@@ -473,7 +473,7 @@ class B2BKing_Dynamic_Rules_Pro {
         // Regenerate calculations, clear caches etc.
         b2bking()->clear_caches_transients();
         require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-        B2bking_Admin::b2bking_calculate_rule_numbers_database();
+        B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
         
         wp_send_json_success(array(
             'message' => esc_html__('Rule deleted successfully', 'b2bking')
@@ -1231,7 +1231,7 @@ class B2BKing_Dynamic_Rules_Pro {
 
         b2bking()->clear_caches_transients();
         require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-        B2bking_Admin::b2bking_calculate_rule_numbers_database();
+        B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
         
         wp_send_json_success(array(
             'message' => esc_html__('Rule saved successfully', 'b2bking'),
@@ -1326,7 +1326,7 @@ class B2BKing_Dynamic_Rules_Pro {
         
         b2bking()->clear_caches_transients();
         require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-        B2bking_Admin::b2bking_calculate_rule_numbers_database();
+        B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
         
         wp_send_json_success(array(
             'message' => esc_html__('Rules enabled successfully', 'b2bking')
@@ -1361,7 +1361,7 @@ class B2BKing_Dynamic_Rules_Pro {
         // Regenerate calculations, clear caches etc. 
         b2bking()->clear_caches_transients();
         require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-        B2bking_Admin::b2bking_calculate_rule_numbers_database();
+        B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
         
         wp_send_json_success(array(
             'message' => esc_html__('Rules disabled successfully', 'b2bking')
@@ -1395,7 +1395,7 @@ class B2BKing_Dynamic_Rules_Pro {
         // Regenerate calculations, clear caches etc.
         b2bking()->clear_caches_transients();
         require_once B2BKING_DIR . '/admin/class-b2bking-admin.php';
-        B2bking_Admin::b2bking_calculate_rule_numbers_database();
+        B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
         
         wp_send_json_success(array(
             'message' => esc_html__('Rules deleted successfully', 'b2bking')
