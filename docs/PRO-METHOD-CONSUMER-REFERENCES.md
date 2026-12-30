@@ -551,3 +551,7 @@ The six approval-message helper methods were declared and consumed only within `
 ## Consumer correction — Core tax/fee/order/sitemap helpers (2026-12-30)
 
 The five Core helpers were declared and consumed only in `includes/class-b2bking.php`. Scans across Public, Global Helper, payment gateway classes, runtime smoke and the relevant order/checkout tests found no external direct method consumers. The `woocommerce_order_pay` method is a class helper, not a WordPress hook; its method declaration and direct call were renamed without changing the local output variable or platform behavior.
+
+## Consumer correction — Core page and quote validation helpers (2026-12-30)
+
+The five helpers were declared and consumed only in the active Core file `includes/class-b2bking.php`. The quote ticket test contained direct source references to `b2bking_validate_quote_ticket`; those were updated. The AJAX action names and handlers were not renamed.
