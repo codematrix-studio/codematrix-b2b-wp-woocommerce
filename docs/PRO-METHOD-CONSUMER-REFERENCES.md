@@ -525,3 +525,7 @@ The CRM panel renderer, dashboard data provider and header renderer had Core sta
 ## Consumer correction — Public offer/account helpers (2026-12-30)
 
 The offer-product integration helper had separate implementations in Public, Core and Global Helper; each was renamed and its local calls updated. The offer-in-cart and user-list helpers had separate Public and Core implementations, both updated. The account endpoint methods were declared in Public and called statically from Core; both declarations and static calls were updated. The runtime smoke fixture directly calls the user-list helper and was updated. Targeted JS test scans found no other direct method consumers.
+
+## Consumer correction — tiered pricing helpers (2026-12-30)
+
+All five tiered-pricing helper declarations and consumers are within `public/class-b2bking-public.php`. The test scan found one direct source assertion in `tests/js/tiered-pricing-utils.test.js`; it was updated to the new method name. No other direct consumers were found in Core, Global Helper, Public Dynamic Rules, Customer Pricing or the checked tiered-pricing tests.
