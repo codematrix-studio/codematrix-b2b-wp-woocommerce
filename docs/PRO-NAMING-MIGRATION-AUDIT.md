@@ -196,3 +196,8 @@ Renamed `b2bking_registration_roles_dropdown_setting_content` to `render_registr
 ## 19. Naming pass 13 — Admin menu and Settings entry methods (2026-12-30)
 
 Renamed four methods in `admin/class-b2bking-admin.php`: `b2bking_settings_page` → `register_admin_menu`, `b2bking_action_links` → `filter_plugin_action_links`, `b2bking_settings_init` → `initialize_plugin_settings`, and `b2bking_settings_page_content` → `render_settings_page`. Both references for each exact identifier were updated. Added a regression test that checks declarations, references and absence of the old names. WordPress menu slugs, plugin file paths, filter names, options and persisted values remain unchanged. CI validation pending.
+
+
+## 20. Naming pass 14 — Admin welcome, tools and reports callbacks (2026-12-30)
+
+Renamed four Admin callbacks in `admin/class-b2bking-admin.php`: `b2bking_maybe_redirect_to_welcome_page` → `maybe_redirect_to_welcome_page`, `b2bking_welcome_page_content` → `render_welcome_page`, `b2bking_tools_page_content` → `render_tools_page`, and `b2bking_reports_page_content` → `render_reports_page`. Updated declarations and hook/menu callback references; regression coverage checks old names are absent and new methods/references exist. WordPress hooks, admin menu slugs and stored identifiers remain unchanged. CI validation pending.
