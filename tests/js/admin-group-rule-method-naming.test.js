@@ -21,7 +21,7 @@ test('Group Rules Admin callbacks use CodeMatrix names and retain their registra
 
   for (const [legacyMethod, currentMethod] of mappings) {
     assert.match(adminSource, new RegExp('function\\s+' + currentMethod + '\\s*\\('));
-    assert.ok(adminSource.includes(currentMethod));
+    assert.equal(adminSource.split(currentMethod).length - 1, 2);
     assert.doesNotMatch(adminSource, new RegExp('function\\s+' + legacyMethod + '\\s*\\('));
     assert.ok(!adminSource.includes("'" + legacyMethod + "'"));
   }
