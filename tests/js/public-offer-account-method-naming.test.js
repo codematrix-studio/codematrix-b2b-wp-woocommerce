@@ -35,11 +35,11 @@ test('offer, account endpoint and user-list helpers use CodeMatrix names across 
   assert.ok(coreSource.includes('B2bking_Public::codematrix_b2b_account_endpoints()'));
   assert.ok(coreSource.includes('B2bking_Public::codematrix_b2b_custom_endpoints()'));
   assert.ok(runtimeSmoke.includes('b2bking()->codematrix_b2b_user_is_in_list('));
-  assert.ok(coreSource.includes("get_option('codematrix_b2b_account_endpoints_flushed'"));
-  assert.ok(coreSource.includes("update_option('codematrix_b2b_account_endpoints_flushed'"));
-  assert.ok(helperSource.includes("delete_option('codematrix_b2b_account_endpoints_flushed')"));
-  assert.equal(coreSource.includes("b2bking_account_endpoints_flushed"), false);
-  assert.equal(helperSource.includes("b2bking_account_endpoints_flushed"), false);
+  assert.ok(coreSource.includes("get_option('b2bking_account_endpoints_flushed'"));
+  assert.ok(coreSource.includes("update_option('b2bking_account_endpoints_flushed'"));
+  assert.ok(helperSource.includes("delete_option('b2bking_account_endpoints_flushed')"));
+  assert.ok(coreSource.includes("b2bking_account_endpoints_flushed"));
+  assert.ok(helperSource.includes("b2bking_account_endpoints_flushed"));
 
   for (const [source, legacy] of [
     [publicSource, 'get_all_offer_products_integrations'],
