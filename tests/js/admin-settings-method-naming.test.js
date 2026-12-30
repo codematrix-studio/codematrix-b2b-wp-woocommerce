@@ -42,14 +42,14 @@ test('Admin menu and settings entry methods use CodeMatrix names', () => {
 });
 test('Settings methods use CodeMatrix names and updated internal references', () => {
   const mappings = [
-    ['b2bking_approval_required_all_users_setting_content', 'render_approval_required_all_users_setting_content'],
-    ['b2bking_registration_at_checkout_setting_content', 'render_registration_at_checkout_setting_content'],
+    ['b2bking_approval_required_all_users_setting_content', 'codematrix_b2b_render_approval_required_all_users_setting_content'],
+    ['b2bking_registration_at_checkout_setting_content', 'codematrix_b2b_render_registration_at_checkout_setting_content'],
     ['b2bking_registration_roles_dropdown_setting_content', 'codematrix_b2b_render_registration_roles_dropdown_setting_content'],
     ['b2bking_registration_roles_dropdown_setting_description', 'codematrix_b2b_registration_roles_dropdown_setting_description'],
     ['b2bking_approval_required_all_users_setting_description', 'codematrix_b2b_approval_required_all_users_setting_description'],
     ['b2bking_registration_at_checkout_setting_description', 'codematrix_b2b_registration_at_checkout_setting_description'],
-    ['b2bking_isactivetab', 'is_active_tab'],
-    ['b2bking_current_tab_setting_content', 'render_current_tab_setting_content']
+    ['b2bking_isactivetab', 'codematrix_b2b_is_active_tab'],
+    ['b2bking_current_tab_setting_content', 'codematrix_b2b_render_current_tab_setting_content']
   ];
 
   for (const [legacyName, currentName] of mappings) {
