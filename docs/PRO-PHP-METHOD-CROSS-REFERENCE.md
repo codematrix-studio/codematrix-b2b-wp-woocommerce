@@ -372,4 +372,4 @@ Post-change literal verification: each old name has zero occurrences in all thre
 
 Post-change literal verification: all three old names have zero occurrences across all seven files. Method visibility, staticness and parameter lists were preserved. `wc_get_price_to_display()` is a method on the Global Helper object; call sites remain object-method calls and do not replace WooCommerce's global function.
 
-**Code commit:** `d5fd99aa8d75036b11873b01ea708c97321421a9`. CI validation is running.
+**Code commit:** `d5fd99aa8d75036b11873b01ea708c97321421a9`. Validation passed: runtime `52649854272` SUCCESS on PHP 8.2/8.5; storage compatibility `52649854287` SUCCESS in all four Legacy/HPOS × PHP jobs; static checks `52650255427` SUCCESS. Two source-boundary assertions in JS tests were updated to the new method name.
