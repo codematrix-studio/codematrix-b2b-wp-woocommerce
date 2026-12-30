@@ -153,13 +153,13 @@ class B2bking_Admin{
 					// Register new post type, Offers: b2bking_offer
 					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_offer'), 0 );
 					// Add metaboxes to offers
-					add_action( 'add_meta_boxes', array($this, 'b2bking_offers_metaboxes') );
+					add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_offers_metaboxes') );
 					// Save metaboxes
-					add_action('save_post', array($this, 'b2bking_save_offers_metaboxes'), 10, 1);
+					add_action('save_post', array($this, 'codematrix_b2b_save_offers_metaboxes'), 10, 1);
 					// Add custom columns to offers admin menu
-					add_filter( 'manage_b2bking_offer_posts_columns', array($this, 'b2bking_add_columns_offer_menu') );
+					add_filter( 'manage_b2bking_offer_posts_columns', array($this, 'codematrix_b2b_add_columns_offer_menu') );
 					// Add offers custom columns data
-					add_action( 'manage_b2bking_offer_posts_custom_column' , array($this, 'b2bking_columns_offer_data'), 10, 2 );
+					add_action( 'manage_b2bking_offer_posts_custom_column' , array($this, 'codematrix_b2b_columns_offer_data'), 10, 2 );
 					// Hide offer post in backend
 					add_filter('parse_query', array($this, 'b2bking_hide_offer_post'));
 					add_filter('post_row_actions', array($this, 'b2bking_system_product_row_notice'), 10, 2);
@@ -7206,7 +7206,7 @@ class B2bking_Admin{
 	}
 
 	// Add Offer Details Metabox to Offers
-	function b2bking_offers_metaboxes($post_type) {
+	function codematrix_b2b_offers_metaboxes($post_type) {
 	    $post_types = array('b2bking_offer');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
 	           add_meta_box(
@@ -7237,7 +7237,7 @@ class B2bking_Admin{
 		           add_meta_box(
 		               'b2bking_offer_send_metabox'
 		               ,esc_html__( 'Share Offer', 'b2bking' )
-		               ,array( $this, 'b2bking_offer_send_metabox_content' )
+		               ,array( $this, 'codematrix_b2b_offer_send_metabox_content' )
 		               ,$post_type
 		               ,'side'
 		               ,'low'
@@ -7246,7 +7246,7 @@ class B2bking_Admin{
 	       }
 	}
 
-	function b2bking_offer_send_metabox_content(){
+	function codematrix_b2b_offer_send_metabox_content(){
 		esc_html_e('Users can view offers in My Account -> Offers.', 'b2bking');
 		echo '<br><br>';
 		esc_html_e('Here you can also download a PDF or email users with this specific offer.','b2bking');
@@ -7665,7 +7665,7 @@ class B2bking_Admin{
 	}
 
 	// Save Offers Metabox Content
-	function b2bking_save_offers_metaboxes($post_id){
+	function codematrix_b2b_save_offers_metaboxes($post_id){
 		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_offer' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
@@ -8456,7 +8456,7 @@ class B2bking_Admin{
 	}
 
 	// Add custom columns to offer menu
-	function b2bking_add_columns_offer_menu($columns) {
+	function codematrix_b2b_add_columns_offer_menu($columns) {
 		
 		$columns_initial = $columns;
 
@@ -8477,7 +8477,7 @@ class B2bking_Admin{
 	}
 
 	// Add offer custom columns data
-	function b2bking_columns_offer_data( $column, $post_id ) {
+	function codematrix_b2b_columns_offer_data( $column, $post_id ) {
 		// Get offer
 		$offer_details = get_post_meta($post_id,'b2bking_offer_details',true);
 		$offer_elements = explode('|',$offer_details);
