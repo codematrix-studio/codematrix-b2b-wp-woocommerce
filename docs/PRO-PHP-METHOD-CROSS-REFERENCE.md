@@ -684,3 +684,18 @@ Preserve the WooCommerce hook names, accepted argument counts, priorities, Store
 **Seven methods had no explicit references** in the three reviewed consumer files (`B2bking`, `B2bking_Public`, and this class): `b2bking_dynamic_rule_unpurchasable_disable_purchasable`, `b2bking_dynamic_rule_cart_discount`, `b2bking_dynamic_rule_bogo_discount`, `b2bking_dynamic_rule_bogo_fee_taxes`, `b2bking_dynamic_rule_add_tax_fee`, `b2bking_dynamic_rule_free_shipping`, `b2bking_dynamic_rule_zero_tax_product`. This is not yet proof of dead code: a repository-wide search through templates, JS, dynamic callables and plugin integrations is still required.
 
 No production code was changed in this review.
+
+
+## 17. Global Helper class — bootstrap, WPML callbacks and shared service methods (2026-12-30)
+
+Reviewed `includes/class-b2bking-global-helper.php`: **109 class-level methods**.
+
+- `init` is the singleton/bootstrap entry point returned by the global `b2bking()` accessor. Preserve singleton semantics and the accessor's return contract.
+- Four methods are registered as WordPress/WPML metadata synchronization callbacks from the main `B2bking` constructor:
+  - `sync_wpml_product_meta_change` — `added_post_meta`, `updated_post_meta`, `deleted_post_meta`;
+  - `sync_wpml_product_meta` — `wcml_after_duplicate_product_post_meta`;
+  - `sync_wpml_variation_meta` — `wcml_synchronize_product_variation_translations`;
+  - `sync_wpml_completed_translation` — `wpml_pro_translation_completed`.
+- The remaining **104 methods** are shared plugin service/helper methods. They are invoked through the `b2bking()` instance across Core, Admin, Public, Dynamic Rules, MCP, Customer Pricing, Group Rules, Price Storage and activation flows. Representative high-fan-out methods include `get_top_parent_account`, `tofloat`, `get_user_group`, `wc_get_price_to_display`, `get_woocs_price`, `get_applicable_rules`, `clear_caches_transients` and `use_wpml_cache`.
+
+The four WPML callback method names can be changed only together with every registration and direct consumer; preserve the WordPress/WPML hook names, priorities, accepted arguments and metadata synchronization semantics. For the other 104 methods, do not treat public visibility as an external API by default, but do not rename until their cross-class consumers and return/data contracts are mapped. No production code was changed in this review.
