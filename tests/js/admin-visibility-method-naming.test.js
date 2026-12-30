@@ -28,7 +28,7 @@ test('visibility callbacks use CodeMatrix method names and preserve WordPress/WP
     assert.ok(adminSource.includes(currentMethod));
   }
 
-  assert.match(coreSource, /function\\s+codematrix_b2b_general_visibility_blocks_parse_query\\s*\\(/);
+  assert.match(coreSource, /function\s+codematrix_b2b_general_visibility_blocks_parse_query\s*\(/);
   assert.ok(coreSource.includes("array($this, 'codematrix_b2b_general_visibility_blocks_parse_query')"));
 
   assert.ok(adminSource.includes("'add_meta_boxes'"));
