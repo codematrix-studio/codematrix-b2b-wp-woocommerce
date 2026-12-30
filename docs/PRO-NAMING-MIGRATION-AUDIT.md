@@ -489,3 +489,7 @@ Renamed the final nine unprefixed methods from the Core no-callable-array invent
 ## Pass 33 follow-up — endpoint flush cache option
 
 The endpoint-method rename also moved the internal cache marker option from `b2bking_account_endpoints_flushed` to `codematrix_b2b_account_endpoints_flushed` in Core and Global Helper. This is an internal cache marker, not a user-configured setting or endpoint slug. The new key is read/written by Core and deleted by the cache-clear helper. On an existing installation the missing new marker causes one rewrite-rule flush and then records the CodeMatrix marker; no user data migration is needed. A regression test now checks all three call sites and rejects stale reads/writes/deletes.
+
+## Correction — restore the persisted account-endpoint option key
+
+A full base-to-current source diff found one collateral string replacement from the `b2bking_account_endpoints()` method rename: the existing option key `b2bking_account_endpoints_flushed` had also been changed to `codematrix_b2b_account_endpoints_flushed` in Core reads/writes and Global Helper cleanup. This was outside the method-only pass and would stop the existing option from being read/deleted. Restored the original key in all three locations and added regression assertions in `tests/js/public-offer-account-method-naming.test.js`. The method remains CodeMatrix-prefixed; the persisted option identifier remains unchanged pending a separately planned migration.
