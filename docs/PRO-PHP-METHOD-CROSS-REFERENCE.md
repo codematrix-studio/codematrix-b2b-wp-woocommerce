@@ -279,7 +279,7 @@ Two Settings wrappers in the historical reference have no corresponding new targ
 4. Inspect the three parallel Core-named source copies and confirm whether they are loaded by the active PRO bootstrap. Do not rename or delete them until that is proven.
 5. After the cross-reference is closed, begin sequential CodeMatrix naming passes in small batches (maximum five logical changes per pass), with focused tests after each pass.
 
-**Boundary:** this document does not claim that all 1,587 class-level methods have had every consumer traced. It records the full 37-class inventory and the 174 historical Core mapping entries; remaining call-site and platform-contract analysis is explicit above.
+**Boundary:** all 37 classes now have a first-pass classification of platform overrides, registered callbacks, lifecycle entry points and internal/service methods. This is not yet a complete per-method call graph for all 1,587 methods: internal helper consumers, dynamic callables, templates/JS references and any public extension surface still require targeted tracing before each rename.
 
 
 ## 4. Consumer-reference scan across all 37 PRO classes
