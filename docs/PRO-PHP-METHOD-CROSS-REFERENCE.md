@@ -505,11 +505,35 @@ These four private helpers are not part of the 174 historical Core mappings. The
 
 | PRO class | Current method | Visibility | Classification | Candidate CodeMatrix name | Decision |
 |---|---|---|---|---|---|
-| `B2bking_Admin` | `is_undecoded_compact_product_request` | private | Internal request-state helper | `codematrix_b2b_is_undecoded_compact_product_request` | Candidate only; rename with all internal calls after full consumer scan |
-| `B2bking_Admin` | `get_compact_product_request_error` | private | Internal request-validation/termination helper | `codematrix_b2b_get_compact_product_request_error` | Candidate only; verify all call sites and error path tests |
-| `B2bking_Admin` | `get_product_post_input` | private | Internal request-input accessor | `codematrix_b2b_get_product_post_input` | Candidate only; verify all call sites and request-source semantics |
-| `B2bking_Admin` | `is_welcome_page` | private | Internal admin-page predicate | `codematrix_b2b_is_welcome_page` | Candidate only; verify all call sites |
+| `B2bking_Admin` | `is_undecoded_compact_product_request` | private | Internal request-state helper | `codematrix_b2b_is_undecoded_compact_product_request` | Renamed in pass 17; private internal helper, all in-class consumers updated |
+| `B2bking_Admin` | `get_compact_product_request_error` | private | Internal request-validation/termination helper | `codematrix_b2b_get_compact_product_request_error` | Renamed in pass 17; private internal validation helper, all in-class consumers updated |
+| `B2bking_Admin` | `get_product_post_input` | private | Internal request-input accessor | `codematrix_b2b_get_product_post_input` | Renamed in pass 17; private internal input accessor, all in-class consumers updated |
+| `B2bking_Admin` | `is_welcome_page` | private | Internal admin-page predicate | `codematrix_b2b_is_welcome_page` | Renamed in pass 17; private internal page predicate, all in-class consumers updated |
 
-**Important:** Pass 17 used unprefixed target names, which do not comply with the primary PHP identifier prefix in `NAMING-STANDARD.md`. This table records the standard-compliant candidates for review; it does not itself authorize a source change. No WordPress/WooCommerce callback or third-party contract has been identified for these four private methods. Complete repository-wide consumer and test review before changing declarations or references.
+**Review result (2026-12-30):** these four helpers were renamed in pass 17 and subsequently corrected to the required `codematrix_b2b_` prefix. They are private internal methods, not WordPress/WooCommerce callbacks or third-party contracts. All literal references found in the Admin class were updated. This classification is based on their private visibility and in-class call sites; it does not replace runtime validation.
 
 **Coverage boundary:** this is only the four helpers already changed in pass 17, not the complete inventory of PRO-only methods. A complete PRO-only method map still requires extracting all declarations from the 37 inventoried classes and classifying platform overrides, callbacks, integration contracts and internal implementation methods.
+
+
+## 7. Completed pass 12–16 method mapping and classification
+
+| Original method | Current method | Class | Classification / callback role |
+|---|---|---|---|
+| `b2bking_registration_roles_dropdown_setting_content` | `codematrix_b2b_render_registration_roles_dropdown_setting_content` | `B2bking_Settings` | WordPress Settings API field-render callback; registered with `add_settings_field`; field ID and option contract unchanged |
+| `b2bking_settings_page` | `codematrix_b2b_register_admin_menu` | `B2bking_Admin` | WordPress `admin_menu` callback; registers plugin admin pages |
+| `b2bking_action_links` | `codematrix_b2b_filter_plugin_action_links` | `B2bking_Admin` | WordPress `plugin_action_links_*` filter callback |
+| `b2bking_settings_init` | `codematrix_b2b_initialize_plugin_settings` | `B2bking_Admin` | WordPress `admin_init` callback; invokes settings registration/initialization |
+| `b2bking_settings_page_content` | `codematrix_b2b_render_settings_page` | `B2bking_Admin` | Internal admin page renderer, referenced by registered menu callback |
+| `b2bking_maybe_redirect_to_welcome_page` | `codematrix_b2b_maybe_redirect_to_welcome_page` | `B2bking_Admin` | WordPress `admin_init` callback; internal redirect guard |
+| `b2bking_welcome_page_content` | `codematrix_b2b_render_welcome_page` | `B2bking_Admin` | Internal admin page renderer |
+| `b2bking_tools_page_content` | `codematrix_b2b_render_tools_page` | `B2bking_Admin` | Internal admin page renderer |
+| `b2bking_reports_page_content` | `codematrix_b2b_render_reports_page` | `B2bking_Admin` | Internal admin page renderer |
+| `b2bking_groups_page_content` | `codematrix_b2b_render_groups_page` | `B2bking_Admin` | Internal admin page renderer |
+| `b2bking_b2c_users_page_content` | `codematrix_b2b_render_b2c_users_page` | `B2bking_Admin` | Internal admin page renderer |
+| `b2bking_logged_out_users_page_content` | `codematrix_b2b_render_logged_out_users_page` | `B2bking_Admin` | Internal admin page renderer |
+| `b2bking_customers_page_content` | `codematrix_b2b_render_customers_page` | `B2bking_Admin` | Internal admin page renderer |
+| `b2bking_onboarding_notification` | `codematrix_b2b_show_onboarding_notice` | `B2bking_Admin` | WordPress `admin_notices` callback |
+| `b2bking_review_notification` | `codematrix_b2b_show_review_notice` | `B2bking_Admin` | Admin notice renderer; registration is currently commented out, so not an active hook callback |
+| `b2bking_private_store_deactivated_notification` | `codematrix_b2b_show_private_store_deactivated_notice` | `B2bking_Admin` | WordPress `admin_notices` callback |
+
+The mapping above records the current declarations and their actual consumers, not merely a suggested name derived from the legacy identifier. The historical mapping remains useful for navigation but does not override the current semantic classification.
