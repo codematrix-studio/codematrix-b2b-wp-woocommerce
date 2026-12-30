@@ -15,12 +15,12 @@ The 37 PRO classes are inventoried below. Method counts are declaration counts f
 
 | Class | File | Methods |
 |---|---|---:|
-| `B2bking` | `includes/class-b2bking.php` | 255 |
+| `B2bking` | `includes/class-b2bking.php` | 251 |
 | `B2bking_Globalhelper` | `includes/class-b2bking-global-helper.php` | 109 |
-| `B2bking_Admin` | `admin/class-b2bking-admin.php` | 174 |
+| `B2bking_Admin` | `admin/class-b2bking-admin.php` | 171 |
 | `B2bking_Settings` | `admin/class-b2bking-settings.php` | 162 |
-| `B2bking_Public` | `public/class-b2bking-public.php` | 228 |
-| `B2bking_Dynamic_Rules` | `public/class-b2bking-dynamic-rules.php` | 38 |
+| `B2bking_Public` | `public/class-b2bking-public.php` | 219 |
+| `B2bking_Dynamic_Rules` | `public/class-b2bking-dynamic-rules.php` | 36 |
 | `B2bking_Activator` | `includes/class-b2bking-activator.php` | 2 |
 | `B2bking_Dashboard_Stats` | `admin/class-b2bking-dashboard-stats.php` | 19 |
 | `B2BKing_Approval_Gateway_Blocks` | `includes/blocks/class-b2bking-company-approval-gateway-blocks.php` | 4 |
@@ -29,9 +29,9 @@ The 37 PRO classes are inventoried below. Method counts are declaration counts f
 | `B2BKing_Purchase_Order_Gateway_Blocks` | `includes/blocks/class-b2bking-purchase-order-gateway-blocks.php` | 5 |
 | `B2BKing_Approval_Gateway` | `includes/class-b2bking-company-approval-gateway.php` | 4 |
 | `B2BKing_Invoice_Gateway` | `includes/class-b2bking-invoice-gateway.php` | 3 |
-| `B2BKing_Purchase_Order_Gateway` | `includes/class-b2bking-purchase-order-gateway.php` | 14 |
+| `B2BKing_Purchase_Order_Gateway` | `includes/class-b2bking-purchase-order-gateway.php` | 8 |
 | `B2bking_Dynamic_Rule_Conditions` | `includes/components/class-b2bking-dynamic-rule-conditions.php` | 14 |
-| `B2bking_Email_Controls` | `includes/components/class-b2bking-email-controls.php` | 19 |
+| `B2bking_Email_Controls` | `includes/components/class-b2bking-email-controls.php` | 18 |
 | `B2bking_Mcp` | `includes/components/class-b2bking-mcp.php` | 126 |
 | `B2bking_Shopify_Rest` | `includes/components/class-b2bking-shopify-rest.php` | 9 |
 | `B2bking_New_Customer_Email` | `includes/emails/class-b2bking-new-customer-email.php` | 5 |
@@ -53,7 +53,7 @@ The 37 PRO classes are inventoried below. Method counts are declaration counts f
 | `B2bking_Price_Storage` | `modules/price-storage/class-b2bking-price-storage.php` | 45 |
 | `B2bking_Registration_Files` | `modules/registration-files/class-b2bking-registration-files.php` | 99 |
 
-**Inventory total (recounted on current `main`, 2026-12-30):** 37 classes; 1,612 method declarations.
+**Inventory total (recounted on current `main`, 2026-12-30):** 37 classes; 1,587 class-level PHP method declarations.
 
 The active bootstrap paths were checked. Root `b2bking.php` loads `includes/class-b2bking.php` and `modules/registration-files/class-b2bking-registration-files.php`; the main class loads `admin/class-b2bking-admin.php` and `public/class-b2bking-dynamic-rules.php`. The similarly named Core copies `admin/class-b2king-admin.php`, `includes/class-b2king.php`, and `modules/registration-files/class-b2king-registration-files.php` are not referenced by the active bootstrap and are not counted as PRO classes. `public/class-b2king-dynamic-rules.php` (single-b filename) is a 224-byte include shim and is also not loaded by the active bootstrap. Do not delete these files until repository-wide reference checks are complete; no external B2BKing compatibility is intended. The checkout-fields registration file defines a function, not a class.
 
@@ -279,7 +279,7 @@ Two Settings wrappers in the historical reference have no corresponding new targ
 4. Inspect the three parallel Core-named source copies and confirm whether they are loaded by the active PRO bootstrap. Do not rename or delete them until that is proven.
 5. After the cross-reference is closed, begin sequential CodeMatrix naming passes in small batches (maximum five logical changes per pass), with focused tests after each pass.
 
-**Boundary:** this document does not claim that all 1,620 methods have had every consumer traced. It records the full 37-class inventory and the 174 historical Core mapping entries; remaining call-site and platform-contract analysis is explicit above.
+**Boundary:** this document does not claim that all 1,587 class-level methods have had every consumer traced. It records the full 37-class inventory and the 174 historical Core mapping entries; remaining call-site and platform-contract analysis is explicit above.
 
 
 ## 4. Consumer-reference scan across all 37 PRO classes
@@ -611,3 +611,21 @@ Added `tests/js/mcp-post-type-registration.test.js` to assert that each current 
 | `B2bking_Price_Storage_MyISAM` — `modules/price-storage/class-b2bking-price-storage-myisam.php` | Static `applies`, `restore_row`, `mirror` are called from Price Storage and Price Storage Job | Plugin-internal storage-engine adapter; no external callback or platform override identified | Preserve SQL/storage semantics and callers. All three methods are cross-class internal candidates only after call-site mapping; do not alter storage schema or transaction behavior as part of naming. |
 
 **Scope and limits:** this batch classifies 13 files (activation, dashboard, seven email classes, Early Access, Group Rules log, Group Rules engine and MyISAM adapter). It does not authorize broad public-method renames. The email methods are deliberately excluded from rename candidates because they subclass `WC_Email`. Remaining unreviewed classes and unresolved consumer graphs still need examination. No production code was changed in this batch.
+
+
+## 13. Inventory recount correction — class methods versus other function declarations (2026-12-30)
+
+The earlier regex-only totals counted any line containing a named `function` declaration as a class method. That was too broad: it included inline JavaScript function declarations, nested PHP functions declared inside methods, and a file-level bootstrap function. The inventory was rechecked against PHP mode and class-body brace depth for all 37 listed source files.
+
+Corrected class-level method counts:
+
+- `B2bking`: 255 → 251 (four inline JavaScript functions excluded).
+- `B2bking_Admin`: 174 → 171 (three nested PHP helper functions excluded).
+- `B2bking_Public`: 228 → 219 (four nested PHP helper functions and five inline JavaScript functions excluded).
+- `B2bking_Dynamic_Rules`: 38 → 36 (two nested PHP global callbacks excluded).
+- `B2BKing_Purchase_Order_Gateway`: 14 → 8 (six inline JavaScript functions excluded).
+- `B2bking_Email_Controls`: 19 → 18 (one file-level bootstrap function excluded).
+
+**Corrected inventory: 37 classes; 1,587 class-level PHP method declarations.** The 25 excluded declarations are not discarded from the product audit: nested PHP functions and file-level functions remain separate procedural identifiers and must be reviewed under the global-function/consumer track; JavaScript declarations belong to the JS identifier audit, not the PHP method inventory.
+
+The recount does not alter source code. It corrects the unit being counted and supersedes the earlier regex-only totals in this document.
