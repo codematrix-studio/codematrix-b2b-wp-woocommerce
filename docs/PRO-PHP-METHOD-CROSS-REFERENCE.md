@@ -823,3 +823,9 @@ The callback scan covered the Admin class, Group Rules module PHP, Admin JS, rel
 The Custom Field, Quote Field, Offer and Conversation Admin callback groups were renamed to the CodeMatrix namespace, including all matching hook registrations. The Custom Field, Offer and Conversation save references in the metabox security test were updated. Five order/billing callback methods were renamed across Admin and Public, including the shared billing-fields method in both classes. Five order-meta callback/helper methods were renamed with their internal calls and callback arrays.
 
 Consumer scans found no direct consumers outside the relevant Admin class, except the shared billing-fields callback in Public. Platform hooks, CPT slugs, REST bases, the custom order-columns filter and persisted metadata were left unchanged. Dedicated tests were added for each group.
+
+## 26. User-group, common Admin and metabox helper naming corrections (2026-12-30)
+
+Renamed four user-group filter/bulk-action methods, five common Admin callbacks and five metabox transport/security helpers to the CodeMatrix namespace. Updated all in-class callback arrays and calls. Updated the existing user-group bulk-save, Admin script-declaration and metabox security tests where they directly referenced the old method names or used them as section delimiters. Dedicated regression tests cover all three groups.
+
+The callback names are product-owned; WordPress hooks such as `admin_menu`, `in_admin_header`, `admin_head`, `edit_form_top` and `save_post` were preserved. Nonce actions, capabilities, request validation and persistence semantics were not changed.
