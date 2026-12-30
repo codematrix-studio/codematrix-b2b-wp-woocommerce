@@ -5699,3 +5699,15 @@ The consumer scan showed two occurrences per method, all in the same Admin class
 **Validation:** static `52651573570` SUCCESS; runtime `52651533654` SUCCESS on PHP 8.2/8.5; Legacy/HPOS `52651533596` SUCCESS across all four jobs.
 
 **Progress:** 14 of 174 historical mappings renamed in four bounded passes. Local Herd remains NOT TESTED.
+
+
+## 369. CodeMatrix B2B naming pass 5 — customer-group Admin methods (2026-12-30)
+
+**Code commit:** `bd3a97c54de658c77199333054f76dd06b170aa2`.
+**Test commit:** `7cd4e195235dc258b370bc06a988e9bae84060b8`.
+**Files:** `admin/class-b2bking-admin.php`, `tests/js/admin-metabox-save-security.test.js`.
+
+Renamed five customer-group methods: `b2bking_groups_metaboxes` → `groups_metaboxes`; `b2bking_group_payment_shipping_metabox_content` → `group_payment_shipping_metabox_content`; `b2bking_group_users_metabox_content` → `group_users_metabox_content`; `b2bking_group_rules_metabox_content` → `group_rules_metabox_content`; `b2bking_save_groups_metaboxes` → `save_groups_metaboxes`. Updated hook registrations, three metabox callbacks and the shared metabox-save security test. Consumer scan showed these identifiers were confined to the Admin class. No B2BKing wrappers were introduced.
+
+**Validation:** runtime [#52652479485](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52652479485) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52652479423](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52652479423) — SUCCESS across both storage modes and PHP versions; static [#52652485399](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52652485399) — SUCCESS on PHP 8.2–8.5.
+
