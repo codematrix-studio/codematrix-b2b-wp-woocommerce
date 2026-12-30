@@ -497,3 +497,19 @@ Renamed five Settings methods in `admin/class-b2bking-settings.php`:
 - `b2bking_current_tab_setting_content` → `render_current_tab_setting_content`
 
 Updated all internal method calls and Settings API callback references in the same class. Settings IDs, option names and stored values were not changed. The naming regression test now covers all seven renamed Settings methods. Validation is pending for code commit `bdbce814d8f1ff4b5e4c0c0af9621c2d66a837ce` and test commits `e71ce92d7c63eca8875cca045b47051e692d144b`, `b6a451fab010e7adce89b8b633ab1bd4997f85d1`, and `ea827906b5b4e697527ed5ec9729f84c3146e183`.
+
+
+## 6. PRO-only helper candidates surfaced by naming pass 17
+
+These four private helpers are not part of the 174 historical Core mappings. They must be tracked separately rather than selected by a prefix-only scan. The current source declarations and immediate internal consumers were inspected on `main`.
+
+| PRO class | Current method | Visibility | Classification | Candidate CodeMatrix name | Decision |
+|---|---|---|---|---|---|
+| `B2bking_Admin` | `is_undecoded_compact_product_request` | private | Internal request-state helper | `codematrix_b2b_is_undecoded_compact_product_request` | Candidate only; rename with all internal calls after full consumer scan |
+| `B2bking_Admin` | `get_compact_product_request_error` | private | Internal request-validation/termination helper | `codematrix_b2b_get_compact_product_request_error` | Candidate only; verify all call sites and error path tests |
+| `B2bking_Admin` | `get_product_post_input` | private | Internal request-input accessor | `codematrix_b2b_get_product_post_input` | Candidate only; verify all call sites and request-source semantics |
+| `B2bking_Admin` | `is_welcome_page` | private | Internal admin-page predicate | `codematrix_b2b_is_welcome_page` | Candidate only; verify all call sites |
+
+**Important:** Pass 17 used unprefixed target names, which do not comply with the primary PHP identifier prefix in `NAMING-STANDARD.md`. This table records the standard-compliant candidates for review; it does not itself authorize a source change. No WordPress/WooCommerce callback or third-party contract has been identified for these four private methods. Complete repository-wide consumer and test review before changing declarations or references.
+
+**Coverage boundary:** this is only the four helpers already changed in pass 17, not the complete inventory of PRO-only methods. A complete PRO-only method map still requires extracting all declarations from the 37 inventoried classes and classifying platform overrides, callbacks, integration contracts and internal implementation methods.
