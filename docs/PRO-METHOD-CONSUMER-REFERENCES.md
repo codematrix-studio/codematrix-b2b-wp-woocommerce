@@ -567,3 +567,7 @@ The nine remaining Admin callbacks were mapped to their registrations: `wp_inser
 ## Consumer correction — Core coupon/account/tiered helpers (2026-12-30)
 
 The five helpers were declared and consumed only in the active Core class. The targeted scan found no direct consumers in Public, Global Helper, Customer Pricing, Dynamic Rules, Group Rules, payment gateways or the checked runtime/tests. WooCommerce Subscriptions action strings in the coupon helper remain unchanged.
+
+## Consumer correction — Core stock and visibility helpers (2026-12-30)
+
+The nine stock/visibility helpers were declared and consumed only in `includes/class-b2bking.php`. The source scan covered Public, Global Helper, price storage, Customer Pricing, Dynamic Rules, Group Rules and runtime/stock-related tests. All direct calls were updated in Core; no external direct consumers were found. Actual WooCommerce stock lifecycle hooks and filters remain unchanged.
