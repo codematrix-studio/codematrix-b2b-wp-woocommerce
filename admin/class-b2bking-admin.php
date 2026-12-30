@@ -6829,7 +6829,7 @@ class B2bking_Admin{
 						$rule_minimumall_string = substr($rule_minimumall_string, 0, -1);
 					} else if ($appliestemp[0] === 'category' || $appliestemp[0] === 'tag'){
 						// get all products in that category and its subcategories
-						$categories_list = $this->b2bking_get_all_categories_and_children($appliestemp[1]);
+						$categories_list = $this->codematrix_b2b_get_all_categories_and_children($appliestemp[1]);
 						$products_list = $this->codematrix_b2b_get_all_products_in_category_list($categories_list);
 
 						foreach ($products_list as $prod_id){
@@ -6848,7 +6848,7 @@ class B2bking_Admin{
 								$appliestemp = explode('_',$multiple_element);
 								if ($appliestemp[0] === 'category' || $appliestemp[0] === 'tag'){
 									// get all products in that category and its subcategories
-									$categories_list = $this->b2bking_get_all_categories_and_children($appliestemp[1]);
+									$categories_list = $this->codematrix_b2b_get_all_categories_and_children($appliestemp[1]);
 									$products_list = $this->codematrix_b2b_get_all_products_in_category_list($categories_list);
 
 									foreach ($products_list as $prod_id){
@@ -7001,7 +7001,7 @@ class B2bking_Admin{
 						$products[] = 'product_'.$prod_id;
 					}
 				} else if ($item_parts[0] === 'category' || $item_parts[0] === 'tag'){
-					$categories_list = self::b2bking_get_all_categories_and_children($item_parts[1]);
+					$categories_list = self::codematrix_b2b_get_all_categories_and_children($item_parts[1]);
 					$products_list = self::codematrix_b2b_get_all_products_in_category_list($categories_list);
 					foreach ($products_list as $prod_id){
 						$products[] = 'product_'.$prod_id;
@@ -7137,7 +7137,7 @@ class B2bking_Admin{
 		return $all_prod_ids;
 	}
 
-	public static function b2bking_get_all_categories_and_children($category_id){
+	public static function codematrix_b2b_get_all_categories_and_children($category_id){
 		$children_ids = get_term_children( $category_id, 'product_cat');
 		array_push($children_ids, $category_id);
 
@@ -9846,7 +9846,7 @@ class B2bking_Admin{
 		<?php 
 	}
 
-	function b2bking_show_user_meta_profile_demo($user){
+	function codematrix_b2b_show_user_meta_profile_demo($user){
 		?>
 			<input type="hidden" id="b2bking_admin_user_id" value="<?php echo esc_attr($user->ID);?>">
 		    <h3><?php esc_html_e("B2B User Settings (B2BKing)", "b2bking"); ?></h3>
@@ -13201,7 +13201,7 @@ class B2bking_Admin{
 		// after WordPress has saved the submitted settings and registered the new slugs.
 		if (isset($_POST['b2bking_plugin_status_setting'])){
 			// if products are not visible for all, set offer and credit as visible to all.
-			$this->set_offer_credit_visible();
+			$this->codematrix_b2b_set_offer_credit_visible();
 
 			// clear transients			
 			b2bking()->clear_caches_transients();
@@ -13209,7 +13209,7 @@ class B2bking_Admin{
 		}
 	}
 
-	function set_offer_credit_visible(){
+	function codematrix_b2b_set_offer_credit_visible(){
 		$offer_id = intval(get_option('b2bking_offer_product_id_setting', 0));
 		$credit_id = intval(get_option('b2bking_credit_product_id_setting', 0));
 		$mkcredit_id = intval(get_option('marketking_credit_product_id_setting', 0));
@@ -14634,7 +14634,7 @@ class B2bking_Admin{
 	}
 
 	// RULES TAB HELPERS
-	private static function b2bking_get_crm_rule_type_label($rule_type){
+	private static function codematrix_b2b_get_crm_rule_type_label($rule_type){
 		$rule_type = strtolower($rule_type);
 
 		switch ($rule_type) {
@@ -14693,7 +14693,7 @@ class B2bking_Admin{
 		return esc_html($rule_type);
 	}
 
-	private static function b2bking_get_crm_rule_howmuch($rule_id, $rule_type){
+	private static function codematrix_b2b_get_crm_rule_howmuch($rule_id, $rule_type){
 		$rule_type = strtolower($rule_type);
 		$howmuch = get_post_meta($rule_id, 'b2bking_rule_howmuch', true);
 		$quantity_value = get_post_meta($rule_id, 'b2bking_rule_quantity_value', true);
@@ -15323,8 +15323,8 @@ class B2bking_Admin{
 						?>
 						<div class="b2bking-crm-rule-row">
 							<span><a href="<?php echo esc_url(self::b2bking_get_crm_rule_edit_url($rule->ID)); ?>"><?php echo esc_html($rule->post_title ?: __('(no title)', 'b2bking')); ?></a></span>
-							<span><?php echo esc_html(self::b2bking_get_crm_rule_type_label($rule_type)); ?></span>
-							<span><?php echo wp_kses_post(self::b2bking_get_crm_rule_howmuch($rule->ID, $rule_type)); ?></span>
+							<span><?php echo esc_html(self::codematrix_b2b_get_crm_rule_type_label($rule_type)); ?></span>
+							<span><?php echo wp_kses_post(self::codematrix_b2b_get_crm_rule_howmuch($rule->ID, $rule_type)); ?></span>
 							<span><?php echo esc_html($matched_via); ?></span>
 						</div>
 					<?php endforeach; ?>
