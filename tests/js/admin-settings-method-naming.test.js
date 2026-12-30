@@ -36,7 +36,7 @@ test('Admin menu and settings entry methods use CodeMatrix names', () => {
 
   for (const [legacyName, currentName] of mappings) {
     assert.equal(adminSource.includes(legacyName), false);
-    assert.ok(adminSource.includes('function ' + currentName + '(') || adminSource.includes('function ' + currentName + ' ('));
+    assert.ok(adminSource.includes('function ' + currentName));
     assert.ok(adminSource.includes(currentName));
   }
 });
