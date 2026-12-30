@@ -211,3 +211,7 @@ Renamed four Admin page callbacks in `admin/class-b2bking-admin.php`: `b2bking_c
 ## 22. Naming pass 16 — Admin notification methods (2026-12-30)
 
 Renamed `b2bking_onboarding_notification` → `show_onboarding_notice`, `b2bking_review_notification` → `show_review_notice`, and `b2bking_private_store_deactivated_notification` → `show_private_store_deactivated_notice`. Updated method declarations and hook callback references; preserved WordPress hook names and all stored identifiers. Regression test expanded. The previous Admin test's dynamic regex escaping caused a Static CI failure; assertion implementation was corrected in commit `b5837af982dd19be57f867d09e11f467a58e5902` and is included in the current CI-triggering commit. Validation pending.
+
+## 23. Naming pass 17 — private Admin helper methods
+
+Four private methods in `admin/class-b2bking-admin.php` were renamed to CodeMatrix-oriented names. Exact internal references were updated; private visibility, signatures, behavior, hooks and persisted identifiers were preserved. Regression coverage was added in `tests/js/admin-settings-method-naming.test.js`. Production commit: `95fb60a1dc7870141445a91057dfb59af79f9805`; test commit: `8a8b8e021fd2ec714685fae273582e3954d4f584`. CI validation pending.
