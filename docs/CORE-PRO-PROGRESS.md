@@ -5734,3 +5734,15 @@ Renamed five methods: `b2bking_offer_details_metabox_content` → `offer_details
 
 **Validation:** runtime [#52655229075](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52655229075) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52655229054](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52655229054) — SUCCESS across both storage modes and PHP versions; static [#52655229066](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52655229066) — SUCCESS on PHP 8.2–8.5.
 
+
+
+## 372. CodeMatrix B2B naming pass 8 — user profile and category visibility methods (2026-12-30)
+
+**Code commit:** `e0513c8a93955bda550a5a3723760013056c95af`.
+**Test commit:** `4d032dad3d194a7fbfcd38641b2d3fdb2bf97fa3`.
+**Files:** `admin/class-b2bking-admin.php`, `tests/js/admin-profile-bulk-save-security.test.js`.
+
+Renamed five Admin methods: `b2bking_show_user_meta_profile` → `show_user_meta_profile`; `b2bking_save_user_meta_customer_group` → `save_user_meta_customer_group`; `b2bking_add_columns_user_table` → `add_columns_user_table`; `b2bking_retrieve_group_column_contents_users_table` → `retrieve_group_column_contents_users_table`; `b2bking_enable_visibility_settings_add_category` → `enable_visibility_settings_add_category`. Updated profile/user-table/category hooks and the two direct method references in the profile bulk-save security test. The similarly named `b2bking_show_user_meta_profile_demo` method was deliberately excluded by exact-identifier replacement.
+
+**Validation:** runtime [#52656424156](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52656424156) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52656424148](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52656424148) — SUCCESS across both storage modes and PHP versions; static [#52656629040](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52656629040) — SUCCESS on PHP 8.2–8.5.
+
