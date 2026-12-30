@@ -186,4 +186,8 @@ Five category/product-visibility methods were renamed in `admin/class-b2bking-ad
 
 ## 17. Naming pass 11 — Settings descriptions and tab helpers
 
-Five Settings methods were renamed in `admin/class-b2bking-settings.php`: three registration description callbacks, `b2bking_isactivetab`, and `b2bking_current_tab_setting_content`. All call sites and callback references in the Settings class were updated. Existing Settings API IDs, option names, and stored values were preserved. Regression coverage was expanded to all seven Settings methods renamed in passes 10 and 11. CI validation is pending.
+Five Settings methods were renamed in `admin/class-b2bking-settings.php`: three registration description callbacks, `b2bking_isactivetab`, and `b2bking_current_tab_setting_content`. All call sites and callback references in the Settings class were updated. Existing Settings API IDs, option names, and stored values were preserved. Regression coverage was expanded to all seven Settings methods renamed in passes 10 and 11. Static CI passed on PHP 8.2–8.5; Runtime CI passed on PHP 8.2/8.5; Legacy/HPOS passed across both storage modes and PHP versions.
+
+## 18. Naming pass 12 — registration role dropdown callback (2026-12-30)
+
+Renamed `b2bking_registration_roles_dropdown_setting_content` to `render_registration_roles_dropdown_setting_content` in `admin/class-b2bking-settings.php`. The consumer inventory recorded two occurrences, both in the same class; the field registration and declaration were updated. The Settings API field ID, option name and stored value were not changed. The Settings naming regression test now covers the renamed callback. CI validation is pending.
