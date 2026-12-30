@@ -10,6 +10,26 @@ const source = fs.readFileSync(
   'utf8'
 );
 
+const adminSource = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/class-b2bking-admin.php'),
+  'utf8'
+);
+
+test('Admin menu and settings entry methods use CodeMatrix names', () => {
+  const mappings = [
+    ['b2bking_settings_page', 'register_admin_menu'],
+    ['b2bking_action_links', 'filter_plugin_action_links'],
+    ['b2bking_settings_init', 'initialize_plugin_settings'],
+    ['b2bking_settings_page_content', 'render_settings_page']
+  ];
+
+  for (const [legacyName, currentName] of mappings) {
+    assert.doesNotMatch(adminSource, new RegExp('\\\\b' + legacyName + '\\\\b'));
+    assert.match(adminSource, new RegExp('function\\\\s+' + currentName + '\\\\s*\\\\('));
+    assert.match(adminSource, new RegExp('\\\\b' + currentName + '\\\\b'));
+  }
+});
+
 test('Settings methods use CodeMatrix names and updated internal references', () => {
   const mappings = [
     ['b2bking_approval_required_all_users_setting_content', 'render_approval_required_all_users_setting_content'],
