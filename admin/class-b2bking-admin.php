@@ -14727,7 +14727,7 @@ class B2bking_Admin{
 		return esc_html($howmuch);
 	}
 
-	private static function b2bking_get_crm_rule_edit_url($rule_id){
+	private static function codematrix_b2b_get_crm_rule_edit_url($rule_id){
 		if (get_option('b2bking_early_access_dynamic_rules', 'no') === 'yes') {
 			return admin_url('admin.php?page=b2bking_dynamic_rule_pro_editor&rule_id='.$rule_id);
 		}
@@ -14735,7 +14735,7 @@ class B2bking_Admin{
 		return get_edit_post_link($rule_id);
 	}
 
-	private static function b2bking_crm_add_rule_ids(&$rules, &$matched_via, &$has_more, $rule_ids, $match_label, $limit){
+	private static function codematrix_b2b_crm_add_rule_ids(&$rules, &$matched_via, &$has_more, $rule_ids, $match_label, $limit){
 		if (empty($rule_ids) || !is_array($rule_ids)) {
 			return;
 		}
@@ -14763,7 +14763,7 @@ class B2bking_Admin{
 		}
 	}
 
-	private static function b2bking_get_crm_rule_match_labels($rule_id, $element_labels){
+	private static function codematrix_b2b_get_crm_rule_match_labels($rule_id, $element_labels){
 		$labels = array();
 		$rule_who = get_post_meta($rule_id, 'b2bking_rule_who', true);
 
@@ -14783,7 +14783,7 @@ class B2bking_Admin{
 		return $labels;
 	}
 
-	private static function b2bking_get_crm_replace_quote_rules($user_id, $group_id, $is_b2b, $element_labels, $limit){
+	private static function codematrix_b2b_get_crm_replace_quote_rules($user_id, $group_id, $is_b2b, $element_labels, $limit){
 		$array_who_multiple = array(
 			'relation' => 'OR',
 			array(
@@ -14882,7 +14882,7 @@ class B2bking_Admin{
 
 		$matched_via = array();
 		foreach ($rule_ids as $rule_id) {
-			$matched_via[$rule_id] = self::b2bking_get_crm_rule_match_labels($rule_id, $element_labels);
+			$matched_via[$rule_id] = self::codematrix_b2b_get_crm_rule_match_labels($rule_id, $element_labels);
 			if (empty($matched_via[$rule_id])) {
 				$matched_via[$rule_id] = array(esc_html__('Matched customer rule', 'b2bking'));
 			}
@@ -14895,7 +14895,7 @@ class B2bking_Admin{
 		);
 	}
 
-	private static function b2bking_get_crm_customer_rules($user_id, $limit = 200){
+	private static function codematrix_b2b_get_crm_customer_rules($user_id, $limit = 200){
 		$limit = intval(apply_filters('b2bking_crm_rules_limit', $limit));
 		if ($limit < 1) {
 			$limit = 200;
@@ -14967,7 +14967,7 @@ class B2bking_Admin{
 					continue;
 				}
 
-				self::b2bking_crm_add_rule_ids($rules, $matched_via, $has_more, $rule_indexes[$rule_type][$element_key], $element_label, $limit);
+				self::codematrix_b2b_crm_add_rule_ids($rules, $matched_via, $has_more, $rule_indexes[$rule_type][$element_key], $element_label, $limit);
 				if ($has_more && count($rules) >= $limit) {
 					break 2;
 				}
@@ -14976,7 +14976,7 @@ class B2bking_Admin{
 
 		if (count($rules) < $limit) {
 			$remaining = $limit - count($rules);
-			$replace_quote_rules = self::b2bking_get_crm_replace_quote_rules($effective_user_id, $group_id, $is_b2b, $element_labels, $remaining);
+			$replace_quote_rules = self::codematrix_b2b_get_crm_replace_quote_rules($effective_user_id, $group_id, $is_b2b, $element_labels, $remaining);
 
 			foreach ($replace_quote_rules['ids'] as $rule_id) {
 				if (isset($rules[$rule_id])) {
@@ -15125,7 +15125,7 @@ class B2bking_Admin{
 		$initials = strtoupper(substr($parts[0], 0, 1) . (isset($parts[1]) ? substr($parts[1], 0, 1) : ''));
 
 		// RULES TAB
-		$crm_rules_data = self::b2bking_get_crm_customer_rules($user_id, 200);
+		$crm_rules_data = self::codematrix_b2b_get_crm_customer_rules($user_id, 200);
 		$crm_rules = $crm_rules_data['rules'];
 		$crm_rules_matched_via = $crm_rules_data['matched_via'];
 		$crm_rules_limit = $crm_rules_data['limit'];
@@ -15322,7 +15322,7 @@ class B2bking_Admin{
 						$matched_via = isset($crm_rules_matched_via[$rule->ID]) ? implode(', ', $crm_rules_matched_via[$rule->ID]) : '-';
 						?>
 						<div class="b2bking-crm-rule-row">
-							<span><a href="<?php echo esc_url(self::b2bking_get_crm_rule_edit_url($rule->ID)); ?>"><?php echo esc_html($rule->post_title ?: __('(no title)', 'b2bking')); ?></a></span>
+							<span><a href="<?php echo esc_url(self::codematrix_b2b_get_crm_rule_edit_url($rule->ID)); ?>"><?php echo esc_html($rule->post_title ?: __('(no title)', 'b2bking')); ?></a></span>
 							<span><?php echo esc_html(self::codematrix_b2b_get_crm_rule_type_label($rule_type)); ?></span>
 							<span><?php echo wp_kses_post(self::codematrix_b2b_get_crm_rule_howmuch($rule->ID, $rule_type)); ?></span>
 							<span><?php echo esc_html($matched_via); ?></span>
