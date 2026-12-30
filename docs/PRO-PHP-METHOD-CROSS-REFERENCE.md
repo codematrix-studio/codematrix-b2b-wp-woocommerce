@@ -667,3 +667,20 @@ The 31 methods requiring that additional consumer map (constructor and the stati
 **Correction to the list above:** the current non-callable-array set contains 31 methods; `b2bking_prefix_upload_filename` is a callback and is not one of those 32. It is mentioned in the explanatory sentence only to make that exclusion explicit.
 
 No production methods were renamed in this review. The 31-method list is a navigation set, not an assertion that all are private or safe to rename. Each still needs call-site, visibility and extension-contract review.
+
+
+## 16. Public Dynamic Rules class — callback and helper map (2026-12-30)
+
+Reviewed `public/class-b2bking-dynamic-rules.php`: **36 class-level PHP methods**. The two price-suffix callbacks `add_price_suffixb` and `add_price_suffixtwob` are nested global PHP functions, already recorded separately in section 14.
+
+**24 methods** have callable-array references in `B2bking` and are registered as WordPress/WooCommerce callbacks:
+
+`b2bking_dynamic_rule_fixed_price`, `b2bking_dynamic_rule_discount_regular_price`, `b2bking_dynamic_rule_discount_sale_price`, `b2bking_dynamic_rule_discount_sale_price_variation_hash`, `b2bking_dynamic_rule_discount_display_dynamic_price`, `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart`, `b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item`, `b2bking_dynamic_rule_discount_display_dynamic_sale_badge`, `b2bking_dynamic_rule_tax_exemption`, `b2bking_dynamic_rule_tax_exemption_prices_excl_tax_in_shop`, `b2bking_dynamic_rule_tax_exemption_fees_display_only`, `b2bking_avalara_tax_exemption`, `b2bking_dynamic_rule_hidden_price`, `b2bking_dynamic_rule_hidden_price_disable_purchasable`, `b2bking_dynamic_minmax_order_amount_quantity`, `b2bking_dynamic_minmax_order_amount_quantity_variation`, `b2bking_validate_dynamic_minmax_quantity`, `b2bking_validate_dynamic_minmax_cart_quantity`, `b2bking_validate_dynamic_minmax_store_api_quantity`, `b2bking_dynamic_rule_required_multiple_quantity`, `b2bking_dynamic_rule_required_multiple_quantity_variation`, `b2bking_dynamic_rule_required_multiple_quantity_number`, `b2bking_dynamic_rule_currency_symbol`, `b2bking_dynamic_rule_currency`.
+
+Preserve the WooCommerce hook names, accepted argument counts, priorities, Store API validation behavior, and filter return contracts. PHP callback method names can be migrated only alongside all callable-array references and any direct callers.
+
+**Five additional methods have explicit direct/helper references** in the reviewed core/public files or within the class: `b2bking_dynamic_rule_get_cart_total_value`, `b2bking_dynamic_minmax_order_amount`, `b2bking_get_dynamic_minmax_cart_total_quantity`, `b2bking_dynamic_rule_required_multiple`, `user_qualifies_for_tax_exemption`. These are not to be treated as hook contracts solely because they are public.
+
+**Seven methods had no explicit references** in the three reviewed consumer files (`B2bking`, `B2bking_Public`, and this class): `b2bking_dynamic_rule_unpurchasable_disable_purchasable`, `b2bking_dynamic_rule_cart_discount`, `b2bking_dynamic_rule_bogo_discount`, `b2bking_dynamic_rule_bogo_fee_taxes`, `b2bking_dynamic_rule_add_tax_fee`, `b2bking_dynamic_rule_free_shipping`, `b2bking_dynamic_rule_zero_tax_product`. This is not yet proof of dead code: a repository-wide search through templates, JS, dynamic callables and plugin integrations is still required.
+
+No production code was changed in this review.
