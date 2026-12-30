@@ -1300,7 +1300,7 @@ class B2bking_Public{
 				$changed = B2BKing_Group_Rules_Pro::apply_group_rules_pro_periodic_for_user($uid);
 				if ($changed){
 					b2bking()->clear_caches_transients($uid);
-					b2bking()->clear_rules_caches();
+					b2bking()->codematrix_b2b_clear_rules_caches();
 				}
 			}
 			return;
@@ -1588,7 +1588,7 @@ class B2bking_Public{
 			// delete all b2bking transients
 			// Must clear transients and rules cache when user group is changed because now new rules may apply.
 			b2bking()->clear_caches_transients($user_id);
-			b2bking()->clear_rules_caches();
+			b2bking()->codematrix_b2b_clear_rules_caches();
 		}
 
 	}
@@ -1904,7 +1904,7 @@ class B2bking_Public{
 		// Must clear transients and rules cache when user group is changed because now new rules may apply.
 		if ($update){
 			b2bking()->clear_caches_transients($user_id);
-			b2bking()->clear_rules_caches();
+			b2bking()->codematrix_b2b_clear_rules_caches();
 		}
 		
 	}
@@ -2220,7 +2220,7 @@ class B2bking_Public{
 							}
 						}
 						// adjust price for tax
-						$original_user_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $original_user_price ) ); // get sale price
+						$original_user_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $original_user_price ) ); // get sale price
 
 						if (!empty($individual_price_tiers)){
 							$individual_tier_base = apply_filters('b2bking_tiered_table_discount_uses_sale_price', $product->is_on_sale()) && $individual_sale_price !== '' ? $individual_sale_price : $individual_regular_price;
@@ -2228,7 +2228,7 @@ class B2bking_Public{
 								$individual_tier_base = $individual_sale_price;
 							}
 							if ($individual_tier_base !== ''){
-								$original_user_price = b2bking()->wc_get_price_to_display($product, array('price' => $individual_tier_base));
+								$original_user_price = b2bking()->codematrix_b2b_wc_get_price_to_display($product, array('price' => $individual_tier_base));
 							}
 						}
 
@@ -2260,13 +2260,13 @@ class B2bking_Public{
 								}
 								if (!empty($user_price)){
 									// adjust price for tax
-									$user_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $user_price ) ); // get sale price
+									$user_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $user_price ) ); // get sale price
 
 									foreach ($price_tiers_array as $tier_group){
 										if (empty($tier_group)) {continue;}
 
 										$tier_price = b2bking()->tofloat(explode(':',$tier_group)[1]);
-										$tier_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $tier_price ) ); 
+										$tier_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $tier_price ) ); 
 										if (b2bking()->tofloat($tier_price) <= $user_price){
 											$have_better_price = 'yes';
 											break;
@@ -2296,7 +2296,7 @@ class B2bking_Public{
 
 
 							// adjust price for tax
-							$price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $price ) );
+							$price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $price ) );
 							echo '<p class="price b2bking_tiered_active_price">';
 							echo apply_filters('b2bking_active_price_under_range', wc_price($price), $product, $price );
 							echo '</p>';
@@ -2465,7 +2465,7 @@ class B2bking_Public{
 	        		}
 	        	}
 	        	// adjust price for tax
-	        	$original_user_price = b2bking()->wc_get_price_to_display( $variation, array( 'price' => $original_user_price ) ); // get sale price
+	        	$original_user_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $original_user_price ) ); // get sale price
 
 	        	if (!empty($individual_price_tiers)){
 	        		$individual_tier_base = apply_filters('b2bking_tiered_table_discount_uses_sale_price', $variation->is_on_sale()) && $individual_sale_price !== '' ? $individual_sale_price : $individual_regular_price;
@@ -2473,7 +2473,7 @@ class B2bking_Public{
 	        			$individual_tier_base = $individual_sale_price;
 	        		}
 	        		if ($individual_tier_base !== ''){
-	        			$original_user_price = b2bking()->wc_get_price_to_display($variation, array('price' => $individual_tier_base));
+	        			$original_user_price = b2bking()->codematrix_b2b_wc_get_price_to_display($variation, array('price' => $individual_tier_base));
 	        		}
 	        	}
 
@@ -2506,12 +2506,12 @@ class B2bking_Public{
 
 						if (!empty($user_price)){
 							// adjust price for tax
-							$user_price = b2bking()->wc_get_price_to_display( $variation, array( 'price' => $user_price ) ); // get sale price
+							$user_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $user_price ) ); // get sale price
 							foreach ($price_tiers_array as $tier_group){
 								if (empty($tier_group)) {continue;}
 
 								$tier_price=explode(':',$tier_group)[1];
-								$tier_price = b2bking()->wc_get_price_to_display( $variation, array( 'price' => $tier_price ) );
+								$tier_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $tier_price ) );
 								if (b2bking()->tofloat($tier_price) <= $user_price){
 									$have_better_price = 'yes';
 									break;
@@ -2542,7 +2542,7 @@ class B2bking_Public{
 					}
 					$price = $variation -> get_price();
 					// adjust price for tax
-					$price = b2bking()->wc_get_price_to_display( $variation, array( 'price' => $price ) );
+					$price = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $price ) );
 					echo '<p class="price b2bking_tiered_active_price">';
 
 					echo apply_filters('b2bking_active_price_under_range', wc_price($price), $product, $price );
@@ -2732,8 +2732,8 @@ class B2bking_Public{
 					}
 
 					// adjust price for tax
-					$min_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => b2bking()->get_woocs_price($min_price ) ) );
-					$max_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => b2bking()->get_woocs_price($max_price ) ) );
+					$min_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => b2bking()->get_woocs_price($min_price ) ) );
+					$max_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => b2bking()->get_woocs_price($max_price ) ) );
 					$style = '';
 					if (apply_filters('b2bking_tiered_range_show_min', false)){
 						$range = '<div class="b2bking_tiered_range_replaced b2bking_tiered_price_range_replaced_'.esc_attr($product->get_id()).'" style="display:none;">'.b2bking()->format_price_range( $min_price, $max_price ).'</div>'.apply_filters('b2bking_tiered_range_show_min_from',esc_html__('from','b2bking')).' '.wc_price($min_price);
@@ -2857,7 +2857,7 @@ class B2bking_Public{
 							}
 
 							// double tax adjustment error
-							//$varprice = b2bking()->wc_get_price_to_display( $productvariation, array( 'price' => $varprice ) ); 
+							//$varprice = b2bking()->codematrix_b2b_wc_get_price_to_display( $productvariation, array( 'price' => $varprice ) ); 
 
 							// Search price tiers
 							$price_tiers = get_post_meta($variation_id, 'b2bking_product_pricetiers_group_'.$currentusergroupidnr, true );
@@ -2902,13 +2902,13 @@ class B2bking_Public{
 								}
 
 								// adjust price for tax
-								$var_min_price = b2bking()->wc_get_price_to_display( $productvariation, array( 'price' => $var_min_price ) );
-								$var_max_price = b2bking()->wc_get_price_to_display( $productvariation, array( 'price' => $var_max_price ) );
+								$var_min_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $productvariation, array( 'price' => $var_min_price ) );
+								$var_max_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $productvariation, array( 'price' => $var_max_price ) );
 
 							} else {
 
-								$var_min_price = b2bking()->wc_get_price_to_display( $productvariation, array( 'price' => $varprice ) );
-								$var_max_price = b2bking()->wc_get_price_to_display( $productvariation, array( 'price' => $varprice ) );
+								$var_min_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $productvariation, array( 'price' => $varprice ) );
+								$var_max_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $productvariation, array( 'price' => $varprice ) );
 								
 							}
 						}
@@ -3507,7 +3507,7 @@ class B2bking_Public{
 							}
 
 							// adjust price for tax
-							$original_user_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $original_user_price ) ); // get sale price
+							$original_user_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $original_user_price ) ); // get sale price
 
 							// ORIGINAL PRODUCT PRICE END
 
@@ -3570,11 +3570,11 @@ class B2bking_Public{
 									}
 									if (!empty($user_price)){
 										// adjust price for tax
-										$user_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $user_price ) ); // get sale price
+										$user_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $user_price ) ); // get sale price
 
 										foreach ($price_tiers_array as $tier_group){
 											$tier_price = b2bking()->tofloat(explode(':',$tier_group)[1]);
-											$tier_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $tier_price ) ); 
+											$tier_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $tier_price ) ); 
 											if (b2bking()->tofloat($tier_price) <= $user_price){
 												$have_better_price = 'yes';
 												break;
@@ -3657,7 +3657,7 @@ class B2bking_Public{
 												<td data-range="<?php $single_tier_start = self::b2bking_get_tiered_quantity_start( $tier_values[0], $quantity_grid ); $single_tier_label = self::b2bking_format_tiered_quantity( $single_tier_start ); echo esc_attr( $single_tier_label . '+' ); ?>"><?php echo esc_html( $single_tier_label ).apply_filters('b2bking_tiered_pricing_table_show_direct_qty', '+'); do_action('b2bking_tiered_table_after_quantity', $post_id); ?></td>
 												<?php
 												// adjust price for tax
-												$tier_values[1] = b2bking()->wc_get_price_to_display( $product, array( 'price' => $tier_values[1] ) ); // get sale price
+												$tier_values[1] = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $tier_values[1] ) ); // get sale price
 
 												if (intval(get_option( 'b2bking_show_discount_in_table_setting', 0 )) === 1){
 													?>
@@ -3696,7 +3696,7 @@ class B2bking_Public{
 												if ($previous_tier !== 'no'){
 
 													// adjust price for tax
-													$previous_value = b2bking()->wc_get_price_to_display( $product, array( 'price' => $previous_value ) ); // get sale price
+													$previous_value = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $previous_value ) ); // get sale price
 
 
 													// check that tier price is better than group price, else don't show tier
@@ -3775,7 +3775,7 @@ class B2bking_Public{
 														<?php 
 														// adjust price for tax
 
-														$previous_value = b2bking()->wc_get_price_to_display( $product, array( 'price' => $previous_value ) ); // get sale price
+														$previous_value = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $previous_value ) ); // get sale price
 
 														if (intval(get_option( 'b2bking_show_discount_in_table_setting', 0 )) === 1){
 															?>
@@ -4039,7 +4039,7 @@ class B2bking_Public{
 	        		}
 	        	}
 	        	// adjust price for tax
-	        	$original_user_price = b2bking()->wc_get_price_to_display( $variation, array( 'price' => $original_user_price ) ); // get sale price
+	        	$original_user_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $original_user_price ) ); // get sale price
 
 	        	// ORIGINAL PRODUCT PRICE END
 
@@ -4098,10 +4098,10 @@ class B2bking_Public{
 
 						if (!empty($user_price)){
 							// adjust price for tax
-							$user_price = b2bking()->wc_get_price_to_display( $variation, array( 'price' => $user_price ) ); // get sale price
+							$user_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $user_price ) ); // get sale price
 							foreach ($price_tiers_array as $tier_group){
 								$tier_price=explode(':',$tier_group)[1];
-								$tier_price = b2bking()->wc_get_price_to_display( $variation, array( 'price' => $tier_price ) );
+								$tier_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $tier_price ) );
 								if (b2bking()->tofloat($tier_price) <= $user_price){
 									$have_better_price = 'yes';
 									break;
@@ -4182,7 +4182,7 @@ class B2bking_Public{
 
 	    							<?php 
 	    							// adjust price for tax
-	    							$tier_values[1] = b2bking()->wc_get_price_to_display( $variation, array( 'price' => $tier_values[1] ) ); // get sale price
+	    							$tier_values[1] = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $tier_values[1] ) ); // get sale price
 
 	    							if (intval(get_option( 'b2bking_show_discount_in_table_setting', 0 )) === 1){
 	    								?>
@@ -4222,7 +4222,7 @@ class B2bking_Public{
 	    							if ($previous_tier !== 'no'){
 
 	    								// adjust price for tax
-	    								$previous_value = b2bking()->wc_get_price_to_display( $variation, array( 'price' => $previous_value ) ); // get sale price
+	    								$previous_value = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $previous_value ) ); // get sale price
 
 	    								// check that tier price is better than group price, else don't show tier
 	    								$tier_range = self::b2bking_get_tiered_quantity_range( $previous_tier, $tier_values[0], $quantity_grid );
@@ -4301,7 +4301,7 @@ class B2bking_Public{
 
 	    									<?php 
 	    									// adjust price for tax
-	    									$previous_value = b2bking()->wc_get_price_to_display( $variation, array( 'price' => $previous_value ) ); // get sale price
+	    									$previous_value = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $previous_value ) ); // get sale price
 
 	    									if (intval(get_option( 'b2bking_show_discount_in_table_setting', 0 )) === 1){
 	    										?>
@@ -4817,7 +4817,7 @@ class B2bking_Public{
 								
 							}
 
-							$min_price = b2bking()->wc_get_price_to_display( $variation, array( 'price' => $min_price ) );
+							$min_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $variation, array( 'price' => $min_price ) );
 
 							// WPML integration
 							if (apply_filters('b2bking_apply_wcml_currency', true)){
@@ -5147,7 +5147,7 @@ class B2bking_Public{
 						if (defined('WOOMULTI_CURRENCY_F_DIR') || defined('WOOMULTI_CURRENCY_DIR')) {
 							$individual_meta_regular_price = b2bking()->get_woocs_price($individual_meta_regular_price);
 						}
-						$individual_meta_regular_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $individual_meta_regular_price ) );
+						$individual_meta_regular_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $individual_meta_regular_price ) );
 
 						return wc_price($individual_meta_regular_price);
 					}
@@ -5243,8 +5243,8 @@ class B2bking_Public{
 								$max_price = $product->get_variation_price( 'max' ) / ($rate);
 
 								//
-								$min_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $min_price ) ); 
-								$max_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $max_price ) ); 
+								$min_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $min_price ) ); 
+								$max_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $max_price ) ); 
 								//
 
 
@@ -5254,9 +5254,9 @@ class B2bking_Public{
 						} else { 
 
 							if ($product->get_sale_price() < $product->get_regular_price()) {
-			    				$price_html = wc_format_sale_price( b2bking()->wc_get_price_to_display( $product, array( 'price' => $product->get_regular_price() ) ), b2bking()->wc_get_price_to_display(  $product, array( 'price' => $product->get_sale_price() ) ) ) . $product->get_price_suffix();
+			    				$price_html = wc_format_sale_price( b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $product->get_regular_price() ) ), b2bking()->codematrix_b2b_wc_get_price_to_display(  $product, array( 'price' => $product->get_sale_price() ) ) ) . $product->get_price_suffix();
 			    			} else {
-			    				$price_html = b2bking()->wc_get_price_to_display( $product, array( 'price' => min($product->get_regular_price(), $product->get_sale_price())));
+			    				$price_html = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => min($product->get_regular_price(), $product->get_sale_price())));
 
 			    				if (is_numeric($price_html)){
 			    					$price_html = wc_price($price_html);
@@ -5685,7 +5685,7 @@ class B2bking_Public{
 				}
 
 				$individual_meta_price = b2bking()->get_woocs_price($individual_meta_price);
-				$individual_meta_price = b2bking()->wc_get_price_to_display( $cart_item['data'], array( 'price' => $individual_meta_price ) );
+				$individual_meta_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $cart_item['data'], array( 'price' => $individual_meta_price ) );
 				return wc_price($individual_meta_price);
 			} else {
 				// if we have a regular individual price, do not apply B2B / tiered prices
@@ -5703,7 +5703,7 @@ class B2bking_Public{
 					if (defined('WOOMULTI_CURRENCY_F_DIR') || defined('WOOMULTI_CURRENCY_DIR')) {
 						$individual_meta_regular_price = b2bking()->get_woocs_price($individual_meta_regular_price);
 					}
-					$individual_meta_regular_price = b2bking()->wc_get_price_to_display( $cart_item['data'], array( 'price' => $individual_meta_regular_price ) );
+					$individual_meta_regular_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $cart_item['data'], array( 'price' => $individual_meta_regular_price ) );
 
 					return wc_price($individual_meta_regular_price);
 				}
@@ -5820,7 +5820,7 @@ class B2bking_Public{
 				} 
 				if ($have_tiered_price === 'no'){
 
-					$discount_price = b2bking()->wc_get_price_to_display( wc_get_product($product_id_set), array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
+					$discount_price = b2bking()->codematrix_b2b_wc_get_price_to_display( wc_get_product($product_id_set), array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
 					
 					if ($discount_price !== NULL && $discount_price !== ''){
 
@@ -14756,7 +14756,7 @@ class B2bking_Public{
 								}
 							}
 
-								$product_price = round(floatval(b2bking()->wc_get_price_to_display( $productobj, array( 'price' => $product_price))),2);
+								$product_price = round(floatval(b2bking()->codematrix_b2b_wc_get_price_to_display( $productobj, array( 'price' => $product_price))),2);
 								$product_stock = $productobj->get_stock_quantity();
 									if (!$productobj->get_manage_stock() || in_array($productobj->get_backorders(), array('yes', 'notify'), true)){
 										$product_stock = 999999999;
@@ -16629,8 +16629,8 @@ class B2bking_Public{
 
 						// apply tax
 						if (apply_filters('b2bking_both_prices_retail_adjust_tax', false)){ // recent change, previously true
-							$min_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $min_price ) );
-							$max_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $max_price ) );
+							$min_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $min_price ) );
+							$max_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $max_price ) );
 						}
 
 
@@ -16662,7 +16662,7 @@ class B2bking_Public{
 								// if there is a sale price
 								if (apply_filters('b2bking_both_prices_retail_adjust_tax', false)){// recent change, previously true
 
-									$retail_price = wc_format_sale_price(b2bking()->wc_get_price_to_display( $product, array( 'price' => $retail_price ) ), b2bking()->wc_get_price_to_display( $product, array( 'price' => $retail_sale_price ) ));
+									$retail_price = wc_format_sale_price(b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $retail_price ) ), b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $retail_sale_price ) ));
 
 								} else {
 									if (apply_filters('b2bking_both_prices_retail_force_add_tax', false)){
@@ -16675,7 +16675,7 @@ class B2bking_Public{
 								}
 							} else {
 								if (apply_filters('b2bking_both_prices_retail_adjust_tax', false)){// recent change, previously true
-									$retail_price = wc_price(b2bking()->wc_get_price_to_display( $product, array( 'price' => $retail_price )));
+									$retail_price = wc_price(b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $retail_price )));
 
 								} else {
 
@@ -16817,8 +16817,8 @@ class B2bking_Public{
 
 							// apply tax
 							if (apply_filters('b2bking_both_prices_wholesale_adjust_tax', false)){ // recent change, previously true
-								$min_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $min_price ) );
-								$max_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $max_price ) );
+								$min_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $min_price ) );
+								$max_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $max_price ) );
 							}
 
 							if (apply_filters('b2bking_both_prices_wholesale_force_add_tax', false)){
@@ -16853,7 +16853,7 @@ class B2bking_Public{
 									// if there is a sale price
 									if (apply_filters('b2bking_both_prices_wholesale_adjust_tax', false)){// recent change, previously true
 
-										$wholesale_price = wc_format_sale_price(b2bking()->wc_get_price_to_display( $product, array( 'price' => $wholesale_price ) ), b2bking()->wc_get_price_to_display( $product, array( 'price' => $wholesale_sale_price ) ));
+										$wholesale_price = wc_format_sale_price(b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $wholesale_price ) ), b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $wholesale_sale_price ) ));
 
 									} else {
 										if (apply_filters('b2bking_both_prices_wholesale_force_add_tax', false)){
@@ -16866,7 +16866,7 @@ class B2bking_Public{
 									}
 								} else {
 									if (apply_filters('b2bking_both_prices_wholesale_adjust_tax', false)){// recent change, previously true
-										$wholesale_price = wc_price(b2bking()->wc_get_price_to_display( $product, array( 'price' => $wholesale_price )));
+										$wholesale_price = wc_price(b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $wholesale_price )));
 
 									} else {
 
