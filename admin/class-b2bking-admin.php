@@ -36,7 +36,7 @@ class B2bking_Admin{
 		add_action( 'admin_notices', array($this, 'codematrix_b2b_show_woocommerce_dependency_notice') );
 
 		// Load global admin styles
-		add_action( 'admin_enqueue_scripts', array($this, 'load_global_admin_resources'), 100 );
+		add_action( 'admin_enqueue_scripts', array($this, 'codematrix_b2b_load_global_admin_resources'), 100 );
 		add_filter( 'admin_body_class', function( $classes ) {
 			if ( version_compare( get_bloginfo( 'version' ), '7.0', '>=' ) ) {
 				$classes .= ' b2bking-wp-7-plus';
@@ -46,7 +46,7 @@ class B2bking_Admin{
 
 
 		// Load admin notice resources (enables notification dismissal)
-		add_action( 'admin_enqueue_scripts', array($this, 'load_global_admin_notice_resource') ); 
+		add_action( 'admin_enqueue_scripts', array($this, 'codematrix_b2b_load_global_admin_notice_resource') ); 
 		// Allow shop manager to set plugin options
 		add_filter( 'option_page_capability_b2bking', array($this, 'codematrix_b2b_filter_options_capability' ) );
 
@@ -55,7 +55,7 @@ class B2bking_Admin{
 		add_action('admin_head', array($this,'codematrix_b2b_hide_backend_page'));
 
 		// Sort backend drag drop menu_order
-		add_filter('pre_get_posts', array($this, 'sort_backend_drag_drop_menu_order'));
+		add_filter('pre_get_posts', array($this, 'codematrix_b2b_sort_backend_drag_drop_menu_order'));
 
 		// payment method button click issue backend Woo compatibility
 		add_action('admin_footer', array($this, 'codematrix_b2b_fix_gateway_manage_buttons_precise'));
@@ -134,7 +134,7 @@ class B2bking_Admin{
 
 					/* Conversations */
 					// Conversations Count
-					add_action( 'admin_head', array( $this, 'menu_order_count' ) );
+					add_action( 'admin_head', array( $this, 'codematrix_b2b_menu_order_count' ) );
 					// Register new post type, Conversations: b2bking_conversation
 					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_conversation'), 0 );
 					// Add metaboxes to conversations
@@ -164,7 +164,7 @@ class B2bking_Admin{
 					add_filter('parse_query', array($this, 'codematrix_b2b_hide_offer_post'));
 					add_filter('post_row_actions', array($this, 'codematrix_b2b_system_product_row_notice'), 10, 2);
 					// Add "email offer" option to Publish metabox:
-					add_action('post_submitbox_misc_actions', array($this,'add_publish_meta_options'));
+					add_action('post_submitbox_misc_actions', array($this,'codematrix_b2b_add_publish_meta_options'));
 						
 
 					/* Dynamic Rules */
@@ -253,7 +253,7 @@ class B2bking_Admin{
 					// Page visibility
 					add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_page_visibility_metabox') );
 					// Save Visibility Product Meta
-					add_action('save_post', array($this, 'product_visibility_meta_update'), 10, 1);
+					add_action('save_post', array($this, 'codematrix_b2b_product_visibility_meta_update'), 10, 1);
 
 
 					// Company column in orders backend
@@ -268,16 +268,16 @@ class B2bking_Admin{
 					add_filter( 'woocommerce_order_get_formatted_billing_address', array($this, 'codematrix_b2b_admin_order_meta_billing'), 10, 3 );  	
 					
 					// Additional B2BKing Panel in Product Page
-					add_filter( 'woocommerce_product_data_tabs', array( $this, 'additional_panel_in_product_page' ) );
-					add_action( 'woocommerce_product_data_panels', array( $this, 'additional_panel_in_product_page_content' ) );
+					add_filter( 'woocommerce_product_data_tabs', array( $this, 'codematrix_b2b_additional_panel_in_product_page' ) );
+					add_action( 'woocommerce_product_data_panels', array( $this, 'codematrix_b2b_additional_panel_in_product_page_content' ) );
 					// On post save, save product info panel
-					add_action('save_post', array($this, 'additional_panel_product_save'), 10, 1);
+					add_action('save_post', array($this, 'codematrix_b2b_additional_panel_product_save'), 10, 1);
 
 					/* Additional Product Data Tab for Fixed Price and Tiered Price */
 					if (intval(get_option('b2bking_disable_group_tiered_pricing_setting', 0)) === 0){
 						// simple
-						add_action( 'woocommerce_product_options_pricing', array($this, 'additional_product_pricing_option_fields'), 99 );
-						add_action( 'woocommerce_process_product_meta', array($this, 'individual_product_pricing_data_save') );
+						add_action( 'woocommerce_product_options_pricing', array($this, 'codematrix_b2b_additional_product_pricing_option_fields'), 99 );
+						add_action( 'woocommerce_process_product_meta', array($this, 'codematrix_b2b_individual_product_pricing_data_save') );
 
 						// variation
 						// marketking integration
@@ -291,8 +291,8 @@ class B2bking_Admin{
 						}
 
 						if ($variationpricing === 'yes'){
-							add_action( 'woocommerce_variation_options_pricing', array($this, 'additional_variation_pricing_option_fields'), 99, 3 );
-							add_action( 'woocommerce_save_product_variation', array($this, 'save_variation_settings_fields'), 10, 2 );
+							add_action( 'woocommerce_variation_options_pricing', array($this, 'codematrix_b2b_additional_variation_pricing_option_fields'), 99, 3 );
+							add_action( 'woocommerce_save_product_variation', array($this, 'codematrix_b2b_save_variation_settings_fields'), 10, 2 );
 						}
 
 						// tiered percentage
@@ -311,15 +311,15 @@ class B2bking_Admin{
 
 					if (intval(get_option( 'b2bking_disble_coupon_for_b2b_values_setting', 1 )) === 0){
 						// coupon group value
-						add_action('woocommerce_coupon_options', array($this, 'coupon_options_b2b_groups'), 10, 2);
+						add_action('woocommerce_coupon_options', array($this, 'codematrix_b2b_coupon_options_groups'), 10, 2);
 					}
 
 					/* Load resources */
 
 					// Only load scripts and styles in this specific admin page
-					add_action( 'admin_enqueue_scripts', array($this, 'load_admin_resources'), 100 );
+					add_action( 'admin_enqueue_scripts', array($this, 'codematrix_b2b_load_admin_resources'), 100 );
 					// Only load scripts and styles in Customers page
-					add_action( 'admin_enqueue_scripts', array($this, 'load_customers_resources') );  
+					add_action( 'admin_enqueue_scripts', array($this, 'codematrix_b2b_load_customers_resources') );  
 
 					/* Settings */
 					// Registers settings
@@ -574,7 +574,7 @@ class B2bking_Admin{
 		}
 	}
 
-	function sort_backend_drag_drop_menu_order($query) {
+	function codematrix_b2b_sort_backend_drag_drop_menu_order($query) {
 	  if($query->is_admin) {
 
 	        if ($query->get('post_type') == 'b2bking_custom_field' or $query->get('post_type') == 'b2bking_quote_field'  or $query->get('post_type') == 'b2bking_custom_role')
@@ -646,7 +646,7 @@ class B2bking_Admin{
 	    <?php
 	}
 
-	function coupon_options_b2b_groups($coupon_id, $coupon){
+	function codematrix_b2b_coupon_options_groups($coupon_id, $coupon){
 		?>
 		<div class="options_group" style="border-top:1px solid #eee">
 			<?php
@@ -2034,7 +2034,7 @@ class B2bking_Admin{
 	function codematrix_b2b_save_price_import(){ 
 
 		
-		function error_handler( $errno, $errmsg, $filename, $linenum, $vars = array() ) {
+		function codematrix_b2b_import_error_handler( $errno, $errmsg, $filename, $linenum, $vars = array() ) {
 		    // error was suppressed with the @-operator
 		    if ( 0 === error_reporting() ){
 		      return false;
@@ -2058,7 +2058,7 @@ class B2bking_Admin{
 		    }
 
 		}
-		set_error_handler( 'error_handler' );
+		set_error_handler( 'codematrix_b2b_import_error_handler' );
 
 		try {
 
@@ -4803,9 +4803,9 @@ class B2bking_Admin{
 	// Rule Details Metabox Content
 	function codematrix_b2b_rule_details_metabox_content(){
 
-		if (!function_exists('sortCategories')){
+		if (!function_exists('codematrix_b2b_sort_categories')){
 
-			function sortCategories($categories){
+			function codematrix_b2b_sort_categories($categories){
 
 				$break = false;
 				// sort categories so that if a category has a parent, it always shows below that parent
@@ -4821,7 +4821,7 @@ class B2bking_Admin{
 							if ($catfind->term_id === $parentcat){
 								if ($indexfind > $index){
 									// we found $indexfind as the index of the parent , now move it below the parent
-									bkmoveElement($categories, $index, $indexfind); 
+									codematrix_b2b_move_array_element($categories, $index, $indexfind); 
 									$break = true;
 									break 2;
 								}
@@ -4831,15 +4831,15 @@ class B2bking_Admin{
 				}
 
 				if ($break){
-					return sortCategories($categories);
+					return codematrix_b2b_sort_categories($categories);
 				} else {
 					return $categories;
 				}
 			}
 		}
 
-		if (!function_exists('bkmoveElement')){
-			function bkmoveElement(&$array, $a, $b) {
+		if (!function_exists('codematrix_b2b_move_array_element')){
+			function codematrix_b2b_move_array_element(&$array, $a, $b) {
 			    $out = array_splice($array, $a, 1);
 			    array_splice($array, $b, 0, $out);
 			}
@@ -4978,7 +4978,7 @@ class B2bking_Admin{
 							// Get all categories
 							$categories = get_categories( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'number' => apply_filters('b2bking_max_categories', 250) ) );
 							// sort hierarchical
-							$categories = sortCategories($categories);
+							$categories = codematrix_b2b_sort_categories($categories);
 							// Keep the saved category selected if the capped query omits it.
 							$categories = $this->codematrix_b2b_append_saved_rule_terms($categories, array($selected), 'product_cat', 'category');
 
@@ -5687,7 +5687,7 @@ class B2bking_Admin{
 			        			// get categories
 			        			$categories = get_categories( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'number' => apply_filters('b2bking_max_categories', 250) ) );
 			        			// sort hierarchical
-			        			$categories = sortCategories($categories);
+			        			$categories = codematrix_b2b_sort_categories($categories);
 			        		}
 						$categories = $this->codematrix_b2b_append_saved_rule_terms($categories, $selected_options, 'product_cat', 'category');
 			        		
@@ -7998,7 +7998,7 @@ class B2bking_Admin{
 	/**
 	 * Adds the order processing count to the menu.
 	 */
-	public function menu_order_count() {
+	public function codematrix_b2b_menu_order_count() {
 
 		global $submenu;
 		global $menu;
@@ -8547,7 +8547,7 @@ class B2bking_Admin{
 	    }
 	}
 
-	function add_publish_meta_options($post_obj) {
+	function codematrix_b2b_add_publish_meta_options($post_obj) {
 	 
 	  	global $post;
 	  	$value = '';
@@ -11791,7 +11791,7 @@ class B2bking_Admin{
 	}
 
 	// Update product visibility meta data
-	function product_visibility_meta_update($post_id){
+	function codematrix_b2b_product_visibility_meta_update($post_id){
 		if ( ! $this->codematrix_b2b_verify_admin_metabox_save( $post_id, array( 'product', 'page' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
@@ -11936,7 +11936,7 @@ class B2bking_Admin{
 	* Functions dealing with custom product meta data END
 	*/
 
-	function individual_product_pricing_data_save( $post_id ){
+	function codematrix_b2b_individual_product_pricing_data_save( $post_id ){
 		if ( is_object( $post_id ) && method_exists( $post_id, 'get_id' ) ) { $post_id = $post_id->get_id(); }
 		if ( ! $this->codematrix_b2b_verify_admin_metabox_save( $post_id, array( 'product' ) ) ) { return; }
 
@@ -12112,7 +12112,7 @@ class B2bking_Admin{
 	    }
 	}
 
-	function save_variation_settings_fields( $post_id ){
+	function codematrix_b2b_save_variation_settings_fields( $post_id ){
 		$post_id = absint( $post_id );
 		$parent_product_id = $post_id ? absint( wp_get_post_parent_id( $post_id ) ) : 0;
 		if ( ! $parent_product_id || ! $this->codematrix_b2b_verify_admin_metabox_save( $parent_product_id, array( 'product' ) ) ) {
@@ -12195,7 +12195,7 @@ class B2bking_Admin{
 	    }
 	}
 
-	function additional_panel_in_product_page($tabs){
+	function codematrix_b2b_additional_panel_in_product_page($tabs){
 		$tabs['b2bking'] = array(
            'label'         => apply_filters('b2bking_product_edit_tab_name', esc_html__('B2BKing', 'b2bking')),
            'target'        => 'b2bking_product', 
@@ -12204,7 +12204,7 @@ class B2bking_Admin{
        );
        return $tabs;
 	}
-	function additional_panel_in_product_page_content( $show_pointer_info ){
+	function codematrix_b2b_additional_panel_in_product_page_content( $show_pointer_info ){
 		global $post;
 		$add_product = false;
 
@@ -12489,7 +12489,7 @@ class B2bking_Admin{
 	   <?php
 	}
 
-	function additional_panel_product_save($post_id){
+	function codematrix_b2b_additional_panel_product_save($post_id){
 	    if (isset($_POST['_inline_edit'])){
 	        return;
 	    }
@@ -12590,7 +12590,7 @@ class B2bking_Admin{
 	    }
 	}
 
-	function additional_product_pricing_option_fields() {
+	function codematrix_b2b_additional_product_pricing_option_fields() {
 
 	    global $post;
 	    // get display and decimals for woocommerce
@@ -12789,7 +12789,7 @@ class B2bking_Admin{
 	}
 
 
-	function additional_variation_pricing_option_fields( $loop, $variation_data, $variation ) {
+	function codematrix_b2b_additional_variation_pricing_option_fields( $loop, $variation_data, $variation ) {
 
 	    global $post;
 	    // get display and decimals for woocommerce
@@ -15826,7 +15826,7 @@ class B2bking_Admin{
 		update_post_meta( $post_id, 'b2bking_customer_user_role', $value );
 	}
 
-	function load_global_admin_notice_resource(){
+	function codematrix_b2b_load_global_admin_notice_resource(){
 		wp_enqueue_script( 'b2bking_global_admin_notice_script', plugins_url('assets/js/adminnotice.js', __FILE__), array(), B2BKING_VERSION, true);
 
 		// Send data to JS
@@ -15873,7 +15873,7 @@ class B2bking_Admin{
 		return $dependencies;
 	}
 
-	function load_global_admin_resources( $hook ){
+	function codematrix_b2b_load_global_admin_resources( $hook ){
 
 
 		if ($hook === strtolower(esc_html__('b2bking','b2bking')).'_page_b2bking_tools'){
@@ -16813,7 +16813,7 @@ class B2bking_Admin{
 		}
 	}
 	
-	function load_admin_resources($hook) {
+	function codematrix_b2b_load_admin_resources($hook) {
 		// Load only on this specific plugin admin
 		if($hook != 'toplevel_page_'.strtolower(esc_html__('b2bking','b2bking')) && $hook != 'toplevel_page_b2bking') {
 			return;
@@ -16837,7 +16837,7 @@ class B2bking_Admin{
 
 	}
 
-	function load_customers_resources($hook){
+	function codematrix_b2b_load_customers_resources($hook){
 		// Load only in the customers page
 		if($hook != strtolower(esc_html__('b2bking','b2bking')).'_page_b2bking_customers' && $hook != 'b2bking_page_b2bking_customers') {
 			return;
