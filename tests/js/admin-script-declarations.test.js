@@ -215,7 +215,7 @@ test('Admin PHP scripts use native DOM APIs and do not enqueue jQuery globally',
   assert.ok(dependencies.includes("$dependencies = array( 'jquery' );"), 'shared admin JS must keep its explicit jQuery dependency');
 
   const b2cBlock = adminPhpSource
-    .split('function b2bking_completely_remove_b2c_options(){')[1]
+    .split('function codematrix_b2b_completely_remove_b2c_options(){')[1]
     .split('\n\tfunction sort_backend_drag_drop_menu_order')[0];
   assert.ok(b2cBlock.includes("document.querySelector('#b2bking_group_b2c')"));
   assert.ok(b2cBlock.includes("b2cGroupField.parentElement.style.display = 'none'"));
@@ -223,7 +223,7 @@ test('Admin PHP scripts use native DOM APIs and do not enqueue jQuery globally',
   assert.equal(/\b(?:jQuery\s*\(|\$\s*\()/.test(b2cBlock), false, 'B2C visibility must not require jQuery');
 
   const gatewayBlock = adminPhpSource
-    .split('function b2bking_fix_gateway_manage_buttons_precise() {')[1]
+    .split('function codematrix_b2b_fix_gateway_manage_buttons_precise() {')[1]
     .split('\n\tfunction coupon_options_b2b_groups')[0];
   assert.ok(gatewayBlock.includes("document.body.addEventListener('click'"));
   assert.ok(gatewayBlock.includes("target.closest('button.is-secondary')"));
