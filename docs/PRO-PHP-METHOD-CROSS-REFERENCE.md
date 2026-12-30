@@ -755,3 +755,22 @@ Corrected all six dispatch branches, not only the two observed failures:
 - `tools` → `codematrix_b2b_render_tools_page`.
 
 Added `tests/js/admin-ajax-page-renderer-methods.test.js` to verify each current Admin declaration, the matching AJAX dispatch call, and the absence of the old static call. This is a consumer-reference fix; no additional method rename was performed. Runtime smoke that exposed the failures is now recorded as failed on both PHP 8.2 and PHP 8.5; the fix requires a fresh runtime run before it can be considered verified.
+
+
+## 22. PRO modules — Group Rules, Price Storage and Registration Files callback counts (2026-12-30)
+
+A per-method callable-reference scan was completed for three high-impact modules. It distinguishes explicit callback arrays, dynamic callback construction and file-level module bootstraps.
+
+| Class / file | Class methods | Registered/lifecycle callback methods | Bootstrap | Remaining internal/service methods |
+|---|---:|---|---|---:|
+| `B2BKing_Group_Rules_Pro` — `modules/group-rules/class-group-rules-pro.php` | 80 | 28 explicit instance callback methods; `on_plugin_deactivation` is additionally invoked by the root plugin's `register_deactivation_hook` closure | `get_instance()` singleton | 49 |
+| `B2bking_Price_Storage` — `modules/price-storage/class-b2bking-price-storage.php` | 45 | 18 explicit static callback methods covering WP metadata, multisite, WooCommerce REST/import and product lifecycle hooks | `B2bking_Price_Storage::init()` called at the end of its own file | 26 |
+| `B2bking_Registration_Files` — `modules/registration-files/class-b2bking-registration-files.php` | 99 | 15 explicit static callback methods plus three dynamically constructed AJAX callbacks: `ajax_status`, `ajax_start`, `ajax_run_step` | `B2bking_Registration_Files::init()` called at the end of its own file | 80 |
+
+**Group Rules contracts:** preserve WooCommerce order lifecycle hook selection for HPOS versus Legacy storage, custom applied-rule hook, cron hook/recurrence, AJAX action names, CPT/meta contracts and order-index behavior. `on_plugin_deactivation` is a lifecycle callback even though it is not in a callable array inside the class.
+
+**Price Storage contracts:** preserve hook identifiers, priorities, accepted-argument counts, metadata queue semantics, SQL/storage schema, REST/import null-delete behavior and multisite table cleanup. `init` is module bootstrap, not a third-party callback.
+
+**Registration Files contracts:** preserve CPT slug, custom download filter, tick/watchdog/cleanup hook names, dynamically built AJAX action names, admin-post action, upload/download URLs and tokens, encryption/storage format and cleanup behavior. Dynamic AJAX methods must not be misclassified as private helpers simply because their callback arrays are built from `'ajax_' . $action`.
+
+No production code was changed in this review. Internal methods remain candidates only after complete direct-consumer and persistence-contract mapping.
