@@ -287,3 +287,49 @@ No historical mapped identifiers found.
 ### `includes/components/class-b2bking-email-controls.php`
 
 No historical mapped identifiers found.
+
+## Batch 3 — MCP, Shopify, emails and Customer Pricing
+
+### `includes/components/class-b2bking-mcp.php`
+
+- `b2bking_register_post_type_custom_role`: 1 occurrence(s), line(s) 5172
+- `b2bking_register_post_type_customer_groups`: 1 occurrence(s), line(s) 5166
+- `b2bking_register_post_type_dynamic_rules`: 1 occurrence(s), line(s) 5169
+- `b2bking_calculate_rule_numbers_database`: 5 occurrence(s), line(s) 4753, 4761, 4778, 4783, 4837
+- `b2bking_register_post_type_custom_field`: 1 occurrence(s), line(s) 5175
+
+### `includes/components/class-b2bking-shopify-rest.php`
+
+No historical mapped identifiers found.
+
+### `includes/emails/class-b2bking-new-customer-email.php`
+
+No historical mapped identifiers found.
+
+### `includes/emails/class-b2bking-new-customer-requires-approval-email.php`
+
+No historical mapped identifiers found.
+
+### `includes/emails/class-b2bking-new-message-email.php`
+
+No historical mapped identifiers found.
+
+### `includes/emails/class-b2bking-new-offer-email.php`
+
+No historical mapped identifiers found.
+
+### `includes/emails/class-b2bking-quote-received-email.php`
+
+No historical mapped identifiers found.
+
+### `includes/emails/class-b2bking-your-account-approved-email.php`
+
+No historical mapped identifiers found.
+
+### `includes/emails/class-b2bking-your-account-rejected-email.php`
+
+No historical mapped identifiers found.
+
+### `modules/customer-pricing/class-customer-pricing.php`
+
+No historical mapped identifiers found.
