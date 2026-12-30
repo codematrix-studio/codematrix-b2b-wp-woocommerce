@@ -495,3 +495,7 @@ The Custom Field, Quote Field, Offer and Conversation callback scans found decla
 The order/billing scan found four order-list methods confined to Admin. The shared billing-fields callback existed in both Admin and Public classes; both declarations and WooCommerce filter registrations were updated. The order-meta methods were confined to Admin declarations, internal calls and hook callback arrays.
 
 Dedicated regression tests now cover these groups. Platform hook names remain unchanged, including classic and HPOS order-list hooks and `woocommerce_process_shop_order_meta`.
+
+## Consumer corrections — user-group, common Admin and metabox helpers (2026-12-30)
+
+The four user-group methods were confined to Admin except `b2bking_handle_change_user_group_action`, which was directly referenced by the existing profile/bulk-save security test; that test was updated. The five common Admin callbacks were registered and consumed in Admin, with the WooCommerce dependency notice method also used as a section boundary in `admin-script-declarations.test.js`; those test boundaries were updated. The five metabox transport/security helpers were called in Admin and referenced by `admin-metabox-save-security.test.js`; all test references were updated. Dedicated regression tests now check each group.
