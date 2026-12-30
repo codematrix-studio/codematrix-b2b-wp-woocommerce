@@ -555,3 +555,11 @@ The five Core helpers were declared and consumed only in `includes/class-b2bking
 ## Consumer correction — Core page and quote validation helpers (2026-12-30)
 
 The five helpers were declared and consumed only in the active Core file `includes/class-b2bking.php`. The quote ticket test contained direct source references to `b2bking_validate_quote_ticket`; those were updated. The AJAX action names and handlers were not renamed.
+
+## Consumer correction — Dashboard and remaining Admin callbacks (2026-12-30)
+
+The dashboard page renderer had one Admin menu callback registration and one Core static caller; both now target `codematrix_b2b_dashboard_page_content`.
+
+The nine how-to notice methods were declared and registered only in Admin. Their PHP callback names and `admin_notices` registrations were updated. The notice CSS classes and user dismissal metadata remain unchanged.
+
+The nine remaining Admin callbacks were mapped to their registrations: `wp_insert_post_data`, `admin_footer`, `admin_post`, `add_meta_boxes`, WooCommerce formatted billing address and coupon option hooks. The price-import runtime fixture and test source anchor were updated. The system-product release action and nonce identifiers were explicitly preserved; only the callback method changed. A declaration scan of the active Admin class now reports zero `b2bking_*` method declarations.
