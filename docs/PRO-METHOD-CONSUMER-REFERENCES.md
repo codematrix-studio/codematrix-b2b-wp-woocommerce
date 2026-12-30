@@ -533,3 +533,9 @@ All five tiered-pricing helper declarations and consumers are within `public/cla
 ## Consumer correction — Public account and registration helpers (2026-12-30)
 
 The five methods were declared and consumed in Public. `get_all_subaccounts` also had direct calls in Core; those were updated to `codematrix_b2b_get_all_subaccounts`. Targeted scans across Global Helper, Dynamic Rules, Customer Pricing, Registration Files, runtime fixtures and the related public tests found no further direct references.
+
+## Consumer correction — Public registration, bulk-order and agent helpers (2026-12-30)
+
+The Public approval-message helper, registration-upload-failure notice helper, internal bulk-order shortcode renderer and excluded-category initializer were referenced only inside the Public class. The initializer is registered as a callback from the same class; all calls and registration were updated. Public shortcode tags and the custom upload-failure action were deliberately preserved.
+
+The agent-access check, current-agent-ID helper and dynamic-price replacement helper each have separate Public and Core implementations; declarations and direct calls were updated in both classes. The purchase-order method rename helper is Public-only and its calls are internal to Public. The subaccount traversal helper was already renamed in both Public and Core to `codematrix_b2b_get_all_subaccounts`; the cross-class scan found no remaining unprefixed calls. Dedicated regression tests were added.
