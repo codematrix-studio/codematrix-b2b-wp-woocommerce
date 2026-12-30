@@ -13,15 +13,15 @@ class B2bking_Admin{
 		add_filter( 'wp_insert_post_data', array( $this, 'b2bking_guard_compact_product_insert' ), 10, 2 );
 
 		// How to use notices
-		add_action( 'admin_notices', array($this, 'b2bking_groups_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_groupsrules_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_quotefields_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_conversations_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_offers_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_rules_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_roles_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_fields_howto') );
-		add_action( 'admin_notices', array($this, 'b2bking_customers_howto') );
+		add_action( 'admin_notices', array($this, 'codematrix_b2b_groups_howto') );
+		add_action( 'admin_notices', array($this, 'codematrix_b2b_groupsrules_howto') );
+		add_action( 'admin_notices', array($this, 'codematrix_b2b_quotefields_howto') );
+		add_action( 'admin_notices', array($this, 'codematrix_b2b_conversations_howto') );
+		add_action( 'admin_notices', array($this, 'codematrix_b2b_offers_howto') );
+		add_action( 'admin_notices', array($this, 'codematrix_b2b_rules_howto') );
+		add_action( 'admin_notices', array($this, 'codematrix_b2b_roles_howto') );
+		add_action( 'admin_notices', array($this, 'codematrix_b2b_fields_howto') );
+		add_action( 'admin_notices', array($this, 'codematrix_b2b_customers_howto') );
 		// Onboarding notification
 		add_action( 'admin_notices', array( $this, 'codematrix_b2b_show_onboarding_notice' ) );
 		// Review B2BKing
@@ -1728,7 +1728,7 @@ class B2bking_Admin{
 		}
 
 
-		function b2bking_groupsrules_howto() {
+		function codematrix_b2b_groupsrules_howto() {
 			global $current_screen;
 		    if( 'b2bking_grule' != $current_screen->post_type ){
 			    return;
@@ -1737,7 +1737,7 @@ class B2bking_Admin{
 			// if notice has not already been dismissed once by the current user
 			if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_groupsrules_howto_notice', true)) !== 1){
 	    		?>
-	    	    <div class="b2bking_groupsrules_howto_notice notice notice-info is-dismissible">
+	    	    <div class="codematrix_b2b_groupsrules_howto_notice notice notice-info is-dismissible">
 	    	        <p><?php esc_html_e( 'Through group rules, you can automatically change a customer\'s group when they hit a particular threshold such as the total spent.', 'b2bking' ); ?></p>
 	    	    </div>
 		    	<?php
@@ -1745,7 +1745,7 @@ class B2bking_Admin{
 			
 		}
 
-		function b2bking_quotefields_howto() {
+		function codematrix_b2b_quotefields_howto() {
 			global $current_screen;
 		    if( 'b2bking_quote_field' != $current_screen->post_type ){
 			    return;
@@ -1754,7 +1754,7 @@ class B2bking_Admin{
 			// if notice has not already been dismissed once by the current user
 			if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_quotefields_howto_notice', true)) !== 1){
 	    		?>
-	    	    <div class="b2bking_quotefields_howto_notice notice notice-info is-dismissible">
+	    	    <div class="codematrix_b2b_quotefields_howto_notice notice notice-info is-dismissible">
 	    	        <p><?php esc_html_e( 'There are 3 default quote request fields the plugin uses: Name, Email, Message. Here you can add additional, custom fields, to be shown beside the default ones.', 'b2bking' ); ?></p>
 	    	    </div>
 		    	<?php
@@ -1762,7 +1762,7 @@ class B2bking_Admin{
 			
 		}
 
-	function b2bking_groups_howto() {
+	function codematrix_b2b_groups_howto() {
 		global $current_screen;
 	    if( 'b2bking_group' != $current_screen->post_type ){
 		    return;
@@ -1771,14 +1771,14 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_groups_howto_notice', true)) !== 1){
     		?>
-    	    <div class="b2bking_groups_howto_notice notice notice-info is-dismissible">
+    	    <div class="codematrix_b2b_groups_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'B2B groups help you organize and manage your business customers. Create, edit, or delete groups based on your store\'s needs. To add a user to a group, go to the user\'s profile and scroll down to \'B2B User Settings\'.', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
 	    }
 	}
 
-	function b2bking_conversations_howto() {
+	function codematrix_b2b_conversations_howto() {
 		global $current_screen;
 	    if( 'b2bking_conversation' != $current_screen->post_type ){
 		    return;
@@ -1787,14 +1787,14 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_conversations_howto_notice', true)) !== 1){
     		?>
-    	    <div class="b2bking_conversations_howto_notice notice notice-info is-dismissible">
+    	    <div class="codematrix_b2b_conversations_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'Conversations allow you to communicate with your customers, respond to quote requests, ask or receive questions, clarify matters, queries, etc. Customers can also initiate conversations.', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
 	    }
 	}
 
-	function b2bking_offers_howto() {
+	function codematrix_b2b_offers_howto() {
 		global $current_screen;
 	    if( 'b2bking_offer' != $current_screen->post_type ){
 		    return;
@@ -1803,14 +1803,14 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_offers_howto_notice', true)) !== 1){
     		?>
-    	    <div class="b2bking_offers_howto_notice notice notice-info is-dismissible">
+    	    <div class="codematrix_b2b_offers_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'Offers allow you to sell packages (bundles) of products in any quantities and at any price to specific customers or groups. You can use offers to create special deals, offer discounts, or sell packages.', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
 	    }
 	}
 
-	function b2bking_rules_howto() {
+	function codematrix_b2b_rules_howto() {
 		global $current_screen;
 	    if( 'b2bking_rule' != $current_screen->post_type ){
 		    return;
@@ -1819,14 +1819,14 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_rules_howto_notice', true)) !== 1){
     		?>
-    	    <div class="b2bking_rules_howto_notice notice notice-info is-dismissible">
+    	    <div class="codematrix_b2b_rules_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'Rules allow you to apply settings or requirements to specific users, groups or products. With rules you can offer discounts, hide prices, set minimum order quantities, tax-exempt users, and much more. ', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
 	    }
 	}
 
-	function b2bking_roles_howto() {
+	function codematrix_b2b_roles_howto() {
 		global $current_screen;
 	    if( 'b2bking_custom_role' != $current_screen->post_type ){
 		    return;
@@ -1835,14 +1835,14 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_roles_howto_notice', true)) !== 1){
     		?>
-    	    <div class="b2bking_roles_howto_notice notice notice-info is-dismissible">
+    	    <div class="codematrix_b2b_roles_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'Registration roles are the dropdown options users must choose from during registration. Create, edit, or delete roles as needed.', 'b2bking' ); ?>&nbsp;<a target="_blank" href="https://b2bkingplugin.com/docs/difference-between-registration-roles-and-groups/"><?php esc_html_e('Roles are public, whereas groups are private.','b2bking');?></a></p>
     	    </div>
 	    	<?php
 	    }
 	}
 
-	function b2bking_fields_howto() {
+	function codematrix_b2b_fields_howto() {
 		global $current_screen;
 	    if( 'b2bking_custom_field' != $current_screen->post_type ){
 		    return;
@@ -1851,14 +1851,14 @@ class B2bking_Admin{
 		// if notice has not already been dismissed once by the current user
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_fields_howto_notice', true)) !== 1){
     		?>
-    	    <div class="b2bking_fields_howto_notice notice notice-info is-dismissible">
+    	    <div class="codematrix_b2b_fields_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'Registration fields are custom fields that you can configure and use to collect more info from your customers. They are visible to users in registration, my account, or checkout.', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
 	    }
 	}
 
-	function b2bking_customers_howto() {
+	function codematrix_b2b_customers_howto() {
 		global $current_screen;
 	    if( 'b2bking_page_b2bking_customers' != $current_screen->id ){
 		    return;
@@ -1868,7 +1868,7 @@ class B2bking_Admin{
 		if (intval(get_user_meta(get_current_user_id(),'b2bking_dismiss_customers_howto_notice', true)) !== 1){
     		?>
     		<br>
-    	    <div class="b2bking_customers_howto_notice notice notice-info is-dismissible">
+    	    <div class="codematrix_b2b_customers_howto_notice notice notice-info is-dismissible">
     	        <p><?php esc_html_e( 'This panel shows an overview of all business customers in the site. Here you will see only users that have the "customer" role and are part of a Business group. For all customers, you can go to WooCommerce -> Customers.', 'b2bking' ); ?></p>
     	    </div>
 	    	<?php
