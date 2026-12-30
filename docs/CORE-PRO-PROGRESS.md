@@ -5669,3 +5669,15 @@ Updated all discovered references across seven files: Global Helper, Core, Admin
 **Validation:** runtime `52649854272` SUCCESS on PHP 8.2/8.5; storage compatibility `52649854287` SUCCESS across Legacy/HPOS × PHP 8.2/8.5; static `52650255427` SUCCESS. Redis-backed Group Rules integration passed.
 
 **Progress:** nine of the 174 historical mappings have now been renamed in three small passes. Next step: select the next bounded group from the cross-reference register, inspect consumers and signatures, then rename without preserving B2BKing wrappers. Local Herd remains NOT TESTED.
+
+
+## 368. CodeMatrix B2B naming pass 4 — custom-role Admin methods (2026-12-30)
+
+**Code commit:** `985ed922e9d279a73fabb200792eb5466b03378d`.
+**Test commit:** `5ad910014d0a7487b26759d4270209266fb855c9`.
+**Files:** `admin/class-b2bking-admin.php`, `tests/js/admin-metabox-save-security.test.js`.
+
+Renamed five custom-role methods: `b2bking_custom_role_metaboxes` → `custom_role_metaboxes`; `b2bking_custom_role_settings_metabox_content` → `custom_role_settings_metabox_content`; `b2bking_save_custom_role_metaboxes` → `save_custom_role_metaboxes`; `b2bking_add_columns_custom_role_menu` → `add_columns_custom_role_menu`; `b2bking_columns_custom_role_data` → `columns_custom_role_data`. Updated Admin hook registrations, metabox callback and security regression test. Verified zero occurrences of the five old method identifiers in the Admin source. No B2BKing wrappers were added.
+
+**Validation:** runtime [#52651533654](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52651533654) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52651533596](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52651533596) — SUCCESS across both storage modes and PHP versions; static [#52651573570](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52651573570) — SUCCESS on PHP 8.2–8.5.
+
