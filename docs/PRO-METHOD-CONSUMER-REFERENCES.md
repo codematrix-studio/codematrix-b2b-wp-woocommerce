@@ -487,3 +487,11 @@ The repository-wide active-source scan found two remaining legacy-named CPT regi
 ## Consumer correction — Group Rules Admin callbacks (2026-12-30)
 
 The Group Rules CPT callback batch was checked across Admin, Group Rules module PHP, Admin JS, related JS tests and runtime fixtures. All five old method identifiers were confined to the Admin class (declaration plus callback registration). They were renamed together to `codematrix_b2b_*`; no external PHP or JS consumer required an update. Regression coverage is in `tests/js/admin-group-rule-method-naming.test.js`.
+
+## Consumer corrections — Admin content and order callbacks (2026-12-30)
+
+The Custom Field, Quote Field, Offer and Conversation callback scans found declarations and registrations in Admin. Existing direct references to the Custom Field, Offer and Conversation save methods in `tests/js/admin-metabox-save-security.test.js` were updated. No other direct consumers were found in the checked runtime fixtures, Public code, modules or Admin JS.
+
+The order/billing scan found four order-list methods confined to Admin. The shared billing-fields callback existed in both Admin and Public classes; both declarations and WooCommerce filter registrations were updated. The order-meta methods were confined to Admin declarations, internal calls and hook callback arrays.
+
+Dedicated regression tests now cover these groups. Platform hook names remain unchanged, including classic and HPOS order-list hooks and `woocommerce_process_shop_order_meta`.
