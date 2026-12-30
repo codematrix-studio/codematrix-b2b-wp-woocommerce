@@ -97,11 +97,11 @@ class B2bking_Admin{
 
 					/* Filters by group in users backend */
 					if (current_user_can( apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce') )){ 
-						add_filter( 'bulk_actions-users', array($this, 'b2bking_add_change_user_group_action'), 10, 1 );
-						add_filter( 'handle_bulk_actions-users', array($this, 'b2bking_handle_change_user_group_action'), 10, 3);
+						add_filter( 'bulk_actions-users', array($this, 'codematrix_b2b_add_change_user_group_action'), 10, 1 );
+						add_filter( 'handle_bulk_actions-users', array($this, 'codematrix_b2b_handle_change_user_group_action'), 10, 3);
 						
-						add_action( 'restrict_manage_users', array($this, 'add_filter_by_group_filter' ));
-						add_filter( 'pre_get_users', array($this, 'filter_users_by_filter_by_group' ));
+						add_action( 'restrict_manage_users', array($this, 'codematrix_b2b_add_filter_by_group_filter' ));
+						add_filter( 'pre_get_users', array($this, 'codematrix_b2b_filter_users_by_filter_by_group' ));
 					}
 
 
@@ -849,7 +849,7 @@ class B2bking_Admin{
 	}
 	
 
-	function b2bking_add_change_user_group_action($bulk_actions) {
+	function codematrix_b2b_add_change_user_group_action($bulk_actions) {
 
 		if ( get_option( 'b2bking_plugin_status_setting', 'b2b' ) === 'b2b' && intval( get_option('b2bking_b2b_shop_remove_b2c', 0)) === 1){
 			// hide b2c group change
@@ -867,7 +867,7 @@ class B2bking_Admin{
 		return $bulk_actions;
 	}
 
-	function b2bking_handle_change_user_group_action( $redirect_url, $action, $user_ids ) {
+	function codematrix_b2b_handle_change_user_group_action( $redirect_url, $action, $user_ids ) {
 		if ( ! is_string( $action ) || ! preg_match( '/\\Ab2bking_change_group_(b2c|[1-9][0-9]*)\\z/', $action, $matches ) ) {
 			return $redirect_url;
 		}
@@ -944,7 +944,7 @@ class B2bking_Admin{
 	}
 
 
-	function add_filter_by_group_filter() {
+	function codematrix_b2b_add_filter_by_group_filter() {
 		    if ( isset( $_GET[ 'filter_by_group' ]) ) {
 		        $section = $_GET[ 'filter_by_group' ];
 		        $section = !empty( $section[ 0 ] ) ? $section[ 0 ] : ( isset( $section[ 1 ] ) ? $section[ 1 ] : -1 );
@@ -971,7 +971,7 @@ class B2bking_Admin{
 		    echo '<input type="submit" class="button" value="Filter">';
 	}
 
-	function filter_users_by_filter_by_group( $query ) {
+	function codematrix_b2b_filter_users_by_filter_by_group( $query ) {
 	    global $pagenow;
 	    
 	    $empty = 'yes';
