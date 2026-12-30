@@ -5602,3 +5602,14 @@ The runtime workflow starts Redis 7 as a service, installs the Redis Object Cach
 - Static checks [#52639553514](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52639553514) — **SUCCESS** on PHP 8.2–8.5.
 
 **Boundary:** Redis 7 with Redis Object Cache is verified in CI. Memcached and Local Herd remain **NOT TESTED**. Full WooCommerce trash/restore UI and HTTP flow remain **NOT TESTED**; the restore regression invokes the storage-specific callback directly.
+
+
+## 363. PRO 5.7.00 — full class inventory and historical method cross-reference (2026-12-30)
+
+**Documents:** `docs/PRO-PHP-METHOD-CROSS-REFERENCE.md`, `docs/PRO-NAMING-MIGRATION-AUDIT.md`, `docs/NAMING-STANDARD.md`.
+
+Recorded the 37-class PRO inventory (1,620 method declarations) and all 174 class-scoped method mappings from the earlier CodeMatrix Core reference. Static comparison found 164 declarations in their mapped PRO classes, two methods relocated to another PRO class, and eight methods absent from the mapped class. Two Settings entries have no new target name recorded in the historical map. The full register and exact file/class mapping are in `PRO-PHP-METHOD-CROSS-REFERENCE.md`.
+
+The audit also records the three parallel Core-named source copies that need bootstrap/load-path verification before renaming or deletion. No production source was changed in this pass. The agreed independent-product decision is now explicit in the naming standard: no B2BKing compatibility wrappers or aliases; platform-required WordPress/WooCommerce contracts remain.
+
+**Boundary:** class/method declarations and historical mappings are inventoried. Per-method call-chain/signature review for all 174 entries, classification of eight absent methods, and PRO-only platform-contract review remain open. Local Herd acceptance remains NOT TESTED.
