@@ -1,0 +1,30 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const source = fs.readFileSync(
+  path.resolve(__dirname, '../../admin/class-b2bking-settings.php'),
+  'utf8'
+);
+
+test('registration setting render callbacks use CodeMatrix method names', () => {
+  const mappings = [
+    [
+      'b2bking_approval_required_all_users_setting_content',
+      'render_approval_required_all_users_setting_content'
+    ],
+    [
+      'b2bking_registration_at_checkout_setting_content',
+      'render_registration_at_checkout_setting_content'
+    ]
+  ];
+
+  for (const [legacyName, currentName] of mappings) {
+    assert.doesNotMatch(source, new RegExp('\\b' + legacyName + '\\b'));
+    assert.match(source, new RegExp('function\\s+' + currentName + '\\s*\\('));
+    assert.match(source, new RegExp("array\\(\\$this,\\s*'" + currentName + "'\\)"));
+  }
+});
