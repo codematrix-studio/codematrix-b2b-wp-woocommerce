@@ -774,3 +774,19 @@ A per-method callable-reference scan was completed for three high-impact modules
 **Registration Files contracts:** preserve CPT slug, custom download filter, tick/watchdog/cleanup hook names, dynamically built AJAX action names, admin-post action, upload/download URLs and tokens, encryption/storage format and cleanup behavior. Dynamic AJAX methods must not be misclassified as private helpers simply because their callback arrays are built from `'ajax_' . $action`.
 
 No production code was changed in this review. Internal methods remain candidates only after complete direct-consumer and persistence-contract mapping.
+
+
+## 23. Dynamic Rules Pro module — admin/AJAX callbacks and internal methods (2026-12-30)
+
+Reviewed `modules/dynamic-rules/class-dynamic-rules-pro.php`: **27 class-level methods**.
+
+**12 methods are registered callbacks:**
+- Admin lifecycle: `register_admin_menu`, `enqueue_scripts`;
+- submenu page renderers: `dynamic_rules_pro_page_content`, `dynamic_rule_pro_editor_page_content`;
+- AJAX handlers: `ajax_load_rules`, `ajax_toggle_status`, `ajax_delete_rule`, `ajax_update_order`, `ajax_save_rule`, `ajax_bulk_enable`, `ajax_bulk_disable`, `ajax_bulk_delete`.
+
+Preserve the admin parent slug, main/editor page slugs, capability filters, all eight AJAX action names, nonce and authorization checks, request schemas, response shapes, rule CPT/meta fields and ordering semantics. Method names are callback linkage; changing them requires updating constructor registrations and submenu callback arrays.
+
+The other **15 methods** comprise singleton/constructor, private metadata transaction helpers `persist_rule_meta` and `restore_rule_meta_snapshot`, ID validation helpers, rule-condition/display formatters and WPML item expansion. These are plugin-internal methods, but direct call graphs and metadata contracts must be reviewed before renaming.
+
+No production code was changed in this review.
