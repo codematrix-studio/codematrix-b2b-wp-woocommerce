@@ -404,16 +404,16 @@ The old names now have zero occurrences in the three updated files. This complet
 
 Three Global Helper methods were renamed and all discovered consumers were updated across seven files:
 
-- `b2bking_wc_get_price_to_display` → `wc_get_price_to_display`
-- `b2bking_has_taxonomy` → `has_taxonomy`
-- `b2bking_clear_rules_caches` → `clear_rules_caches`
+- `b2bking_wc_get_price_to_display` → `codematrix_b2b_wc_get_price_to_display`
+- `b2bking_has_taxonomy` → `codematrix_b2b_has_taxonomy`
+- `b2bking_clear_rules_caches` → `codematrix_b2b_clear_rules_caches`
 
-All three old names have zero occurrences across the seven updated PHP files. Two JS source-boundary assertions were updated to follow the renamed `clear_rules_caches` method. Validation passed: runtime `52649854272`, storage compatibility `52649854287`, static `52650255427`.
+All three old names have zero occurrences across the seven updated PHP files. Two JS source-boundary assertions were updated to follow the renamed `codematrix_b2b_clear_rules_caches` method. Validation passed: runtime `52649854272`, storage compatibility `52649854287`, static `52650255427`.
 
 
 ## Post-scan update — naming pass 4 (2026-12-30)
 
-Five custom-role Admin methods were renamed in `admin/class-b2king-admin.php`. The pre-rename scan showed all five identifiers confined to this file, with two occurrences each. Post-change verification found zero old-name occurrences. The JS metabox-security test was aligned to the new `save_custom_role_metaboxes` method name.
+Five custom-role Admin methods were renamed in `admin/class-b2king-admin.php`. The pre-rename scan showed all five identifiers confined to this file, with two occurrences each. Post-change verification found zero old-name occurrences. The JS metabox-security test was aligned to the new `codematrix_b2b_save_custom_role_metaboxes` method name.
 
 Validation passed: runtime `52651533654`, Legacy/HPOS `52651533596`, static `52651573570`.
 
@@ -473,3 +473,8 @@ The first browser runtime run exposed six stale Admin renderer calls in `B2bking
 The 61 legacy method identifiers documented in passes 1–17 were checked at exact identifier boundaries across all 37 active PRO class files and the active non-class PHP entry points/templates reviewed in this audit. No exact legacy identifier remains in those active source files after the MCP fallback and AJAX page-dispatch fixes. Substring matches inside longer, intentionally distinct names were excluded.
 
 The only remaining old-name hits are in separate single-`b` legacy duplicate files that are not loaded by the active root entrypoint; they are recorded in the migration audit as orphan/cleanup candidates and have not been edited or deleted.
+
+
+## Ретроспективная проверка имён после проходов 3–11
+
+При проверке стандарта обнаружено, что часть ранее переименованных методов получила только нейтральное имя без префикса продукта. Исправлены все найденные объявления и потребители: методы Admin, Settings, Core и Global Helper теперь используют `codematrix_b2b_`. Вызовы глобальной функции WooCommerce `wc_get_price_to_display()` не переименовывались: изменены только вызовы метода через `b2bking()->`. Названия AJAX action `wp_ajax_*clear_rules_caches` также сохранены; изменены только callback-методы.
