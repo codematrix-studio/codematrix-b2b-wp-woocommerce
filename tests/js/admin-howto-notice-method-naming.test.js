@@ -36,6 +36,20 @@ test('Admin how-to notice callbacks use CodeMatrix method names', () => {
     assert.ok(source.includes("add_action( 'admin_notices'"), 'Admin notices hook must remain registered');
   }
 
-  assert.ok(source.includes('b2bking_groups_howto_notice'));
-  assert.ok(source.includes('b2bking_dismiss_groups_howto_notice'));
+  for (const suffix of [
+    'groupsrules',
+    'quotefields',
+    'groups',
+    'conversations',
+    'offers',
+    'rules',
+    'roles',
+    'fields',
+    'customers'
+  ]) {
+    assert.ok(source.includes('class="b2bking_' + suffix + '_howto_notice'));
+    assert.ok(!source.includes('class="codematrix_b2b_' + suffix + '_howto_notice'));
+  }
+
+  assert.ok(source.includes('b2king_dismiss_groups_howto_notice'));
 });
