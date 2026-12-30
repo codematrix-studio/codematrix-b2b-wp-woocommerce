@@ -658,12 +658,12 @@ Reviewed `includes/class-b2bking.php` against its 251 class-level PHP methods.
 - **218 distinct instance methods** are referenced through callable arrays using `$this` (302 callable-array occurrences, including repeated registrations).
 - **One additional static method**, `b2bking_prefix_upload_filename`, is referenced through a static callable array and registered on `wp_handle_upload_prefilter`.
 - Thus **219 methods have an explicit callable-array consumer** in this source file. The WordPress/WooCommerce hook names, shortcode names, AJAX action names, REST/Store API contracts and callback argument signatures are the external contracts; PHP method names are internal callback linkage and can only be renamed with every registration/reference updated.
-- **32 methods** have no callable-array reference in this file and need a separate direct-call / cross-class consumer map before any rename decision.
+- **31 methods** have no callable-array reference in this file and need a separate direct-call / cross-class consumer map before any rename decision.
 
-The 32 methods requiring that additional consumer map (constructor excluded) are:
+The 31 methods requiring that additional consumer map (constructor and the static callback excluded) are:
 
 `b2bking_get_tax_display_override`, `add_gateways_fees`, `remove_fees`, `woocommerce_order_pay`, `get_all_subaccounts`, `b2bking_prefix_upload_filename` is excluded from this list because it is the static callback above; `get_products_hidden_from_public_sitemaps`, `dynamic_replace_prices_with_quotes`, `b2bking_get_edit_post_type_page`, `get_all_offer_products_integrations`, `user_has_offer_in_cart`, `b2bking_price_is_already_formatted`, `b2bking_user_is_in_list`, `b2bking_is_login_page`, `b2bking_quote_turnstile_required`, `b2bking_validate_quote_ticket`, `b2bking_coupon_value_features_apply`, `b2bking_coupon_is_loading_for_subscription_cart`, `b2bking_destroy_account_sessions`, `b2bking_send_feedback`, `check_user_is_agent_with_access`, `get_current_agent_id`, `b2bking_tiered_pricing_calculate_value`, `get_visibility_set_transient`, `b2bking_direct_update_product_stock`, `b2bking_update_product_stock`, `b2bking_get_quantity_in_cart`, `b2bking_get_stock_quantity_addable_self`, `b2bking_increase_stock_levels`, `b2bking_reduce_stock_levels`, `b2bking_trigger_stock_change_notifications`, `get_visibility_set_transient_live`.
 
-**Correction to the list above:** the current non-callable-array set contains 32 methods; `b2bking_prefix_upload_filename` is a callback and is not one of those 32. It is mentioned in the explanatory sentence only to make that exclusion explicit.
+**Correction to the list above:** the current non-callable-array set contains 31 methods; `b2bking_prefix_upload_filename` is a callback and is not one of those 32. It is mentioned in the explanatory sentence only to make that exclusion explicit.
 
-No production methods were renamed in this review. The 32-method list is a navigation set, not an assertion that all are private or safe to rename. Each still needs call-site, visibility and extension-contract review.
+No production methods were renamed in this review. The 31-method list is a navigation set, not an assertion that all are private or safe to rename. Each still needs call-site, visibility and extension-contract review.
