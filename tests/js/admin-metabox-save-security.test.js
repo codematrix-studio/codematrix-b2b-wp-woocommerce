@@ -53,7 +53,7 @@ test('custom role, field, group, rule, offer and conversation metabox saves requ
     'codematrix_b2b_save_groups_metaboxes',
     'codematrix_b2b_save_rules_metaboxes',
     'codematrix_b2b_save_offers_metaboxes',
-    'b2bking_save_conversations_metaboxes',
+    'codematrix_b2b_save_conversations_metaboxes',
   ]) {
     assert.ok(methodBody(name).includes('b2bking_verify_admin_metabox_save'), name);
   }
