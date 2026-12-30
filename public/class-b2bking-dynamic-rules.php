@@ -997,7 +997,7 @@ class B2bking_Dynamic_Rules {
 							continue;
 						}
 
-						if(b2bking()->has_taxonomy($category_id, 'product_cat', $cart_item['product_id']) || b2bking()->has_taxonomy($category_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag'), $cart_item['product_id'])){
+						if(b2bking()->codematrix_b2b_has_taxonomy($category_id, 'product_cat', $cart_item['product_id']) || b2bking()->codematrix_b2b_has_taxonomy($category_id, apply_filters('b2bking_dynamic_rules_taxonomy_option', 'product_tag'), $cart_item['product_id'])){
 							$item_price = $cart_item['data']->get_price(); 
 							$item_qty = $cart_item["quantity"];// Quantity
 							$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
@@ -1520,7 +1520,7 @@ class B2bking_Dynamic_Rules {
 									continue;
 								}
 
-								if ( b2bking()->has_taxonomy( $category_id, $taxonomy_name, $cart_item['product_id'] ) ) {
+								if ( b2bking()->codematrix_b2b_has_taxonomy( $category_id, $taxonomy_name, $cart_item['product_id'] ) ) {
 									if ( ! isset( $products_in_current_scope[ $cart_product_key ] ) ) {
 										$products_in_current_scope[ $cart_product_key ] = array(
 											'quantity'   => 0,
@@ -2225,7 +2225,7 @@ class B2bking_Dynamic_Rules {
 											$category_quantity = 0;
 											if(is_object($cart)) {
 												foreach($cart->get_cart() as $cart_item){
-													if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
+													if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
 														$category_quantity += $cart_item["quantity"]; // add item quantity
 													}
 												}
@@ -2311,7 +2311,7 @@ class B2bking_Dynamic_Rules {
 									// Calculate number of products in cart of this category AND total price of these products
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
-											if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+											if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 												$item_qty = $cart_item["quantity"];// Quantity
 												$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
 												$category_products_number += $item_qty; // ctotal number of items in cart
@@ -2902,7 +2902,7 @@ class B2bking_Dynamic_Rules {
 									$category_quantity = 0;
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
-											if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
+											if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
 												$category_quantity += $cart_item["quantity"]; // add item quantity
 											}
 										}
@@ -2991,7 +2991,7 @@ class B2bking_Dynamic_Rules {
 							// Calculate number of products in cart of this category AND total price of these products
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
-									if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+									if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 										$item_qty = $cart_item["quantity"];// Quantity
 										$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
 										$category_products_number += $item_qty; // ctotal number of items in cart
@@ -3541,7 +3541,7 @@ class B2bking_Dynamic_Rules {
 									$category_quantity = 0;
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
-											if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
+											if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
 												$category_quantity += $cart_item["quantity"]; // add item quantity
 											}
 										}
@@ -3629,7 +3629,7 @@ class B2bking_Dynamic_Rules {
 							// Calculate number of products in cart of this category AND total price of these products
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
-									if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+									if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 										$item_qty = $cart_item["quantity"];// Quantity
 										$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
 										$category_products_number += $item_qty; // ctotal number of items in cart
@@ -4196,7 +4196,7 @@ class B2bking_Dynamic_Rules {
 											$category_quantity = 0;
 											if(is_object($cart)) {
 												foreach($cart->get_cart() as $cart_item2){
-													if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item2['product_id'])){
+													if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item2['product_id'])){
 														$category_quantity += $cart_item2["quantity"]; // add item quantity
 													}
 												}
@@ -4284,7 +4284,7 @@ class B2bking_Dynamic_Rules {
 									// Calculate number of products in cart of this category AND total price of these products
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item2){
-										if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item2['product_id'])){
+										if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item2['product_id'])){
 											$item_qty = $cart_item2["quantity"];// Quantity
 											$item_line_total = $cart_item2["line_total"]; // Item total price (price x quantity)
 											$category_products_number += $item_qty; // ctotal number of items in cart
@@ -4797,7 +4797,7 @@ class B2bking_Dynamic_Rules {
 									$category_quantity = 0;
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item2){
-											if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item2['product_id'])){
+											if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item2['product_id'])){
 												$category_quantity += $cart_item2["quantity"]; // add item quantity
 											}
 										}
@@ -4887,7 +4887,7 @@ class B2bking_Dynamic_Rules {
 							// Calculate number of products in cart of this category AND total price of these products
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item2){
-									if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item2['product_id'])){
+									if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item2['product_id'])){
 										$item_qty = $cart_item2["quantity"];// Quantity
 										$item_line_total = $cart_item2["line_total"]; // Item total price (price x quantity)
 										$category_products_number += $item_qty; // ctotal number of items in cart
@@ -5009,7 +5009,7 @@ class B2bking_Dynamic_Rules {
 
 			if($have_discounted_price !== NULL){
 				
-				$discount_price = b2bking()->wc_get_price_to_display( $product, array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
+				$discount_price = b2bking()->codematrix_b2b_wc_get_price_to_display( $product, array( 'price' => $cart_item['data']->get_sale_price() ) ); // get sale price
 				
 				if ($discount_price !== NULL && $discount_price !== ''){
 					$decimals = apply_filters('b2bking_rounding_precision', get_option('woocommerce_price_num_decimals', 2));
@@ -5351,7 +5351,7 @@ class B2bking_Dynamic_Rules {
 									$category_quantity = 0;
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
-											if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
+											if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
 												$category_quantity += $cart_item["quantity"]; // add item quantity
 											}
 										}
@@ -5445,7 +5445,7 @@ class B2bking_Dynamic_Rules {
 							// Calculate number of products in cart of this category AND total price of these products
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
-								if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+								if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 									$item_qty = $cart_item["quantity"];// Quantity
 									$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
 									$category_products_number += $item_qty; // ctotal number of items in cart
@@ -5790,7 +5790,7 @@ class B2bking_Dynamic_Rules {
 							$category_products_value = 0;
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
-									if(b2bking()->has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['product_id'])){
+									if(b2bking()->codematrix_b2b_has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['product_id'])){
 										$item_qty = $cart_item["quantity"];// Quantity
 										$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
 										$category_products_number += $item_qty; // ctotal number of items in cart
@@ -6101,7 +6101,7 @@ class B2bking_Dynamic_Rules {
 						// Calculate number of products in cart of this category AND total price of these products
 						if(is_object($cart)) {	
 							foreach($cart->get_cart() as $cart_item){
-							if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+							if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 								$item_qty = $cart_item["quantity"];// Quantity
 								$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
 								$category_products_number += $item_qty; // ctotal number of items in cart
@@ -6656,7 +6656,7 @@ class B2bking_Dynamic_Rules {
 									$category_quantity = 0;
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
-											if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
+											if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
 												$category_quantity += $cart_item["quantity"]; // add item quantity
 											}
 										}
@@ -6747,7 +6747,7 @@ class B2bking_Dynamic_Rules {
 							// Calculate number of products in cart of this category AND total price of these products
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
-								if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+								if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 									$item_qty = $cart_item["quantity"];// Quantity
 									$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
 									$category_products_number += $item_qty; // ctotal number of items in cart
@@ -7080,7 +7080,7 @@ class B2bking_Dynamic_Rules {
 							$category_products_value = 0;
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
-									if(b2bking()->has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['product_id']) || b2bking()->has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['variation_id'])){
+									if(b2bking()->codematrix_b2b_has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['product_id']) || b2bking()->codematrix_b2b_has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['variation_id'])){
 										$item_price = $cart_item['data']->get_price(); 
 										$item_qty = $cart_item["quantity"];// Quantity
 										$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
@@ -7336,7 +7336,7 @@ class B2bking_Dynamic_Rules {
 						// Calculate number of products in cart of this category AND total price of these products
 						if(is_object($cart)) {
 							foreach($cart->get_cart() as $cart_item){
-								if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id']) || b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['variation_id'])){
+								if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id']) || b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['variation_id'])){
 									$item_price = $cart_item['data']->get_price(); 
 									$item_qty = $cart_item["quantity"];// Quantity
 									$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
@@ -7908,7 +7908,7 @@ class B2bking_Dynamic_Rules {
 						$category_products_value = 0;
 						if(is_object($cart)) {
 							foreach($cart->get_cart() as $cart_item){
-								if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+								if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 									if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 										continue;
 									}
@@ -8123,7 +8123,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 								$category_products_value = 0;
 								if(is_object($cart)) {
 									foreach($cart->get_cart() as $cart_item){
-									if(b2bking()->has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['product_id'])){
+									if(b2bking()->codematrix_b2b_has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['product_id'])){
 
 										if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 											continue;
@@ -9047,7 +9047,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 						$taxonomy_name = b2bking()->get_taxonomy_name($applies[0]);
 
 						// rule is category rule
-						if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $product_id)){
+						if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $product_id)){
 							if ($quantity_value === 'quantity'){
 								if ($minimum_maximum === 'maximum_order'){
 									if ($largest_maximum === 'none'){
@@ -9097,7 +9097,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 							if ($rule_element_array[0] === 'category' || $rule_element_array[0] === 'tag'){
 								$taxonomy_name = b2bking()->get_taxonomy_name($rule_element_array[0]);
 
-								if(b2bking()->has_taxonomy($rule_element_array[1], $taxonomy_name, $product_id)){
+								if(b2bking()->codematrix_b2b_has_taxonomy($rule_element_array[1], $taxonomy_name, $product_id)){
 									if ($quantity_value === 'quantity'){
 										if ($minimum_maximum === 'maximum_order'){
 											if ($largest_maximum === 'none'){
@@ -9168,7 +9168,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 									$taxonomy_name = b2bking()->get_taxonomy_name($applies[0]);
 
 									// rule is category rule
-									if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $parent_id)){
+									if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $parent_id)){
 										if ($quantity_value === 'quantity'){
 											if ($minimum_maximum === 'minimum_order'){
 												if ($smallest_minimum === 'none'){
@@ -9205,7 +9205,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 										if ($rule_element_array[0] === 'category' || $rule_element_array[0] === 'tag'){
 											$taxonomy_name = b2bking()->get_taxonomy_name($rule_element_array[0]);
 
-											if(b2bking()->has_taxonomy($rule_element_array[1], $taxonomy_name, $parent_id)){
+											if(b2bking()->codematrix_b2b_has_taxonomy($rule_element_array[1], $taxonomy_name, $parent_id)){
 												if ($quantity_value === 'quantity'){
 													if ($minimum_maximum === 'minimum_order'){
 														if ($smallest_minimum === 'none'){
@@ -9687,7 +9687,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 												$category_quantity = 0;
 												if(is_object($cart)) {
 													foreach($cart->get_cart() as $cart_item){
-														if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
+														if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
 															$category_quantity += $cart_item["quantity"]; // add item quantity
 														}
 													}
@@ -9772,7 +9772,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 										// Calculate number of products in cart of this category AND total price of these products
 										if(is_object($cart)) {
 											foreach($cart->get_cart() as $cart_item){
-												if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+												if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 
 													if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 														continue;
@@ -10275,7 +10275,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 									$category_quantity = 0;
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
-											if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
+											if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
 												$category_quantity += $cart_item["quantity"]; // add item quantity
 											}
 										}
@@ -10364,7 +10364,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 										continue;
 									}
 
-									if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+									if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 										$item_qty = $cart_item["quantity"];// Quantity
 										$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
 										$category_products_number += $item_qty; // ctotal number of items in cart
@@ -10800,7 +10800,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 												$category_quantity = 0;
 												if(is_object($cart)) {
 													foreach($cart->get_cart() as $cart_item){
-														if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
+														if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
 															$category_quantity += $cart_item["quantity"]; // add item quantity
 														}
 													}
@@ -10885,7 +10885,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 										// Calculate number of products in cart of this category AND total price of these products
 										if(is_object($cart)) {
 											foreach($cart->get_cart() as $cart_item){
-											if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+											if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 
 												if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 													continue;
@@ -11408,7 +11408,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 									$category_quantity = 0;
 									if(is_object($cart)) {
 										foreach($cart->get_cart() as $cart_item){
-											if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
+											if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
 												$category_quantity += $cart_item["quantity"]; // add item quantity
 											}
 										}
@@ -11492,7 +11492,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 							// Calculate number of products in cart of this category AND total price of these products
 							if(is_object($cart)) {
 								foreach($cart->get_cart() as $cart_item){
-								if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+								if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 
 									if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 										continue;
@@ -11934,7 +11934,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 												$category_quantity = 0;
 												if(is_object($cart)) {
 													foreach($cart->get_cart() as $cart_item){
-														if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
+														if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
 															$category_quantity += $cart_item["quantity"]; // add item quantity
 														}
 													}
@@ -12019,7 +12019,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 										// Calculate number of products in cart of this category AND total price of these products
 										if(is_object($cart)) {
 											foreach($cart->get_cart() as $cart_item){
-											if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+											if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 
 												if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 													continue;
@@ -12495,7 +12495,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 										$taxonomy_name = b2bking()->get_taxonomy_name($element_array[0]);
 										if(is_object($cart)) {
 											foreach($cart->get_cart() as $cart_item){
-												if(b2bking()->has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
+												if(b2bking()->codematrix_b2b_has_taxonomy($element_array[1], $taxonomy_name, $cart_item['product_id'])){
 													$category_quantity += $cart_item["quantity"]; // add item quantity
 												}
 											}
@@ -12580,7 +12580,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 								// Calculate number of products in cart of this category AND total price of these products
 								if(is_object($cart)) {
 									foreach($cart->get_cart() as $cart_item){
-									if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+									if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 										$item_qty = $cart_item["quantity"];// Quantity
 										$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
 										$category_products_number += $item_qty; // ctotal number of items in cart
@@ -12868,7 +12868,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 									if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 										continue;
 									}
-									if(b2bking()->has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['product_id'])){
+									if(b2bking()->codematrix_b2b_has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['product_id'])){
 
 										$item_price = $cart_item['data']->get_price(); 
 										$item_qty = $cart_item["quantity"];// Quantity
@@ -13017,7 +13017,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 											if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 												continue;
 											}
-											if(b2bking()->has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['product_id'])){
+											if(b2bking()->codematrix_b2b_has_taxonomy($rule_element_array[1], $taxonomy_name, $cart_item['product_id'])){
 												$listed_product = wc_get_product($cart_item['product_id']);
 												$name = $listed_product ? $listed_product->get_name() : get_the_title($cart_item['product_id']);
 												if ($name === '') {
@@ -13242,7 +13242,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 								if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 									continue;
 								}
-								if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+								if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 									$item_price = $cart_item['data']->get_price(); 
 									$item_qty = $cart_item["quantity"];// Quantity
 									$item_line_total = apply_filters('b2bking_line_total_rules', $cart_item["line_total"], $cart_item); // Item total price (price x quantity)
@@ -13482,7 +13482,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 										if (isset($cart_item['woosb_parent_id']) || isset($cart_item['bundled_by']) || isset($cart_item['b2bking_is_offer_child'])){
 											continue;
 										}
-										if(b2bking()->has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
+										if(b2bking()->codematrix_b2b_has_taxonomy($applies[1], $taxonomy_name, $cart_item['product_id'])){
 											$name = wc_get_product($cart_item['product_id'])->get_name();
 											$names_list.= $name.', ';
 										}
