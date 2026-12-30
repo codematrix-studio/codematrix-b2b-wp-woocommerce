@@ -5624,3 +5624,32 @@ Scanned all 37 active PRO class files for the 174 class-scoped historical Core m
 The three similarly named Core source copies were also checked against the active bootstrap: they are not loaded by the current plugin bootstrap. No production code changed.
 
 **Boundary:** this is a literal-reference/navigation scan, not a semantic call graph. Signature, visibility, static usage, hook/callback contracts and the eight absent methods still need contextual review. No B2BKing compatibility wrappers are to be introduced.
+
+
+## 365. CodeMatrix B2B naming pass 1 — Admin registration methods (2026-12-30)
+
+**Files:** `admin/class-b2bking-admin.php`, `public/class-b2bking-public.php`, `includes/class-b2bking-activator.php`.
+
+Renamed three Admin post-type registration methods:
+- `b2bking_register_post_type_custom_role` → `register_post_type_custom_role`
+- `b2bking_register_post_type_customer_groups` → `register_post_type_customer_groups`
+- `b2bking_register_post_type_dynamic_rules` → `register_post_type_dynamic_rules`
+
+Updated Admin hook registrations, Public callbacks and Activator calls. Preserved PRO `public static` declarations. Verified zero old-name occurrences in all three updated files; no compatibility wrappers were added.
+
+**Validation:** clean runtime `52646684292` SUCCESS on PHP 8.2/8.5; static `52646684248` SUCCESS. Redis-backed Group Rules tests are included in runtime.
+
+## 366. CodeMatrix B2B naming pass 2 — remaining Admin registration methods (2026-12-30)
+
+**Files:** `admin/class-b2bking-admin.php`, `public/class-b2bking-public.php`, `includes/class-b2bking-activator.php`.
+
+Renamed:
+- `b2bking_register_post_type_custom_field` → `register_post_type_custom_field`
+- `b2bking_register_post_type_offer` → `register_post_type_offer`
+- `b2bking_register_post_type_conversation` → `register_post_type_conversation`
+
+Updated all discovered references in Admin, Public and Activator. Preserved PRO staticness. Verified zero old-name occurrences in all three updated files; no B2BKing wrappers/aliases were introduced.
+
+**Validation:** static `52647981380` SUCCESS; runtime `52647981453` SUCCESS on PHP 8.2/8.5; storage compatibility `52647981500` SUCCESS in all four Legacy/HPOS × PHP combinations. Redis Group Rules integration passed in both runtime jobs.
+
+**Next:** continue with the next class/method group from `PRO-PHP-METHOD-CROSS-REFERENCE.md`, preserving PRO-specific signatures and checking all consumers before each rename. Local Herd remains NOT TESTED.
