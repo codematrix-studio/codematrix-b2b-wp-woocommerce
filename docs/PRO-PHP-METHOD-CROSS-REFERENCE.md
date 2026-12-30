@@ -64,7 +64,7 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | Result | Entries |
 |---|---:|
 | Old declaration exists in the corresponding PRO class | 164 |
-| Declaration moved to another PRO class | 1 |
+| Declaration moved to another PRO class | 2 |
 | Not found in mapped PRO class | 8 |
 | **Total** | **174** |
 
