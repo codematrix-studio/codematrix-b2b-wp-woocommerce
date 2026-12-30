@@ -146,10 +146,10 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_description` | `approval_required_all_users_setting_description` | same class: declared |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_description` | `registration_at_checkout_setting_description` | same class: declared |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_isactivetab` | `is_active_tab` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_current_tab_setting_content` | `is_active_tab` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_content` | `is_active_tab` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_content` | `не указан в reference map` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_content` | `не указан в reference map` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_current_tab_setting_content` | `render_current_tab_setting_content` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_content` | `render_registration_roles_dropdown_setting_content` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_content` | `render_approval_required_all_users_setting_content` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_content` | `render_registration_at_checkout_setting_content` | same class: declared |
 | CodeMatrixB2B_GlobalHelper | `includes/class-b2bking-global-helper.php` | `b2bking_wc_get_price_to_display` | `wc_get_price_to_display` | same class: declared |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_save_posts_per_page` | `save_posts_per_page` | same class: declared |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingsavefieldlabel` | `save_field_label_ajax` | same class: declared |
@@ -293,3 +293,22 @@ The separate [`docs/PRO-METHOD-CONSUMER-REFERENCES.md`](PRO-METHOD-CONSUMER-REFE
 - 37 identifiers occur in more than one PRO class file and therefore need class-scoped call-site review.
 
 The scan records declarations, direct calls, callback references and other literal mentions together. It is a navigation index, not a parser-backed call graph: comments, strings and callback arrays can contribute occurrences, and line locations must be checked in context before changing a method. This scan closes the repository-wide class-file search for the historical 174 identifiers; it does not replace signature, visibility, callback contract or runtime verification.
+
+
+## 5. Signature and staticness comparison against the prior Core reference
+
+A follow-up declaration comparison was performed for the 174 mappings. It found seven concrete differences that must not be overwritten by copying the earlier Core implementation:
+
+1. Six PRO Admin post-type registration methods are `public static`, while the corresponding Core reference implementations are non-static:
+   - `b2bking_register_post_type_custom_role()`
+   - `b2bking_register_post_type_customer_groups()`
+   - `b2bking_register_post_type_dynamic_rules()`
+   - `b2bking_register_post_type_custom_field()`
+   - `b2bking_register_post_type_offer()`
+   - `b2bking_register_post_type_conversation()`
+
+   PRO registers these methods through instance callbacks (for example, `array( $this, 'b2bking_register_post_type_custom_role' )`). Preserve the PRO staticness and callback behavior during rename; do not copy the Core non-static declaration.
+
+2. `b2bking_dynamic_rule_discount_display_dynamic_sale_badge( $text, $post = 0, $product = null )` in PRO has defaults for `$post` and `$product`, while the earlier Core target omits those defaults. Preserve the PRO defaults unless a separate behavior change is explicitly intended.
+
+The two relocated methods are class-location differences, not signature changes. The declaration check treats implicit PHP visibility as public. The remaining 165 mappings with a matching declaration were otherwise signature-aligned at the simple parameter-list level; nested/complex PHP types and full behavioral equivalence still require contextual review.
