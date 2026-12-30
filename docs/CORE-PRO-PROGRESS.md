@@ -5681,3 +5681,21 @@ Renamed five custom-role methods: `b2bking_custom_role_metaboxes` → `custom_ro
 
 **Validation:** runtime [#52651533654](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52651533654) — SUCCESS on PHP 8.2/8.5; Legacy/HPOS [#52651533596](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52651533596) — SUCCESS across both storage modes and PHP versions; static [#52651573570](https://github.com/codematrix-studio/codematrix-b2b-wp-woocommerce/actions/runs/52651573570) — SUCCESS on PHP 8.2–8.5.
 
+
+
+## 368. CodeMatrix B2B naming pass 4 — custom-role Admin methods (2026-12-30)
+
+**File:** `admin/class-b2king-admin.php`.
+
+Renamed five methods:
+- `b2bking_custom_role_metaboxes` → `custom_role_metaboxes`
+- `b2bking_custom_role_settings_metabox_content` → `custom_role_settings_metabox_content`
+- `b2bking_save_custom_role_metaboxes` → `save_custom_role_metaboxes`
+- `b2bking_add_columns_custom_role_menu` → `add_columns_custom_role_menu`
+- `b2bking_columns_custom_role_data` → `columns_custom_role_data`
+
+The consumer scan showed two occurrences per method, all in the same Admin class file. Verified zero old-name occurrences after rename. The JS metabox-security test was updated to the new save-method name.
+
+**Validation:** static `52651573570` SUCCESS; runtime `52651533654` SUCCESS on PHP 8.2/8.5; Legacy/HPOS `52651533596` SUCCESS across all four jobs.
+
+**Progress:** 14 of 174 historical mappings renamed in four bounded passes. Local Herd remains NOT TESTED.
