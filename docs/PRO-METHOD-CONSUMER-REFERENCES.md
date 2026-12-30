@@ -521,3 +521,7 @@ The five CRM rule helpers were declared and consumed only inside `admin/class-b2
 ## Consumer correction — final CRM/dashboard helpers (2026-12-30)
 
 The CRM panel renderer, dashboard data provider and header renderer had Core static consumers; all were updated to the CodeMatrix method names. The shared admin script dependency builder was private and Admin-only, but had direct references in script-declaration tests and a runtime ReflectionMethod fixture; all were updated. The CRM panel response and order-count tests also use the renderer/data-provider method names as source-section boundaries and were updated.
+
+## Consumer correction — Public offer/account helpers (2026-12-30)
+
+The offer-product integration helper had separate implementations in Public, Core and Global Helper; each was renamed and its local calls updated. The offer-in-cart and user-list helpers had separate Public and Core implementations, both updated. The account endpoint methods were declared in Public and called statically from Core; both declarations and static calls were updated. The runtime smoke fixture directly calls the user-list helper and was updated. Targeted JS test scans found no other direct method consumers.
