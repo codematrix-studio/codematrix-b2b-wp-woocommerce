@@ -55,7 +55,7 @@ The 37 PRO classes are inventoried below. Method counts are declaration counts f
 
 **Inventory total:** 37 classes; 1,620 method declarations.
 
-The separate Core-named source copies `admin/class-b2king-admin.php`, `includes/class-b2king.php`, and `modules/registration-files/class-b2king-registration-files.php` are not counted as separate PRO classes here. They declare class names also present in the PRO files and require a bootstrap/load-path check before any rename or deletion. `public/class-b2king-dynamic-rules.php` is a 224-byte compatibility include shim, not a separate class. The checkout-fields registration file defines a function, not a class.
+The active bootstrap paths were checked. Root `b2bking.php` loads `includes/class-b2bking.php` and `modules/registration-files/class-b2bking-registration-files.php`; the main class loads `admin/class-b2bking-admin.php` and `public/class-b2bking-dynamic-rules.php`. The similarly named Core copies `admin/class-b2king-admin.php`, `includes/class-b2king.php`, and `modules/registration-files/class-b2king-registration-files.php` are not referenced by the active bootstrap and are not counted as PRO classes. `public/class-b2king-dynamic-rules.php` (single-b filename) is a 224-byte include shim and is also not loaded by the active bootstrap. Do not delete these files until repository-wide reference checks are complete; no external B2BKing compatibility is intended. The checkout-fields registration file defines a function, not a class.
 
 ## 2. Historical Core method mapping against PRO
 
