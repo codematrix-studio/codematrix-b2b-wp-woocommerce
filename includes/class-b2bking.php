@@ -1392,7 +1392,7 @@ class B2bking {
 	}
 
 	function b2bking_tax_toggle_shortcode_content(){
-	    $user_setting = $this->b2bking_get_tax_display_override();
+	    $user_setting = $this->codematrix_b2b_get_tax_display_override();
 
 	    // Determine effective display: user setting or WooCommerce default
 	    $is_incl = $user_setting !== null ? ($user_setting === 'incl') : (get_option('woocommerce_tax_display_shop') === 'incl');
@@ -1532,11 +1532,11 @@ class B2bking {
 	}
 
 	function b2b_toggle_tax_display($value) {
-	    $override = $this->b2bking_get_tax_display_override();
+	    $override = $this->codematrix_b2b_get_tax_display_override();
 	    return $override !== null ? $override : $value;
 	}
 
-	function b2bking_get_tax_display_override() {
+	function codematrix_b2b_get_tax_display_override() {
 	    if (isset($_GET['vat'])) {
 	        $vat = sanitize_key(wp_unslash($_GET['vat']));
 	        if (in_array($vat, array('incl', 'excl'), true)) {
@@ -3110,10 +3110,10 @@ class B2bking {
 		}
 
 		// first remove all fees from payment method discounts and surcharges
-		$this->remove_fees( $order );
+		$this->codematrix_b2b_remove_fees( $order );
 
 		// then add the fees only if the payment method selected has a fee
-		$this->add_gateways_fees( $order, $payment_method );
+		$this->codematrix_b2b_add_gateways_fees( $order, $payment_method );
 
 		// Update payment method record in the database.
 		$order->update_meta_data('_payment_method', $payment_method);
@@ -3124,7 +3124,7 @@ class B2bking {
 		$order = wc_get_order( $order_id );
 
 		ob_start();
-		$this->woocommerce_order_pay( $order );
+		$this->codematrix_b2b_woocommerce_order_pay( $order );
 		$woocommerce_order_pay = ob_get_clean();
 
 		wp_send_json(
@@ -3137,7 +3137,7 @@ class B2bking {
 
 	}
 
-	public function add_gateways_fees($order, $payment_method){
+	public function codematrix_b2b_add_gateways_fees($order, $payment_method){
 
 		$user_id = get_current_user_id();
 		$user_id = b2bking()->get_top_parent_account($user_id);
@@ -3348,7 +3348,7 @@ class B2bking {
 		}
 	}
 
-	public function remove_fees( $order ) {
+	public function codematrix_b2b_remove_fees( $order ) {
 
     	$user_id = get_current_user_id();
     	$user_id = b2bking()->get_top_parent_account($user_id);
@@ -3373,7 +3373,7 @@ class B2bking {
 
 	}
 
-	public function woocommerce_order_pay( $order ) {
+	public function codematrix_b2b_woocommerce_order_pay( $order ) {
 		$available_gateways = WC()->payment_gateways->get_available_payment_gateways();
 
 		if ( count( $available_gateways ) ) {
@@ -4210,7 +4210,7 @@ class B2bking {
 			$exclude_arr[] = $mkcredit_id;
 		}
 
-		$exclude_arr = array_merge($exclude_arr, $this->get_products_hidden_from_public_sitemaps());
+		$exclude_arr = array_merge($exclude_arr, $this->codematrix_b2b_get_products_hidden_from_public_sitemaps());
 
 	    return array_values(array_unique(array_map('absint', $exclude_arr)));
 	}
@@ -4219,14 +4219,14 @@ class B2bking {
 		if ('product' === $post_type){
 			$args['post__not_in'] = array_values(array_unique(array_merge(
 				isset($args['post__not_in']) ? (array) $args['post__not_in'] : array(),
-				$this->get_products_hidden_from_public_sitemaps()
+				$this->codematrix_b2b_get_products_hidden_from_public_sitemaps()
 			)));
 		}
 
 		return $args;
 	}
 
-	private function get_products_hidden_from_public_sitemaps() {
+	private function codematrix_b2b_get_products_hidden_from_public_sitemaps() {
 		if (intval(get_option('b2bking_disable_visibility_setting', 0)) === 1 || intval(get_option('b2bking_all_products_visible_all_users_setting', 1)) === 1 || get_option('b2bking_plugin_status_setting', 'b2b') === 'disabled'){
 			return array();
 		}
