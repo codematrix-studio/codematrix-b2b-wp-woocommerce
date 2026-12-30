@@ -4699,7 +4699,7 @@ class B2bking {
 		} else if ($page === 'logged_out_users'){
 			B2bking_Admin::codematrix_b2b_render_logged_out_users_page();
 		} else if ($page === 'dashboard'){
-			B2bking_Admin::b2bking_dashboard_page_content();
+			B2bking_Admin::codematrix_b2b_dashboard_page_content();
 		} else if ($page === 'reports'){
 			B2bking_Admin::codematrix_b2b_render_reports_page();
 		} else if ($page === 'customers'){
