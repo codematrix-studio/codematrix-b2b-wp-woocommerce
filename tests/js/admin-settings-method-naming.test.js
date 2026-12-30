@@ -58,3 +58,18 @@ test('Settings methods use CodeMatrix names and updated internal references', ()
     assert.match(source, new RegExp('\\b' + currentName + '\\b'));
   }
 });
+
+test('Private Admin helpers use CodeMatrix names', () => {
+  const mappings = [
+    ['b2bking_is_undecoded_compact_product_request', 'is_undecoded_compact_product_request'],
+    ['b2bking_compact_product_request_error', 'get_compact_product_request_error'],
+    ['b2bking_product_post_input', 'get_product_post_input'],
+    ['b2bking_is_welcome_page', 'is_welcome_page']
+  ];
+
+  for (const [legacyName, currentName] of mappings) {
+    assert.equal(adminSource.includes(legacyName), false);
+    assert.ok(adminSource.includes('function ' + currentName + '(') || adminSource.includes('function ' + currentName + ' ('));
+    assert.ok(adminSource.includes(currentName));
+  }
+});
