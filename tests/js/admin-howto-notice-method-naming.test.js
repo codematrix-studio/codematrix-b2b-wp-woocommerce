@@ -51,5 +51,5 @@ test('Admin how-to notice callbacks use CodeMatrix method names', () => {
     assert.ok(!source.includes('class="codematrix_b2b_' + suffix + '_howto_notice'));
   }
 
-  assert.ok(source.includes('b2king_dismiss_groups_howto_notice'));
+  assert.ok(source.includes('b2bking_dismiss_groups_howto_notice'));
 });
