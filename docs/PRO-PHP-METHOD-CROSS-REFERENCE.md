@@ -154,8 +154,8 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_isactivetab` | `codematrix_b2b_is_active_tab` | renamed in pass 11 |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_current_tab_setting_content` | `codematrix_b2b_render_current_tab_setting_content` | renamed in pass 11 |
 | CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_roles_dropdown_setting_content` | `codematrix_b2b_render_registration_roles_dropdown_setting_content` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_content` | `render_approval_required_all_users_setting_content` | same class: declared |
-| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_content` | `render_registration_at_checkout_setting_content` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_approval_required_all_users_setting_content` | `codematrix_b2b_render_approval_required_all_users_setting_content` | same class: declared |
+| CodeMatrixB2B_Settings | `admin/class-b2bking-settings.php` | `b2bking_registration_at_checkout_setting_content` | `codematrix_b2b_render_registration_at_checkout_setting_content` | same class: declared |
 | CodeMatrixB2B_GlobalHelper | `includes/class-b2bking-global-helper.php` | `b2bking_wc_get_price_to_display` | `codematrix_b2b_wc_get_price_to_display` | renamed in pass 3 |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bking_save_posts_per_page` | `save_posts_per_page` | same class: declared |
 | CodeMatrixB2B_Core | `includes/class-b2bking.php` | `b2bkingsavefieldlabel` | `save_field_label_ajax` | same class: declared |
@@ -483,8 +483,8 @@ Two historical Settings methods had no CodeMatrix target name recorded in the ea
 
 Renamed:
 
-- `b2bking_approval_required_all_users_setting_content()` → `render_approval_required_all_users_setting_content()`
-- `b2bking_registration_at_checkout_setting_content()` → `render_registration_at_checkout_setting_content()`
+- `b2bking_approval_required_all_users_setting_content()` → `codematrix_b2b_render_approval_required_all_users_setting_content()`
+- `b2bking_registration_at_checkout_setting_content()` → `codematrix_b2b_render_registration_at_checkout_setting_content()`
 
 Updated both method declarations and their `add_settings_field()` callback references in `admin/class-b2bking-settings.php`. No option names, settings field IDs, section IDs, values, or storage keys were changed. No B2BKing compatibility wrappers were added.
 
