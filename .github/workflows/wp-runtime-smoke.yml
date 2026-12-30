@@ -83,17 +83,17 @@ jobs:
           php wp-cli.phar --path="$WP_PATH" plugin install woocommerce --activate
           php <<'PHP'
           <?php
-          $path = getenv( 'WP_PATH' ) . '/wp-includes/class-wp-hook.php';
+          $path = getenv( 'WP_PATH' ) . '/wp-includes/plugin.php';
           $source = file_get_contents( $path );
           $function_pos = strpos( $source, 'function add_filter' );
           $brace_pos = false === $function_pos ? false : strpos( $source, '{', $function_pos );
           if ( false === $brace_pos ) {
-              fwrite( STDERR, "Could not locate WP_Hook::add_filter.\\n" );
+              fwrite( STDERR, "Could not locate add_filter().\\n" );
               exit( 1 );
           }
           $source = substr_replace( $source, "\n" . $inject, $brace_pos + 1, 0 );
           if ( false === file_put_contents( $path, $source ) ) {
-              fwrite( STDERR, "Could not instrument WP_Hook::add_filter for callback diagnostics.\\n" );
+              fwrite( STDERR, "Could not instrument add_filter() for callback diagnostics.\\n" );
               exit( 1 );
           }
           PHP
