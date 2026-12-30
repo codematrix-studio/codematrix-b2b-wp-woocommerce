@@ -59,7 +59,7 @@ test('purchase list download validates scalar list ID, account ownership and ite
 });
 
 test('adding products to purchase lists validates product, quantity, variation and list ownership', () => {
-  const handler = methodBody('b2bking_add_product_to_purchase_list', 'b2bking_send_feedback');
+  const handler = methodBody('b2bking_add_product_to_purchase_list', 'codematrix_b2b_send_feedback');
   assert.match(handler, /is_scalar\( \$_POST\['product_id'\] \)/);
   assert.match(handler, /is_finite\( \(float\) \$quantity_input \)/);
   assert.match(handler, /wc_stock_amount/);
