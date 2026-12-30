@@ -44,7 +44,7 @@ class B2bking {
 
 		add_action('init', function(){
 			// visibility query for pre_get_posts, must be run on init
-			$this->get_visibility_set_transient();
+			$this->codematrix_b2b_get_visibility_set_transient();
 		});
 
 		// Keep B2BKing product visibility and pricing metadata aligned across WPML translations.
@@ -59,7 +59,7 @@ class B2bking {
 		if (intval(get_option( 'b2bking_product_visibility_cache_setting', 1 )) !== 1){
 			add_action('init', function(){
 				// visibility query for pre_get_posts, must be run on init
-				$this->get_visibility_set_transient_live();
+				$this->codematrix_b2b_get_visibility_set_transient_live();
 			});
 		}
 
@@ -4242,7 +4242,7 @@ class B2bking {
 		if (false === $visible_products){
 			$current_user_id = get_current_user_id();
 			wp_set_current_user(0);
-			$this->get_visibility_set_transient();
+			$this->codematrix_b2b_get_visibility_set_transient();
 			$visible_products = get_transient($visibility_key);
 			wp_set_current_user($current_user_id);
 		}
@@ -11346,7 +11346,7 @@ class B2bking {
 		    	            				$value = $step;
 		    	            			}
 
-		    	            			$qtyaddable = $this->b2bking_get_stock_quantity_addable_self($product_id,$productobj);
+		    	            			$qtyaddable = $this->codematrix_b2b_get_stock_quantity_addable_self($product_id,$productobj);
 		    	            			if ($qtyaddable === 9875678 || $qtyaddable === 0){
 		    	            				$value = 0;
 		    	            			}
@@ -11607,7 +11607,7 @@ class B2bking {
     	            				$value = $step;
     	            			}
 
-    	            			$qtyaddable = $this->b2bking_get_stock_quantity_addable_self($product_id,$productobj);
+    	            			$qtyaddable = $this->codematrix_b2b_get_stock_quantity_addable_self($product_id,$productobj);
     	            			if ($qtyaddable === 9875678 || $qtyaddable === 0){
     	            				$value = 0;
     	            			}
@@ -11833,7 +11833,7 @@ class B2bking {
 	            				$value = $step;
 	            			}
 
-	            			$qtyaddable = $this->b2bking_get_stock_quantity_addable_self($product_id,$productobj);
+	            			$qtyaddable = $this->codematrix_b2b_get_stock_quantity_addable_self($product_id,$productobj);
 	            			if ($qtyaddable === 9875678 || $qtyaddable === 0){
 	            				$value = 0;
 	            			}
@@ -12240,7 +12240,7 @@ class B2bking {
 	            			<div class="b2bking_bulkorder_indigo_product_container b2bking_bulkorder_cream_product_container">
 	            				<?php
 
-	            				$qtyincart = $this->b2bking_get_quantity_in_cart($product_id, $productobj);
+	            				$qtyincart = $this->codematrix_b2b_get_quantity_in_cart($product_id, $productobj);
 
 
 	            				if (intval(get_option( 'b2bking_show_images_bulk_order_form_setting', 1 )) === 1){
@@ -12490,7 +12490,7 @@ class B2bking {
 	            				$value = $step;
 	            			}
 
-	            			$qtyaddable = $this->b2bking_get_stock_quantity_addable_self($product_id,$productobj);
+	            			$qtyaddable = $this->codematrix_b2b_get_stock_quantity_addable_self($product_id,$productobj);
 	            			if ($qtyaddable === 9875678 || $qtyaddable === 0){
 	            				$value = 0;
 	            			}
@@ -16331,7 +16331,7 @@ class B2bking {
 		}
 	}
 
-	function get_visibility_set_transient(){
+	function codematrix_b2b_get_visibility_set_transient(){
 		if (!b2bking()->use_wpml_cache()){
 			$transient_check = get_transient('b2bking_user_'.get_current_user_id().'_ajax_visibility');
 		} else {
@@ -16548,7 +16548,7 @@ class B2bking {
 		}
 	}
 
-	public function b2bking_direct_update_product_stock( $product_id_with_stock, $stock_quantity = null, $operation = 'set', $customer_id = 0) {
+	public function codematrix_b2b_direct_update_product_stock( $product_id_with_stock, $stock_quantity = null, $operation = 'set', $customer_id = 0) {
 		global $wpdb;
 
 		// get if customer is B2B
@@ -16686,7 +16686,7 @@ class B2bking {
 		return $new_stock;
 	}
 
-	function b2bking_update_product_stock( $product, $stock_quantity = null, $operation = 'set', $updating = false, $customer_id = 0) {
+	function codematrix_b2b_update_product_stock( $product, $stock_quantity = null, $operation = 'set', $updating = false, $customer_id = 0) {
 		if ( ! is_a( $product, 'WC_Product' ) ) {
 			$product = wc_get_product( $product );
 		}
@@ -16709,7 +16709,7 @@ class B2bking {
 			}
 
 			// Update the database.
-			$new_stock = $this->b2bking_direct_update_product_stock( $product_id_with_stock, $stock_quantity, $operation, $customer_id );
+			$new_stock = $this->codematrix_b2b_direct_update_product_stock( $product_id_with_stock, $stock_quantity, $operation, $customer_id );
 			$is_b2b = get_user_meta($customer_id,'b2bking_b2buser', true);
 
 			
@@ -16740,7 +16740,7 @@ class B2bking {
 		return $product->get_stock_quantity();
 	}
 
-	function b2bking_get_quantity_in_cart($product_id, $product){
+	function codematrix_b2b_get_quantity_in_cart($product_id, $product){
 
 		$product_id = intval($product_id);
 
@@ -16779,7 +16779,7 @@ class B2bking {
 	}
 
 	// only for self usage
-	function b2bking_get_stock_quantity_addable_self($product_id, $product){
+	function codematrix_b2b_get_stock_quantity_addable_self($product_id, $product){
 
 		$stockqty = $product->get_stock_quantity();
 
@@ -16872,7 +16872,7 @@ class B2bking {
 	    	if ( ! $productobj ) {
 	    		continue;
 	    	}
-	    	$qtyaddable = $this->b2bking_get_stock_quantity_addable_self($product_id,$productobj);
+	    	$qtyaddable = $this->codematrix_b2b_get_stock_quantity_addable_self($product_id,$productobj);
 	    	$product_quantities[$product_id] = $qtyaddable;
 	    }
 
@@ -16974,7 +16974,7 @@ class B2bking {
 			return;
 		}
 
-		$this->b2bking_increase_stock_levels( $order );
+		$this->codematrix_b2b_increase_stock_levels( $order );
 
 		// Ensure stock is not marked as "reduced" anymore.
 		$order->get_data_store()->set_stock_reduced( $order_id, false );
@@ -16989,7 +16989,7 @@ class B2bking {
 		}
 	}
 
-	function b2bking_increase_stock_levels( $order_id ) {
+	function codematrix_b2b_increase_stock_levels( $order_id ) {
 		if ( is_a( $order_id, 'WC_Order' ) ) {
 			$order    = $order_id;
 			$order_id = $order->get_id();
@@ -17036,7 +17036,7 @@ class B2bking {
 			}
 
 			$item_name = $product->get_formatted_name();
-			$new_stock = $this->b2bking_update_product_stock( $product, $item_stock_reduced, 'increase', false, $customer_id );
+			$new_stock = $this->codematrix_b2b_update_product_stock( $product, $item_stock_reduced, 'increase', false, $customer_id );
 
 
 			if ( is_wp_error( $new_stock ) ) {
@@ -17060,7 +17060,7 @@ class B2bking {
 
 					if (intval($translation_id) !== intval($post_id)){
 						$translation_product = wc_get_product($translation_id);
-						$new_stock = $this->b2bking_update_product_stock( $translation_product, $item_stock_reduced, 'increase', false, $customer_id );
+						$new_stock = $this->codematrix_b2b_update_product_stock( $translation_product, $item_stock_reduced, 'increase', false, $customer_id );
 					}
 
 
@@ -17084,7 +17084,7 @@ class B2bking {
 		do_action( 'woocommerce_restore_order_stock', $order );
 	}
 
-	function b2bking_reduce_stock_levels( $order_id ) {
+	function codematrix_b2b_reduce_stock_levels( $order_id ) {
 		if ( is_a( $order_id, 'WC_Order' ) ) {
 			$order    = $order_id;
 			$order_id = $order->get_id();
@@ -17118,7 +17118,7 @@ class B2bking {
 
 			$qty       = apply_filters( 'woocommerce_order_item_quantity', $item->get_quantity(), $order, $item );
 			$item_name = $product->get_formatted_name();
-			$new_stock = $this->b2bking_update_product_stock( $product, $qty, 'decrease', false, $customer_id );
+			$new_stock = $this->codematrix_b2b_update_product_stock( $product, $qty, 'decrease', false, $customer_id );
 
 			if ( is_wp_error( $new_stock ) ) {
 				/* translators: %s item name. */
@@ -17141,7 +17141,7 @@ class B2bking {
 
 					if (intval($translation_id) !== intval($post_id)){
 						$translation_product = wc_get_product($translation_id);
-						$new_stock = $this->b2bking_update_product_stock( $translation_product, $qty, 'decrease', false, $customer_id );
+						$new_stock = $this->codematrix_b2b_update_product_stock( $translation_product, $qty, 'decrease', false, $customer_id );
 					}
 					
 				}
@@ -17159,12 +17159,12 @@ class B2bking {
 			);
 		}
 
-		$this->b2bking_trigger_stock_change_notifications( $order, $changes, $customer_id );
+		$this->codematrix_b2b_trigger_stock_change_notifications( $order, $changes, $customer_id );
 
 		do_action( 'woocommerce_reduce_order_stock', $order );
 	}
 
-	function b2bking_trigger_stock_change_notifications( $order, $changes, $customer_id ) {
+	function codematrix_b2b_trigger_stock_change_notifications( $order, $changes, $customer_id ) {
 		if ( empty( $changes ) ) {
 			return;
 		}
@@ -17264,7 +17264,7 @@ class B2bking {
 			}
 
 			$operation = $diff < 0 ? 'increase' : 'decrease';
-			$new_stock = $this->b2bking_update_product_stock( $product, abs( $diff ), $operation, false, $customer_id );
+			$new_stock = $this->codematrix_b2b_update_product_stock( $product, abs( $diff ), $operation, false, $customer_id );
 			$stock_managing_product = wc_get_product( $product->get_stock_managed_by_id() );
 			if ( $stock_managing_product ) {
 				$stock_managing_product->save();
@@ -17285,7 +17285,7 @@ class B2bking {
 						if ( ! $translation_product ) {
 							continue;
 						}
-						$this->b2bking_update_product_stock( $translation_product, abs( $diff ), $operation, false, $customer_id );
+						$this->codematrix_b2b_update_product_stock( $translation_product, abs( $diff ), $operation, false, $customer_id );
 						$translation_stock_managing_product = wc_get_product( $translation_product->get_stock_managed_by_id() );
 						if ( $translation_stock_managing_product ) {
 							$translation_stock_managing_product->save();
@@ -17333,7 +17333,7 @@ class B2bking {
 			return;
 		}
 
-		$this->b2bking_reduce_stock_levels( $order );
+		$this->codematrix_b2b_reduce_stock_levels( $order );
 
 		// Ensure stock is marked as "reduced" in case payment complete or other stock actions are called.
 		$order->get_data_store()->set_stock_reduced( $order_id, true );
@@ -18083,7 +18083,7 @@ class B2bking {
 
 	}
 
-	function get_visibility_set_transient_live(){
+	function codematrix_b2b_get_visibility_set_transient_live(){
 
 			if (intval(get_option( 'b2bking_all_products_visible_all_users_setting', 1 )) !== 1){
 
