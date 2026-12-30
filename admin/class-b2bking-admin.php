@@ -198,11 +198,11 @@ class B2bking_Admin{
 					// Register new post type, Custom Registration Fields: b2bking_custom_field
 					add_action( 'init', array($this, 'codematrix_b2b_register_post_type_custom_field'), 0 );
 					// Add metaboxes to custom fields
-					add_action( 'add_meta_boxes', array($this, 'b2bking_custom_field_metaboxes') );
+					add_action( 'add_meta_boxes', array($this, 'codematrix_b2b_custom_field_metaboxes') );
 					// Save metabox
-					add_action('save_post', array($this, 'b2bking_save_custom_field_metaboxes'), 10, 1);
+					add_action('save_post', array($this, 'codematrix_b2b_save_custom_field_metaboxes'), 10, 1);
 					// Add custom columns to custom fields admin menu
-					add_filter( 'manage_b2bking_custom_field_posts_columns', array($this, 'b2bking_add_columns_custom_field_menu') );
+					add_filter( 'manage_b2bking_custom_field_posts_columns', array($this, 'codematrix_b2b_add_columns_custom_field_menu') );
 					// Add custom fields custom columns data
 					add_action( 'manage_b2bking_custom_field_posts_custom_column' , array($this, 'b2bking_columns_custom_field_data'), 10, 2 );
 
@@ -2775,13 +2775,13 @@ class B2bking_Admin{
 	}
 
 	// Add Registration Custom Field Metaboxes
-	function b2bking_custom_field_metaboxes($post_type) {
+	function codematrix_b2b_custom_field_metaboxes($post_type) {
 	    $post_types = array('b2bking_custom_field');     //limit meta box to certain post types
        	if ( in_array( $post_type, $post_types ) ) {
        		add_meta_box(
        		    'b2bking_custom_field_settings_metabox'
        		    ,esc_html__( 'Registration Field Settings', 'b2bking' )
-       		    ,array( $this, 'b2bking_custom_field_settings_metabox_content' )
+       		    ,array( $this, 'codematrix_b2b_custom_field_settings_metabox_content' )
        		    ,$post_type
        		    ,'advanced'
        		    ,'high'
@@ -2789,7 +2789,7 @@ class B2bking_Admin{
        		add_meta_box(
        		    'b2bking_custom_field_billing_connection_metabox'
        		    ,esc_html__( 'Billing Options', 'b2bking' )
-       		    ,array( $this, 'b2bking_custom_field_billing_connection_metabox_content' )
+       		    ,array( $this, 'codematrix_b2b_custom_field_billing_connection_metabox_content' )
        		    ,$post_type
        		    ,'advanced'
        		    ,'low'
@@ -2797,7 +2797,7 @@ class B2bking_Admin{
 	    }
 	}
 
-	function b2bking_custom_field_settings_metabox_content(){
+	function codematrix_b2b_custom_field_settings_metabox_content(){
 		global $post;
 		?>
 		<div class="b2bking_custom_field_settings_metabox_container">
@@ -2980,7 +2980,7 @@ class B2bking_Admin{
 	}
 
 	// Billing Options Metabox
-	function b2bking_custom_field_billing_connection_metabox_content(){
+	function codematrix_b2b_custom_field_billing_connection_metabox_content(){
 		?>
 		<div class="b2bking_custom_field_billing_connection_metabox_container">
 			<div class="b2bking_custom_field_billing_connection_metabox_title">
@@ -3219,7 +3219,7 @@ class B2bking_Admin{
 	}
 
 	// Save Custom Registration Field Metabox 
-	function b2bking_save_custom_field_metaboxes($post_id){
+	function codematrix_b2b_save_custom_field_metaboxes($post_id){
 		if ( ! $this->b2bking_verify_admin_metabox_save( $post_id, array( 'b2bking_custom_field', 'b2bking_quote_field' ) ) ) { return; }
 
 		if (isset($_POST['_inline_edit'])){
@@ -3364,7 +3364,7 @@ class B2bking_Admin{
 
 
 	// Add custom columns to custom field menu
-	function b2bking_add_columns_custom_field_menu($columns) {
+	function codematrix_b2b_add_columns_custom_field_menu($columns) {
 
 		$columns_initial = $columns;
 
