@@ -14,6 +14,7 @@ test('Settings methods use CodeMatrix names and updated internal references', ()
   const mappings = [
     ['b2bking_approval_required_all_users_setting_content', 'render_approval_required_all_users_setting_content'],
     ['b2bking_registration_at_checkout_setting_content', 'render_registration_at_checkout_setting_content'],
+    ['b2bking_registration_roles_dropdown_setting_content', 'render_registration_roles_dropdown_setting_content'],
     ['b2bking_registration_roles_dropdown_setting_description', 'registration_roles_dropdown_setting_description'],
     ['b2bking_approval_required_all_users_setting_description', 'approval_required_all_users_setting_description'],
     ['b2bking_registration_at_checkout_setting_description', 'registration_at_checkout_setting_description'],
