@@ -5679,7 +5679,7 @@ $_REQUEST = $previous_rule_save_request;
 wp_delete_post( $required_multiple_save_rule_id, true );
 wp_set_current_user( $required_multiple_save_rule_previous_user );
 wp_set_current_user( $previous_product_settings_user );
-$product_settings_admin->codematrix_b2b_calculate_rule_numbers_database();
+B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
 
 /*
  * Group Rules PRO: exercise the real order-triggered group transition.
