@@ -4442,7 +4442,7 @@ class B2bking {
 		}
 
 
-		echo B2bking_Admin::get_header_bar();
+		echo B2bking_Admin::codematrix_b2b_get_header_bar();
 
 
 		/** WordPress Administration Bootstrap */
@@ -5407,7 +5407,7 @@ class B2bking {
 			wp_die();
 		}
 
-		B2bking_Admin::b2bking_get_dashboard_data(true);
+		B2bking_Admin::codematrix_b2b_get_dashboard_data(true);
 
 		echo 'success';
 		exit();
@@ -7056,7 +7056,7 @@ class B2bking {
 			wp_send_json_error( 'Invalid customer.', 400 );
 		}
 		$active_tab = sanitize_key($_POST['tab'] ?? 'overview');
-		echo B2BKing_Admin::b2bking_render_crm_panel($user_id, $active_tab);
+		echo B2BKing_Admin::codematrix_b2b_render_crm_panel($user_id, $active_tab);
 		wp_die();
 	}
 
