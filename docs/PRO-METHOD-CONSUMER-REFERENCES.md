@@ -478,3 +478,8 @@ The only remaining old-name hits are in separate single-`b` legacy duplicate fil
 ## Ретроспективная проверка имён после проходов 3–11
 
 При проверке стандарта обнаружено, что часть ранее переименованных методов получила только нейтральное имя без префикса продукта. Исправлены все найденные объявления и потребители: методы Admin, Settings, Core и Global Helper теперь используют `codematrix_b2b_`. Вызовы глобальной функции WooCommerce `wc_get_price_to_display()` не переименовывались: изменены только вызовы метода через `b2bking()->`. Названия AJAX action `wp_ajax_*clear_rules_caches` также сохранены; изменены только callback-методы.
+
+
+## CPT registration method consumer correction — final two methods
+
+The repository-wide active-source scan found two remaining legacy-named CPT registration callbacks in `admin/class-b2bking-admin.php`: `b2bking_register_post_type_group_rules` and `b2bking_register_post_type_quote_field`. Both declarations and their `init` callback references were renamed to `codematrix_b2b_register_post_type_group_rules` and `codematrix_b2b_register_post_type_quote_field`. No other active PHP/JS consumers were found in the scanned files. The dedicated regression test now covers all eight CPT registration methods and its Activator fixture path was corrected to the actual filename. Manual Herd validation remains outstanding.
