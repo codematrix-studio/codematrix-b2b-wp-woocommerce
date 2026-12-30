@@ -158,3 +158,7 @@ No CPT or persisted-data rename was performed. Before implementation, complete t
 ## CPT registration method names — all eight
 
 The eight CPT registration methods in `admin/class-b2bking-admin.php` now use the `codematrix_b2b_register_post_type_*` namespace: `customer_groups`, `group_rules`, `dynamic_rules`, `custom_role`, `custom_field`, `quote_field`, `offer`, and `conversation`. Each method has one declaration and one matching `init` callback. The four methods also used by Public/Activator/MCP retain synchronized consumers. The remaining two methods (`group_rules`, `quote_field`) are registered only in Admin. This is a method-callback rename only; CPT slugs, REST bases, stored posts and data keys are unchanged.
+
+## Endpoint rewrite cache marker rename
+
+The internal option `b2bking_account_endpoints_flushed` is renamed to `codematrix_b2b_account_endpoints_flushed`. Core reads/writes the new key, and Global Helper deletes it when caches are cleared. This option only records whether the current account endpoint set has had rewrite rules flushed. Existing installations will perform one rewrite-rule rebuild when the new key is first absent; no user-configured value is lost.
