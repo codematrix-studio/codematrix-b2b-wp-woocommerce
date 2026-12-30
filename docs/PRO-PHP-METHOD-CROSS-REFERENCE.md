@@ -72,19 +72,19 @@ The reference document yields **174 class-scoped legacy method mapping entries**
 
 | Reference class/section | PRO file | Historical method | Prior CodeMatrix target | PRO check |
 |---|---|---|---|---|
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_role` | `register_post_type_custom_role` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_custom_role` | `register_post_type_custom_role` | renamed in pass 1 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_metaboxes` | `custom_role_metaboxes` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_custom_role_settings_metabox_content` | `custom_role_settings_metabox_content` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_custom_role_metaboxes` | `save_custom_role_metaboxes` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_add_columns_custom_role_menu` | `add_columns_custom_role_menu` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_columns_custom_role_data` | `columns_custom_role_data` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_customer_groups` | `register_post_type_customer_groups` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_customer_groups` | `register_post_type_customer_groups` | renamed in pass 1 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_groups_metaboxes` | `groups_metaboxes` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_payment_shipping_metabox_content` | `group_payment_shipping_metabox_content` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_users_metabox_content` | `group_users_metabox_content` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_group_rules_metabox_content` | `group_rules_metabox_content` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_save_groups_metaboxes` | `save_groups_metaboxes` | same class: declared |
-| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_dynamic_rules` | `register_post_type_dynamic_rules` | same class: declared |
+| CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_register_post_type_dynamic_rules` | `register_post_type_dynamic_rules` | renamed in pass 1 |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rules_metaboxes` | `rules_metaboxes` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_rule_details_metabox_content` | `rule_details_metabox_content` | same class: declared |
 | CodeMatrixB2B_Admin | `admin/class-b2bking-admin.php` | `b2bking_calculate_rule_numbers_database` | `calculate_rule_numbers_database` | same class: declared |
@@ -312,3 +312,22 @@ A follow-up declaration comparison was performed for the 174 mappings. It found 
 2. `b2bking_dynamic_rule_discount_display_dynamic_sale_badge( $text, $post = 0, $product = null )` in PRO has defaults for `$post` and `$product`, while the earlier Core target omits those defaults. Preserve the PRO defaults unless a separate behavior change is explicitly intended.
 
 The two relocated methods are class-location differences, not signature changes. The declaration check treats implicit PHP visibility as public. The remaining 159 mappings with a matching declaration were otherwise signature-aligned at the simple parameter-list level; nested/complex PHP types and full behavioral equivalence still require contextual review.
+
+
+## 6. Naming pass 1 — Admin post-type registration methods
+
+**Methods renamed:**
+
+- `b2bking_register_post_type_custom_role()` → `register_post_type_custom_role()`
+- `b2bking_register_post_type_customer_groups()` → `register_post_type_customer_groups()`
+- `b2bking_register_post_type_dynamic_rules()` → `register_post_type_dynamic_rules()`
+
+**Updated source files:**
+
+- `admin/class-b2bking-admin.php`: renamed declarations and Admin hook registrations.
+- `includes/class-b2bking-activator.php`: updated activation-time calls.
+- `public/class-b2bking-public.php`: updated Public hook callbacks that target the Admin methods.
+
+Post-change literal verification: each old name has **zero** occurrences in these three files. Each new name appears twice in Admin, once in Activator and once in Public. The PRO `public static` declaration behavior was preserved; no B2BKing compatibility wrappers were added.
+
+**Validation:** runtime run `52645215821` passed PHP 8.2 and PHP 8.5, including Redis-backed Group Rules checks; static run `52645215792` passed. A clean-workflow rerun without temporary diagnostics is in progress after restoring the original workflow.
