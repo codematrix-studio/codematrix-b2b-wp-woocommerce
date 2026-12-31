@@ -327,7 +327,7 @@ $GLOBALS['test_visibility_group_ids'] = array( 77 );
 $GLOBALS['test_term_meta'] = array( 201 => array( 'b2bking_group_77' => 0 ) );
 $GLOBALS['test_term_meta_fail_ids'] = array();
 $settings = ( new ReflectionClass( 'B2bking_Settings' ) )->newInstanceWithoutConstructor();
-$visibility_errors = $settings->b2bking_check_visibility_setting_change( 1, 0, 'b2bking_all_products_visible_all_users_setting' );
+$visibility_errors = $settings->codematrix_b2b_check_visibility_setting_change( 1, 0, 'b2bking_all_products_visible_all_users_setting' );
 check_result( 'Visibility setting initializes missing category defaults without errors', array(), $visibility_errors );
 check_result( 'Visibility setting preserves an existing explicit hidden value', 0, $GLOBALS['test_term_meta'][201]['b2bking_group_77'] );
 check_result( 'Visibility setting initializes missing guest visibility as visible', 1, $GLOBALS['test_term_meta'][201]['b2bking_group_0'] );
@@ -336,7 +336,7 @@ $GLOBALS['test_visibility_term_ids'] = array( 202 );
 $GLOBALS['test_visibility_group_ids'] = array( 77 );
 $GLOBALS['test_term_meta'] = array();
 $GLOBALS['test_term_meta_fail_ids'] = array( 202 );
-$visibility_errors = $settings->b2bking_check_visibility_setting_change( 1, 0, 'b2bking_all_products_visible_all_users_setting' );
+$visibility_errors = $settings->codematrix_b2b_check_visibility_setting_change( 1, 0, 'b2bking_all_products_visible_all_users_setting' );
 check_result( 'Visibility setting reports category metadata write failures', 3, count( $visibility_errors ) );
 
 $GLOBALS['test_fail_option_updates'] = false;
