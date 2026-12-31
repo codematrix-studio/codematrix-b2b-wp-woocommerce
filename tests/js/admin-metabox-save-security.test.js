@@ -61,9 +61,9 @@ test('custom role, field, group, rule, offer and conversation metabox saves requ
 
 test('product visibility, information-table and group-pricing saves require product edit authorization', () => {
   for (const name of [
-    'product_visibility_meta_update',
-    'additional_panel_product_save',
-    'individual_product_pricing_data_save',
+    'codematrix_b2b_product_visibility_meta_update',
+    'codematrix_b2b_additional_panel_product_save',
+    'codematrix_b2b_individual_product_pricing_data_save',
   ]) {
     assert.ok(methodBody(name).includes("codematrix_b2b_verify_admin_metabox_save"), name);
   }
@@ -75,6 +75,6 @@ test('runtime smoke fixture calls the renamed Dynamic Rules save method', () => 
 });
 
 test('additional product panel normalizes WooCommerce product objects before authorization', () => {
-  const handler = methodBody('additional_panel_product_save');
+  const handler = methodBody('codematrix_b2b_additional_panel_product_save');
   assert.ok(handler.indexOf("$post_id = $post_id->get_id()") < handler.indexOf("codematrix_b2b_verify_admin_metabox_save"));
 });
