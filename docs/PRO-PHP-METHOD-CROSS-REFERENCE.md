@@ -940,3 +940,28 @@ Direct call-site inventory in the audited active files:
 The method is therefore a widely shared service accessor, not a local helper. Consumers cover pricing, group-rule evaluation, user/account administration, subaccount group synchronization and MCP operations. The separate `get_user_group_name` method was observed beside the declaration but was not included in this method's call count.
 
 **No method rename was performed.** The direct inventory across the listed active components is established, but this method's public service surface and any integrations outside the repository still need to be considered before changing its callable name. The filter name and stored user-meta key must not be renamed as part of a PHP method migration.
+
+
+## 40. Shared Global Helper `get_applicable_rules` consumer audit (2027-01-01)
+
+Audited the declaration and direct consumers in the active Global Helper, Core, Public and Dynamic Rules classes, plus the main Pro module/component files for customer pricing, group rules, dynamic rules, price storage, MCP and dynamic-rule conditions.
+
+Direct call-site inventory in the audited active files:
+- Global Helper: 6 calls (plus the declaration).
+- Core: 5 calls.
+- Public: 14 calls.
+- Dynamic Rules: 14 calls.
+- Admin, Customer Pricing, Group Rules, Pro Dynamic Rules, Price Storage and MCP: no direct calls found in the inspected files.
+
+The method is a shared rule-resolution service. Its callers request different rule types, including `quotes_products`, `discount_everywhere`, `tiered_price`, `hidden_price`, `fixed_price`, `info_table`, `discount`, `bogo_discount`, `unpurchasable`, `required_multiple` and `minmax`. It resolves the current user's top-level account and group, builds user/group applicability, and uses shared cached rule data before resolving product applicability.
+
+Compatibility surfaces observed in the method body include:
+- Filters `b2bking_product_has_quote` and `b2bking_product_does_not_have_quote` for quote overrides.
+- Filter `b2bking_user_applicable_rules_threshold` for the strategy threshold.
+- Filter `b2bking_dynamic_rules_taxonomy_option` for the tag taxonomy.
+- Filter `b2bking_products_excluding_rules_do_not_apply_to_variations` for variation handling.
+- Existing `b2bking_*` option, post-meta and global-data cache identifiers, which are persisted/runtime data contracts rather than PHP method names.
+
+The return contract is not a simple list in all cases: the method can return `'norules'`, quote override values, or the calculated rule IDs. The `$rule_type` argument controls the rule family and the optional product ID controls product applicability.
+
+**No method rename was performed.** Although the direct in-repository call sites are mapped in the inspected active classes, the method is a public shared service and its return/cache/filter contracts need to remain intact. The filter names, persisted option/meta keys and cache identifiers must not be mechanically renamed with the PHP method.
