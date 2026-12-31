@@ -1449,7 +1449,7 @@ class B2bking_Mcp {
 
 				if ( 'all_products_visible' === $field && $before[ $field ] !== $value ) {
 					require_once B2BKING_DIR . 'admin/class-b2bking-settings.php';
-					$visibility_errors = ( new B2bking_Settings() )->b2bking_check_visibility_setting_change( $before[ $field ], $value, $setting['option'] );
+					$visibility_errors = ( new B2bking_Settings() )->codematrix_b2b_check_visibility_setting_change( $before[ $field ], $value, $setting['option'] );
 					if ( ! empty( $visibility_errors ) ) {
 						$errors = array_merge( $errors, $visibility_errors );
 					}
