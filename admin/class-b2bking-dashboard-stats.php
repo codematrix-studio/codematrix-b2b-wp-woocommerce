@@ -11,19 +11,19 @@ class B2bking_Dashboard_Stats {
 	const FAILURE_COOLDOWN = 21600;
 	const FORCE_RETRY_DELAY = 60;
 
-	public static function get_data( $force = false ) {
-		$defaults = self::get_defaults();
+	public static function codematrix_b2b_get_data( $force = false ) {
+		$defaults = self::codematrix_b2b_get_defaults();
 
 		if ( ! apply_filters( 'b2bking_enable_dashboard_data', true ) ) {
 			return $defaults;
 		}
 
 		$now = time();
-		$statuses = self::get_statuses();
+		$statuses = self::codematrix_b2b_get_statuses();
 		$plugin_status = get_option( 'b2bking_plugin_status_setting', 'b2b' );
-		$uses_hpos = self::uses_hpos();
-		$currency = self::get_currency_config();
-		$context = self::get_context( $statuses, $plugin_status, $uses_hpos, $currency );
+		$codematrix_b2b_uses_hpos = self::codematrix_b2b_uses_hpos();
+		$currency = self::codematrix_b2b_get_currency_config();
+		$context = self::codematrix_b2b_get_context( $statuses, $plugin_status, $codematrix_b2b_uses_hpos, $currency );
 		$snapshot = get_option( self::OPTION_NAME, array() );
 
 		if ( ! is_array( $snapshot ) || ! isset( $snapshot['context'] ) || $snapshot['context'] !== $context ) {
@@ -58,10 +58,10 @@ class B2bking_Dashboard_Stats {
 
 		$snapshot['attempt'] = $now;
 		$snapshot['refreshing'] = true;
-		self::save_snapshot( $snapshot );
+		self::codematrix_b2b_save_snapshot( $snapshot );
 
 		try {
-			$data = self::calculate( $statuses, $plugin_status, $uses_hpos, $currency );
+			$data = self::codematrix_b2b_calculate( $statuses, $plugin_status, $codematrix_b2b_uses_hpos, $currency );
 		} catch ( Throwable $throwable ) {
 			$data = null;
 		}
@@ -77,16 +77,16 @@ class B2bking_Dashboard_Stats {
 			'refreshing' => false,
 			'context'    => $context,
 		);
-		self::save_snapshot( $snapshot );
+		self::codematrix_b2b_save_snapshot( $snapshot );
 
 		return $snapshot['data'];
 	}
 
-	private static function save_snapshot( $snapshot ) {
+	private static function codematrix_b2b_save_snapshot( $snapshot ) {
 		update_option( self::OPTION_NAME, $snapshot, false );
 	}
 
-	private static function get_defaults() {
+	private static function codematrix_b2b_get_defaults() {
 		$hours = array();
 		for ( $hour = 0; $hour < 24; $hour++ ) {
 			$hours[ str_pad( (string) $hour, 2, '0', STR_PAD_LEFT ) ] = 0;
@@ -112,7 +112,7 @@ class B2bking_Dashboard_Stats {
 		);
 	}
 
-	private static function get_statuses() {
+	private static function codematrix_b2b_get_statuses() {
 		$statuses = (array) apply_filters(
 			'b2bking_reports_statuses',
 			array( 'wc-on-hold', 'wc-pending', 'wc-processing', 'wc-completed' )
@@ -133,7 +133,7 @@ class B2bking_Dashboard_Stats {
 		return array_values( array_unique( $normalized ) );
 	}
 
-	private static function uses_hpos() {
+	private static function codematrix_b2b_uses_hpos() {
 		if ( ! class_exists( '\\Automattic\\WooCommerce\\Utilities\\OrderUtil' ) ) {
 			return false;
 		}
@@ -145,7 +145,7 @@ class B2bking_Dashboard_Stats {
 		}
 	}
 
-	private static function get_currency_config() {
+	private static function codematrix_b2b_get_currency_config() {
 		$config = array(
 			'default' => get_woocommerce_currency(),
 			'rates'   => array(),
@@ -178,13 +178,13 @@ class B2bking_Dashboard_Stats {
 		return $config;
 	}
 
-	private static function get_context( $statuses, $plugin_status, $uses_hpos, $currency ) {
+	private static function codematrix_b2b_get_context( $statuses, $plugin_status, $codematrix_b2b_uses_hpos, $currency ) {
 		return md5(
 			wp_json_encode(
 				array(
 					'statuses'      => $statuses,
 					'plugin_status' => $plugin_status,
-					'hpos'          => $uses_hpos,
+					'hpos'          => $codematrix_b2b_uses_hpos,
 					'timezone'      => wp_timezone()->getName(),
 					'currency'      => $currency,
 				)
@@ -192,26 +192,26 @@ class B2bking_Dashboard_Stats {
 		);
 	}
 
-	private static function calculate( $statuses, $plugin_status, $uses_hpos, $currency ) {
+	private static function codematrix_b2b_calculate( $statuses, $plugin_status, $codematrix_b2b_uses_hpos, $currency ) {
 		if ( empty( $statuses ) ) {
-			return self::get_defaults();
+			return self::codematrix_b2b_get_defaults();
 		}
 
-		$ranges = self::get_ranges();
-		$rows = self::get_time_rows( $statuses, $plugin_status, $uses_hpos, $currency['default'], $ranges );
-		$customers = self::get_customer_counts( $statuses, $plugin_status, $uses_hpos, $ranges );
+		$ranges = self::codematrix_b2b_get_ranges();
+		$rows = self::codematrix_b2b_get_time_rows( $statuses, $plugin_status, $codematrix_b2b_uses_hpos, $currency['default'], $ranges );
+		$customers = self::codematrix_b2b_get_customer_counts( $statuses, $plugin_status, $codematrix_b2b_uses_hpos, $ranges );
 
 		if ( null === $rows || null === $customers ) {
 			return null;
 		}
 
-		$data = self::get_defaults();
+		$data = self::codematrix_b2b_get_defaults();
 		$day_indexes = array();
 		for ( $day = 0; $day < 31; $day++ ) {
 			$day_indexes[ $ranges['today']->modify( '-' . $day . ' days' )->format( 'Y-m-d' ) ] = $day;
 		}
 
-		$source_timezone = $uses_hpos ? new DateTimeZone( 'UTC' ) : wp_timezone();
+		$source_timezone = $codematrix_b2b_uses_hpos ? new DateTimeZone( 'UTC' ) : wp_timezone();
 		$site_timezone = wp_timezone();
 		$today_key = $ranges['today']->format( 'Y-m-d' );
 		$seven_key = $ranges['seven']->format( 'Y-m-d' );
@@ -232,8 +232,8 @@ class B2bking_Dashboard_Stats {
 			$date_key = $local->format( 'Y-m-d' );
 			$hour_key = $local->format( 'H' );
 			$is_b2b = 1 === (int) $row->is_b2b;
-			$sales = self::convert_amount( (float) $row->total_sales, (string) $row->order_currency, $currency );
-			$tax = self::convert_amount( (float) $row->total_tax, (string) $row->order_currency, $currency );
+			$sales = self::codematrix_b2b_convert_amount( (float) $row->total_sales, (string) $row->order_currency, $currency );
+			$tax = self::codematrix_b2b_convert_amount( (float) $row->total_tax, (string) $row->order_currency, $currency );
 			$order_count = (int) $row->order_count;
 
 			if ( isset( $day_indexes[ $date_key ] ) ) {
@@ -281,7 +281,7 @@ class B2bking_Dashboard_Stats {
 		return $data;
 	}
 
-	private static function get_ranges() {
+	private static function codematrix_b2b_get_ranges() {
 		$timezone = wp_timezone();
 		$today = new DateTimeImmutable( 'today', $timezone );
 
@@ -293,27 +293,27 @@ class B2bking_Dashboard_Stats {
 		);
 	}
 
-	private static function get_time_rows( $statuses, $plugin_status, $uses_hpos, $default_currency, $ranges ) {
-		return $uses_hpos
-			? self::get_hpos_time_rows( $statuses, $plugin_status, $default_currency, $ranges )
-			: self::get_cpt_time_rows( $statuses, $plugin_status, $default_currency, $ranges );
+	private static function codematrix_b2b_get_time_rows( $statuses, $plugin_status, $codematrix_b2b_uses_hpos, $default_currency, $ranges ) {
+		return $codematrix_b2b_uses_hpos
+			? self::codematrix_b2b_get_hpos_time_rows( $statuses, $plugin_status, $default_currency, $ranges )
+			: self::codematrix_b2b_get_cpt_time_rows( $statuses, $plugin_status, $default_currency, $ranges );
 	}
 
-	private static function get_customer_counts( $statuses, $plugin_status, $uses_hpos, $ranges ) {
-		return $uses_hpos
-			? self::get_hpos_customer_counts( $statuses, $plugin_status, $ranges )
-			: self::get_cpt_customer_counts( $statuses, $plugin_status, $ranges );
+	private static function codematrix_b2b_get_customer_counts( $statuses, $plugin_status, $codematrix_b2b_uses_hpos, $ranges ) {
+		return $codematrix_b2b_uses_hpos
+			? self::codematrix_b2b_get_hpos_customer_counts( $statuses, $plugin_status, $ranges )
+			: self::codematrix_b2b_get_cpt_customer_counts( $statuses, $plugin_status, $ranges );
 	}
 
-	private static function get_hpos_time_rows( $statuses, $plugin_status, $default_currency, $ranges ) {
+	private static function codematrix_b2b_get_hpos_time_rows( $statuses, $plugin_status, $default_currency, $ranges ) {
 		global $wpdb;
 		$table = $wpdb->prefix . 'wc_orders';
 		$operational_table = $wpdb->prefix . 'wc_order_operational_data';
-		$join = self::get_b2b_user_join( $plugin_status, 'o.customer_id' );
+		$join = self::codematrix_b2b_get_b2b_user_join( $plugin_status, 'o.customer_id' );
 		$is_b2b = 'b2b' === $plugin_status ? '1' : 'CASE WHEN b2b_users.user_id IS NULL THEN 0 ELSE 1 END';
 		$placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
-		$start = self::format_utc( $ranges['thirtyone'] );
-		$end = self::format_utc( $ranges['end'] );
+		$start = self::codematrix_b2b_format_utc( $ranges['thirtyone'] );
+		$end = self::codematrix_b2b_format_utc( $ranges['end'] );
 
 		$sql = "SELECT
 			DATE_FORMAT(o.date_created_gmt, '%%Y-%%m-%%d %%H') AS order_hour,
@@ -333,19 +333,19 @@ class B2bking_Dashboard_Stats {
 		GROUP BY order_hour, order_quarter, order_currency, is_b2b";
 		$args = array_merge( array( $default_currency ), $statuses, array( $start, $end ) );
 
-		return self::get_results( $wpdb->prepare( $sql, $args ) );
+		return self::codematrix_b2b_get_results( $wpdb->prepare( $sql, $args ) );
 	}
 
-	private static function get_hpos_customer_counts( $statuses, $plugin_status, $ranges ) {
+	private static function codematrix_b2b_get_hpos_customer_counts( $statuses, $plugin_status, $ranges ) {
 		global $wpdb;
 		$table = $wpdb->prefix . 'wc_orders';
-		$join = self::get_b2b_user_join( $plugin_status, 'o.customer_id' );
+		$join = self::codematrix_b2b_get_b2b_user_join( $plugin_status, 'o.customer_id' );
 		$b2b_where = 'b2b' === $plugin_status ? '' : 'AND b2b_users.user_id IS NOT NULL';
 		$placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
-		$today = self::format_utc( $ranges['today'] );
-		$seven = self::format_utc( $ranges['seven'] );
-		$thirtyone = self::format_utc( $ranges['thirtyone'] );
-		$end = self::format_utc( $ranges['end'] );
+		$today = self::codematrix_b2b_format_utc( $ranges['today'] );
+		$seven = self::codematrix_b2b_format_utc( $ranges['seven'] );
+		$thirtyone = self::codematrix_b2b_format_utc( $ranges['thirtyone'] );
+		$end = self::codematrix_b2b_format_utc( $ranges['end'] );
 
 		$sql = "SELECT
 			COUNT(DISTINCT CASE WHEN o.date_created_gmt >= %s THEN o.customer_id END) AS customers_today,
@@ -359,14 +359,14 @@ class B2bking_Dashboard_Stats {
 			AND o.date_created_gmt < %s
 			{$b2b_where}";
 		$args = array_merge( array( $today, $seven, $thirtyone ), $statuses, array( $thirtyone, $end ) );
-		$rows = self::get_results( $wpdb->prepare( $sql, $args ) );
+		$rows = self::codematrix_b2b_get_results( $wpdb->prepare( $sql, $args ) );
 
 		return null === $rows || empty( $rows ) ? null : $rows[0];
 	}
 
-	private static function get_cpt_time_rows( $statuses, $plugin_status, $default_currency, $ranges ) {
+	private static function codematrix_b2b_get_cpt_time_rows( $statuses, $plugin_status, $default_currency, $ranges ) {
 		global $wpdb;
-		$join = self::get_b2b_user_join( $plugin_status, 'orders.customer_id' );
+		$join = self::codematrix_b2b_get_b2b_user_join( $plugin_status, 'orders.customer_id' );
 		$is_b2b = 'b2b' === $plugin_status ? '1' : 'CASE WHEN b2b_users.user_id IS NULL THEN 0 ELSE 1 END';
 		$placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
 		$start = $ranges['thirtyone']->format( 'Y-m-d H:i:s' );
@@ -408,12 +408,12 @@ class B2bking_Dashboard_Stats {
 		GROUP BY order_hour, order_quarter, order_currency, is_b2b";
 		$args = array_merge( array( $default_currency ), $statuses, array( $start, $end ) );
 
-		return self::get_results( $wpdb->prepare( $sql, $args ) );
+		return self::codematrix_b2b_get_results( $wpdb->prepare( $sql, $args ) );
 	}
 
-	private static function get_cpt_customer_counts( $statuses, $plugin_status, $ranges ) {
+	private static function codematrix_b2b_get_cpt_customer_counts( $statuses, $plugin_status, $ranges ) {
 		global $wpdb;
-		$join = self::get_b2b_user_join( $plugin_status, 'orders.customer_id' );
+		$join = self::codematrix_b2b_get_b2b_user_join( $plugin_status, 'orders.customer_id' );
 		$b2b_where = 'b2b' === $plugin_status ? '' : 'AND b2b_users.user_id IS NOT NULL';
 		$placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
 		$today = $ranges['today']->format( 'Y-m-d H:i:s' );
@@ -446,12 +446,12 @@ class B2bking_Dashboard_Stats {
 		WHERE 1 = 1
 			{$b2b_where}";
 		$args = array_merge( array( $today, $seven, $thirtyone ), $statuses, array( $thirtyone, $end ) );
-		$rows = self::get_results( $wpdb->prepare( $sql, $args ) );
+		$rows = self::codematrix_b2b_get_results( $wpdb->prepare( $sql, $args ) );
 
 		return null === $rows || empty( $rows ) ? null : $rows[0];
 	}
 
-	private static function get_b2b_user_join( $plugin_status, $customer_expression ) {
+	private static function codematrix_b2b_get_b2b_user_join( $plugin_status, $customer_expression ) {
 		if ( 'b2b' === $plugin_status ) {
 			return '';
 		}
@@ -464,22 +464,22 @@ class B2bking_Dashboard_Stats {
 		) b2b_users ON b2b_users.user_id = {$customer_expression}";
 	}
 
-	private static function get_results( $sql ) {
+	private static function codematrix_b2b_get_results( $sql ) {
 		global $wpdb;
 		$previous_suppression = $wpdb->suppress_errors( true );
 		$wpdb->last_error = '';
-		$rows = $wpdb->get_results( $sql );
+		$rows = $wpdb->codematrix_b2b_get_results( $sql );
 		$error = $wpdb->last_error;
 		$wpdb->suppress_errors( $previous_suppression );
 
 		return '' === $error && is_array( $rows ) ? $rows : null;
 	}
 
-	private static function format_utc( $datetime ) {
+	private static function codematrix_b2b_format_utc( $datetime ) {
 		return $datetime->setTimezone( new DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' );
 	}
 
-	private static function convert_amount( $amount, $order_currency, $currency ) {
+	private static function codematrix_b2b_convert_amount( $amount, $order_currency, $currency ) {
 		if (
 			$order_currency &&
 			$order_currency !== $currency['default'] &&
