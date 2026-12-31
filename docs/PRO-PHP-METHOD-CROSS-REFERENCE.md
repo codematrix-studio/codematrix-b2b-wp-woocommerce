@@ -1066,3 +1066,20 @@ Compatibility contracts:
 - The `custom_set_price` key is deliberately request-local and must remain excluded from persisted cache data.
 
 **No method rename was performed.** The method has low internal call-site count but is a public persistence endpoint coupled to both cache setter/getter methods and the cache-clearing guard. Any future rename must be coordinated with the shutdown callback and the full cache lifecycle; repository-local call count does not rule out third-party use.
+
+
+## 46. Shared Global Helper `product_has_quote_rule` consumer audit (2027-01-01)
+
+Audited the declaration and direct references in the active Global Helper, Core, Admin, Settings, Public, Dynamic Rules and bootstrap files.
+
+Seven direct call sites were found, all in `includes/class-b2bking.php`; no direct calls were found in the inspected Admin, Settings, Public, Dynamic Rules or bootstrap files. The Core callers pass both product IDs and a `WC_Product` object, so the accepted input shape is not limited to an integer ID.
+
+The method normalizes a `WC_Product` or `WC_Product_Variation` object to its ID, then delegates to `get_applicable_rules('quotes_products', $product_id)`. It returns `true` when the returned rule structure contains at least one applicable quote rule; otherwise it returns `false`. The result is a boolean predicate used by Core quote-product handling.
+
+Compatibility contracts:
+- Preserve support for both product objects and numeric product identifiers; callers currently use both forms.
+- Preserve the `quotes_products` rule-type identifier and the delegated `get_applicable_rules()` result interpretation, including its `norules` sentinel and nested rule array.
+- The method is public and called through `b2bking()`. Although all seven inspected internal consumers are in Core, external integrations may call it.
+- The method itself does not define or write persisted option, post-meta or transient keys; the underlying rule lookup relies on the existing rule/cache contracts documented in the `get_applicable_rules` audit.
+
+**No method rename was performed.** The seven internal consumers are known, but a public method rename still requires an explicit external-compatibility decision and coordinated Core updates.
