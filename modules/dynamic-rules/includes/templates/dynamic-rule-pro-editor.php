@@ -1,7 +1,7 @@
 <?php
 // Use the original B2BKing header bar function
 if (class_exists('B2bking_Admin')) {
-    echo B2bking_Admin::get_header_bar();
+    echo B2bking_Admin::codematrix_b2b_get_header_bar();
 }
 
 // Determine taxonomy context (Tags vs Brands)
