@@ -13195,7 +13195,7 @@ class B2bking_Admin{
 	function codematrix_b2b_initialize_plugin_settings(){
 		require_once ( B2BKING_DIR . 'admin/class-b2bking-settings.php' );
 		$settings = new B2bking_Settings;
-		$settings-> register_all_settings();
+		$settings-> codematrix_b2b_register_all_settings();
 
 		// Clear settings-dependent caches. Endpoint rules rebuild on the next request,
 		// after WordPress has saved the submitted settings and registered the new slugs.
