@@ -103,9 +103,9 @@ class B2BKing_Early_Access_Module {
      * Render Early Access page
      */
     public function render_early_access_page() {
-        // Get header bar from main plugin
-        if (method_exists('B2BKing_Admin', 'get_header_bar')) {
-            echo B2BKing_Admin::get_header_bar();
+        // Get header bar from the main plugin's namespaced renderer
+        if (method_exists('B2BKing_Admin', 'codematrix_b2b_get_header_bar')) {
+            echo B2BKing_Admin::codematrix_b2b_get_header_bar();
         }
         
         // Get all Early Access features
