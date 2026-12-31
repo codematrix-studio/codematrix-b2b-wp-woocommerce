@@ -468,7 +468,7 @@ class B2bking_Dashboard_Stats {
 		global $wpdb;
 		$previous_suppression = $wpdb->suppress_errors( true );
 		$wpdb->last_error = '';
-		$rows = $wpdb->codematrix_b2b_get_results( $sql );
+		$rows = $wpdb->get_results( $sql );
 		$error = $wpdb->last_error;
 		$wpdb->suppress_errors( $previous_suppression );
 
