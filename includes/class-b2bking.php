@@ -48,12 +48,12 @@ class B2bking {
 		});
 
 		// Keep B2BKing product visibility and pricing metadata aligned across WPML translations.
-		add_action('added_post_meta', array('B2bking_Globalhelper', 'sync_wpml_product_meta_change'), 10, 4);
-		add_action('updated_post_meta', array('B2bking_Globalhelper', 'sync_wpml_product_meta_change'), 10, 4);
-		add_action('deleted_post_meta', array('B2bking_Globalhelper', 'sync_wpml_product_meta_change'), 10, 4);
-		add_action('wcml_after_duplicate_product_post_meta', array('B2bking_Globalhelper', 'sync_wpml_product_meta'), 20, 2);
-		add_action('wcml_synchronize_product_variation_translations', array('B2bking_Globalhelper', 'sync_wpml_variation_meta'), 20, 2);
-		add_action('wpml_pro_translation_completed', array('B2bking_Globalhelper', 'sync_wpml_completed_translation'), 20, 1);
+		add_action('added_post_meta', array('B2bking_Globalhelper', 'codematrix_b2b_codematrix_b2b_sync_wpml_product_meta_change'), 10, 4);
+		add_action('updated_post_meta', array('B2bking_Globalhelper', 'codematrix_b2b_codematrix_b2b_sync_wpml_product_meta_change'), 10, 4);
+		add_action('deleted_post_meta', array('B2bking_Globalhelper', 'codematrix_b2b_codematrix_b2b_sync_wpml_product_meta_change'), 10, 4);
+		add_action('wcml_after_duplicate_product_post_meta', array('B2bking_Globalhelper', 'codematrix_b2b_sync_wpml_product_meta'), 20, 2);
+		add_action('wcml_synchronize_product_variation_translations', array('B2bking_Globalhelper', 'codematrix_b2b_sync_wpml_variation_meta'), 20, 2);
+		add_action('wpml_pro_translation_completed', array('B2bking_Globalhelper', 'codematrix_b2b_sync_wpml_completed_translation'), 20, 1);
 
 		// if cache is disable, calculate visibile items for pre get posts purposes
 		if (intval(get_option( 'b2bking_product_visibility_cache_setting', 1 )) !== 1){
