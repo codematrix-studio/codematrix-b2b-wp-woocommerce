@@ -1125,3 +1125,25 @@ Compatibility contracts:
 - The method is public on the shared Global Helper and is invoked through `b2bking()`. The nine internal call sites are mapped, but external code may also call it.
 
 **No method rename was performed.** Although the internal call graph is bounded in the inspected files, changing the method name without an explicit external-compatibility decision could break third-party integrations. Any rename must update all nine internal callers and preserve the string return contract and cart-classification behavior.
+
+
+## 49. Shared Global Helper customer-specific product price storage methods audit (2027-01-01)
+
+Audited the four related public methods `get_user_product_prices()`, `set_user_product_prices()`, `get_user_product_tiers()` and `set_user_product_tiers()` together because they implement one customer/product metadata storage contract. The direct-call scan covered 20 active PHP files: the plugin bootstrap, Core, Global Helper, Admin, Settings, Public, Dynamic Rules, MCP, Customer Pricing, Price Storage, Early Access, payment gateways and selected Blocks integrations. It did not include third-party code or every bundled/vendor/template PHP file.
+
+The inspected internal call sites are:
+- `get_user_product_prices()`: 21 calls outside its declaration, across Global Helper, Public, MCP and Customer Pricing.
+- `set_user_product_prices()`: 2 calls outside its declaration, in MCP and Customer Pricing.
+- `get_user_product_tiers()`: 15 calls outside its declaration, across Core, Global Helper, Public, MCP and Customer Pricing.
+- `set_user_product_tiers()`: 2 calls outside its declaration, in MCP and Customer Pricing.
+
+The two getter methods read per-user product post meta. Price getters return an array with `regular` and `sale` values; the tier getter returns the stored tier string/value. The setters normalize submitted price/tier values, write or delete canonical user-ID-based metadata, verify the saved values through the getters and return a boolean persistence result. For legacy records, getters can fall back to user-login-based metadata when the login is not ambiguous. Setters remove a legacy login-based key only after the canonical value is verified.
+
+Compatibility contracts:
+- Preserve the exact metadata prefixes `b2bking_regular_price_user_`, `b2bking_sale_price_user_` and `b2bking_product_pricetiers_user_`. These are persisted product metadata keys, not PHP method names.
+- Preserve getter result shapes and setter boolean return values. MCP and Customer Pricing use these results to build responses and verify writes.
+- Preserve the legacy user-login fallback and the ambiguity guard `codematrix_b2b_has_ambiguous_numeric_user_login()`; changing either could expose another user's metadata or make legacy values unreadable.
+- Preserve the existing method argument order and the distinction between an empty value (delete metadata) and a populated value (write metadata).
+- MCP checks for setter method existence before performing customer-price writes, so method names are also part of an in-repository capability check.
+
+**No method rename was performed.** These methods form a coupled read/write API with persisted metadata and MCP/Customer Pricing consumers. The call inventory is based on the 20 named active PHP files only; it does not establish absence of other repository or third-party consumers. Any future rename must update the method-existence checks and all consumers together, without changing the stored metadata keys or migration/fallback behavior.
