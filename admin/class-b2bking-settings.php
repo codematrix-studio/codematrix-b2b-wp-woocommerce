@@ -2049,7 +2049,7 @@ class B2bking_Settings {
 
 	
 		
-	public function render_settings_page_content() {
+	public function codematrix_b2b_render_settings_page_content() {
 
 		add_filter('b2bking_use_classic_icons','__return_false');
 		global $b2bking_icons;
@@ -3198,7 +3198,7 @@ class B2bking_Settings {
 		} 
 	}
 
-	function mask_email($email) {
+	function codematrix_b2b_mask_email($email) {
 	    $email_parts = explode('@', $email);
 	    $local_part = $email_parts[0];
 	    $domain_part = $email_parts[1];
