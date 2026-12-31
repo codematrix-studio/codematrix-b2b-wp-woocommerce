@@ -1,7 +1,7 @@
 <?php
 // Use the original B2BKing header bar function
 if (class_exists('B2bking_Admin')) {
-    B2bking_Admin::get_header_bar();
+    B2bking_Admin::codematrix_b2b_get_header_bar();
 }
 ?>
 <div id="b2bking_dynamic_rules_pro_main_container">
