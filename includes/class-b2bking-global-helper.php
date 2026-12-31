@@ -134,33 +134,33 @@ class B2bking_Globalhelper{
 			|| (bool) preg_match('/^b2bking_user_.+$/', $meta_key);
 	}
 
-	public static function sync_wpml_product_meta_change($meta_id, $post_id, $meta_key, $meta_value) {
-		if (self::codematrix_b2b_is_wpml_synced_product_meta($meta_key) && apply_filters('b2bking_sync_wpml_product_meta', true, $post_id, $meta_key)){
-			self::sync_wpml_product_meta($post_id, 0, $meta_key);
+	public static function codematrix_b2b_codematrix_b2b_sync_wpml_product_meta_change($meta_id, $post_id, $meta_key, $meta_value) {
+		if (self::codematrix_b2b_is_wpml_synced_product_meta($meta_key) && apply_filters('b2bking_codematrix_b2b_sync_wpml_product_meta', true, $post_id, $meta_key)){
+			self::codematrix_b2b_sync_wpml_product_meta($post_id, 0, $meta_key);
 		}
 	}
 
-	public static function sync_wpml_variation_meta($variation, $translation_ids) {
+	public static function codematrix_b2b_sync_wpml_variation_meta($variation, $translation_ids) {
 		if (!is_object($variation) || empty($variation->ID) || get_post_type($variation->ID) !== 'product_variation'){
 			return;
 		}
 
 		foreach ((array) $translation_ids as $translation_id){
-			self::sync_wpml_product_meta($variation->ID, $translation_id);
+			self::codematrix_b2b_sync_wpml_product_meta($variation->ID, $translation_id);
 		}
 	}
 
-	public static function sync_wpml_completed_translation($translation_id) {
+	public static function codematrix_b2b_sync_wpml_completed_translation($translation_id) {
 		$element_type = apply_filters('wpml_element_type', get_post_type($translation_id));
 		$source_id = apply_filters('wpml_original_element_id', null, $translation_id, $element_type);
 		if ($source_id && intval($source_id) !== intval($translation_id)){
-			self::sync_wpml_product_meta($source_id, $translation_id);
+			self::codematrix_b2b_sync_wpml_product_meta($source_id, $translation_id);
 		}
 	}
 
-	public static function sync_wpml_product_meta($source_id, $target_id = 0, $only_meta_key = '') {
+	public static function codematrix_b2b_sync_wpml_product_meta($source_id, $target_id = 0, $only_meta_key = '') {
 		static $syncing = false;
-		if ($syncing || !apply_filters('b2bking_sync_wpml_product_meta', true, $source_id, $only_meta_key) || !in_array(get_post_type($source_id), array('product', 'product_variation'), true)){
+		if ($syncing || !apply_filters('b2bking_codematrix_b2b_sync_wpml_product_meta', true, $source_id, $only_meta_key) || !in_array(get_post_type($source_id), array('product', 'product_variation'), true)){
 			return;
 		}
 
