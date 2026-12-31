@@ -15375,7 +15375,7 @@ class B2bking_Admin{
 
 	public static function codematrix_b2b_get_dashboard_data($force = false){
 		require_once B2BKING_DIR . '/admin/class-b2bking-dashboard-stats.php';
-		return B2bking_Dashboard_Stats::get_data($force);
+		return B2bking_Dashboard_Stats::codematrix_b2b_get_data($force);
 	}
 
 	public static function codematrix_b2b_dashboard_page_content(){
