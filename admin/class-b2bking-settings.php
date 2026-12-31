@@ -49,22 +49,22 @@ class B2bking_Settings {
 
 		// Show dynamic rules to vendors
 		register_setting( 'b2bking', 'b2bking_show_dynamic_rules_vendors_setting_wcfm');
-		add_settings_field('b2bking_show_dynamic_rules_vendors_setting_wcfm', esc_html__('Show dynamic rules to vendors', 'b2bkingwcfm'), array($this, 'codematrix_b2bking_show_dynamic_rules_vendors_setting_wcfm_content'), 'b2bking', 'b2bking_wcfmsettings_section');
+		add_settings_field('b2bking_show_dynamic_rules_vendors_setting_wcfm', esc_html__('Show dynamic rules to vendors', 'b2bkingwcfm'), array($this, 'codematrix_b2b_show_dynamic_rules_vendors_setting_wcfm_content'), 'b2bking', 'b2bking_wcfmsettings_section');
 
 	    // Show visibility to vendors
 	    register_setting('b2bking', 'b2bking_show_visibility_vendors_setting_wcfm');
-	    add_settings_field('b2bking_show_visibility_vendors_setting_wcfm', esc_html__('Allow vendors to set product visibility', 'b2bkingwcfm'), array($this,'codematrix_b2bking_show_visibility_vendors_setting_wcfm_content'), 'b2bking', 'b2bking_wcfmsettings_section');
+	    add_settings_field('b2bking_show_visibility_vendors_setting_wcfm', esc_html__('Allow vendors to set product visibility', 'b2bkingwcfm'), array($this,'codematrix_b2b_show_visibility_vendors_setting_wcfm_content'), 'b2bking', 'b2bking_wcfmsettings_section');
 
 		/* MarketKing ADDON */
 	    add_settings_section('b2bking_marketkingsettings_section', '',	'',	'b2bking');
 
 		// Show dynamic rules to vendors
 		register_setting( 'b2bking', 'b2bking_show_dynamic_rules_vendors_setting_marketking');
-		add_settings_field('b2bking_show_dynamic_rules_vendors_setting_marketking', esc_html__('Show dynamic rules to vendors', 'b2bkingmarketking'), array($this, 'codematrix_b2bking_show_dynamic_rules_vendors_setting_marketking_content'), 'b2bking', 'b2bking_marketkingsettings_section');
+		add_settings_field('b2bking_show_dynamic_rules_vendors_setting_marketking', esc_html__('Show dynamic rules to vendors', 'b2bkingmarketking'), array($this, 'codematrix_b2b_show_dynamic_rules_vendors_setting_marketking_content'), 'b2bking', 'b2bking_marketkingsettings_section');
 
 	    // Show visibility to vendors
 	    register_setting('b2bking', 'b2bking_show_visibility_vendors_setting_marketking');
-	    add_settings_field('b2bking_show_visibility_vendors_setting_marketking', esc_html__('Allow vendors to set product visibility', 'b2bkingmarketking'), array($this,'codematrix_b2bking_show_visibility_vendors_setting_marketking_content'), 'b2bking', 'b2bking_marketkingsettings_section');
+	    add_settings_field('b2bking_show_visibility_vendors_setting_marketking', esc_html__('Allow vendors to set product visibility', 'b2bkingmarketking'), array($this,'codematrix_b2b_show_visibility_vendors_setting_marketking_content'), 'b2bking', 'b2bking_marketkingsettings_section');
 
 
 		/* Access restriction */
@@ -78,20 +78,20 @@ class B2bking_Settings {
 
 		// All products visible to all users
 		register_setting('b2bking', 'b2bking_all_products_visible_all_users_setting');
-		add_settings_field('b2bking_all_products_visible_all_users_setting', $this->codematrix_b2bking_all_products_visible_all_users_setting_description(), array($this,'codematrix_b2bking_all_products_visible_all_users_setting_content'), 'b2bking', 'b2bking_access_restriction_settings_section');
+		add_settings_field('b2bking_all_products_visible_all_users_setting', $this->codematrix_b2b_all_products_visible_all_users_setting_description(), array($this,'codematrix_b2b_all_products_visible_all_users_setting_content'), 'b2bking', 'b2bking_access_restriction_settings_section');
 
 		register_setting('b2bking', 'b2bking_guest_access_restriction_setting_website_redirect');
-		add_settings_field('b2bking_guest_access_restriction_setting_website_redirect', $this->codematrix_b2bking_guest_access_restriction_setting_website_redirect_description(), array($this,'codematrix_b2bking_guest_access_restriction_setting_website_redirect_content'), 'b2bking', 'b2bking_access_restriction_settings_force_section');
+		add_settings_field('b2bking_guest_access_restriction_setting_website_redirect', $this->codematrix_b2b_guest_access_restriction_setting_website_redirect_description(), array($this,'codematrix_b2b_guest_access_restriction_setting_website_redirect_content'), 'b2bking', 'b2bking_access_restriction_settings_force_section');
 		
 
 		// set categories to visible by default when "control visibility" is set
-		add_action('update_option_b2bking_all_products_visible_all_users_setting', array($this, 'codematrix_b2bking_check_visibility_setting_change'), 10, 3);
-		add_action('update_option_b2bking_offer_one_per_user_setting', array($this, 'codematrix_b2bking_set_offer_sold_individually'), 10, 3);
+		add_action('update_option_b2bking_all_products_visible_all_users_setting', array($this, 'codematrix_b2b_check_visibility_setting_change'), 10, 3);
+		add_action('update_option_b2bking_offer_one_per_user_setting', array($this, 'codematrix_b2b_set_offer_sold_individually'), 10, 3);
 
 		add_settings_section('b2bking_access_restriction_category_settings_section', '',	'',	'b2bking');
 		// Enable rules for non b2b users
 		register_setting('b2bking', 'b2bking_hidden_has_priority_setting');
-		add_settings_field('b2bking_hidden_has_priority_setting', $this->codematrix_b2bking_hidden_has_priority_setting_description(), array($this,'codematrix_b2bking_hidden_has_priority_setting_content'), 'b2bking', 'b2bking_access_restriction_category_settings_section');		
+		add_settings_field('b2bking_hidden_has_priority_setting', $this->codematrix_b2b_hidden_has_priority_setting_description(), array($this,'codematrix_b2b_hidden_has_priority_setting_content'), 'b2bking', 'b2bking_access_restriction_category_settings_section');		
 
 		/* Registration Settings */
 		add_settings_section('b2bking_registration_settings_section', '',	'',	'b2bking');
@@ -113,7 +113,7 @@ class B2bking_Settings {
 
 			// show
 			register_setting('b2bking', 'b2bking_registration_loggedin_setting');
-			add_settings_field('b2bking_registration_loggedin_setting', $this->codematrix_b2bking_registration_loggedin_setting_description(), array($this,'codematrix_b2bking_registration_loggedin_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
+			add_settings_field('b2bking_registration_loggedin_setting', $this->codematrix_b2b_registration_loggedin_setting_description(), array($this,'codematrix_b2b_registration_loggedin_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
 		}
 
 		// Require approval for all users' registration
@@ -127,39 +127,39 @@ class B2bking_Settings {
 			// hide			
 		} else {
 			register_setting('b2bking', 'b2bking_registration_separate_my_account_page_setting');
-			add_settings_field('b2bking_registration_separate_my_account_page_setting', $this->codematrix_b2bking_registration_separate_my_account_page_setting_description(), array($this,'codematrix_b2bking_registration_separate_my_account_page_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
+			add_settings_field('b2bking_registration_separate_my_account_page_setting', $this->codematrix_b2b_registration_separate_my_account_page_setting_description(), array($this,'codematrix_b2b_registration_separate_my_account_page_setting_content'), 'b2bking', 'b2bking_registration_settings_section_advanced');
 		}
 
 
 		// Enable Validate VAT button at checkout
 		register_setting('b2bking', 'b2bking_validate_vat_button_checkout_setting');
-		add_settings_field('b2bking_validate_vat_button_checkout_setting', $this->codematrix_b2bking_validate_vat_button_checkout_setting_description(), array($this,'codematrix_b2bking_validate_vat_button_checkout_setting_content'), 'b2bking', 'b2bking_othersettings_vat_section');
+		add_settings_field('b2bking_validate_vat_button_checkout_setting', $this->codematrix_b2b_validate_vat_button_checkout_setting_description(), array($this,'codematrix_b2b_validate_vat_button_checkout_setting_content'), 'b2bking', 'b2bking_othersettings_vat_section');
 
 
 		/* Offers Settings */
 		add_settings_section('b2bking_offers_settings_section', '',	'',	'b2bking');
 		
 		register_setting('b2bking', 'b2bking_offers_product_image_setting');
-		add_settings_field('b2bking_offers_product_image_setting', $this->codematrix_b2bking_offers_product_image_setting_description(), array($this,'codematrix_b2bking_offers_product_image_setting_content'), 'b2bking', 'b2bking_offers_settings_section');
+		add_settings_field('b2bking_offers_product_image_setting', $this->codematrix_b2b_offers_product_image_setting_description(), array($this,'codematrix_b2b_offers_product_image_setting_content'), 'b2bking', 'b2bking_offers_settings_section');
 		// 1 offer per use
 		register_setting('b2bking', 'b2bking_offer_one_per_user_setting');
-		add_settings_field('b2bking_offer_one_per_user_setting', $this->codematrix_b2bking_offer_one_per_user_setting_description(), array($this,'codematrix_b2bking_offer_one_per_user_setting_content'), 'b2bking', 'b2bking_offers_settings_section');
+		add_settings_field('b2bking_offer_one_per_user_setting', $this->codematrix_b2b_offer_one_per_user_setting_description(), array($this,'codematrix_b2b_offer_one_per_user_setting_content'), 'b2bking', 'b2bking_offers_settings_section');
 
 		// use actual products
 		register_setting('b2bking', 'b2bking_offer_use_products_setting');
-		add_settings_field('b2bking_offer_use_products_setting', $this->codematrix_b2bking_offer_use_products_setting_description(), array($this,'codematrix_b2bking_offer_use_products_setting_content'), 'b2bking', 'b2bking_offers_settings_section');
+		add_settings_field('b2bking_offer_use_products_setting', $this->codematrix_b2b_offer_use_products_setting_description(), array($this,'codematrix_b2b_offer_use_products_setting_content'), 'b2bking', 'b2bking_offers_settings_section');
 
 		// Show product selector in Offers
 		register_setting('b2bking', 'b2bking_offers_product_selector_setting');
-		add_settings_field('b2bking_offers_product_selector_setting', $this->codematrix_b2bking_offers_product_selector_setting_description(), array($this,'codematrix_b2bking_offers_product_selector_setting_content'), 'b2bking', 'b2bking_offers_settings_section');
+		add_settings_field('b2bking_offers_product_selector_setting', $this->codematrix_b2b_offers_product_selector_setting_description(), array($this,'codematrix_b2b_offers_product_selector_setting_content'), 'b2bking', 'b2bking_offers_settings_section');
 		// Show product selector in Offers
 		
 		// Logo Upload
 		register_setting( 'b2bking', 'b2bking_offers_logo_setting');
-		add_settings_field('b2bking_offers_logo_setting', $this->codematrix_b2bking_offers_logo_setting_description(), array($this,'codematrix_b2bking_offers_logo_setting_content'), 'b2bking', 'b2bking_offers_settings_section');		
+		add_settings_field('b2bking_offers_logo_setting', $this->codematrix_b2b_offers_logo_setting_description(), array($this,'codematrix_b2b_offers_logo_setting_content'), 'b2bking', 'b2bking_offers_settings_section');		
 		// Offer IMG
 		register_setting( 'b2bking', 'b2bking_offers_image_setting');
-		add_settings_field('b2bking_offers_image_setting', $this->codematrix_b2bking_offers_image_setting_description(), array($this,'codematrix_b2bking_offers_image_setting_content'), 'b2bking', 'b2bking_offers_settings_section');
+		add_settings_field('b2bking_offers_image_setting', $this->codematrix_b2b_offers_image_setting_description(), array($this,'codematrix_b2b_offers_image_setting_content'), 'b2bking', 'b2bking_offers_settings_section');
 
 		/* Enable Features */
 
@@ -167,29 +167,29 @@ class B2bking_Settings {
 
 		// Enable conversations
 		register_setting('b2bking', 'b2bking_enable_conversations_setting');
-		add_settings_field('b2bking_enable_conversations_setting', '<span id="b2bking_enable_conversations_setting_label">'.esc_html__('Conversations & Quotes', 'b2bking').'</span><p id="b2bking_enable_conversations_setting_description" class="b2bking_setting_description">'.esc_html__('Customer messaging and quote request workflows.', 'b2bking').'</p>', array($this,'codematrix_b2bking_enable_conversations_setting_content'), 'b2bking', 'b2bking_enable_features_settings_section');
+		add_settings_field('b2bking_enable_conversations_setting', '<span id="b2bking_enable_conversations_setting_label">'.esc_html__('Conversations & Quotes', 'b2bking').'</span><p id="b2bking_enable_conversations_setting_description" class="b2bking_setting_description">'.esc_html__('Customer messaging and quote request workflows.', 'b2bking').'</p>', array($this,'codematrix_b2b_enable_conversations_setting_content'), 'b2bking', 'b2bking_enable_features_settings_section');
 
 		// Enable offers
 		register_setting('b2bking', 'b2bking_enable_offers_setting');
-		add_settings_field('b2bking_enable_offers_setting', '<span id="b2bking_enable_offers_setting_label">'.esc_html__('Offers', 'b2bking').'</span><p id="b2bking_enable_offers_setting_description" class="b2bking_setting_description">'.esc_html__('Targeted product offers with custom pricing.', 'b2bking').'</p>', array($this,'codematrix_b2bking_enable_offers_setting_content'), 'b2bking', 'b2bking_enable_features_settings_section');
+		add_settings_field('b2bking_enable_offers_setting', '<span id="b2bking_enable_offers_setting_label">'.esc_html__('Offers', 'b2bking').'</span><p id="b2bking_enable_offers_setting_description" class="b2bking_setting_description">'.esc_html__('Targeted product offers with custom pricing.', 'b2bking').'</p>', array($this,'codematrix_b2b_enable_offers_setting_content'), 'b2bking', 'b2bking_enable_features_settings_section');
 
 		// Enable purchase lists
 		register_setting('b2bking', 'b2bking_enable_purchase_lists_setting');
-		add_settings_field('b2bking_enable_purchase_lists_setting', '<span id="b2bking_enable_purchase_lists_setting_label">'.esc_html__('Purchase Lists', 'b2bking').'</span><p id="b2bking_enable_purchase_lists_setting_description" class="b2bking_setting_description">'.esc_html__('Let customers save lists for repeat ordering.', 'b2bking').'</p>', array($this,'codematrix_b2bking_enable_purchase_lists_setting_content'), 'b2bking', 'b2bking_enable_features_settings_section');
+		add_settings_field('b2bking_enable_purchase_lists_setting', '<span id="b2bking_enable_purchase_lists_setting_label">'.esc_html__('Purchase Lists', 'b2bking').'</span><p id="b2bking_enable_purchase_lists_setting_description" class="b2bking_setting_description">'.esc_html__('Let customers save lists for repeat ordering.', 'b2bking').'</p>', array($this,'codematrix_b2b_enable_purchase_lists_setting_content'), 'b2bking', 'b2bking_enable_features_settings_section');
 
 		// Enable bulk order form
 		register_setting('b2bking', 'b2bking_enable_bulk_order_form_setting');
-		add_settings_field('b2bking_enable_bulk_order_form_setting', '<span id="b2bking_enable_bulk_order_form_setting_label">'.esc_html__('Bulk Order Form', 'b2bking').'</span><p id="b2bking_enable_bulk_order_form_setting_description" class="b2bking_setting_description">'.esc_html__('Fast ordering by search, SKU, or table view.', 'b2bking').'</p>', array($this,'codematrix_b2bking_enable_bulk_order_form_setting_content'), 'b2bking', 'b2bking_enable_features_settings_section');
+		add_settings_field('b2bking_enable_bulk_order_form_setting', '<span id="b2bking_enable_bulk_order_form_setting_label">'.esc_html__('Bulk Order Form', 'b2bking').'</span><p id="b2bking_enable_bulk_order_form_setting_description" class="b2bking_setting_description">'.esc_html__('Fast ordering by search, SKU, or table view.', 'b2bking').'</p>', array($this,'codematrix_b2b_enable_bulk_order_form_setting_content'), 'b2bking', 'b2bking_enable_features_settings_section');
 
 		// Enable subaccounts
 		register_setting('b2bking', 'b2bking_enable_subaccounts_setting');
-		add_settings_field('b2bking_enable_subaccounts_setting', '<span id="b2bking_enable_subaccounts_setting_label">'.esc_html__('Subaccounts', 'b2bking').'</span><p id="b2bking_enable_subaccounts_setting_description" class="b2bking_setting_description">'.esc_html__('Let buyers create subaccounts and control permissions.', 'b2bking').'</p>', array($this,'codematrix_b2bking_enable_subaccounts_setting_content'), 'b2bking', 'b2bking_enable_features_settings_section');
+		add_settings_field('b2bking_enable_subaccounts_setting', '<span id="b2bking_enable_subaccounts_setting_label">'.esc_html__('Subaccounts', 'b2bking').'</span><p id="b2bking_enable_subaccounts_setting_description" class="b2bking_setting_description">'.esc_html__('Let buyers create subaccounts and control permissions.', 'b2bking').'</p>', array($this,'codematrix_b2b_enable_subaccounts_setting_content'), 'b2bking', 'b2bking_enable_features_settings_section');
 
 		// Quotes section
 		add_settings_section('b2bking_quotes_settings_section', '',	'',	'b2bking');
 		// Show product selector in Offers
 		register_setting('b2bking', 'b2bking_hide_prices_quote_only_setting');
-		add_settings_field('b2bking_hide_prices_quote_only_setting', $this->codematrix_b2bking_hide_prices_quote_only_setting_description(), array($this,'codematrix_b2bking_hide_prices_quote_only_setting_content'), 'b2bking', 'b2bking_quotes_settings_section');
+		add_settings_field('b2bking_hide_prices_quote_only_setting', $this->codematrix_b2b_hide_prices_quote_only_setting_description(), array($this,'codematrix_b2b_hide_prices_quote_only_setting_content'), 'b2bking', 'b2bking_quotes_settings_section');
 
 
 		/* Language Settings */
@@ -198,33 +198,33 @@ class B2bking_Settings {
 
 		// Hide prices to guests text
 		register_setting('b2bking', 'b2bking_hide_prices_guests_text_setting');
-		add_settings_field('b2bking_hide_prices_guests_text_setting', $this->codematrix_b2bking_hide_prices_guests_text_setting_description(), array($this,'codematrix_b2bking_hide_prices_guests_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_hide_section');
+		add_settings_field('b2bking_hide_prices_guests_text_setting', $this->codematrix_b2b_hide_prices_guests_text_setting_description(), array($this,'codematrix_b2b_hide_prices_guests_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_hide_section');
 
 		// Hide b2b site entirely text
 		register_setting('b2bking', 'b2bking_hide_b2b_site_text_setting');
-		add_settings_field('b2bking_hide_b2b_site_text_setting', $this->codematrix_b2bking_hide_b2b_site_text_setting_description(), array($this,'codematrix_b2bking_hide_b2b_site_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_hide_section');
+		add_settings_field('b2bking_hide_b2b_site_text_setting', $this->codematrix_b2b_hide_b2b_site_text_setting_description(), array($this,'codematrix_b2b_hide_b2b_site_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_hide_section');
 
 		// Hidden price dynamic rule text
 		register_setting('b2bking', 'b2bking_hidden_price_dynamic_rule_text_setting');
-		add_settings_field('b2bking_hidden_price_dynamic_rule_text_setting', $this->codematrix_b2bking_hidden_price_dynamic_rule_text_setting_description(), array($this,'codematrix_b2bking_hidden_price_dynamic_rule_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_hide_section');
+		add_settings_field('b2bking_hidden_price_dynamic_rule_text_setting', $this->codematrix_b2b_hidden_price_dynamic_rule_text_setting_description(), array($this,'codematrix_b2b_hidden_price_dynamic_rule_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_hide_section');
 
 		add_settings_section('b2bking_languagesettings_text_price_section', '',	'',	'b2bking');
 
 		// Retail price text
 		register_setting('b2bking', 'b2bking_retail_price_text_setting');
-		add_settings_field('b2bking_retail_price_text_setting', $this->codematrix_b2bking_retail_price_text_setting_description(), array($this,'codematrix_b2bking_retail_price_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_price_section');
+		add_settings_field('b2bking_retail_price_text_setting', $this->codematrix_b2b_retail_price_text_setting_description(), array($this,'codematrix_b2b_retail_price_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_price_section');
 
 		// Wholesale price text
 		register_setting('b2bking', 'b2bking_wholesale_price_text_setting');
-		add_settings_field('b2bking_wholesale_price_text_setting', $this->codematrix_b2bking_wholesale_price_text_setting_description(), array($this,'codematrix_b2bking_wholesale_price_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_price_section');
+		add_settings_field('b2bking_wholesale_price_text_setting', $this->codematrix_b2b_wholesale_price_text_setting_description(), array($this,'codematrix_b2b_wholesale_price_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_price_section');
 
 		// inc and ex vat
 		register_setting('b2bking', 'b2bking_inc_vat_text_setting');
-		add_settings_field('b2bking_inc_vat_text_setting', $this->codematrix_b2bking_inc_vat_text_setting_description(), array($this,'codematrix_b2bking_inc_vat_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_price_section');
+		add_settings_field('b2bking_inc_vat_text_setting', $this->codematrix_b2b_inc_vat_text_setting_description(), array($this,'codematrix_b2b_inc_vat_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_price_section');
 
 		// inc and ex vat
 		register_setting('b2bking', 'b2bking_ex_vat_text_setting');
-		add_settings_field('b2bking_ex_vat_text_setting', $this->codematrix_b2bking_ex_vat_text_setting_description(), array($this,'codematrix_b2bking_ex_vat_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_price_section');
+		add_settings_field('b2bking_ex_vat_text_setting', $this->codematrix_b2b_ex_vat_text_setting_description(), array($this,'codematrix_b2b_ex_vat_text_setting_content'), 'b2bking', 'b2bking_languagesettings_text_price_section');
 
 		add_settings_section('b2bking_languagesettings_approval_section', '',	'',	'b2bking');
 
@@ -239,7 +239,7 @@ class B2bking_Settings {
 
 		// Purchase Lists Language
 		register_setting('b2bking', 'b2bking_purchase_lists_language_setting');
-		add_settings_field('b2bking_purchase_lists_language_setting', $this->codematrix_b2bking_purchase_lists_language_setting_description(), array($this,'codematrix_b2bking_purchase_lists_language_setting_content'), 'b2bking', 'b2bking_languagesettings_purchaselists_section');
+		add_settings_field('b2bking_purchase_lists_language_setting', $this->codematrix_b2b_purchase_lists_language_setting_description(), array($this,'codematrix_b2b_purchase_lists_language_setting_content'), 'b2bking', 'b2bking_languagesettings_purchaselists_section');
 
 		/* Performance Settings */
 
@@ -248,52 +248,52 @@ class B2bking_Settings {
 		register_setting('b2bking', 'b2bking_disable_visibility_setting');
 
 		register_setting('b2bking', 'b2bking_disable_registration_setting');
-		add_settings_field('b2bking_disable_registration_setting', esc_html__('Disable registration & custom fields', 'b2bking'), array($this,'codematrix_b2bking_disable_registration_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_registration_setting', esc_html__('Disable registration & custom fields', 'b2bking'), array($this,'codematrix_b2b_disable_registration_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 		register_setting('b2bking', 'b2bking_disable_registration_scripts_setting');
-		add_settings_field('b2bking_disable_registration_scripts_setting', esc_html__('Disable frontend registration scripts', 'b2bking'), array($this,'codematrix_b2bking_disable_registration_scripts_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_registration_scripts_setting', esc_html__('Disable frontend registration scripts', 'b2bking'), array($this,'codematrix_b2b_disable_registration_scripts_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 		register_setting('b2bking', 'b2bking_disable_shipping_control_setting');
-		add_settings_field('b2bking_disable_shipping_control_setting', esc_html__('Disable shipping methods control', 'b2bking'), array($this,'codematrix_b2bking_disable_shipping_control_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_shipping_control_setting', esc_html__('Disable shipping methods control', 'b2bking'), array($this,'codematrix_b2b_disable_shipping_control_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 		register_setting('b2bking', 'b2bking_disable_payment_control_setting');
-		add_settings_field('b2bking_disable_payment_control_setting', esc_html__('Disable payment methods control', 'b2bking'), array($this,'codematrix_b2bking_disable_payment_control_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_payment_control_setting', esc_html__('Disable payment methods control', 'b2bking'), array($this,'codematrix_b2b_disable_payment_control_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 		register_setting('b2bking', 'b2bking_disable_group_tiered_pricing_setting');
-		add_settings_field('b2bking_disable_group_tiered_pricing_setting', esc_html__('Disable group & tiered pricing', 'b2bking'), array($this,'codematrix_b2bking_disable_group_tiered_pricing_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_group_tiered_pricing_setting', esc_html__('Disable group & tiered pricing', 'b2bking'), array($this,'codematrix_b2b_disable_group_tiered_pricing_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 		register_setting('b2bking', 'b2bking_disable_product_level_minmaxstep_setting');
-		add_settings_field('b2bking_disable_product_level_minmaxstep_setting', esc_html__('Disable min / max / step on product page', 'b2bking'), array($this,'codematrix_b2bking_disable_product_level_minmaxstep_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_product_level_minmaxstep_setting', esc_html__('Disable min / max / step on product page', 'b2bking'), array($this,'codematrix_b2b_disable_product_level_minmaxstep_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 		register_setting('b2bking', 'b2bking_disble_coupon_for_b2b_values_setting');
-		add_settings_field('b2bking_disble_coupon_for_b2b_values_setting', esc_html__('Disable coupon value features (may help fix conflicts with coupon plugins)', 'b2bking'), array($this,'codematrix_b2bking_disble_coupon_for_b2b_values_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disble_coupon_for_b2b_values_setting', esc_html__('Disable coupon value features (may help fix conflicts with coupon plugins)', 'b2bking'), array($this,'codematrix_b2b_disble_coupon_for_b2b_values_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 		
 		register_setting('b2bking', 'b2bking_disable_dynamic_rule_discount_setting');
-		add_settings_field('b2bking_disable_dynamic_rule_discount_setting', esc_html__('Disable dynamic rule discounts', 'b2bking'), array($this,'codematrix_b2bking_disable_dynamic_rule_discount_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_dynamic_rule_discount_setting', esc_html__('Disable dynamic rule discounts', 'b2bking'), array($this,'codematrix_b2b_disable_dynamic_rule_discount_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 		register_setting('b2bking', 'b2bking_disable_dynamic_rule_discount_sale_setting');
-		add_settings_field('b2bking_disable_dynamic_rule_discount_sale_setting', esc_html__('Disable dynamic rule discounts as sale price', 'b2bking'), array($this,'codematrix_b2bking_disable_dynamic_rule_discount_sale_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_dynamic_rule_discount_sale_setting', esc_html__('Disable dynamic rule discounts as sale price', 'b2bking'), array($this,'codematrix_b2b_disable_dynamic_rule_discount_sale_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 		register_setting('b2bking', 'b2bking_disable_dynamic_rule_fixedprice_setting');
-		add_settings_field('b2bking_disable_dynamic_rule_fixedprice_setting', esc_html__('Disable dynamic rule fixed price', 'b2bking'), array($this,'codematrix_b2bking_disable_dynamic_rule_fixedprice_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_dynamic_rule_fixedprice_setting', esc_html__('Disable dynamic rule fixed price', 'b2bking'), array($this,'codematrix_b2b_disable_dynamic_rule_fixedprice_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 		register_setting('b2bking', 'b2bking_disable_dynamic_rule_hiddenprice_setting');
-		add_settings_field('b2bking_disable_dynamic_rule_hiddenprice_setting', esc_html__('Disable dynamic rule hidden price', 'b2bking'), array($this,'codematrix_b2bking_disable_dynamic_rule_hiddenprice_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_dynamic_rule_hiddenprice_setting', esc_html__('Disable dynamic rule hidden price', 'b2bking'), array($this,'codematrix_b2b_disable_dynamic_rule_hiddenprice_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 		register_setting('b2bking', 'b2bking_disable_dynamic_rule_addtax_setting');
-		add_settings_field('b2bking_disable_dynamic_rule_addtax_setting', esc_html__('Disable dynamic rule add tax/fee', 'b2bking'), array($this,'codematrix_b2bking_disable_dynamic_rule_addtax_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_dynamic_rule_addtax_setting', esc_html__('Disable dynamic rule add tax/fee', 'b2bking'), array($this,'codematrix_b2b_disable_dynamic_rule_addtax_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 		register_setting('b2bking', 'b2bking_disable_dynamic_rule_freeshipping_setting');
-		add_settings_field('b2bking_disable_dynamic_rule_freeshipping_setting', esc_html__('Disable dynamic rule free shipping', 'b2bking'), array($this,'codematrix_b2bking_disable_dynamic_rule_freeshipping_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_dynamic_rule_freeshipping_setting', esc_html__('Disable dynamic rule free shipping', 'b2bking'), array($this,'codematrix_b2b_disable_dynamic_rule_freeshipping_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 		register_setting('b2bking', 'b2bking_disable_dynamic_rule_minmax_setting');
-		add_settings_field('b2bking_disable_dynamic_rule_minmax_setting', esc_html__('Disable dynamic rule minimum and maximum order', 'b2bking'), array($this,'codematrix_b2bking_disable_dynamic_rule_minmax_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_dynamic_rule_minmax_setting', esc_html__('Disable dynamic rule minimum and maximum order', 'b2bking'), array($this,'codematrix_b2b_disable_dynamic_rule_minmax_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 
 		register_setting('b2bking', 'b2bking_disable_dynamic_rule_requiredmultiple_setting');
-		add_settings_field('b2bking_disable_dynamic_rule_requiredmultiple_setting', esc_html__('Disable dynamic rule required multiple', 'b2bking'), array($this,'codematrix_b2bking_disable_dynamic_rule_requiredmultiple_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_dynamic_rule_requiredmultiple_setting', esc_html__('Disable dynamic rule required multiple', 'b2bking'), array($this,'codematrix_b2b_disable_dynamic_rule_requiredmultiple_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 		register_setting('b2bking', 'b2bking_disable_dynamic_rule_zerotax_setting');
-		add_settings_field('b2bking_disable_dynamic_rule_zerotax_setting', esc_html__('Disable dynamic rule zero tax', 'b2bking'), array($this,'codematrix_b2bking_disable_dynamic_rule_zerotax_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_dynamic_rule_zerotax_setting', esc_html__('Disable dynamic rule zero tax', 'b2bking'), array($this,'codematrix_b2b_disable_dynamic_rule_zerotax_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 		register_setting('b2bking', 'b2bking_disable_dynamic_rule_taxexemption_setting');
-		add_settings_field('b2bking_disable_dynamic_rule_taxexemption_setting', esc_html__('Disable dynamic rule tax exemption', 'b2bking'), array($this,'codematrix_b2bking_disable_dynamic_rule_taxexemption_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
+		add_settings_field('b2bking_disable_dynamic_rule_taxexemption_setting', esc_html__('Disable dynamic rule tax exemption', 'b2bking'), array($this,'codematrix_b2b_disable_dynamic_rule_taxexemption_setting_content'), 'b2bking', 'b2bking_performance_settings_section');
 
 		
 
@@ -303,65 +303,65 @@ class B2bking_Settings {
 
 		// Keep data on uninstall 
 	//	register_setting('b2bking', 'b2bking_keepdata_setting');
-	//	add_settings_field('b2bking_keepdata_setting', esc_html__('Keep data on uninstall:', 'b2bking'), array($this,'codematrix_b2bking_keepdata_setting_content'), 'b2bking', 'b2bking_othersettings_section');
+	//	add_settings_field('b2bking_keepdata_setting', esc_html__('Keep data on uninstall:', 'b2bking'), array($this,'codematrix_b2b_keepdata_setting_content'), 'b2bking', 'b2bking_othersettings_section');
 
 
 		add_settings_section('b2bking_othersettings_multisite_section', '',	'',	'b2bking');
 
 		// Multisite setting
 		register_setting('b2bking', 'b2bking_multisite_separate_b2bb2c_setting');
-		add_settings_field('b2bking_multisite_separate_b2bb2c_setting', $this->codematrix_b2bking_multisite_separate_b2bb2c_setting_description(), array($this,'codematrix_b2bking_multisite_separate_b2bb2c_setting_content'), 'b2bking', 'b2bking_othersettings_multisite_section');
+		add_settings_field('b2bking_multisite_separate_b2bb2c_setting', $this->codematrix_b2b_multisite_separate_b2bb2c_setting_description(), array($this,'codematrix_b2b_multisite_separate_b2bb2c_setting_content'), 'b2bking', 'b2bking_othersettings_multisite_section');
 
 		add_settings_section('b2bking_othersettings_bulkorderform_section', '',	'',	'b2bking');
 
 		// Order Form Theme
 		register_setting('b2bking', 'b2bking_order_form_theme_setting');
-		add_settings_field('b2bking_order_form_theme_setting', $this->codematrix_b2bking_order_form_theme_setting_description(), array($this,'codematrix_b2bking_order_form_theme_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_theme');
+		add_settings_field('b2bking_order_form_theme_setting', $this->codematrix_b2b_order_form_theme_setting_description(), array($this,'codematrix_b2b_order_form_theme_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_theme');
 
 		register_setting('b2bking', 'b2bking_order_form_creme_cart_button_setting');
-		add_settings_field('b2bking_order_form_creme_cart_button_setting', $this->codematrix_b2bking_order_form_creme_cart_button_setting_description(), array($this,'codematrix_b2bking_order_form_creme_cart_button_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_theme');
+		add_settings_field('b2bking_order_form_creme_cart_button_setting', $this->codematrix_b2b_order_form_creme_cart_button_setting_description(), array($this,'codematrix_b2b_order_form_creme_cart_button_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_theme');
 
 		// Order Form Theme
 		register_setting('b2bking', 'b2bking_order_form_sortby_setting');
-		add_settings_field('b2bking_order_form_sortby_setting', $this->codematrix_b2bking_order_form_sortby_setting_description(),
-			array($this,'codematrix_b2bking_order_form_sortby_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_theme');
+		add_settings_field('b2bking_order_form_sortby_setting', $this->codematrix_b2b_order_form_sortby_setting_description(),
+			array($this,'codematrix_b2b_order_form_sortby_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_theme');
 
 		// Enable Multi-Select
 		register_setting('b2bking', 'b2bking_order_form_cream_multiselect_setting');
-		add_settings_field('b2bking_order_form_cream_multiselect_setting', $this->codematrix_b2bking_order_form_cream_multiselect_setting_description(), array($this,'codematrix_b2bking_order_form_cream_multiselect_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_theme');
+		add_settings_field('b2bking_order_form_cream_multiselect_setting', $this->codematrix_b2b_order_form_cream_multiselect_setting_description(), array($this,'codematrix_b2b_order_form_cream_multiselect_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_theme');
 
 		// Search by SKU setting
 		register_setting('b2bking', 'b2bking_search_by_sku_setting');
-		add_settings_field('b2bking_search_by_sku_setting', $this->codematrix_b2bking_search_by_sku_setting_description(), array($this,'codematrix_b2bking_search_by_sku_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_search');
+		add_settings_field('b2bking_search_by_sku_setting', $this->codematrix_b2b_search_by_sku_setting_description(), array($this,'codematrix_b2b_search_by_sku_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_search');
 
 		// Search by Description setting
 		register_setting('b2bking', 'b2bking_search_product_description_setting');
-		add_settings_field('b2bking_search_product_description_setting', $this->codematrix_b2bking_search_product_description_setting_description(), array($this,'codematrix_b2bking_search_product_description_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_search');
+		add_settings_field('b2bking_search_product_description_setting', $this->codematrix_b2b_search_product_description_setting_description(), array($this,'codematrix_b2b_search_product_description_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_search');
 
 		// Search each individual variation setting
 		register_setting('b2bking', 'b2bking_search_each_variation_setting');
-		add_settings_field('b2bking_search_each_variation_setting', $this->codematrix_b2bking_search_each_variation_setting_description(), array($this,'codematrix_b2bking_search_each_variation_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_search');
+		add_settings_field('b2bking_search_each_variation_setting', $this->codematrix_b2b_search_each_variation_setting_description(), array($this,'codematrix_b2b_search_each_variation_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_search');
 
 		// Show accounting subtotals
 		register_setting('b2bking', 'b2bking_show_accounting_subtotals_setting');
-		add_settings_field('b2bking_show_accounting_subtotals_setting', $this->codematrix_b2bking_show_accounting_subtotals_setting_description(), array($this,'codematrix_b2bking_show_accounting_subtotals_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_search');
+		add_settings_field('b2bking_show_accounting_subtotals_setting', $this->codematrix_b2b_show_accounting_subtotals_setting_description(), array($this,'codematrix_b2b_show_accounting_subtotals_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_search');
 
 		// Show images in bulk order form
 		register_setting('b2bking', 'b2bking_show_images_bulk_order_form_setting');
-		add_settings_field('b2bking_show_images_bulk_order_form_setting', $this->codematrix_b2bking_show_images_bulk_order_form_setting_description(), array($this,'codematrix_b2bking_show_images_bulk_order_form_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_theme');
+		add_settings_field('b2bking_show_images_bulk_order_form_setting', $this->codematrix_b2b_show_images_bulk_order_form_setting_description(), array($this,'codematrix_b2b_show_images_bulk_order_form_setting_content'), 'b2bking', 'b2bking_othersettings_bulkorderform_section_theme');
 
 		// PRICE and PRODUCT DISPLAY SETTINGS START
 
 		add_settings_section('b2bking_othersettings_priceproductdisplay_section', '',	'',	'b2bking');
 
 		register_setting('b2bking', 'b2bking_show_moq_product_page_setting');
-		add_settings_field('b2bking_show_moq_product_page_setting', $this->codematrix_b2bking_show_moq_product_page_setting_description(), array($this,'codematrix_b2bking_show_moq_product_page_setting_content'), 'b2bking', 'b2bking_othersettings_priceproductdisplay_section');
+		add_settings_field('b2bking_show_moq_product_page_setting', $this->codematrix_b2b_show_moq_product_page_setting_description(), array($this,'codematrix_b2b_show_moq_product_page_setting_content'), 'b2bking', 'b2bking_othersettings_priceproductdisplay_section');
 
 		register_setting('b2bking', 'b2bking_show_b2c_price_setting');
-		add_settings_field('b2bking_show_b2c_price_setting', $this->codematrix_b2bking_show_b2c_price_setting_description(), array($this,'codematrix_b2bking_show_b2c_price_setting_content'), 'b2bking', 'b2bking_othersettings_priceproductdisplay_section');
+		add_settings_field('b2bking_show_b2c_price_setting', $this->codematrix_b2b_show_b2c_price_setting_description(), array($this,'codematrix_b2b_show_b2c_price_setting_content'), 'b2bking', 'b2bking_othersettings_priceproductdisplay_section');
 		
 		register_setting('b2bking', 'b2bking_modify_suffix_vat_setting');
-		add_settings_field('b2bking_modify_suffix_vat_setting', $this->codematrix_b2bking_modify_suffix_vat_setting_description(), array($this,'codematrix_b2bking_modify_suffix_vat_setting_content'), 'b2bking', 'b2bking_othersettings_priceproductdisplay_section');
+		add_settings_field('b2bking_modify_suffix_vat_setting', $this->codematrix_b2b_modify_suffix_vat_setting_description(), array($this,'codematrix_b2b_modify_suffix_vat_setting_content'), 'b2bking', 'b2bking_othersettings_priceproductdisplay_section');
 		// PRICE and PRODUCT DISPLAY SETTINGS END
 
 		// TIEREDPRICING START
@@ -370,22 +370,22 @@ class B2bking_Settings {
 		add_settings_section('b2bking_othersettings_tieredpricing_section_table', '',	'',	'b2bking');
 
 		register_setting('b2bking', 'b2bking_show_discount_in_table_setting');
-		add_settings_field('b2bking_show_discount_in_table_setting', $this->codematrix_b2bking_show_discount_in_table_setting_description(), [$this,'codematrix_b2bking_show_discount_in_table_setting_toggle'], 'b2bking', 'b2bking_othersettings_tieredpricing_section_table');
+		add_settings_field('b2bking_show_discount_in_table_setting', $this->codematrix_b2b_show_discount_in_table_setting_description(), [$this,'codematrix_b2b_show_discount_in_table_setting_toggle'], 'b2bking', 'b2bking_othersettings_tieredpricing_section_table');
 
 		register_setting('b2bking', 'b2bking_color_price_range_setting');
-		add_settings_field('b2bking_color_price_range_setting', $this->codematrix_b2bking_color_price_range_setting_description(), array($this,'codematrix_b2bking_color_price_range_setting_content'), 'b2bking', 'b2bking_othersettings_tieredpricing_section_table');
+		add_settings_field('b2bking_color_price_range_setting', $this->codematrix_b2b_color_price_range_setting_description(), array($this,'codematrix_b2b_color_price_range_setting_content'), 'b2bking', 'b2bking_othersettings_tieredpricing_section_table');
 
 		register_setting('b2bking', 'b2bking_table_is_clickable_setting');
-		add_settings_field('b2bking_table_is_clickable_setting', $this->codematrix_b2bking_table_is_clickable_setting_description(), array($this,'codematrix_b2bking_table_is_clickable_setting_content'), 'b2bking', 'b2bking_othersettings_tieredpricing_section_table');
+		add_settings_field('b2bking_table_is_clickable_setting', $this->codematrix_b2b_table_is_clickable_setting_description(), array($this,'codematrix_b2b_table_is_clickable_setting_content'), 'b2bking', 'b2bking_othersettings_tieredpricing_section_table');
 
 
 		register_setting('b2bking', 'b2bking_show_tieredp_product_page_setting');
-		add_settings_field('b2bking_show_tieredp_product_page_setting', $this->codematrix_b2bking_show_tieredp_product_page_setting_description(), array($this,'codematrix_b2bking_show_tieredp_product_page_setting_content'), 'b2bking', 'b2bking_othersettings_tieredpricing_section');
+		add_settings_field('b2bking_show_tieredp_product_page_setting', $this->codematrix_b2b_show_tieredp_product_page_setting_description(), array($this,'codematrix_b2b_show_tieredp_product_page_setting_content'), 'b2bking', 'b2bking_othersettings_tieredpricing_section');
 		// TIEREDPRICING END
 
 		if(apply_filters('b2bking_allow_enter_percentage_setting', true)){
 			register_setting('b2bking', 'b2bking_enter_percentage_tiered_setting');
-			add_settings_field('b2bking_enter_percentage_tiered_setting', $this->codematrix_b2bking_enter_percentage_tiered_setting_description(), array($this,'codematrix_b2bking_enter_percentage_tiered_setting_content'), 'b2bking', 'b2bking_othersettings_tieredpricing_section');
+			add_settings_field('b2bking_enter_percentage_tiered_setting', $this->codematrix_b2b_enter_percentage_tiered_setting_description(), array($this,'codematrix_b2b_enter_percentage_tiered_setting_content'), 'b2bking', 'b2bking_othersettings_tieredpricing_section');
 		}
 		
 		// TIEREDPRICING END
@@ -395,80 +395,80 @@ class B2bking_Settings {
 		if (intval(get_option('b2bking_enable_purchase_lists_setting', 1)) === 1){
 			add_settings_section('b2bking_othersettings_purchaselists_productpage_section', '', '', 'b2bking');
 			register_setting('b2bking', 'b2bking_purchaselists_productpage_setting');
-			add_settings_field('b2bking_purchaselists_productpage_setting', $this->codematrix_b2bking_purchaselists_productpage_setting_description(), array($this, 'codematrix_b2bking_purchaselists_productpage_setting_content'), 'b2bking', 'b2bking_othersettings_purchaselists_productpage_section');
+			add_settings_field('b2bking_purchaselists_productpage_setting', $this->codematrix_b2b_purchaselists_productpage_setting_description(), array($this, 'codematrix_b2b_purchaselists_productpage_setting_content'), 'b2bking', 'b2bking_othersettings_purchaselists_productpage_section');
 		} // PURCHASE LISTS END
 		add_settings_section('b2bking_othersettings_permalinks_section', '',	'',	'b2bking');
 		// Force permalinks to show
 		register_setting('b2bking', 'b2bking_force_permalinks_setting');
-		add_settings_field('b2bking_force_permalinks_setting', $this->codematrix_b2bking_force_permalinks_setting_description(), array($this,'codematrix_b2bking_force_permalinks_setting_content'), 'b2bking', 'b2bking_othersettings_permalinks_section');
+		add_settings_field('b2bking_force_permalinks_setting', $this->codematrix_b2b_force_permalinks_setting_description(), array($this,'codematrix_b2b_force_permalinks_setting_content'), 'b2bking', 'b2bking_othersettings_permalinks_section');
 
 		add_settings_section('b2bking_othersettings_largestores_section', '',	'',	'b2bking');
 
 		register_setting('b2bking', 'b2bking_replace_product_selector_setting');
-		add_settings_field('b2bking_replace_product_selector_setting', $this->codematrix_b2bking_replace_product_selector_setting_description(), array($this,'codematrix_b2bking_replace_product_selector_setting_content'), 'b2bking', 'b2bking_othersettings_largestores_section');
+		add_settings_field('b2bking_replace_product_selector_setting', $this->codematrix_b2b_replace_product_selector_setting_description(), array($this,'codematrix_b2b_replace_product_selector_setting_content'), 'b2bking', 'b2bking_othersettings_largestores_section');
 
 		register_setting('b2bking', 'b2bking_customers_panel_ajax_setting');
-		add_settings_field('b2bking_customers_panel_ajax_setting', $this->codematrix_b2bking_customers_panel_ajax_setting_description(), array($this,'codematrix_b2bking_customers_panel_ajax_setting_content'), 'b2bking', 'b2bking_othersettings_largestores_section');
+		add_settings_field('b2bking_customers_panel_ajax_setting', $this->codematrix_b2b_customers_panel_ajax_setting_description(), array($this,'codematrix_b2b_customers_panel_ajax_setting_content'), 'b2bking', 'b2bking_othersettings_largestores_section');
 
 		add_settings_section('b2bking_othersettings_caching_section', '',	'',	'b2bking');
 		// Search by SKU setting
 		register_setting('b2bking', 'b2bking_product_visibility_cache_setting');
-		add_settings_field('b2bking_product_visibility_cache_setting', $this->codematrix_b2bking_product_visibility_cache_setting_description(), array($this,'codematrix_b2bking_product_visibility_cache_setting_content'), 'b2bking', 'b2bking_othersettings_caching_section');
+		add_settings_field('b2bking_product_visibility_cache_setting', $this->codematrix_b2b_product_visibility_cache_setting_description(), array($this,'codematrix_b2b_product_visibility_cache_setting_content'), 'b2bking', 'b2bking_othersettings_caching_section');
 
 		add_settings_section('b2bking_othersettings_stock_section', '',	'',	'b2bking');
 
 		register_setting('b2bking', 'b2bking_different_stock_treatment_b2b_setting');
-		add_settings_field('b2bking_different_stock_treatment_b2b_setting', esc_html__('Different B2B & B2C stock', 'b2bking'), array($this,'codematrix_b2bking_different_stock_treatment_b2b_setting_content'), 'b2bking', 'b2bking_othersettings_stock_section');
+		add_settings_field('b2bking_different_stock_treatment_b2b_setting', esc_html__('Different B2B & B2C stock', 'b2bking'), array($this,'codematrix_b2b_different_stock_treatment_b2b_setting_content'), 'b2bking', 'b2bking_othersettings_stock_section');
 
 		register_setting('b2bking', 'b2bking_hide_stock_for_b2c_setting');
-		add_settings_field('b2bking_hide_stock_for_b2c_setting', esc_html__('Hide stock for B2C users', 'b2bking'), array($this,'codematrix_b2bking_hide_stock_for_b2c_setting_content'), 'b2bking', 'b2bking_othersettings_stock_section');
+		add_settings_field('b2bking_hide_stock_for_b2c_setting', esc_html__('Hide stock for B2C users', 'b2bking'), array($this,'codematrix_b2b_hide_stock_for_b2c_setting_content'), 'b2bking', 'b2bking_othersettings_stock_section');
 
 		add_settings_section('b2bking_othersettings_company_section', '',	'',	'b2bking');
 
 		register_setting('b2bking', 'b2bking_enable_company_approval_setting');
-		add_settings_field('b2bking_enable_company_approval_setting', $this->codematrix_b2bking_enable_company_approval_setting_description(), array($this,'codematrix_b2bking_enable_company_approval_setting_content'), 'b2bking', 'b2bking_othersettings_company_section');
+		add_settings_field('b2bking_enable_company_approval_setting', $this->codematrix_b2b_enable_company_approval_setting_description(), array($this,'codematrix_b2b_enable_company_approval_setting_content'), 'b2bking', 'b2bking_othersettings_company_section');
 
 		add_settings_section('b2bking_othersettings_coupons_section', '',	'',	'b2bking');
 
 		register_setting('b2bking', 'b2bking_disable_coupons_b2b_setting');
-		add_settings_field('b2bking_disable_coupons_b2b_setting', esc_html__('Disable coupons for B2B', 'b2bking'), array($this,'codematrix_b2bking_disable_coupons_b2b_setting_content'), 'b2bking', 'b2bking_othersettings_coupons_section');
+		add_settings_field('b2bking_disable_coupons_b2b_setting', esc_html__('Disable coupons for B2B', 'b2bking'), array($this,'codematrix_b2b_disable_coupons_b2b_setting_content'), 'b2bking', 'b2bking_othersettings_coupons_section');
 
 		add_settings_section('b2bking_othersettings_captcha_section', '',	'',	'b2bking');
 
 		register_setting('b2bking', 'b2bking_captcha_provider_setting');
-		add_settings_field('b2bking_captcha_provider_setting', esc_html__('Bot & Spam Protection', 'b2bking'), array($this,'codematrix_b2bking_captcha_provider_setting_content'), 'b2bking', 'b2bking_othersettings_captcha_section');
+		add_settings_field('b2bking_captcha_provider_setting', esc_html__('Bot & Spam Protection', 'b2bking'), array($this,'codematrix_b2b_captcha_provider_setting_content'), 'b2bking', 'b2bking_othersettings_captcha_section');
 
 		add_settings_section('b2bking_othersettings_captcha_cloudflare_section', '',	'',	'b2bking');
 
 		register_setting('b2bking', 'b2bking_turnstile_site_key_setting');
-		add_settings_field('b2bking_turnstile_site_key_setting', esc_html__('Site Key', 'b2bking'), array($this,'codematrix_b2bking_turnstile_site_key_setting_content'), 'b2bking', 'b2bking_othersettings_captcha_cloudflare_section');
+		add_settings_field('b2bking_turnstile_site_key_setting', esc_html__('Site Key', 'b2bking'), array($this,'codematrix_b2b_turnstile_site_key_setting_content'), 'b2bking', 'b2bking_othersettings_captcha_cloudflare_section');
 
 		register_setting('b2bking', 'b2bking_turnstile_secret_key_setting');
-		add_settings_field('b2bking_turnstile_secret_key_setting', esc_html__('Secret Key', 'b2bking'), array($this,'codematrix_b2bking_turnstile_secret_key_setting_content'), 'b2bking', 'b2bking_othersettings_captcha_cloudflare_section');
+		add_settings_field('b2bking_turnstile_secret_key_setting', esc_html__('Secret Key', 'b2bking'), array($this,'codematrix_b2b_turnstile_secret_key_setting_content'), 'b2bking', 'b2bking_othersettings_captcha_cloudflare_section');
 
 		register_setting('b2bking', 'b2bking_turnstile_guests_only_setting');
-		add_settings_field('b2bking_turnstile_guests_only_setting', $this->codematrix_b2bking_turnstile_guests_only_setting_description(), array($this,'codematrix_b2bking_turnstile_guests_only_setting_content'), 'b2bking', 'b2bking_othersettings_captcha_cloudflare_section');
+		add_settings_field('b2bking_turnstile_guests_only_setting', $this->codematrix_b2b_turnstile_guests_only_setting_description(), array($this,'codematrix_b2b_turnstile_guests_only_setting_content'), 'b2bking', 'b2bking_othersettings_captcha_cloudflare_section');
 
 		register_setting('b2bking', 'b2bking_turnstile_apply_quotes_setting');
 		register_setting('b2bking', 'b2bking_turnstile_apply_registration_setting');
-		add_settings_field('b2bking_turnstile_apply_quotes_setting', $this->codematrix_b2bking_turnstile_apply_to_setting_description(), array($this,'codematrix_b2bking_turnstile_apply_to_setting_content'), 'b2bking', 'b2bking_othersettings_captcha_cloudflare_section');
+		add_settings_field('b2bking_turnstile_apply_quotes_setting', $this->codematrix_b2b_turnstile_apply_to_setting_description(), array($this,'codematrix_b2b_turnstile_apply_to_setting_content'), 'b2bking', 'b2bking_othersettings_captcha_cloudflare_section');
 
 		add_settings_section('b2bking_othersettings_early_access_section', '',	'',	'b2bking');
 
 		register_setting('b2bking', 'b2bking_enable_early_access');
-		add_settings_field('b2bking_enable_early_access', esc_html__('Enable early access features', 'b2bking'), array($this,'codematrix_b2bking_enable_early_access_content'), 'b2bking', 'b2bking_othersettings_early_access_section');
+		add_settings_field('b2bking_enable_early_access', esc_html__('Enable early access features', 'b2bking'), array($this,'codematrix_b2b_enable_early_access_content'), 'b2bking', 'b2bking_othersettings_early_access_section');
 
 
 
 		add_settings_section('b2bking_othersettings_compatibility_section', '',	'',	'b2bking');
 		// Product addon / options compatibility
 		register_setting('b2bking', 'b2bking_product_options_compatibility_setting');
-		add_settings_field('b2bking_product_options_compatibility_setting', $this->codematrix_b2bking_product_options_compatibility_setting_description(), array($this,'codematrix_b2bking_product_options_compatibility_setting_content'), 'b2bking', 'b2bking_othersettings_compatibility_section');
+		add_settings_field('b2bking_product_options_compatibility_setting', $this->codematrix_b2b_product_options_compatibility_setting_description(), array($this,'codematrix_b2b_product_options_compatibility_setting_content'), 'b2bking', 'b2bking_othersettings_compatibility_section');
 
 		add_settings_section('b2bking_othersettings_vat_section', '',	'',	'b2bking');
 		// Search by SKU setting
 		register_setting('b2bking', 'b2bking_vat_exemption_different_country_setting');
-		add_settings_field('b2bking_vat_exemption_different_country_setting', $this->codematrix_b2bking_vat_exemption_different_country_setting_description(), array($this,'codematrix_b2bking_vat_exemption_different_country_setting_content'), 'b2bking', 'b2bking_othersettings_vat_section');
+		add_settings_field('b2bking_vat_exemption_different_country_setting', $this->codematrix_b2b_vat_exemption_different_country_setting_description(), array($this,'codematrix_b2b_vat_exemption_different_country_setting_content'), 'b2bking', 'b2bking_othersettings_vat_section');
 
 		// Color and Design
 		register_setting('b2bking', 'b2bking_purchase_lists_color_header_setting');
@@ -485,7 +485,7 @@ class B2bking_Settings {
 				},
 			)
 		);
-		add_settings_field( 'b2bking_color_setting', esc_html__( 'Frontend Color', 'b2bking' ), array( $this, 'codematrix_b2bking_color_setting_content' ), 'b2bking', 'b2bking_othersettings_colordesign_section' );
+		add_settings_field( 'b2bking_color_setting', esc_html__( 'Frontend Color', 'b2bking' ), array( $this, 'codematrix_b2b_color_setting_content' ), 'b2bking', 'b2bking_othersettings_colordesign_section' );
 
 		register_setting(
 			'b2bking',
@@ -496,37 +496,37 @@ class B2bking_Settings {
 				},
 			)
 		);
-		add_settings_field( 'b2bking_colorhover_setting', esc_html__( 'Frontend Hover Color', 'b2bking' ), array( $this, 'codematrix_b2bking_colorhover_setting_content' ), 'b2bking', 'b2bking_othersettings_colordesign_section' );
+		add_settings_field( 'b2bking_colorhover_setting', esc_html__( 'Frontend Hover Color', 'b2bking' ), array( $this, 'codematrix_b2b_colorhover_setting_content' ), 'b2bking', 'b2bking_othersettings_colordesign_section' );
 
 		// Account Endpoints
 		add_settings_section( 'b2bking_othersettings_endpoints_section', '', '', 'b2bking' );
 		register_setting('b2bking', 'b2bking_conversations_endpoint_setting');
-		add_settings_field('b2bking_conversations_endpoint_setting', esc_html__('Conversations endpoint:', 'b2bking'), array($this,'codematrix_b2bking_conversations_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
+		add_settings_field('b2bking_conversations_endpoint_setting', esc_html__('Conversations endpoint:', 'b2bking'), array($this,'codematrix_b2b_conversations_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
 
 		register_setting('b2bking', 'b2bking_conversation_endpoint_setting');
-		add_settings_field('b2bking_conversation_endpoint_setting', esc_html__('Conversation endpoint:', 'b2bking'), array($this,'codematrix_b2bking_conversation_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
+		add_settings_field('b2bking_conversation_endpoint_setting', esc_html__('Conversation endpoint:', 'b2bking'), array($this,'codematrix_b2b_conversation_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
 
 		register_setting('b2bking', 'b2bking_offers_endpoint_setting');
-		add_settings_field('b2bking_offers_endpoint_setting', esc_html__('Offers endpoint:', 'b2bking'), array($this,'codematrix_b2bking_offers_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
+		add_settings_field('b2bking_offers_endpoint_setting', esc_html__('Offers endpoint:', 'b2bking'), array($this,'codematrix_b2b_offers_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
 
 		register_setting('b2bking', 'b2bking_bulkorder_endpoint_setting');
-		add_settings_field('b2bking_bulkorder_endpoint_setting', esc_html__('Bulk Order endpoint:', 'b2bking'), array($this,'codematrix_b2bking_bulkorder_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
+		add_settings_field('b2bking_bulkorder_endpoint_setting', esc_html__('Bulk Order endpoint:', 'b2bking'), array($this,'codematrix_b2b_bulkorder_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
 
 		register_setting('b2bking', 'b2bking_subaccounts_endpoint_setting');
-		add_settings_field('b2bking_subaccounts_endpoint_setting', esc_html__('Subaccounts endpoint:', 'b2bking'), array($this,'codematrix_b2bking_subaccounts_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
+		add_settings_field('b2bking_subaccounts_endpoint_setting', esc_html__('Subaccounts endpoint:', 'b2bking'), array($this,'codematrix_b2b_subaccounts_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
 
 		register_setting('b2bking', 'b2bking_subaccount_endpoint_setting');
-		add_settings_field('b2bking_subaccount_endpoint_setting', esc_html__('Subaccount endpoint:', 'b2bking'), array($this,'codematrix_b2bking_subaccount_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
+		add_settings_field('b2bking_subaccount_endpoint_setting', esc_html__('Subaccount endpoint:', 'b2bking'), array($this,'codematrix_b2b_subaccount_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
 
 		register_setting('b2bking', 'b2bking_purchaselists_endpoint_setting');
-		add_settings_field('b2bking_purchaselists_endpoint_setting', esc_html__('Purchase Lists endpoint:', 'b2bking'), array($this,'codematrix_b2bking_purchaselists_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
+		add_settings_field('b2bking_purchaselists_endpoint_setting', esc_html__('Purchase Lists endpoint:', 'b2bking'), array($this,'codematrix_b2b_purchaselists_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
 
 		register_setting('b2bking', 'b2bking_purchaselist_endpoint_setting');
-		add_settings_field('b2bking_purchaselist_endpoint_setting', esc_html__('Purchase List endpoint:', 'b2bking'), array($this,'codematrix_b2bking_purchaselist_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
+		add_settings_field('b2bking_purchaselist_endpoint_setting', esc_html__('Purchase List endpoint:', 'b2bking'), array($this,'codematrix_b2b_purchaselist_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
 
 		if (defined('b2bkingcredit_DIR')){
 			register_setting('b2bking', 'b2bking_credit_endpoint_setting');
-			add_settings_field('b2bking_credit_endpoint_setting', esc_html__('Company Credit endpoint:', 'b2bking'), array($this,'codematrix_b2bking_credit_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
+			add_settings_field('b2bking_credit_endpoint_setting', esc_html__('Company Credit endpoint:', 'b2bking'), array($this,'codematrix_b2b_credit_endpoint_setting_content'), 'b2bking', 'b2bking_othersettings_endpoints_section');
 		}
 
 
@@ -534,19 +534,19 @@ class B2bking_Settings {
 
 	}
 
-	public function codematrix_b2bking_color_setting_content() {
+	public function codematrix_b2b_color_setting_content() {
 		?>
 		<input name="b2bking_color_setting" type="color" value="<?php echo esc_attr( get_option( 'b2bking_color_setting', '#404040' ) ); ?>">
 		<?php
 	}
 
-	public function codematrix_b2bking_colorhover_setting_content() {
+	public function codematrix_b2b_colorhover_setting_content() {
 		?>
 		<input name="b2bking_colorhover_setting" type="color" value="<?php echo esc_attr( get_option( 'b2bking_colorhover_setting', '#616161' ) ); ?>">
 		<?php
 	}
 
-	function codematrix_b2bking_disable_coupons_b2b_setting_content(){
+	function codematrix_b2b_disable_coupons_b2b_setting_content(){
 		?>
 		<div class="ui large form">
 		  <div class="inline fields">
@@ -567,7 +567,7 @@ class B2bking_Settings {
 		<?php
 	}
 
-	function codematrix_b2bking_enable_early_access_content(){
+	function codematrix_b2b_enable_early_access_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_enable_early_access" value="1" '.checked(1,get_option( 'b2bking_enable_early_access', 1 ), false).'">
@@ -575,7 +575,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_hide_stock_for_b2c_setting_content(){
+	function codematrix_b2b_hide_stock_for_b2c_setting_content(){
 		?>
 		<div class="ui large form">
 		  <div class="inline fields">
@@ -603,7 +603,7 @@ class B2bking_Settings {
 		<?php
 	}
 
-	function codematrix_b2bking_different_stock_treatment_b2b_setting_content(){
+	function codematrix_b2b_different_stock_treatment_b2b_setting_content(){
 		?>
 		<div class="ui large form">
 		  <div class="inline fields">
@@ -631,7 +631,7 @@ class B2bking_Settings {
 		<?php
 	}
 
-	function codematrix_b2bking_conversations_endpoint_setting_content(){
+	function codematrix_b2b_conversations_endpoint_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -642,7 +642,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_conversation_endpoint_setting_content(){
+	function codematrix_b2b_conversation_endpoint_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -653,7 +653,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_offers_endpoint_setting_content(){
+	function codematrix_b2b_offers_endpoint_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -664,7 +664,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_bulkorder_endpoint_setting_content(){
+	function codematrix_b2b_bulkorder_endpoint_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -675,7 +675,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_subaccounts_endpoint_setting_content(){
+	function codematrix_b2b_subaccounts_endpoint_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -686,7 +686,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_subaccount_endpoint_setting_content(){
+	function codematrix_b2b_subaccount_endpoint_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -697,7 +697,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_purchaselists_endpoint_setting_content(){
+	function codematrix_b2b_purchaselists_endpoint_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -708,7 +708,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_purchaselist_endpoint_setting_content(){
+	function codematrix_b2b_purchaselist_endpoint_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -718,7 +718,7 @@ class B2bking_Settings {
 		</div>
 		';
 	}
-	function codematrix_b2bking_credit_endpoint_setting_content(){
+	function codematrix_b2b_credit_endpoint_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -729,14 +729,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_show_discount_in_table_setting_description(){
+	function codematrix_b2b_show_discount_in_table_setting_description(){
 		ob_start();
 		echo esc_html__('Show Discount % in Table', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Calculate and show a discount percentage column in table','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_show_discount_in_table_setting_toggle(){
+	function codematrix_b2b_show_discount_in_table_setting_toggle(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_show_discount_in_table_setting" value="1" '.checked(1,get_option( 'b2bking_show_discount_in_table_setting', 0 ), false).'">
@@ -744,14 +744,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_color_price_range_setting_description(){
+	function codematrix_b2b_color_price_range_setting_description(){
 		ob_start();
 		echo esc_html__('Color Price Range', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Dynamically color the active price range in table','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_color_price_range_setting_content(){
+	function codematrix_b2b_color_price_range_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_color_price_range_setting" value="1" '.checked(1,get_option( 'b2bking_color_price_range_setting', 1 ), false).'">
@@ -759,14 +759,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_table_is_clickable_setting_description(){
+	function codematrix_b2b_table_is_clickable_setting_description(){
 		ob_start();
 		echo esc_html__('Table is Clickable', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Clicking the table sets the quantity to the range selected','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_table_is_clickable_setting_content(){
+	function codematrix_b2b_table_is_clickable_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_table_is_clickable_setting" value="1" '.checked(1,get_option( 'b2bking_table_is_clickable_setting', 1 ), false).'">
@@ -774,7 +774,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_show_tieredp_product_page_setting_description(){
+	function codematrix_b2b_show_tieredp_product_page_setting_description(){
 		ob_start();
 
 		$tip = esc_html__('Tiered price range replaces price on the frontend.','b2bking').'<br><img class="b2bking_tooltip_img" src="https://kingsplugins.com/wp-content/uploads/2024/08/tieredrange.png">';
@@ -782,7 +782,7 @@ class B2bking_Settings {
 		echo '<p class="b2bking_setting_description">'.esc_html__('Replace the regular price with a tiered price range (min - max)','b2bking').'</p>';
 		return ob_get_clean();
 	}
-	function codematrix_b2bking_show_tieredp_product_page_setting_content(){
+	function codematrix_b2b_show_tieredp_product_page_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_show_tieredp_product_page_setting" value="1" '.checked(1,get_option( 'b2bking_show_tieredp_product_page_setting', 0 ), false).'">
@@ -791,7 +791,7 @@ class B2bking_Settings {
 	} 
 
 
-	function codematrix_b2bking_enter_percentage_tiered_setting_description(){
+	function codematrix_b2b_enter_percentage_tiered_setting_description(){
 		ob_start();
 
 		$tip = esc_html__('When configuring tiered pricing, you will enter percentage discounts instead of final prices.','b2bking').'<br><img class="b2bking_tooltip_img" src="https://kingsplugins.com/wp-content/uploads/2024/08/percentagediscounts.png">';
@@ -803,7 +803,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_enter_percentage_tiered_setting_content(){
+	function codematrix_b2b_enter_percentage_tiered_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_enter_percentage_tiered_setting" value="1" '.checked(1,get_option( 'b2bking_enter_percentage_tiered_setting', 0 ), false).'">
@@ -811,14 +811,14 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_vat_exemption_different_country_setting_description(){
+	function codematrix_b2b_vat_exemption_different_country_setting_description(){
 		ob_start();
 		echo esc_html__('Different delivery country', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Require delivery country to be different than shop country for VAT exemption. Not recommended for most setups - enable only if needed.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_vat_exemption_different_country_setting_content(){
+	function codematrix_b2b_vat_exemption_different_country_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_vat_exemption_different_country_setting" value="1" '.checked(1,get_option( 'b2bking_vat_exemption_different_country_setting', 0 ), false).'">
@@ -826,14 +826,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_product_visibility_cache_setting_description(){
+	function codematrix_b2b_product_visibility_cache_setting_description(){
 		ob_start();
 		echo esc_html__('Product visibility cache', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Some situations may require disabling this setting.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_product_visibility_cache_setting_content(){
+	function codematrix_b2b_product_visibility_cache_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_product_visibility_cache_setting" value="1" '.checked(1,get_option( 'b2bking_product_visibility_cache_setting', 1 ), false).'">
@@ -841,14 +841,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_enable_company_approval_setting_description(){
+	function codematrix_b2b_enable_company_approval_setting_description(){
 		ob_start();
 		echo esc_html__('Company Order Approval', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Allows users to enable order review and approval for their subaccounts\' orders.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_enable_company_approval_setting_content(){
+	function codematrix_b2b_enable_company_approval_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_enable_company_approval_setting" value="1" '.checked(1,get_option( 'b2bking_enable_company_approval_setting', 0 ), false).'">
@@ -856,14 +856,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_product_options_compatibility_setting_description(){
+	function codematrix_b2b_product_options_compatibility_setting_description(){
 		ob_start();
 		echo esc_html__('Product addons / options compatibility', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Improves pricing compatibility with plugins that add product options / addons. Not recommended for most setups - enable only if needed.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_product_options_compatibility_setting_content(){
+	function codematrix_b2b_product_options_compatibility_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_product_options_compatibility_setting" value="1" '.checked(1,get_option( 'b2bking_product_options_compatibility_setting', 0 ), false).'">
@@ -872,7 +872,7 @@ class B2bking_Settings {
 	}
 
 
-	function codematrix_b2bking_hide_prices_quote_only_setting_description(){
+	function codematrix_b2b_hide_prices_quote_only_setting_description(){
 		ob_start();
 
 		echo esc_html__('Hide prices in quote-only mode', 'b2bking');
@@ -882,7 +882,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_hide_prices_quote_only_setting_content(){
+	function codematrix_b2b_hide_prices_quote_only_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_hide_prices_quote_only_setting" value="1" '.checked(1,get_option( 'b2bking_hide_prices_quote_only_setting', 1 ), false).'">
@@ -891,14 +891,14 @@ class B2bking_Settings {
 	}
 
 
-	function codematrix_b2bking_replace_product_selector_setting_description(){
+	function codematrix_b2b_replace_product_selector_setting_description(){
 		ob_start();
 		echo esc_html__('Dynamic rules: Search by AJAX', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Search for products via AJAX in the admin rules panel.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_replace_product_selector_setting_content(){
+	function codematrix_b2b_replace_product_selector_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_replace_product_selector_setting" value="1" '.checked(1,get_option( 'b2bking_replace_product_selector_setting', 1 ), false).'">
@@ -906,14 +906,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_customers_panel_ajax_setting_description(){
+	function codematrix_b2b_customers_panel_ajax_setting_description(){
 		ob_start();
 		echo esc_html__('Customers panel: Search by AJAX', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Load users with AJAX in the admin customers panel.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_customers_panel_ajax_setting_content(){
+	function codematrix_b2b_customers_panel_ajax_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_customers_panel_ajax_setting" value="1" '.checked(1,get_option( 'b2bking_customers_panel_ajax_setting', 0 ), false).'">
@@ -921,7 +921,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_hidden_has_priority_setting_description(){
+	function codematrix_b2b_hidden_has_priority_setting_description(){
 		ob_start();
 
 		$tip = esc_html__('Normally if a product is part of multiple categories, it will be visible if at least 1 category is visible. With "Hidden Has Priority" enabled, the product will be hidden if at least 1 category is hidden. Click for documentation.','b2bking');
@@ -931,7 +931,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_hidden_has_priority_setting_content(){
+	function codematrix_b2b_hidden_has_priority_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_hidden_has_priority_setting" value="1" '.checked(1,get_option( 'b2bking_hidden_has_priority_setting', 0 ), false).'">
@@ -939,14 +939,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_force_permalinks_setting_description(){
+	function codematrix_b2b_force_permalinks_setting_description(){
 		ob_start();
 		echo esc_html__('Change My Account URL Structure', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Changes URL structure in My Account. Can solve 404 error issues and improve loading speed.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_force_permalinks_setting_content(){
+	function codematrix_b2b_force_permalinks_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_force_permalinks_setting" value="1" '.checked(1,get_option( 'b2bking_force_permalinks_setting', 1 ), false).'">
@@ -954,14 +954,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_purchaselists_productpage_setting_description(){
+	function codematrix_b2b_purchaselists_productpage_setting_description(){
 		ob_start();
 		echo esc_html__('Add to Purchase List on Product Page', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Shows a dropdown and button on the product page allowing customers to add products to a purchase list.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_purchaselists_productpage_setting_content(){
+	function codematrix_b2b_purchaselists_productpage_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_purchaselists_productpage_setting" value="1" '.checked(1,get_option( 'b2bking_purchaselists_productpage_setting', 0 ), false).'">
@@ -969,7 +969,7 @@ class B2bking_Settings {
 		';
 	}
 
-    function codematrix_b2bking_show_dynamic_rules_vendors_setting_wcfm_content(){
+    function codematrix_b2b_show_dynamic_rules_vendors_setting_wcfm_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_show_dynamic_rules_vendors_setting_wcfm" value="1" '.checked(1,get_option( 'b2bking_show_dynamic_rules_vendors_setting_wcfm', 1 ), false).'">
@@ -978,7 +978,7 @@ class B2bking_Settings {
 		';
     }
 
-    function codematrix_b2bking_show_visibility_vendors_setting_wcfm_content(){
+    function codematrix_b2b_show_visibility_vendors_setting_wcfm_content(){
         echo '
         <div class="ui toggle checkbox">
           <input type="checkbox" name="b2bking_show_visibility_vendors_setting_wcfm" value="1" '.checked(1,get_option( 'b2bking_show_visibility_vendors_setting_wcfm', 1 ), false).'">
@@ -987,7 +987,7 @@ class B2bking_Settings {
         ';
     }
 
-    function codematrix_b2bking_show_dynamic_rules_vendors_setting_marketking_content(){
+    function codematrix_b2b_show_dynamic_rules_vendors_setting_marketking_content(){
     	echo '
     	<div class="ui toggle checkbox">
     	  <input type="checkbox" name="b2bking_show_dynamic_rules_vendors_setting_marketking" value="1" '.checked(1,get_option( 'b2bking_show_dynamic_rules_vendors_setting_marketking', 1 ), false).'">
@@ -996,7 +996,7 @@ class B2bking_Settings {
     	';
     }
 
-    function codematrix_b2bking_show_visibility_vendors_setting_marketking_content(){
+    function codematrix_b2b_show_visibility_vendors_setting_marketking_content(){
         echo '
         <div class="ui toggle checkbox">
           <input type="checkbox" name="b2bking_show_visibility_vendors_setting_marketking" value="1" '.checked(1,get_option( 'b2bking_show_visibility_vendors_setting_marketking', 1 ), false).'">
@@ -1009,14 +1009,14 @@ class B2bking_Settings {
 
 	/* Offer Settings */
 
-	function codematrix_b2bking_offers_product_selector_setting_description(){
+	function codematrix_b2b_offers_product_selector_setting_description(){
 		ob_start();
 		echo esc_html__('Disable AJAX product search', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Disable searching for products via AJAX in offers backend','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_offers_product_selector_setting_content(){
+	function codematrix_b2b_offers_product_selector_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_offers_product_selector_setting" value="1" '.checked(1,get_option( 'b2bking_offers_product_selector_setting', 0 ), false).'">
@@ -1024,7 +1024,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_offers_product_image_setting_description(){
+	function codematrix_b2b_offers_product_image_setting_description(){
 		ob_start();
 
 
@@ -1035,7 +1035,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_offers_product_image_setting_content(){
+	function codematrix_b2b_offers_product_image_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_offers_product_image_setting" value="1" '.checked(1,get_option( 'b2bking_offers_product_image_setting', 0 ), false).'">
@@ -1043,14 +1043,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_offer_one_per_user_setting_description(){
+	function codematrix_b2b_offer_one_per_user_setting_description(){
 		ob_start();
 		echo esc_html__('Offers can only be purchased once', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Limit offers to one purchase per user','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_offer_one_per_user_setting_content(){
+	function codematrix_b2b_offer_one_per_user_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_offer_one_per_user_setting" value="1" '.checked(1,get_option( 'b2bking_offer_one_per_user_setting', 0 ), false).'">
@@ -1058,7 +1058,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_offer_use_products_setting_description(){
+	function codematrix_b2b_offer_use_products_setting_description(){
 		ob_start();
 
 		$tip = esc_html__('When enabled, offers use a new system that adds the actual products of the offer to cart, rather than just a text description of the products.','b2bking');
@@ -1068,7 +1068,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_offer_use_products_setting_content(){
+	function codematrix_b2b_offer_use_products_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_offer_use_products_setting" value="1" '.checked(1,get_option( 'b2bking_offer_use_products_setting', 1 ), false).'">
@@ -1076,7 +1076,7 @@ class B2bking_Settings {
 		';
 	}
 	
-	function codematrix_b2bking_offers_logo_setting_description(){
+	function codematrix_b2b_offers_logo_setting_description(){
 		ob_start();
 
 		$tip = '<img class="b2bking_tooltip_img" src="https://kingsplugins.com/wp-content/uploads/2024/08/offer-logo-image-explainer.webp">';
@@ -1086,7 +1086,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_offers_logo_setting_content(){
+	function codematrix_b2b_offers_logo_setting_content(){
 		echo '
 			<div>
 			    <input type="text" name="b2bking_offers_logo_setting" id="b2bking_offers_logo_setting" class="regular-text" placeholder="'.esc_attr__('Your Custom Logo', 'b2bking').'" value="'.esc_attr(get_option('b2bking_offers_logo_setting','')).'">&nbsp;&nbsp;
@@ -1095,7 +1095,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_offers_image_setting_description(){
+	function codematrix_b2b_offers_image_setting_description(){
 		ob_start();
 
 		$tip = '<img class="b2bking_tooltip_img" src="https://kingsplugins.com/wp-content/uploads/2024/08/image-cart-offers.webp">';
@@ -1105,7 +1105,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_offers_image_setting_content(){
+	function codematrix_b2b_offers_image_setting_content(){
 		echo '
 			<div>
 			    <input type="text" name="b2bking_offers_image_setting" id="b2bking_offers_image_setting" class="regular-text" placeholder="'.esc_attr__('Image for offers', 'b2bking').'" value="'.esc_attr(get_option('b2bking_offers_image_setting','')).'">&nbsp;&nbsp;
@@ -1116,7 +1116,7 @@ class B2bking_Settings {
 
 	/* Performance Settings	*/
 
-	function codematrix_b2bking_disable_group_tiered_pricing_setting_content(){
+	function codematrix_b2b_disable_group_tiered_pricing_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_group_tiered_pricing_setting" value="1" '.checked(1,get_option( 'b2bking_disable_group_tiered_pricing_setting', 0 ), false).'">
@@ -1124,7 +1124,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_disable_product_level_minmaxstep_setting_content(){
+	function codematrix_b2b_disable_product_level_minmaxstep_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_product_level_minmaxstep_setting" value="1" '.checked(1,get_option( 'b2bking_disable_product_level_minmaxstep_setting', 1 ), false).'">
@@ -1132,7 +1132,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_disble_coupon_for_b2b_values_setting_content(){
+	function codematrix_b2b_disble_coupon_for_b2b_values_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disble_coupon_for_b2b_values_setting" value="1" '.checked(1,get_option( 'b2bking_disble_coupon_for_b2b_values_setting', 1 ), false).'">
@@ -1141,7 +1141,7 @@ class B2bking_Settings {
 	}
 
 	
-	function codematrix_b2bking_disable_registration_setting_content(){
+	function codematrix_b2b_disable_registration_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_registration_setting" value="1" '.checked(1,get_option( 'b2bking_disable_registration_setting', 0 ), false).'">
@@ -1150,35 +1150,35 @@ class B2bking_Settings {
 	}
 
 
-	function codematrix_b2bking_disable_registration_scripts_setting_content(){
+	function codematrix_b2b_disable_registration_scripts_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_registration_scripts_setting" value="1" '.checked(1,get_option( 'b2bking_disable_registration_scripts_setting', 0 ), false).'">
 		</div>
 		';
 	}
-	function codematrix_b2bking_disable_dynamic_rule_discount_setting_content(){
+	function codematrix_b2b_disable_dynamic_rule_discount_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_dynamic_rule_discount_setting" value="1" '.checked(1,get_option( 'b2bking_disable_dynamic_rule_discount_setting', 0 ), false).'">
 		</div>
 		';
 	}
-	function codematrix_b2bking_disable_dynamic_rule_discount_sale_setting_content(){
+	function codematrix_b2b_disable_dynamic_rule_discount_sale_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_dynamic_rule_discount_sale_setting" value="1" '.checked(1,get_option( 'b2bking_disable_dynamic_rule_discount_sale_setting', 0 ), false).'">
 		</div>
 		';
 	}
-	function codematrix_b2bking_disable_dynamic_rule_addtax_setting_content(){
+	function codematrix_b2b_disable_dynamic_rule_addtax_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_dynamic_rule_addtax_setting" value="1" '.checked(1,get_option( 'b2bking_disable_dynamic_rule_addtax_setting', 0 ), false).'">
 		</div>
 		';
 	}
-	function codematrix_b2bking_disable_dynamic_rule_fixedprice_setting_content(){
+	function codematrix_b2b_disable_dynamic_rule_fixedprice_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_dynamic_rule_fixedprice_setting" value="1" '.checked(1,get_option( 'b2bking_disable_dynamic_rule_fixedprice_setting', 0 ), false).'">
@@ -1186,7 +1186,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_disable_dynamic_rule_freeshipping_setting_content(){
+	function codematrix_b2b_disable_dynamic_rule_freeshipping_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_dynamic_rule_freeshipping_setting" value="1" '.checked(1,get_option( 'b2bking_disable_dynamic_rule_freeshipping_setting', 0 ), false).'">
@@ -1194,7 +1194,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_disable_dynamic_rule_minmax_setting_content(){
+	function codematrix_b2b_disable_dynamic_rule_minmax_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_dynamic_rule_minmax_setting" value="1" '.checked(1,get_option( 'b2bking_disable_dynamic_rule_minmax_setting', 0 ), false).'">
@@ -1202,7 +1202,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_disable_dynamic_rule_hiddenprice_setting_content(){
+	function codematrix_b2b_disable_dynamic_rule_hiddenprice_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_dynamic_rule_hiddenprice_setting" value="1" '.checked(1,get_option( 'b2bking_disable_dynamic_rule_hiddenprice_setting', 0 ), false).'">
@@ -1210,7 +1210,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_disable_dynamic_rule_requiredmultiple_setting_content(){
+	function codematrix_b2b_disable_dynamic_rule_requiredmultiple_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_dynamic_rule_requiredmultiple_setting" value="1" '.checked(1,get_option( 'b2bking_disable_dynamic_rule_requiredmultiple_setting', 0 ), false).'">
@@ -1218,7 +1218,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_disable_dynamic_rule_zerotax_setting_content(){
+	function codematrix_b2b_disable_dynamic_rule_zerotax_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_dynamic_rule_zerotax_setting" value="1" '.checked(1,get_option( 'b2bking_disable_dynamic_rule_zerotax_setting', 0 ), false).'">
@@ -1226,14 +1226,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_disable_dynamic_rule_taxexemption_setting_content(){
+	function codematrix_b2b_disable_dynamic_rule_taxexemption_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_dynamic_rule_taxexemption_setting" value="1" '.checked(1,get_option( 'b2bking_disable_dynamic_rule_taxexemption_setting', 0 ), false).'">
 		</div>
 		';
 	}
-	function codematrix_b2bking_disable_shipping_control_setting_content(){
+	function codematrix_b2b_disable_shipping_control_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_shipping_control_setting" value="1" '.checked(1,get_option( 'b2bking_disable_shipping_control_setting', 0 ), false).'">
@@ -1241,7 +1241,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_disable_payment_control_setting_content(){
+	function codematrix_b2b_disable_payment_control_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_disable_payment_control_setting" value="1" '.checked(1,get_option( 'b2bking_disable_payment_control_setting', 0 ), false).'">
@@ -1258,7 +1258,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_check_visibility_setting_change( $old_value, $new_value, $option_name ) {
+	function codematrix_b2b_check_visibility_setting_change( $old_value, $new_value, $option_name ) {
 		$errors = array();
 
 		if ( $old_value !== $new_value && empty( $new_value ) ) {
@@ -1308,7 +1308,7 @@ class B2bking_Settings {
 		return $errors;
 	}
 
-	function codematrix_b2bking_set_offer_sold_individually($old_value, $new_value, $option_name) {
+	function codematrix_b2b_set_offer_sold_individually($old_value, $new_value, $option_name) {
 
 	    if ($old_value !== $new_value) {
 	        // offer sold individually
@@ -1323,14 +1323,14 @@ class B2bking_Settings {
 	    }
 	}
 
-	function codematrix_b2bking_all_products_visible_all_users_setting_description(){
+	function codematrix_b2b_all_products_visible_all_users_setting_description(){
 		ob_start();
 		echo esc_html__('All Products Visible', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Show all products to customers, or control it individually','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_all_products_visible_all_users_setting_content(){
+	function codematrix_b2b_all_products_visible_all_users_setting_content(){
 
 		$enabled = intval(get_option( 'b2bking_all_products_visible_all_users_setting', 1 ));
 
@@ -1366,14 +1366,14 @@ class B2bking_Settings {
 		<?php
 	}
 
-	function codematrix_b2bking_guest_access_restriction_setting_website_redirect_description(){
+	function codematrix_b2b_guest_access_restriction_setting_website_redirect_description(){
 		ob_start();
 		echo esc_html__('Restrict all pages', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Enable this to also restrict access to pages. Disable this to hide shop & products, but show other pages.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_guest_access_restriction_setting_website_redirect_content(){
+	function codematrix_b2b_guest_access_restriction_setting_website_redirect_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_guest_access_restriction_setting_website_redirect" value="1" '.checked(1,get_option( 'b2bking_guest_access_restriction_setting_website_redirect', 0 ), false).'">
@@ -1432,7 +1432,7 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_registration_loggedin_setting_description(){
+	function codematrix_b2b_registration_loggedin_setting_description(){
 		ob_start();
 		echo esc_html__('Existing Users Can Apply', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Allow existing B2C customers to upgrade to a B2B account.','b2bking').'</p>';
@@ -1447,7 +1447,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_registration_loggedin_setting_content(){
+	function codematrix_b2b_registration_loggedin_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_registration_loggedin_setting" value="1" '.checked(1,get_option( 'b2bking_registration_loggedin_setting', 0 ), false).'">
@@ -1456,14 +1456,14 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_order_form_theme_setting_description(){
+	function codematrix_b2b_order_form_theme_setting_description(){
 		ob_start();
 		echo esc_html__('Order Form Theme', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Set the default order form theme','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_order_form_theme_setting_content(){
+	function codematrix_b2b_order_form_theme_setting_content(){
 		$selected = get_option( 'b2bking_order_form_theme_setting', 'classic' );
 		echo '
 		  <select name="b2bking_order_form_theme_setting" id="b2bking_order_form_theme_setting_select" style="display:none">
@@ -1503,14 +1503,14 @@ class B2bking_Settings {
 		<?php
 	}
 
-	function codematrix_b2bking_order_form_creme_cart_button_setting_description(){
+	function codematrix_b2b_order_form_creme_cart_button_setting_description(){
 		ob_start();
 		echo esc_html__('Cream Form Top Button', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Show a cart or checkout button in the top right corner','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_order_form_creme_cart_button_setting_content(){
+	function codematrix_b2b_order_form_creme_cart_button_setting_content(){
 		$selected = get_option( 'b2bking_order_form_creme_cart_button_setting', 'cart' );
 
 		echo '
@@ -1549,14 +1549,14 @@ class B2bking_Settings {
 		<?php
 	}
 
-	function codematrix_b2bking_order_form_sortby_setting_description(){
+	function codematrix_b2b_order_form_sortby_setting_description(){
 		ob_start();
 		echo esc_html__('Sort Products By', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Default sort order for products in the form','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_order_form_sortby_setting_content(){
+	function codematrix_b2b_order_form_sortby_setting_content(){
 		echo '
 		  <select name="b2bking_order_form_sortby_setting" id="b2bking_order_form_sortby_setting_select">
 		  	<option value="atoz" '.selected('atoz', get_option( 'b2bking_order_form_sortby_setting', 'atoz' ), false).'">'.esc_html__('Alphabetically, A -> Z','b2bking').'</option>
@@ -1568,7 +1568,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_registration_separate_my_account_page_setting_description(){
+	function codematrix_b2b_registration_separate_my_account_page_setting_description(){
 		ob_start();
 
 
@@ -1579,7 +1579,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_registration_separate_my_account_page_setting_content(){
+	function codematrix_b2b_registration_separate_my_account_page_setting_content(){
 		echo '
 		  <select name="b2bking_registration_separate_my_account_page_setting">
 		  	<option value="disabled" '.selected('disabled', get_option( 'b2bking_registration_separate_my_account_page_setting', 'disabled' ), false).'">'.esc_html__('Disabled','b2bking').'</option>';
@@ -1595,14 +1595,14 @@ class B2bking_Settings {
 		  echo'</select>';	
 	}
 
-	function codematrix_b2bking_validate_vat_button_checkout_setting_description(){
+	function codematrix_b2b_validate_vat_button_checkout_setting_description(){
 		ob_start();
 		echo esc_html__('Validate VAT button at checkout', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('If VAT Number is provided during checkout / checkout registration, this button validates and applies VAT exemptions','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_validate_vat_button_checkout_setting_content(){
+	function codematrix_b2b_validate_vat_button_checkout_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_validate_vat_button_checkout_setting" value="1" '.checked(1,get_option( 'b2bking_validate_vat_button_checkout_setting', 0 ), false).'">
@@ -1610,7 +1610,7 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_enable_conversations_setting_content(){
+	function codematrix_b2b_enable_conversations_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" id="b2bking_enable_conversations_setting" name="b2bking_enable_conversations_setting" value="1" aria-labelledby="b2bking_enable_conversations_setting_label" aria-describedby="b2bking_enable_conversations_setting_description" '.checked(1,get_option( 'b2bking_enable_conversations_setting', 1 ), false).'">
@@ -1618,7 +1618,7 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_enable_offers_setting_content(){
+	function codematrix_b2b_enable_offers_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" id="b2bking_enable_offers_setting" name="b2bking_enable_offers_setting" value="1" aria-labelledby="b2bking_enable_offers_setting_label" aria-describedby="b2bking_enable_offers_setting_description" '.checked(1,get_option( 'b2bking_enable_offers_setting', 1 ), false).'">
@@ -1626,7 +1626,7 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_enable_subaccounts_setting_content(){
+	function codematrix_b2b_enable_subaccounts_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" id="b2bking_enable_subaccounts_setting" name="b2bking_enable_subaccounts_setting" value="1" aria-labelledby="b2bking_enable_subaccounts_setting_label" aria-describedby="b2bking_enable_subaccounts_setting_description" '.checked(1,get_option( 'b2bking_enable_subaccounts_setting', 1 ), false).'">
@@ -1634,7 +1634,7 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_enable_bulk_order_form_setting_content(){
+	function codematrix_b2b_enable_bulk_order_form_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" id="b2bking_enable_bulk_order_form_setting" name="b2bking_enable_bulk_order_form_setting" value="1" aria-labelledby="b2bking_enable_bulk_order_form_setting_label" aria-describedby="b2bking_enable_bulk_order_form_setting_description" '.checked(1,get_option( 'b2bking_enable_bulk_order_form_setting', 1 ), false).'">
@@ -1642,7 +1642,7 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_enable_purchase_lists_setting_content(){
+	function codematrix_b2b_enable_purchase_lists_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" id="b2bking_enable_purchase_lists_setting" name="b2bking_enable_purchase_lists_setting" value="1" aria-labelledby="b2bking_enable_purchase_lists_setting_label" aria-describedby="b2bking_enable_purchase_lists_setting_description" '.checked(1,get_option( 'b2bking_enable_purchase_lists_setting', 1 ), false).'">
@@ -1650,7 +1650,7 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_keepdata_setting_content(){
+	function codematrix_b2b_keepdata_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_keepdata_setting" value="1" '.checked(1,get_option( 'b2bking_keepdata_setting', 1 ), false).'">
@@ -1659,14 +1659,14 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_multisite_separate_b2bb2c_setting_description(){
+	function codematrix_b2b_multisite_separate_b2bb2c_setting_description(){
 		ob_start();
 		echo esc_html__('Separate B2B and B2C sites in multisite', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('If you use separate B2B and B2C sites, this locks B2C users out of the B2B site by treating them as guests','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_multisite_separate_b2bb2c_setting_content(){
+	function codematrix_b2b_multisite_separate_b2bb2c_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_multisite_separate_b2bb2c_setting" value="1" '.checked(1,get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 ), false).'">
@@ -1674,7 +1674,7 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_order_form_cream_multiselect_setting_description(){
+	function codematrix_b2b_order_form_cream_multiselect_setting_description(){
 		ob_start();
 
 		$tip = esc_html__('Select and add multiple items to cart with a single click.','b2bking').'<br><img class="b2bking_tooltip_img_large" src="https://kingsplugins.com/wp-content/uploads/2024/07/multi-select.webp">';
@@ -1685,7 +1685,7 @@ class B2bking_Settings {
 	}
 
 
-	function codematrix_b2bking_order_form_cream_multiselect_setting_content(){
+	function codematrix_b2b_order_form_cream_multiselect_setting_content(){
 		echo '
 		<div id="b2bking_order_form_cream_multiselect_container" class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_order_form_cream_multiselect_setting" value="1" '.checked(1,get_option( 'b2bking_order_form_cream_multiselect_setting', 0 ), false).'">
@@ -1693,14 +1693,14 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_search_by_sku_setting_description(){
+	function codematrix_b2b_search_by_sku_setting_description(){
 		ob_start();
 		echo esc_html__('Search by SKU', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Enable searching by SKU in the Bulk Order Form','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_search_by_sku_setting_content(){
+	function codematrix_b2b_search_by_sku_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_search_by_sku_setting" value="1" '.checked(1,get_option( 'b2bking_search_by_sku_setting', 1 ), false).'">
@@ -1708,14 +1708,14 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_search_product_description_setting_description(){
+	function codematrix_b2b_search_product_description_setting_description(){
 		ob_start();
 		echo esc_html__('Search product description', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Also search product descriptions (slower)','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_search_product_description_setting_content(){
+	function codematrix_b2b_search_product_description_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_search_product_description_setting" value="1" '.checked(1,get_option( 'b2bking_search_product_description_setting', 0 ), false).'">
@@ -1723,14 +1723,14 @@ class B2bking_Settings {
 		';		
 	}
 
-	function codematrix_b2bking_search_each_variation_setting_description(){
+	function codematrix_b2b_search_each_variation_setting_description(){
 		ob_start();
 		echo esc_html__('Search each individual variation', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Search for the SKU / name of each variation individually (slower)','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_search_each_variation_setting_content(){
+	function codematrix_b2b_search_each_variation_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_search_each_variation_setting" value="1" '.checked(1,get_option( 'b2bking_search_each_variation_setting', 1 ), false).'">
@@ -1738,14 +1738,14 @@ class B2bking_Settings {
 		';		
 	}
 
-	function codematrix_b2bking_show_accounting_subtotals_setting_description(){
+	function codematrix_b2b_show_accounting_subtotals_setting_description(){
 		ob_start();
 		echo esc_html__('Show accounting subtotals', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Accurate price display based on store settings (slower)','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_show_accounting_subtotals_setting_content(){
+	function codematrix_b2b_show_accounting_subtotals_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_show_accounting_subtotals_setting" value="1" '.checked(1,get_option( 'b2bking_show_accounting_subtotals_setting', 0 ), false).'">
@@ -1753,14 +1753,14 @@ class B2bking_Settings {
 		';		
 	}
 
-	function codematrix_b2bking_show_images_bulk_order_form_setting_description(){
+	function codematrix_b2b_show_images_bulk_order_form_setting_description(){
 		ob_start();
 		echo esc_html__('Show images in order form', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Show images in bulk order form search results','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_show_images_bulk_order_form_setting_content(){
+	function codematrix_b2b_show_images_bulk_order_form_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_show_images_bulk_order_form_setting" value="1" '.checked(1,get_option( 'b2bking_show_images_bulk_order_form_setting', 1 ), false).'">
@@ -1768,7 +1768,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_show_b2c_price_setting_description(){
+	function codematrix_b2b_show_b2c_price_setting_description(){
 		ob_start();
 
 		$tip = esc_html__('Show both prices to logged in B2B users.','b2bking').'<br><img class="b2bking_tooltip_img" src="https://kingsplugins.com/wp-content/uploads/2024/08/shows-both-prices.webp">';		
@@ -1778,7 +1778,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_show_b2c_price_setting_content(){
+	function codematrix_b2b_show_b2c_price_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_show_b2c_price_setting" value="1" '.checked(1,get_option( 'b2bking_show_b2c_price_setting', 0 ), false).'">
@@ -1786,14 +1786,14 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_modify_suffix_vat_setting_description(){
+	function codematrix_b2b_modify_suffix_vat_setting_description(){
 		ob_start();
 		echo esc_html__('Modify VAT suffix automatically', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('B2BKing will add "ex. VAT / inc. VAT" to prices based on tax exemption dynamic rules','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_modify_suffix_vat_setting_content(){
+	function codematrix_b2b_modify_suffix_vat_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_modify_suffix_vat_setting" value="1" '.checked(1,get_option( 'b2bking_modify_suffix_vat_setting', 0 ), false).'">
@@ -1801,14 +1801,14 @@ class B2bking_Settings {
 		';	
 	}
 
-	function codematrix_b2bking_show_moq_product_page_setting_description(){
+	function codematrix_b2b_show_moq_product_page_setting_description(){
 		ob_start();
 		echo esc_html__('Show MOQ Externally', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Show Minimum Order Quantity in Archive / Shop / Cat Pages','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_show_moq_product_page_setting_content(){
+	function codematrix_b2b_show_moq_product_page_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_show_moq_product_page_setting" value="1" '.checked(1,get_option( 'b2bking_show_moq_product_page_setting', 0 ), false).'">
@@ -1816,14 +1816,14 @@ class B2bking_Settings {
 		';		
 	}
 
-	function codematrix_b2bking_retail_price_text_setting_description(){
+	function codematrix_b2b_retail_price_text_setting_description(){
 		ob_start();
 		echo esc_html__('Retail price text', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Controls price display in the product page with certain settings','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_retail_price_text_setting_content(){
+	function codematrix_b2b_retail_price_text_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -1833,14 +1833,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_wholesale_price_text_setting_description(){
+	function codematrix_b2b_wholesale_price_text_setting_description(){
 		ob_start();
 		echo esc_html__('Wholesale price text', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Controls price display in the product page with certain settings','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_wholesale_price_text_setting_content(){
+	function codematrix_b2b_wholesale_price_text_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -1850,14 +1850,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_inc_vat_text_setting_description(){
+	function codematrix_b2b_inc_vat_text_setting_description(){
 		ob_start();
 		echo esc_html__('Inc. VAT text', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Controls inc VAT suffix added by B2BKing','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_inc_vat_text_setting_content(){
+	function codematrix_b2b_inc_vat_text_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -1867,14 +1867,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_ex_vat_text_setting_description(){
+	function codematrix_b2b_ex_vat_text_setting_description(){
 		ob_start();
 		echo esc_html__('Ex. VAT text', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Controls ex VAT suffix added by B2BKing','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_ex_vat_text_setting_content(){
+	function codematrix_b2b_ex_vat_text_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -1917,14 +1917,14 @@ class B2bking_Settings {
 		echo '<div class="ui form"><div class="field"><textarea class="b2bking_approval_message_textarea" rows="2" cols="60" name="b2bking_approval_pending_email_text_setting" placeholder="'.esc_attr( self::codematrix_b2b_approval_pending_email_default() ).'">'.esc_textarea( $value ).'</textarea></div></div>';
 	}
 
-	function codematrix_b2bking_hide_prices_guests_text_setting_description(){
+	function codematrix_b2b_hide_prices_guests_text_setting_description(){
 		ob_start();
 		echo esc_html__('Hide prices text', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Text shown to guests when "Hide prices" is enabled','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_hide_prices_guests_text_setting_content(){
+	function codematrix_b2b_hide_prices_guests_text_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -1934,14 +1934,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_hide_b2b_site_text_setting_description(){
+	function codematrix_b2b_hide_b2b_site_text_setting_description(){
 		ob_start();
 		echo esc_html__('Hide shop & products text', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Text shown to guests when "Hide Shop & Products" is enabled','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_hide_b2b_site_text_setting_content(){
+	function codematrix_b2b_hide_b2b_site_text_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -1951,14 +1951,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_hidden_price_dynamic_rule_text_setting_description(){
+	function codematrix_b2b_hidden_price_dynamic_rule_text_setting_description(){
 		ob_start();
 		echo esc_html__('Hidden price dynamic rule text', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Text shown when "Hidden Price" rules apply','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_hidden_price_dynamic_rule_text_setting_content(){
+	function codematrix_b2b_hidden_price_dynamic_rule_text_setting_content(){
 		echo '
 		<div class="ui form">
 			<div class="field">
@@ -1968,7 +1968,7 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_purchase_lists_language_setting_description(){
+	function codematrix_b2b_purchase_lists_language_setting_description(){
 		ob_start();
 
 		$tip = esc_html__('This sets the language of scripts, as they are not otherwise translateable. To translate other plugin areas, see documentation.','b2bking').'<br><img class="b2bking_tooltip_img" src="https://kingsplugins.com/wp-content/uploads/2024/07/lists-language.webp">';
@@ -1978,7 +1978,7 @@ class B2bking_Settings {
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_purchase_lists_language_setting_content(){
+	function codematrix_b2b_purchase_lists_language_setting_content(){
 		?>
 
 		<div class="ui fluid search selection dropdown b2bking_purchase_lists_language_setting">
@@ -3216,7 +3216,7 @@ class B2bking_Settings {
 	    return $masked_local_part . '@' . $domain_part;
 	}
 
-	function codematrix_b2bking_captcha_provider_setting_content(){
+	function codematrix_b2b_captcha_provider_setting_content(){
 		$selected = get_option('b2bking_captcha_provider_setting', 'disabled');
 		echo '
 		<select name="b2bking_captcha_provider_setting" id="b2bking_captcha_provider_setting_select" style="display:none">
@@ -3242,14 +3242,14 @@ class B2bking_Settings {
 		<?php
 	}
 
-	function codematrix_b2bking_turnstile_guests_only_setting_description(){
+	function codematrix_b2b_turnstile_guests_only_setting_description(){
 		ob_start();
 		echo esc_html__('Skip captcha for logged-in users', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Recommended for B2B stores where registered customers are already verified.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_turnstile_guests_only_setting_content(){
+	function codematrix_b2b_turnstile_guests_only_setting_content(){
 		echo '
 		<div class="ui toggle checkbox">
 		  <input type="checkbox" name="b2bking_turnstile_guests_only_setting" value="1" '.checked(1,get_option( 'b2bking_turnstile_guests_only_setting', 1 ), false).'">
@@ -3257,14 +3257,14 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_turnstile_apply_to_setting_description(){
+	function codematrix_b2b_turnstile_apply_to_setting_description(){
 		ob_start();
 		echo esc_html__('Apply captcha to', 'b2bking');
 		echo '<p class="b2bking_setting_description">'.esc_html__('Choose which forms are protected.','b2bking').'</p>';
 		return ob_get_clean();
 	}
 
-	function codematrix_b2bking_turnstile_apply_to_setting_content(){
+	function codematrix_b2b_turnstile_apply_to_setting_content(){
 		echo '
 		<div class="ui form">
 		  <div class="inline fields" style="margin-bottom:0">
@@ -3285,11 +3285,11 @@ class B2bking_Settings {
 		';
 	}
 
-	function codematrix_b2bking_turnstile_site_key_setting_content(){
+	function codematrix_b2b_turnstile_site_key_setting_content(){
 		echo '<input type="text" name="b2bking_turnstile_site_key_setting" value="'.esc_attr(get_option('b2bking_turnstile_site_key_setting', '')).'" style="width:350px;" placeholder="'.esc_attr__('Site Key','b2bking').'">';
 	}
 
-	function codematrix_b2bking_turnstile_secret_key_setting_content(){
+	function codematrix_b2b_turnstile_secret_key_setting_content(){
 		echo '<input type="password" name="b2bking_turnstile_secret_key_setting" value="'.esc_attr(get_option('b2bking_turnstile_secret_key_setting', '')).'" style="width:350px;" placeholder="'.esc_attr__('Secret Key','b2bking').'">';
 	}
 
