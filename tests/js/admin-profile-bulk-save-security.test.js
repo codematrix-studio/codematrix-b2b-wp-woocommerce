@@ -61,7 +61,7 @@ test('bulk group action skips privileged users and counts only processed custome
 });
 
 test('variation pricing save verifies the parent product nonce and edit capability', () => {
-  const handler = methodBody('save_variation_settings_fields');
+  const handler = methodBody('codematrix_b2b_save_variation_settings_fields');
   assert.ok(handler.includes("wp_get_post_parent_id( $post_id )"));
   assert.ok(handler.includes("codematrix_b2b_verify_admin_metabox_save( $parent_product_id, array( 'product' ) )"));
 });
