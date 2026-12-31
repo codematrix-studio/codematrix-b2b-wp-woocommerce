@@ -989,3 +989,28 @@ Compatibility contracts observed in the implementation:
 - WPML integration uses its existing language filters and `icl_sitepress_settings`; these are not method identifiers.
 
 **No method rename was performed.** The direct consumers in the four inspected active classes are mapped, but the method is a shared public service and may be called by integrations outside the inspected files. Any future callable-name migration must preserve its optional-argument semantics, scoped/global clearing distinction, filters, persisted option keys and transient identifiers.
+
+
+## 42. Shared Global Helper `use_wpml_cache` consumer audit (2027-01-01)
+
+Audited the method declaration and direct consumers in the active Global Helper, Core, Admin, Settings, Public and Dynamic Rules files.
+
+Direct call-site inventory in the inspected active files:
+- Core: 17 calls.
+- Public: 16 calls.
+- Admin: no direct calls.
+- Settings: no direct calls.
+- Dynamic Rules: no direct calls.
+- Global Helper: declaration only; no internal call sites.
+
+The method returns a boolean. It enables WPML-specific cache handling only when the `ICL_LANGUAGE_NAME_EN` constant exists, the `wpml_current_language` filter returns a language code, and `wpml_translated_language_name` maps that code to a non-empty English language name equal to the constant. If any condition fails, it returns `false`.
+
+Consumers use this result to decide whether to add language suffixes to cache keys or to take the non-WPML cache path. The method is therefore a shared cache-strategy predicate, not a cache-clearing routine.
+
+Compatibility contracts:
+- The WPML constant `ICL_LANGUAGE_NAME_EN` is read as supplied by WPML.
+- Filters `wpml_current_language` and `wpml_translated_language_name` are external WPML integration points and must retain their exact names and argument behavior.
+- The boolean return contract must remain unchanged; callers branch directly on its truth value.
+- No B2BKing option, transient or stored data key is defined by this method itself.
+
+**No method rename was performed.** The inspected Core and Public call sites are mapped, but the callable is public on the shared Global Helper and may be used by third-party code. A future rename must update all 33 inspected direct calls and preserve the WPML validation and boolean semantics. The repository-wide external consumer surface has not been independently proven exhaustive.
