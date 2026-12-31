@@ -1103,3 +1103,25 @@ Compatibility contracts:
 - The three public purchasability call sites depend on this predicate to allow offer-child products through quote and offer purchasability restrictions.
 
 **No method rename was performed.** The internal call graph is small and known in the inspected active files, but both methods are public on the shared Global Helper and may be called by third-party code. Any rename must update the lazy internal call and the three Public callers together, while separately deciding whether compatibility aliases are required.
+
+
+## 48. Shared Global Helper `user_has_p_in_cart` cart classification audit (2027-01-01)
+
+Audited the method implementation and direct call sites in the active Core, Admin, Settings, Public, Dynamic Rules, bootstrap and inspected Pro module files.
+
+Nine direct calls were found in the inspected active code: four in `includes/class-b2bking.php` and five in `public/class-b2bking-public.php`. Callers pass only the two supported string values, `quote` and `cart`. No direct calls were found in the inspected Admin, Settings, Dynamic Rules, bootstrap or Pro module files.
+
+The method scans the current WooCommerce cart and returns the string `yes` or `no` (not a boolean). It first returns `no` when the WooCommerce function is unavailable or no cart object is available. For each cart item, it uses the variation ID when non-zero, otherwise the product ID. Items marked with cart-item key `b2bking_is_offer_child` equal to `yes` are skipped so offer components do not independently classify the cart.
+
+The configured offer product ID (`b2bking_offer_product_id_setting`) is treated as a regular cart item for the `cart` query and as not a quote item for the `quote` query. Other items are classified through `get_applicable_rules('quotes_products', $current_product_id)`. For `quote`, an item with applicable quote rules makes the result `yes`, except a MarketKing pack product is excluded. For `cart`, an item without quote rules makes the result `yes`; MarketKing pack products are also treated as cart items. The method exits early once a matching item is found.
+
+Callers use the result to configure mutually exclusive quote/cart behavior: quote-only cart restrictions, purchasability filters, checkout redirection and related UI text or purchase-list actions.
+
+Compatibility contracts:
+- Preserve the accepted values `quote` and `cart` and the exact string return values `yes` / `no`; callers compare them strictly.
+- Preserve variation-first ID selection and the exclusion of offer-child cart items.
+- Preserve the configured offer product special case and the MarketKing pack-product integration behavior.
+- Preserve the cart item key `b2bking_is_offer_child`, option key `b2bking_offer_product_id_setting` and quote rule type `quotes_products`; these are data/integration contracts, not PHP method names.
+- The method is public on the shared Global Helper and is invoked through `b2bking()`. The nine internal call sites are mapped, but external code may also call it.
+
+**No method rename was performed.** Although the internal call graph is bounded in the inspected files, changing the method name without an explicit external-compatibility decision could break third-party integrations. Any rename must update all nine internal callers and preserve the string return contract and cart-classification behavior.
