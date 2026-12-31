@@ -1030,3 +1030,21 @@ Compatibility contracts:
 - The query depends on `get_top_parent_account()` and `get_user_group()`; their account and group semantics must remain intact.
 
 **No method rename was performed.** No in-repository direct consumers were found in the inspected active files, but the method is public and callable through the shared `b2bking()` accessor. Repository-local absence does not prove that third-party integrations do not call it. Before renaming, check for external usage and decide whether a compatibility alias is required.
+
+
+## 44. Shared Global Helper `get_global_data` / `set_global_data` cache API audit (2027-01-01)
+
+Audited both paired methods because they read and write the same shared in-memory and transient-backed data structure. Inspected declarations and direct call sites in the active Global Helper, Core, Admin, Settings, Public, Dynamic Rules and plugin bootstrap files.
+
+The inspected files contain 59 direct calls to `get_global_data()` and 51 active direct calls to `set_global_data()`. The latter count excludes the declaration and four commented-out legacy calls. Calls are concentrated in the Global Helper, Core, Public and Dynamic Rules classes; no direct calls were found in the inspected Admin, Settings or bootstrap files.
+
+The getter supports four access shapes: whole cache, top-level key, key plus product ID, key plus user ID, and key plus both product and user IDs. It lazily loads the global cache from the `b2bking_global_data` transient, or a single key from `b2bking_global_data_{key}` when the `b2bking_split_data_transients` filter enables split mode. It returns the selected value or `false` when the requested path is absent. The setter mirrors the same key/product/user nesting, marks the shared data dirty, and in split mode tracks dirty keys so shutdown persistence can update only affected transients.
+
+Compatibility contracts:
+- Both methods are public on `B2bking_Globalhelper` and called through the global `b2bking()` accessor. Their callable names are therefore potentially used by third-party integrations.
+- Preserve argument order and the distinction between `false` and numeric/string IDs. The optional product and user scopes determine the exact cache-array shape.
+- Preserve the `b2bking_split_data_transients` filter and its boolean behavior.
+- Cache identifiers passed as `$requested` (including `b2bking_*` keys and `custom_set_price`) are runtime data contracts. Do not rename them as part of PHP method naming.
+- Preserve the transient identifiers `b2bking_global_data` and `b2bking_global_data_{key}`, the global cache state and dirty-key coordination used by shutdown persistence.
+
+**No method rename was performed.** These are high-fan-out shared cache APIs with paired readers and writers. A rename must update all in-repository consumers together and separately account for third-party code using `b2bking()->get_global_data()` or `b2bking()->set_global_data()`. The inspected file set is not proof that no external consumer exists.
