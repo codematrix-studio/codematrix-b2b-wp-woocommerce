@@ -104,7 +104,7 @@ codematrix_runtime_assert(
 
 $runtime_admin_asset_class = new ReflectionClass( 'B2bking_Admin' );
 $runtime_admin_asset_instance = $runtime_admin_asset_class->newInstanceWithoutConstructor();
-$runtime_admin_asset_enqueue_method = new ReflectionMethod( 'B2bking_Admin', 'load_admin_resources' );
+$runtime_admin_asset_enqueue_method = new ReflectionMethod( 'B2bking_Admin', 'codematrix_b2b_load_admin_resources' );
 $runtime_admin_asset_enqueue_method->invoke( $runtime_admin_asset_instance, 'toplevel_page_b2bking' );
 $runtime_semantic_dependencies = $runtime_registered_script_dependencies( 'semantic' );
 $runtime_admin_script_dependencies = $runtime_registered_script_dependencies( 'b2bking_admin_script' );
