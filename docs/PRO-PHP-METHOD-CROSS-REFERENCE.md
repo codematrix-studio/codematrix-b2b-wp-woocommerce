@@ -1048,3 +1048,21 @@ Compatibility contracts:
 - Preserve the transient identifiers `b2bking_global_data` and `b2bking_global_data_{key}`, the global cache state and dirty-key coordination used by shutdown persistence.
 
 **No method rename was performed.** These are high-fan-out shared cache APIs with paired readers and writers. A rename must update all in-repository consumers together and separately account for third-party code using `b2bking()->get_global_data()` or `b2bking()->set_global_data()`. The inspected file set is not proof that no external consumer exists.
+
+
+## 45. Shared Global Helper `set_global_data_update` shutdown persistence audit (2027-01-01)
+
+Audited the declaration, all direct references in the active Core, Admin, Settings, Public, Dynamic Rules and bootstrap files, and the Core registration that invokes the method.
+
+Only one in-repository direct call was found outside the declaration: the Core registers an anonymous callback on WordPress `shutdown`, and that callback calls `b2bking()->set_global_data_update()`. No other direct calls were found in the inspected active files. The method is not itself registered as a named WordPress callback; the registered callback is anonymous.
+
+The method persists the shared global cache only when data exists and the dirty flag is true. It first honors the stale-write guard set by cache-clearing logic and returns without persisting when that guard is active. In split-transient mode, it writes only keys tracked in the dirty-key registry, skipping the request-local `custom_set_price` marker. In normal mode, it writes the cache to `b2bking_global_data` after removing that marker. Persisted transients use a 30-day lifetime.
+
+Compatibility contracts:
+- The method is public on `B2bking_Globalhelper` and is invoked through `b2bking()`; external code could call it even though only one internal call site was found.
+- Preserve the WordPress `shutdown` timing and the anonymous callback behavior in Core.
+- Preserve coordination with the global dirty flag, dirty-key registry and stale-write guard; changing this method in isolation could cause cleared or stale cache data to be written back.
+- Preserve the `b2bking_split_data_transients` filter and transient identifiers `b2bking_global_data` / `b2bking_global_data_{key}`.
+- The `custom_set_price` key is deliberately request-local and must remain excluded from persisted cache data.
+
+**No method rename was performed.** The method has low internal call-site count but is a public persistence endpoint coupled to both cache setter/getter methods and the cache-clearing guard. Any future rename must be coordinated with the shutdown callback and the full cache lifecycle; repository-local call count does not rule out third-party use.
