@@ -8,7 +8,7 @@
 
 class B2bking_Settings {
 
-	public function register_all_settings() {
+	public function codematrix_b2b_register_all_settings() {
 
 		// Set plugin status (Disabled, B2B & B2C, or B2B)
 		register_setting('b2bking', 'b2bking_plugin_status_setting');
