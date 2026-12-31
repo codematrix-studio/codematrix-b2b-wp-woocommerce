@@ -13243,7 +13243,7 @@ class B2bking_Admin{
 	function codematrix_b2b_render_settings_page() {
 		require_once ( B2BKING_DIR . 'admin/class-b2bking-settings.php' );
 		$settings = new B2bking_Settings;
-		$settings-> render_settings_page_content();
+		$settings-> codematrix_b2b_render_settings_page_content();
 	}
 
 	function codematrix_b2b_render_welcome_page() {
