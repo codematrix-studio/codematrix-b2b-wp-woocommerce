@@ -55,12 +55,12 @@ test('B2BKing admin.js uses block-scoped declarations for local state', () => {
 
 test('WordPress Color Picker is disabled by default for CRM and standard admin screens', () => {
   const helperStart = adminPhpSource.indexOf('private static function codematrix_b2b_get_global_admin_script_dependencies(');
-  const helperEnd = adminPhpSource.indexOf('\n\tfunction load_global_admin_resources', helperStart);
+  const helperEnd = adminPhpSource.indexOf('\n\tfunction codematrix_b2b_load_global_admin_resources', helperStart);
   const helper = adminPhpSource.slice(helperStart, helperEnd);
   assert.ok(helper.includes('$load_color_picker = false'), 'the shared dependency builder must omit Color Picker by default');
   assert.ok(helper.includes("array( 'wp-color-picker' )"), 'the opt-in dependency must remain available');
 
-  const enqueue = adminPhpSource.slice(adminPhpSource.indexOf('function load_global_admin_resources'));
+  const enqueue = adminPhpSource.slice(adminPhpSource.indexOf('function codematrix_b2b_load_global_admin_resources'));
   const pickerStart = enqueue.indexOf("$load_b2bking_color_picker = apply_filters(");
   const pickerEnd = enqueue.indexOf("$global_admin_dependencies = self::codematrix_b2b_get_global_admin_script_dependencies", pickerStart);
   const pickerBlock = enqueue.slice(pickerStart, pickerEnd);
@@ -73,13 +73,13 @@ test('WordPress Color Picker is disabled by default for CRM and standard admin s
 
 
 test('WordPress Color Picker assets are opt-in for admin integrations', () => {
-  const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
+  const enqueueStart = adminPhpSource.indexOf('function codematrix_b2b_load_global_admin_resources');
   const enqueue = adminPhpSource.slice(enqueueStart);
   const pickerStart = enqueue.indexOf("$load_b2bking_color_picker = apply_filters(");
   const pickerEnd = enqueue.indexOf("$global_admin_dependencies = self::codematrix_b2b_get_global_admin_script_dependencies", pickerStart);
   const pickerBlock = enqueue.slice(pickerStart, pickerEnd);
   const dependencyHelperStart = adminPhpSource.indexOf('private static function codematrix_b2b_get_global_admin_script_dependencies');
-  const dependencyHelperEnd = adminPhpSource.indexOf('\n\tfunction load_global_admin_resources', dependencyHelperStart);
+  const dependencyHelperEnd = adminPhpSource.indexOf('\n\tfunction codematrix_b2b_load_global_admin_resources', dependencyHelperStart);
   const dependencyHelper = adminPhpSource.slice(dependencyHelperStart, dependencyHelperEnd);
 
   assert.ok(pickerStart >= 0, 'Color Picker assets must have an explicit compatibility filter');
@@ -129,7 +129,7 @@ test('Offer PDF generation remains isolated to the saved Offer editor', () => {
 });
 
 test('B2BKing global admin stylesheet is scoped to screens that render its UI', () => {
-  const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
+  const enqueueStart = adminPhpSource.indexOf('function codematrix_b2b_load_global_admin_resources');
   const enqueue = adminPhpSource.slice(enqueueStart);
   const globalStylesStart = enqueue.indexOf("$load_b2bking_global_styles = apply_filters(");
   const globalStylesEnd = enqueue.indexOf("if ( $load_b2bking_global_styles )", globalStylesStart);
@@ -166,7 +166,7 @@ test('Customers table stylesheet is enqueued only by the Customers resource load
     .split("if ( $load_b2bking_admin_export_assets ) {")[1]
     .split("if ( $is_b2bking_admin_screen ) {")[0];
   const customersResources = adminPhpSource
-    .split('function load_customers_resources($hook)')[1]
+    .split('function codematrix_b2b_load_customers_resources($hook)')[1]
     .split('function codematrix_b2b_show_woocommerce_dependency_notice()')[0];
 
   assert.equal(globalResources.includes('customers-table.css'), false, 'Reports export resources must not enqueue Customers-only CSS');
@@ -175,7 +175,7 @@ test('Customers table stylesheet is enqueued only by the Customers resource load
 });
 
 test('Groups dashboard stylesheet is scoped to its own admin screens', () => {
-  const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
+  const enqueueStart = adminPhpSource.indexOf('function codematrix_b2b_load_global_admin_resources');
   const enqueue = adminPhpSource.slice(enqueueStart);
   const groupsStart = enqueue.indexOf("$is_b2bking_groups_dashboard_screen = in_array( $hook");
   const groupsEnd = enqueue.indexOf("// jQuery UI Sortable", groupsStart);
@@ -192,7 +192,7 @@ test('Groups dashboard stylesheet is scoped to its own admin screens', () => {
 });
 
 test('CRM Hub stylesheet is scoped to customer and profile screens', () => {
-  const enqueueStart = adminPhpSource.indexOf('function load_global_admin_resources');
+  const enqueueStart = adminPhpSource.indexOf('function codematrix_b2b_load_global_admin_resources');
   const enqueue = adminPhpSource.slice(enqueueStart);
 
   assert.ok(enqueue.includes('$is_b2bking_customers_screen'), 'the customer list must be identified for CRM Hub styles');
@@ -210,7 +210,7 @@ test('Admin PHP scripts use native DOM APIs and do not enqueue jQuery globally',
   );
 
   const dependenciesStart = adminPhpSource.indexOf('private static function codematrix_b2b_get_global_admin_script_dependencies(');
-  const dependenciesEnd = adminPhpSource.indexOf('\n\tfunction load_global_admin_resources', dependenciesStart);
+  const dependenciesEnd = adminPhpSource.indexOf('\n\tfunction codematrix_b2b_load_global_admin_resources', dependenciesStart);
   const dependencies = adminPhpSource.slice(dependenciesStart, dependenciesEnd);
   assert.ok(dependencies.includes("$dependencies = array( 'jquery' );"), 'shared admin JS must keep its explicit jQuery dependency');
 
@@ -299,7 +299,7 @@ test('Chartist scripts are scoped to direct Dashboard/Reports loads and lazy-loa
 
   const dependencies = adminPhpSource
     .split('private static function codematrix_b2b_get_global_admin_script_dependencies')[1]
-    .split('function load_global_admin_resources')[0];
+    .split('function codematrix_b2b_load_global_admin_resources')[0];
   assert.ok(dependencies.includes('if ( $is_dashboard_or_reports_page )'));
   assert.ok(dependencies.includes("$dependencies[] = 'chartist-plugin-tooltip';"));
   assert.ok(adminPhpSource.includes("'chartisturl' => add_query_arg("));
@@ -334,7 +334,7 @@ test('Customers export assets use the dedicated loader without duplicate shared 
   assert.equal(sharedExportScreens.includes("'b2bking_page_b2bking_customers'"), false);
 
   const customerResources = adminPhpSource
-    .split('function load_customers_resources($hook)')[1]
+    .split('function codematrix_b2b_load_customers_resources($hook)')[1]
     .split('function codematrix_b2b_show_woocommerce_dependency_notice()')[0];
   assert.ok(customerResources.includes("wp_enqueue_script('dataTables'"));
   assert.ok(customerResources.includes("wp_enqueue_script('dataTablesButtonsHTML'"));
@@ -358,7 +358,7 @@ test('DataTables HTML5 exports do not load JSZip unless an extension opts in', (
   );
 
   const customerResources = adminPhpSource
-    .split('function load_customers_resources($hook)')[1]
+    .split('function codematrix_b2b_load_customers_resources($hook)')[1]
     .split('function codematrix_b2b_show_woocommerce_dependency_notice()')[0];
   assert.ok(customerResources.includes("apply_filters('b2bking_load_jszip', false, $hook)"));
   assert.ok(customerResources.includes("$html5_button_dependencies[] = 'jszip'"));
@@ -371,7 +371,7 @@ test('DataTables HTML5 exports do not load JSZip unless an extension opts in', (
   );
 
   const customersEnqueueBlock = adminPhpSource
-    .split('function load_customers_resources($hook)')[1]
+    .split('function codematrix_b2b_load_customers_resources($hook)')[1]
     .split('function codematrix_b2b_show_woocommerce_dependency_notice()')[0];
   assert.ok(customersEnqueueBlock.includes("apply_filters('b2bking_load_jszip', false, $hook)"));
   assert.ok(customersEnqueueBlock.includes("$html5_button_dependencies[] = 'jszip'"));
