@@ -22,12 +22,15 @@ test('renamed global helper methods use CodeMatrix names across consumers', () =
   assert.match(helperSource, /function\s+codematrix_b2b_wc_get_price_to_display\s*\(/);
   assert.match(helperSource, /function\s+codematrix_b2b_has_taxonomy\s*\(/);
   assert.match(helperSource, /function\s+codematrix_b2b_clear_rules_caches\s*\(/);
-  assert.match(helperSource, /function\\s+codematrix_b2b_sync_wpml_product_meta_change\\s*\\(/);
-  assert.match(helperSource, /function\\s+codematrix_b2b_sync_wpml_product_meta\\s*\\(/);
-  assert.match(helperSource, /function\\s+codematrix_b2b_sync_wpml_variation_meta\\s*\\(/);
-  assert.match(helperSource, /function\\s+codematrix_b2b_sync_wpml_completed_translation\\s*\\(/);
-  assert.doesNotMatch(helperSource, /function\\s+sync_wpml_(?:product_meta_change|product_meta|variation_meta|completed_translation)\\s*\\(/);
-  assert.doesNotMatch(coreSource, /['\"]sync_wpml_(?:product_meta_change|product_meta|variation_meta|completed_translation)['\"] /);
+  assert.match(helperSource, /function\s+codematrix_b2b_sync_wpml_product_meta_change\s*\\(/);
+  assert.match(helperSource, /function\s+codematrix_b2b_sync_wpml_product_meta\s*\\(/);
+  assert.match(helperSource, /function\s+codematrix_b2b_sync_wpml_variation_meta\s*\\(/);
+  assert.match(helperSource, /function\s+codematrix_b2b_sync_wpml_completed_translation\s*\\(/);
+  assert.doesNotMatch(helperSource, /function\s+sync_wpml_(?:product_meta_change|product_meta|variation_meta|completed_translation)\s*\\(/);
+  assert.doesNotMatch(coreSource, /['\"]sync_wpml_(?:product_meta_change|product_meta|variation_meta|completed_translation)['\"]/);
+  for (const method of ['codematrix_b2b_sync_wpml_product_meta_change', 'codematrix_b2b_sync_wpml_product_meta', 'codematrix_b2b_sync_wpml_variation_meta', 'codematrix_b2b_sync_wpml_completed_translation']) {
+    assert.ok(coreSource.includes(method));
+  }
   assert.match(coreSource, /function\s+codematrix_b2b_clear_rules_caches\s*\(/);
 
   for (const source of [coreSource, helperSource, publicSource, dynamicRulesSource]) {
