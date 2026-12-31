@@ -919,3 +919,24 @@ The original Core no-callable-array inventory is now closed: **0 remaining unpre
 ## Persisted option key correction (2026-12-30)
 
 A source-diff audit identified a collateral change caused by replacing the method name `b2bking_account_endpoints` as a raw substring: the separate option key `b2bking_account_endpoints_flushed` was unintentionally rewritten in Core and Global Helper. This was corrected by restoring the original key in `get_option`, `update_option` and `delete_option`. The method rename remains; the option key is intentionally unchanged until a separately designed migration. Regression coverage now asserts the original key and rejects `codematrix_b2b_account_endpoints_flushed`.
+
+
+## 39. Shared Global Helper `get_user_group` consumer audit (2027-01-01)
+
+Audited the `get_user_group` declaration and direct consumers across the active Core, Admin, Public, Dynamic Rules, Customer Pricing, Group Rules and MCP components.
+
+The method is declared as a public static method on `B2bking_Globalhelper` and is exposed through the `b2bking()` helper accessor. It returns the user-group value from user meta. Its behavior includes the `b2bking_group_key_name` filter, whose default remains the persisted meta key `b2bking_customergroup`; calls without an explicit user ID resolve the current user. These are compatibility contracts, not method-name fragments, and must remain unchanged.
+
+Direct call-site inventory in the audited active files:
+- Global Helper: 6 calls (plus the declaration).
+- Core: 24 calls.
+- Admin: 7 calls.
+- Public: 44 calls.
+- Dynamic Rules: 31 calls.
+- Customer Pricing: 1 call.
+- Group Rules: 1 call.
+- MCP: 5 calls.
+
+The method is therefore a widely shared service accessor, not a local helper. Consumers cover pricing, group-rule evaluation, user/account administration, subaccount group synchronization and MCP operations. The separate `get_user_group_name` method was observed beside the declaration but was not included in this method's call count.
+
+**No method rename was performed.** The direct inventory across the listed active components is established, but this method's public service surface and any integrations outside the repository still need to be considered before changing its callable name. The filter name and stored user-meta key must not be renamed as part of a PHP method migration.
