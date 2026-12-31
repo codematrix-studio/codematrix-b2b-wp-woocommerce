@@ -1147,3 +1147,33 @@ Compatibility contracts:
 - MCP checks for setter method existence before performing customer-price writes, so method names are also part of an in-repository capability check.
 
 **No method rename was performed.** These methods form a coupled read/write API with persisted metadata and MCP/Customer Pricing consumers. The call inventory is based on the 20 named active PHP files only; it does not establish absence of other repository or third-party consumers. Any future rename must update the method-existence checks and all consumers together, without changing the stored metadata keys or migration/fallback behavior.
+
+
+## 50. Global Helper serialization, formatting, request-context and visibility-cache methods audit (2027-01-01)
+
+Audited the following public static methods as related utility groups: `escape_user_choices()`, `unescape_user_choices()`, `format_price_range()`, `convert_date_from_to_range()`, `get_user_application_type()`, `safe_get_queried_object_id()`, `force_purge_caches()`, `check_visibility_cache_integrity()` and `update_visibility_integrity_log()`. The direct-call inventory covered the same 20 active PHP files listed in the customer-price helper audit. It is an in-repository scan of those files, not proof that third-party code does not call these public methods.
+
+### Call-site inventory
+
+- `escape_user_choices()`: 21 internal calls outside its declaration, in Core, Admin, Public, MCP and Blocks checkout-field registration.
+- `unescape_user_choices()`: 21 internal calls outside its declaration, in the same five areas.
+- `format_price_range()`: 11 calls outside its declaration, in Core, Admin, Public and Dynamic Rules.
+- `convert_date_from_to_range()`: no direct call found in the 20 inspected files.
+- `get_user_application_type()`: 2 calls in Public.
+- `safe_get_queried_object_id()`: 10 calls in Public.
+- `force_purge_caches()`: one internal call from `check_visibility_cache_integrity()`; no other direct call found in the inspected files.
+- `check_visibility_cache_integrity()`: 9 calls outside its declaration, in Core and Public.
+- `update_visibility_integrity_log()`: 9 calls outside its declaration, in Core and Public.
+
+### Contracts and behavior
+
+- The choice escaping pair is order-dependent: `escape_user_choices()` replaces the literal marker `[,]` with a control-character sentinel before comma-delimited parsing; `unescape_user_choices()` restores the literal comma after splitting and supports both a scalar and an array. The two methods must remain behaviorally paired. Do not change the sentinel or the stored custom-field choice representation as part of method naming.
+- `format_price_range()` delegates to WooCommerce's `wc_format_price_range()` and removes the screen-reader span from the returned markup. Its output is formatted HTML, not a numeric value.
+- `convert_date_from_to_range()` converts a date into a local-time start/end Unix timestamp range using the WordPress timezone. No internal caller was found in the inspected file set; this does not prove the public method is unused by extensions.
+- `get_user_application_type()` reads user meta `registration_role_agent` and returns the string `agent` or `customer`. The meta key and return strings are data/behavior contracts.
+- `safe_get_queried_object_id()` returns the queried object ID when the global query object is available, otherwise zero. Public consumers use it in request and product-context resolution.
+- `force_purge_caches()` invokes common cache actions and conditionally calls APIs exposed by Rocket, W3 Total Cache, LiteSpeed and WP Fastest Cache. Its action names and third-party class/function identifiers are integration contracts, not candidates for PHP method renaming.
+- `check_visibility_cache_integrity()` currently exits immediately and returns the supplied product-ID cache unchanged; the older integrity-check implementation below that return is unreachable. Do not describe the dormant code as active behavior. The method still has nine internal call sites.
+- `update_visibility_integrity_log()` is active only when `b2bking_use_cache_integrity_checks` is enabled. It records product counts in per-user option keys `b2bking_cache_integrity_log{user_id}`, with a minimum-count threshold controlled by `b2bking_min_expected_products`. These option names and the per-user suffix are persisted data contracts.
+
+**No methods were renamed.** The escape/unescape pair, cache-integrity functions and their consumers have behavioral dependencies that should be preserved. The remaining public utility methods have no demonstrated external compatibility guarantee, so a rename decision requires an explicit compatibility policy and a complete repository-wide reference check first. The call counts above cover the named 20-file active PHP subset only.
