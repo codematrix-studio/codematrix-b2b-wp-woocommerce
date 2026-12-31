@@ -1014,3 +1014,19 @@ Compatibility contracts:
 - No B2BKing option, transient or stored data key is defined by this method itself.
 
 **No method rename was performed.** The inspected Core and Public call sites are mapped, but the callable is public on the shared Global Helper and may be used by third-party code. A future rename must update all 33 inspected direct calls and preserve the WPML validation and boolean semantics. The repository-wide external consumer surface has not been independently proven exhaustive.
+
+
+## 43. Shared Global Helper `get_all_rules` consumer audit (2027-01-01)
+
+Audited the declaration and searched the active Core, Admin, Public and Dynamic Rules classes, the Global Helper itself, the main Pro module classes (Customer Pricing, Dynamic Rules, Group Rules, Price Storage and MCP), Early Access, and the plugin bootstrap for direct calls to `get_all_rules`.
+
+The only exact method-name occurrence found in the inspected active source was the declaration in `B2bking_Globalhelper`. No direct call sites were found in the inspected classes or modules. A similarly named private Group Rules method, `get_all_rules_cached`, is a separate method and is not a consumer of this helper.
+
+The method accepts `$rule_type` (default `all`) and `$user_id` (default `current`). It resolves the current user when requested, converts the account to its top-level parent, reads the user's group, and queries published `b2bking_rule` posts using the stored rule audience fields. The audience query includes group-specific and user-specific assignments, plus the applicable all-registered / B2B / B2C audiences. When a non-`all` rule type is supplied, it filters the resulting IDs by the persisted `b2bking_rule_what` post-meta value. The return value is the resulting array of rule post IDs.
+
+Compatibility contracts:
+- The `b2bking_rule` post type and persisted meta keys `b2bking_rule_who_multiple_options`, `b2bking_rule_who`, `b2bking_b2buser` and `b2bking_rule_what` are data contracts and must not be changed as part of PHP method naming.
+- The `current` sentinel and default argument values are part of the callable behavior.
+- The query depends on `get_top_parent_account()` and `get_user_group()`; their account and group semantics must remain intact.
+
+**No method rename was performed.** No in-repository direct consumers were found in the inspected active files, but the method is public and callable through the shared `b2bking()` accessor. Repository-local absence does not prove that third-party integrations do not call it. Before renaming, check for external usage and decide whether a compatibility alias is required.
