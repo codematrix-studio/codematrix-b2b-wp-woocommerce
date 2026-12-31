@@ -16,7 +16,7 @@ class B2bking_Globalhelper{
 	 * Numeric legacy logins can collide with another customer's canonical user-ID suffix.
 	 * In that case the legacy key is ambiguous and must never be read or deleted.
 	 */
-	private static function has_ambiguous_numeric_user_login( $user ) {
+	private static function codematrix_b2b_has_ambiguous_numeric_user_login( $user ) {
 		if ( ! is_object( $user ) || ! isset( $user->ID, $user->user_login ) ) {
 			return false;
 		}
@@ -30,7 +30,7 @@ class B2bking_Globalhelper{
 		$sale = get_post_meta($product_id, 'b2bking_sale_price_user_'.$user_id, true);
 		$user = get_userdata($user_id);
 
-		if ( ( $regular === '' || $sale === '' ) && $user && ! self::has_ambiguous_numeric_user_login( $user ) ) {
+		if ( ( $regular === '' || $sale === '' ) && $user && ! self::codematrix_b2b_has_ambiguous_numeric_user_login( $user ) ) {
 			if ($regular === '') {
 				$regular = get_post_meta($product_id, 'b2bking_regular_price_user_'.$user->user_login, true);
 			}
@@ -46,7 +46,7 @@ class B2bking_Globalhelper{
 		$regular_key = 'b2bking_regular_price_user_'.$user_id;
 		$sale_key = 'b2bking_sale_price_user_'.$user_id;
 		$user = get_userdata($user_id);
-		$legacy_login = $user && ! self::has_ambiguous_numeric_user_login( $user ) ? $user->user_login : '';
+		$legacy_login = $user && ! self::codematrix_b2b_has_ambiguous_numeric_user_login( $user ) ? $user->user_login : '';
 		$legacy_regular_key = '' !== $legacy_login ? 'b2bking_regular_price_user_'.$legacy_login : '';
 		$legacy_sale_key = '' !== $legacy_login ? 'b2bking_sale_price_user_'.$legacy_login : '';
 		$regular_value = '' === $regular ? '' : wc_format_decimal($regular);
@@ -83,7 +83,7 @@ class B2bking_Globalhelper{
 	public static function get_user_product_tiers($product_id, $user_id) {
 		$tiers = get_post_meta($product_id, 'b2bking_product_pricetiers_user_'.$user_id, true);
 		$user = get_userdata($user_id);
-		if ( $tiers === '' && $user && ! self::has_ambiguous_numeric_user_login( $user ) ) {
+		if ( $tiers === '' && $user && ! self::codematrix_b2b_has_ambiguous_numeric_user_login( $user ) ) {
 			$tiers = get_post_meta($product_id, 'b2bking_product_pricetiers_user_'.$user->user_login, true);
 		}
 		return $tiers;
@@ -100,7 +100,7 @@ class B2bking_Globalhelper{
 		}
 		$key = 'b2bking_product_pricetiers_user_'.$user_id;
 		$user = get_userdata($user_id);
-		$legacy_login = $user && ! self::has_ambiguous_numeric_user_login( $user ) ? $user->user_login : '';
+		$legacy_login = $user && ! self::codematrix_b2b_has_ambiguous_numeric_user_login( $user ) ? $user->user_login : '';
 		$legacy_key = '' !== $legacy_login ? 'b2bking_product_pricetiers_user_'.$legacy_login : '';
 		$value = empty($clean) ? '' : implode(';', $clean).';';
 
@@ -119,8 +119,8 @@ class B2bking_Globalhelper{
 		return (string) self::get_user_product_tiers($product_id, $user_id) === (string) $value;
 	}
 
-	private static function is_wpml_synced_product_meta($meta_key) {
-		if (self::is_wpml_synced_visibility_meta($meta_key)){
+	private static function codematrix_b2b_is_wpml_synced_product_meta($meta_key) {
+		if (self::codematrix_b2b_is_wpml_synced_visibility_meta($meta_key)){
 			return true;
 		}
 
@@ -128,14 +128,14 @@ class B2bking_Globalhelper{
 			|| (bool) preg_match('/^b2bking_(?:regular_price_user|sale_price_user|product_pricetiers_user)_.+$/', $meta_key);
 	}
 
-	private static function is_wpml_synced_visibility_meta($meta_key) {
+	private static function codematrix_b2b_is_wpml_synced_visibility_meta($meta_key) {
 		return in_array($meta_key, array('b2bking_product_visibility_override', 'b2bking_category_users_textarea'), true)
 			|| (bool) preg_match('/^b2bking_group_(?:b2c|0|[1-9][0-9]*)$/', $meta_key)
 			|| (bool) preg_match('/^b2bking_user_.+$/', $meta_key);
 	}
 
 	public static function sync_wpml_product_meta_change($meta_id, $post_id, $meta_key, $meta_value) {
-		if (self::is_wpml_synced_product_meta($meta_key) && apply_filters('b2bking_sync_wpml_product_meta', true, $post_id, $meta_key)){
+		if (self::codematrix_b2b_is_wpml_synced_product_meta($meta_key) && apply_filters('b2bking_sync_wpml_product_meta', true, $post_id, $meta_key)){
 			self::sync_wpml_product_meta($post_id, 0, $meta_key);
 		}
 	}
@@ -210,7 +210,7 @@ class B2bking_Globalhelper{
 					if ($storage_full_sync && B2bking_Price_Storage::is_price_key($meta_key)){
 						continue;
 					}
-					if (!self::is_wpml_synced_product_meta($meta_key) || (!$sync_visibility && self::is_wpml_synced_visibility_meta($meta_key))){
+					if (!self::codematrix_b2b_is_wpml_synced_product_meta($meta_key) || (!$sync_visibility && self::codematrix_b2b_is_wpml_synced_visibility_meta($meta_key))){
 						continue;
 					}
 					delete_post_meta($translation_id, $meta_key);
@@ -1966,7 +1966,7 @@ class B2bking_Globalhelper{
 		return $tieredpricing;
 	}
 
-	private static function sanitize_price_tier_string( $tier_string, $percentage_mode, $flat_discount_mode ) {
+	private static function codematrix_b2b_sanitize_price_tier_string( $tier_string, $percentage_mode, $flat_discount_mode ) {
 		$valid_tiers = array();
 		foreach ( array_filter( explode( ';', (string) $tier_string ) ) as $tier ) {
 			$tier_values = explode( ':', $tier );
@@ -2023,9 +2023,9 @@ class B2bking_Globalhelper{
 		// Normalize existing product/customer tiers before deciding whether a dynamic rule should apply.
 		$percentage_mode = (bool) apply_filters('b2bking_use_percentage_tiered_pricing', intval(get_option('b2bking_enter_percentage_tiered_setting', 0)) === 1, $product->get_id(), get_current_user_id());
 		$flat_discount_mode = $percentage_mode && (bool) apply_filters('b2bking_tiered_price_percentage_substracts_flat_value', false, $product);
-		$price_tiers_original = self::sanitize_price_tier_string( $price_tiers_original, $percentage_mode, $flat_discount_mode );
+		$price_tiers_original = self::codematrix_b2b_sanitize_price_tier_string( $price_tiers_original, $percentage_mode, $flat_discount_mode );
 		if ( '' !== $user_tiers ) {
-			$user_tiers = self::sanitize_price_tier_string( $user_tiers, $percentage_mode, $flat_discount_mode );
+			$user_tiers = self::codematrix_b2b_sanitize_price_tier_string( $user_tiers, $percentage_mode, $flat_discount_mode );
 			if ( '' !== $user_tiers ) {
 				$price_tiers_original = $user_tiers;
 			}
@@ -2074,7 +2074,7 @@ class B2bking_Globalhelper{
 		}
 		
 
-		$price_tiers_original = self::sanitize_price_tier_string( $price_tiers_original, $percentage_mode, $flat_discount_mode );
+		$price_tiers_original = self::codematrix_b2b_sanitize_price_tier_string( $price_tiers_original, $percentage_mode, $flat_discount_mode );
 
 		// convert to percentages
 		if ( $percentage_mode ){
