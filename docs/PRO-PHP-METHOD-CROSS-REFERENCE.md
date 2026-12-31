@@ -1083,3 +1083,23 @@ Compatibility contracts:
 - The method itself does not define or write persisted option, post-meta or transient keys; the underlying rule lookup relies on the existing rule/cache contracts documented in the `get_applicable_rules` audit.
 
 **No method rename was performed.** The seven internal consumers are known, but a public method rename still requires an explicit external-compatibility decision and coordinated Core updates.
+
+
+## 47. Shared Global Helper `is_offer_child` / `populate_offer_child_products` cart-state audit (2027-01-01)
+
+Audited the two methods together because `is_offer_child()` lazily invokes `populate_offer_child_products()` and both read or build the same request-global lookup.
+
+The exact in-repository method call inventory in the active Core, Admin, Settings, Public, Dynamic Rules and bootstrap files found three direct calls to `is_offer_child()`, all in `public/class-b2bking-public.php` (lines 2013, 2044 and 2070). They occur in purchasability filters and make products already present in the cart as offer children purchasable. No other direct calls to either method were found in those inspected files. The only direct call to `populate_offer_child_products()` is the lazy call from `is_offer_child()` itself in the Global Helper.
+
+`populate_offer_child_products()` initializes the global `$b2bking_offer_child_products` lookup only when it is not already an array. If WooCommerce and its cart are available, it iterates the current cart and records a boolean for each cart item's product ID and, when present, variation ID. The boolean is derived from the cart-item field `b2bking_is_offer_child` being exactly `yes`. If the cart is unavailable, it leaves an initialized empty array. Subsequent calls do not rebuild the lookup while the global remains an array.
+
+`is_offer_child($product_id)` ensures that lookup has been populated, then returns the stored boolean for the supplied product ID or `false` when the ID is absent. It does not itself query the cart or mutate cart contents.
+
+Compatibility contracts:
+- Preserve the shared global variable name `$b2bking_offer_child_products` and its lazy initialization semantics.
+- Preserve the cart-item data key `b2bking_is_offer_child` and the exact `yes` marker. This is cart data, not a PHP method identifier.
+- Preserve indexing by both parent product ID and variation ID; public callers pass product IDs returned by WooCommerce product objects.
+- Preserve the boolean return contract, including `false` for an unindexed product.
+- The three public purchasability call sites depend on this predicate to allow offer-child products through quote and offer purchasability restrictions.
+
+**No method rename was performed.** The internal call graph is small and known in the inspected active files, but both methods are public on the shared Global Helper and may be called by third-party code. Any rename must update the lazy internal call and the three Public callers together, while separately deciding whether compatibility aliases are required.
