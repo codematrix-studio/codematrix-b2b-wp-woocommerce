@@ -965,3 +965,27 @@ Compatibility surfaces observed in the method body include:
 The return contract is not a simple list in all cases: the method can return `'norules'`, quote override values, or the calculated rule IDs. The `$rule_type` argument controls the rule family and the optional product ID controls product applicability.
 
 **No method rename was performed.** Although the direct in-repository call sites are mapped in the inspected active classes, the method is a public shared service and its return/cache/filter contracts need to remain intact. The filter names, persisted option/meta keys and cache identifiers must not be mechanically renamed with the PHP method.
+
+
+## 41. Shared Global Helper `clear_caches_transients` consumer audit (2027-01-01)
+
+Audited the method declaration and direct consumers in the active Core, Admin, Public and Dynamic Rules classes.
+
+Direct call-site inventory in the audited active files:
+- Core: 17 calls.
+- Admin: 15 calls.
+- Public: 3 calls.
+- Dynamic Rules: no direct calls.
+
+The method accepts an optional user ID. With a valid user ID, it clears user-scoped transient data for the target account and, when parent-account equivalence is enabled, the related parent/subaccount tree. It also accounts for WPML language suffixes. This scoped path clears `b2bking_global_data`, resets the in-memory `$b2bking_data` array and returns without performing a full object-cache flush.
+
+Without a user ID, or when the split-transient strategy requires the global path, the method deletes matching B2BKing transients, clears the current top-level account's AJAX-visibility transient, optionally flushes the WordPress object cache, and removes dashboard cache entries. Both paths mark commission and dynamic rules as changed and set the shutdown-write guard so stale in-memory global data is not written back.
+
+Compatibility contracts observed in the implementation:
+- Filter `b2bking_split_data_transients` selects the split-transient behavior.
+- Filter `b2bking_flush_cache_wp` controls the global `wp_cache_flush()` call.
+- Option keys `b2bking_commission_rules_have_changed`, `b2bking_dynamic_rules_have_changed`, `b2bking_enable_parent_account_equivalence` and `b2bking_account_endpoints_flushed` are persisted settings/state and must remain unchanged.
+- Existing transient names, including the user AJAX-visibility, category exclusion, quote replacement, search and block billing-field keys, are runtime cache contracts.
+- WPML integration uses its existing language filters and `icl_sitepress_settings`; these are not method identifiers.
+
+**No method rename was performed.** The direct consumers in the four inspected active classes are mapped, but the method is a shared public service and may be called by integrations outside the inspected files. Any future callable-name migration must preserve its optional-argument semantics, scoped/global clearing distinction, filters, persisted option keys and transient identifiers.
