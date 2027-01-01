@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - body:   ChaCha20-Poly1305 IETF (RFC 8439) per chunk; key = HKDF-SHA256(site key, salt),
  *           codematrix_b2b_registration_file_nonce = 11-byte big-endian chunk counter + final-chunk flag, associated data = header.
  * Backends: native sodium, OpenSSL on PHP 8.2+ (only when byte-identical to sodium_compat), and the
- * sodium_compat library bundled with WordPress, which can read every file on any host.
+ * sodium_compat library bundled with WordPress, which can codematrix_b2b_registration_file_read every file on any host.
  *
  * To codematrix_b2b_registration_file_store new registration uploads as regular media instead:
  * add_filter( 'b2bking_protect_registration_files', '__return_false' );
@@ -243,7 +243,7 @@ class B2bking_Registration_Files {
 			echo esc_url_raw( self::codematrix_b2b_registration_file_download_url( $id, false ) );
 			return true;
 		}
-		self::serve( $id, ! empty( $_GET['inline'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		self::codematrix_b2b_registration_file_serve( $id, ! empty( $_GET['inline'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		return true;
 	}
 
@@ -370,7 +370,7 @@ class B2bking_Registration_Files {
 		if ( ! $ok || ! hash_equals( self::codematrix_b2b_registration_file_share_key( $id ), $key ) ) {
 			wp_die( esc_html__( 'This file could not be opened.', 'b2bking' ), '', array( 'response' => 404 ) );
 		}
-		self::serve( $id, true );
+		self::codematrix_b2b_registration_file_serve( $id, true );
 		exit;
 	}
 
@@ -477,7 +477,7 @@ class B2bking_Registration_Files {
 			if ( 'file' !== get_post_meta( $field, 'b2bking_custom_field_field_type', true ) ) {
 				continue;
 			}
-			// Multiple files are stored as field ID + index (read until the first gap) plus the last file under the field key.
+			// Multiple files are stored as field ID + index (codematrix_b2b_registration_file_read until the first gap) plus the last file under the field key.
 			// An index key that is another field's own key (field 12 + index 3 = field 123) is that field's value, not a file.
 			$base = 'b2bking_custom_field_' . $field;
 			$list = array();
@@ -781,7 +781,7 @@ class B2bking_Registration_Files {
 				return false;
 			}
 			if ( ! $stored ) {
-				// INSERT IGNORE, not add_option() (which overwrites on a race), then read back the value that won.
+				// INSERT IGNORE, not add_option() (which overwrites on a race), then codematrix_b2b_registration_file_read back the value that won.
 				try {
 					$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", self::KEY_OPTION, base64_encode( random_bytes( 32 ) ) ) );
 				} catch ( Throwable $e ) {
@@ -943,13 +943,13 @@ class B2bking_Registration_Files {
 			$salt     = random_bytes( 32 );
 			$header   = self::MAGIC . "\x01\x01" . pack( 'N', self::CHUNK_BYTES ) . self::codematrix_b2b_registration_file_key_id( $key ) . $salt;
 			$codematrix_b2b_registration_file_file_key = self::codematrix_b2b_registration_file_file_key( $key, $salt );
-			$ok       = self::write( $out, $header );
-			$chunk    = self::read( $in, self::CHUNK_BYTES );
+			$ok       = self::codematrix_b2b_registration_file_write( $out, $header );
+			$chunk    = self::codematrix_b2b_registration_file_read( $in, self::CHUNK_BYTES );
 			for ( $index = 0; $ok && is_string( $chunk ); $index++ ) {
-				$next   = strlen( $chunk ) < self::CHUNK_BYTES ? '' : self::read( $in, self::CHUNK_BYTES );
+				$next   = strlen( $chunk ) < self::CHUNK_BYTES ? '' : self::codematrix_b2b_registration_file_read( $in, self::CHUNK_BYTES );
 				$final  = '' === $next;
 				$sealed = is_string( $next ) ? self::codematrix_b2b_registration_file_seal( $codematrix_b2b_registration_file_backend, $chunk, $header, self::codematrix_b2b_registration_file_nonce( $index, $final ), $codematrix_b2b_registration_file_file_key ) : false;
-				$ok     = is_string( $sealed ) && self::write( $out, $sealed );
+				$ok     = is_string( $sealed ) && self::codematrix_b2b_registration_file_write( $out, $sealed );
 				hash_update( $hash, $chunk );
 				$size += strlen( $chunk );
 				if ( $final ) {
@@ -1002,7 +1002,7 @@ class B2bking_Registration_Files {
 	 * Yields the decrypted codematrix_b2b_registration_file_chunks of an codematrix_b2b_registration_file_open protected file. Throws if anything doesn't authenticate.
 	 */
 	private static function codematrix_b2b_registration_file_chunks( $handle, $file_size ) {
-		$header  = self::read( $handle, self::HEADER_BYTES );
+		$header  = self::codematrix_b2b_registration_file_read( $handle, self::HEADER_BYTES );
 		$info    = is_string( $header ) ? self::codematrix_b2b_registration_file_parse_header( $header ) : null;
 		$key     = self::codematrix_b2b_registration_file_site_key();
 		$codematrix_b2b_registration_file_backend = self::codematrix_b2b_registration_file_backend();
@@ -1013,7 +1013,7 @@ class B2bking_Registration_Files {
 		$remaining = $file_size - self::HEADER_BYTES;
 		for ( $index = 0; ; $index++ ) {
 			$length = min( $info['chunk'] + 16, $remaining );
-			$sealed = $length >= 16 ? self::read( $handle, $length ) : false;
+			$sealed = $length >= 16 ? self::codematrix_b2b_registration_file_read( $handle, $length ) : false;
 			if ( ! is_string( $sealed ) || strlen( $sealed ) !== $length ) {
 				throw new RuntimeException( 'The protected file is incomplete.' );
 			}
@@ -1045,7 +1045,7 @@ class B2bking_Registration_Files {
 		);
 	}
 
-	private static function read( $handle, $length ) {
+	private static function codematrix_b2b_registration_file_read( $handle, $length ) {
 		$data = '';
 		while ( strlen( $data ) < $length && ! feof( $handle ) ) {
 			$part = fread( $handle, $length - strlen( $data ) );
@@ -1060,7 +1060,7 @@ class B2bking_Registration_Files {
 		return $data;
 	}
 
-	private static function write( $handle, $data ) {
+	private static function codematrix_b2b_registration_file_write( $handle, $data ) {
 		$length = strlen( $data );
 		for ( $written = 0; $written < $length; $written += $count ) {
 			$count = fwrite( $handle, substr( $data, $written ) );
@@ -1071,7 +1071,7 @@ class B2bking_Registration_Files {
 		return true;
 	}
 
-	private static function serve( $id, $inline ) {
+	private static function codematrix_b2b_registration_file_serve( $id, $inline ) {
 		$file   = self::codematrix_b2b_registration_file_absolute_path( get_post_meta( $id, '_b2bking_rf_path', true ) );
 		$handle = $file ? @fopen( $file, 'rb' ) : false; // phpcs:ignore
 		$codematrix_b2b_registration_file_chunks = null;
@@ -1135,19 +1135,19 @@ class B2bking_Registration_Files {
 		$count = $refresh ? false : get_transient( self::COUNT_CACHE );
 		if ( false === $count ) {
 			self::recheck_missing();
-			$registration_sql = self::candidate_sql( 'p.ID', '' );
+			$registration_sql = self::codematrix_b2b_registration_file_candidate_sql( 'p.ID', '' );
 			$po_sql           = self::order_sql( 'x.ID', '' );
 			$legacy_sql       = array_filter( array( $registration_sql, $po_sql ) );
 			$legacy_count     = $legacy_sql
-				? self::query_int( 'SELECT COUNT(DISTINCT legacy.ID) FROM (' . implode( ' UNION ', $legacy_sql ) . ') legacy' )
+				? self::codematrix_b2b_registration_file_query_int( 'SELECT COUNT(DISTINCT legacy.ID) FROM (' . implode( ' UNION ', $legacy_sql ) . ') legacy' )
 				: 0;
-			$count = $legacy_count + self::query_int( self::pending_sql( 'COUNT(*)', '' ) );
+			$count = $legacy_count + self::codematrix_b2b_registration_file_query_int( self::pending_sql( 'COUNT(*)', '' ) );
 			set_transient( self::COUNT_CACHE, $count, HOUR_IN_SECONDS );
 		}
 		return (int) $count;
 	}
 
-	private static function query_int( $sql ) {
+	private static function codematrix_b2b_registration_file_query_int( $sql ) {
 		global $wpdb;
 		if ( '' === $sql ) {
 			return 0;
@@ -1164,7 +1164,7 @@ class B2bking_Registration_Files {
 	 * user (or anonymously at checkout, recognised by the B2BKing upload prefix or an upload close to registration).
 	 * The ownership checks keep unrelated media out, because file-field meta keys can collide with other fields.
 	 */
-	private static function candidate_sql( $select, $suffix ) {
+	private static function codematrix_b2b_registration_file_candidate_sql( $select, $suffix ) {
 		global $wpdb;
 		$keys = self::field_keys();
 		if ( ! $keys ) {
@@ -1412,20 +1412,20 @@ class B2bking_Registration_Files {
 	}
 
 	private static function step( $codematrix_b2b_registration_file_token ) {
-		$pending = self::query_int( self::pending_sql( 'c.post_id', 'ORDER BY c.post_id ASC LIMIT 1' ) );
+		$pending = self::codematrix_b2b_registration_file_query_int( self::pending_sql( 'c.post_id', 'ORDER BY c.post_id ASC LIMIT 1' ) );
 		if ( $pending ) {
 			// A file switched by an interrupted run: finish removing its unencrypted copies.
 			self::bump( self::finish( $pending ) ? 'protected' : self::skip( $pending, 'other' ) );
 			return true;
 		}
-		$id      = self::query_int( self::candidate_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
+		$id      = self::codematrix_b2b_registration_file_query_int( self::codematrix_b2b_registration_file_candidate_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
 		$context = 'registration';
 		if ( $id && self::codematrix_b2b_registration_file_is_po_reference( $id ) ) {
-			// One legacy attachment can serve both a private registration field and a shared PO link.
+			// One legacy attachment can codematrix_b2b_registration_file_serve both a private registration field and a shared PO link.
 			$context = 'shared';
 		}
 		if ( ! $id ) {
-			$id      = self::query_int( self::order_sql( 'x.ID', 'ORDER BY x.ID ASC LIMIT 1' ) );
+			$id      = self::codematrix_b2b_registration_file_query_int( self::order_sql( 'x.ID', 'ORDER BY x.ID ASC LIMIT 1' ) );
 			$context = 'po';
 		}
 		if ( ! $id ) {
