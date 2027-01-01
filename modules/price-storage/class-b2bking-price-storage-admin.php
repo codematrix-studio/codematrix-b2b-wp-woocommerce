@@ -30,11 +30,11 @@ class B2bking_Price_Storage_Admin {
 	}
 
 	public static function enqueue() {
-		if ( ! self::is_supported_screen() ) {
+		if ( ! self::codematrix_b2b_price_storage_admin_is_supported_screen() ) {
 			return;
 		}
 
-		$recommendation = self::recommendation();
+		$recommendation = self::codematrix_b2b_price_storage_admin_recommendation();
 		$base           = plugin_dir_url( __FILE__ );
 		wp_enqueue_style( 'b2bking-price-storage', $base . 'price-storage.css', array(), B2BKING_VERSION );
 		wp_enqueue_script( 'b2bking-price-storage', $base . 'price-storage.js', array(), B2BKING_VERSION, true );
@@ -57,7 +57,7 @@ class B2bking_Price_Storage_Admin {
 		);
 	}
 
-	private static function recommendation( $refresh = false ) {
+	private static function codematrix_b2b_price_storage_admin_recommendation( $refresh = false ) {
 		$value = $refresh ? false : get_transient( self::RECOMMENDATION_TRANSIENT );
 		if ( ! is_array( $value ) ) {
 			$analysis = B2bking_Price_Storage_Job::analyze();
@@ -71,7 +71,7 @@ class B2bking_Price_Storage_Admin {
 		return $value;
 	}
 
-	private static function is_supported_screen() {
+	private static function codematrix_b2b_price_storage_admin_is_supported_screen() {
 		$screen = get_current_screen();
 		if ( ! $screen ) {
 			return false;
@@ -85,7 +85,7 @@ class B2bking_Price_Storage_Admin {
 	}
 
 	public static function render_notice() {
-		if ( ! self::is_supported_screen() ) {
+		if ( ! self::codematrix_b2b_price_storage_admin_is_supported_screen() ) {
 			return;
 		}
 		?>
@@ -175,7 +175,7 @@ class B2bking_Price_Storage_Admin {
 		<?php
 	}
 
-	private static function get_post_scalar( $key ) {
+	private static function codematrix_b2b_price_storage_admin_get_post_scalar( $key ) {
 		if ( ! isset( $_POST[ $key ] ) ) {
 			return '';
 		}
@@ -185,8 +185,8 @@ class B2bking_Price_Storage_Admin {
 		return (string) wp_unslash( $_POST[ $key ] );
 	}
 
-	private static function authorize( $write = false ) {
-		$nonce = self::get_post_scalar( 'nonce' );
+	private static function codematrix_b2b_price_storage_admin_authorize( $write = false ) {
+		$nonce = self::codematrix_b2b_price_storage_admin_get_post_scalar( 'nonce' );
 		if ( null === $nonce || '' === $nonce || ! wp_verify_nonce( $nonce, 'b2bking_price_storage' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Security check failed.', 'b2bking' ) ), 403 );
 		}
@@ -196,7 +196,7 @@ class B2bking_Price_Storage_Admin {
 		}
 	}
 
-	private static function send_result( $result ) {
+	private static function codematrix_b2b_price_storage_admin_send_result( $result ) {
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message(), 'code' => $result->get_error_code() ) );
 		}
@@ -204,12 +204,12 @@ class B2bking_Price_Storage_Admin {
 	}
 
 	public static function ajax_status() {
-		self::authorize();
-		self::send_result( B2bking_Price_Storage_Job::status() );
+		self::codematrix_b2b_price_storage_admin_authorize();
+		self::codematrix_b2b_price_storage_admin_send_result( B2bking_Price_Storage_Job::status() );
 	}
 
 	public static function ajax_analyze() {
-		self::authorize();
+		self::codematrix_b2b_price_storage_admin_authorize();
 		$analysis = B2bking_Price_Storage_Job::analyze();
 		set_transient(
 			self::RECOMMENDATION_TRANSIENT,
@@ -220,46 +220,46 @@ class B2bking_Price_Storage_Admin {
 			),
 			WEEK_IN_SECONDS
 		);
-		self::send_result( $analysis );
+		self::codematrix_b2b_price_storage_admin_send_result( $analysis );
 	}
 
 	public static function ajax_optimize() {
-		self::authorize( true );
+		self::codematrix_b2b_price_storage_admin_authorize( true );
 		$analysis = B2bking_Price_Storage_Job::analyze();
 		if ( $analysis['count'] > 0 ) {
-			$confirmed = '1' === self::get_post_scalar( 'backup' ) && '1' === self::get_post_scalar( 'paused' ) && '1' === self::get_post_scalar( 'downgrade' );
+			$confirmed = '1' === self::codematrix_b2b_price_storage_admin_get_post_scalar( 'backup' ) && '1' === self::codematrix_b2b_price_storage_admin_get_post_scalar( 'paused' ) && '1' === self::codematrix_b2b_price_storage_admin_get_post_scalar( 'downgrade' );
 			if ( ! $confirmed ) {
 				wp_send_json_error( array( 'message' => __( 'Confirm the backup, paused integrations and downgrade warning before optimizing.', 'b2bking' ) ) );
 			}
 		}
-		self::send_result( B2bking_Price_Storage_Job::start_optimize() );
+		self::codematrix_b2b_price_storage_admin_send_result( B2bking_Price_Storage_Job::start_optimize() );
 	}
 
 	public static function ajax_run_step() {
-		self::authorize( true );
-		self::send_result( B2bking_Price_Storage_Job::run_slice( 8.0, 'browser' ) );
+		self::codematrix_b2b_price_storage_admin_authorize( true );
+		self::codematrix_b2b_price_storage_admin_send_result( B2bking_Price_Storage_Job::run_slice( 8.0, 'browser' ) );
 	}
 
 	public static function ajax_resume() {
-		self::authorize( true );
-		self::send_result( B2bking_Price_Storage_Job::resume() );
+		self::codematrix_b2b_price_storage_admin_authorize( true );
+		self::codematrix_b2b_price_storage_admin_send_result( B2bking_Price_Storage_Job::resume() );
 	}
 
 	public static function ajax_move_back() {
-		self::authorize( true );
-		if ( '1' !== self::get_post_scalar( 'confirmed' ) ) {
+		self::codematrix_b2b_price_storage_admin_authorize( true );
+		if ( '1' !== self::codematrix_b2b_price_storage_admin_get_post_scalar( 'confirmed' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Confirm that you want to switch back to standard storage.', 'b2bking' ) ) );
 		}
 		$job = B2bking_Price_Storage_Job::get_job( true );
 		if ( B2bking_Price_Storage::STATE_RESTORING === B2bking_Price_Storage::get_state( true ) && 'error' === $job['status'] ) {
-			self::send_result( B2bking_Price_Storage_Job::resume() );
+			self::codematrix_b2b_price_storage_admin_send_result( B2bking_Price_Storage_Job::resume() );
 		}
-		self::send_result( B2bking_Price_Storage_Job::start_restore() );
+		self::codematrix_b2b_price_storage_admin_send_result( B2bking_Price_Storage_Job::start_restore() );
 	}
 
 	public static function ajax_dismiss() {
-		self::authorize();
+		self::codematrix_b2b_price_storage_admin_authorize();
 		update_user_meta( get_current_user_id(), self::DISMISSED_META, 1 );
-		self::send_result( array( 'dismissed' => true ) );
+		self::codematrix_b2b_price_storage_admin_send_result( array( 'dismissed' => true ) );
 	}
 }
