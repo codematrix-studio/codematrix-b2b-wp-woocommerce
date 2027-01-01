@@ -1177,3 +1177,33 @@ Audited the following public static methods as related utility groups: `escape_u
 - `update_visibility_integrity_log()` is active only when `b2bking_use_cache_integrity_checks` is enabled. It records product counts in per-user option keys `b2bking_cache_integrity_log{user_id}`, with a minimum-count threshold controlled by `b2bking_min_expected_products`. These option names and the per-user suffix are persisted data contracts.
 
 **No methods were renamed.** The escape/unescape pair, cache-integrity functions and their consumers have behavioral dependencies that should be preserved. The remaining public utility methods have no demonstrated external compatibility guarantee, so a rename decision requires an explicit compatibility policy and a complete repository-wide reference check first. The call counts above cover the named 20-file active PHP subset only.
+
+## 51. Global Helper marketplace, pricing, VAT, cart, credit and group-rule methods audit (2027-01-01)
+
+Audited the following public Global Helper methods as a related group: `is_marketplace_dashboard()`, `get_tiered_raise_price_val()`, `get_selectable_attributes_count()`, `vies_validation()`, `has_id_in_cart()`, `update_user_credit()`, `get_soap_client()`, `get_tag_id_by_name()` and `get_group_rules()`. Direct call-site checks covered the same 19 active PHP files used in the preceding audit batch (Core, Public, Admin, Settings, dashboard stats, Dynamic Rules, MCP, selected modules, payment gateways, Blocks and bootstrap). This is not a complete scan of every template/vendor file or third-party integration.
+
+### Call-site inventory
+
+- `is_marketplace_dashboard()`: 2 calls in Public, both used to decide whether to enqueue marketplace-related styles.
+- `get_tiered_raise_price_val()`: 2 calls in Public, for minimum and maximum product prices.
+- `get_selectable_attributes_count()`: 2 calls in Public, in variable-product add-to-cart presentation logic.
+- `vies_validation()`: 7 calls outside its declaration: 2 in Core, 4 in Public and 1 in Blocks checkout-field registration.
+- `has_id_in_cart()`: 8 calls outside its declaration: 4 in Core and 4 in Public. Callers pass the default `product` type or explicit `category`.
+- `update_user_credit()`: no direct call found in the 19 inspected files.
+- `get_soap_client()`: one direct call from `vies_validation()`; no other direct call found in the inspected files.
+- `get_tag_id_by_name()`: one call in Core, used while checking product-tag rule conditions.
+- `get_group_rules()`: 4 calls outside its declaration: 1 in Core and 3 in Public.
+
+### Contracts and behavior
+
+- `is_marketplace_dashboard()` returns `dokan`, `wcfm` or `false`. It only checks marketplace dashboards on non-admin requests and conditionally calls the Dokan and WCFM integration functions. Preserve these return values and optional-integration checks.
+- `get_tiered_raise_price_val()` applies a product-specific raise percentage first, invokes the `b2bking_raise_price_final` filter after the raise, then applies the global discount-everywhere percentage. Callers expect a numeric price. Preserve this order and filter contract.
+- `get_selectable_attributes_count()` returns zero for a missing/non-variable product and otherwise counts the variable product's variation attributes. Public UI logic compares the result strictly to integer values, including `1`.
+- `vies_validation()` returns the VIES validation response object used by Core, Public and Blocks VAT checks. The `b2bking_vies_use_curl` filter selects SOAP or cURL; the SOAP path depends on `get_soap_client()`. Preserve country-code/VAT-number argument order and the response object's `valid` property. The cURL fallback currently sets `CURLOPT_SSL_VERIFYPEER` to false; this is a separate security concern and was not changed in this naming audit.
+- `get_soap_client()` constructs a `SoapClient` for the VIES WSDL. The `b2bking_vies_use_https` and `b2bking_vies_client_options` filters are integration contracts. Its only observed internal consumer is `vies_validation()`.
+- `has_id_in_cart()` scans WooCommerce cart items and returns a boolean. The default type checks product IDs; `category` checks product category term IDs. Preserve the two accepted type strings and boolean result. Current callers use it to suppress shipping/payment methods based on product/category restrictions.
+- `update_user_credit()` updates the persisted user credit history and consumed-balance metadata. It records a `reimburse` operation and subtracts the supplied amount from the consumed balance; positive and negative amounts therefore have opposite effects. The method writes `b2bking_user_credit_history` and `b2bking_user_credit_consumed_balance`. No in-repository caller was found in the inspected files, but the method is public and may be called by external integrations.
+- `get_tag_id_by_name()` looks up a `product_tag` term by name and returns its term ID or `false`. Core passes that result into a taxonomy predicate; preserve the false-on-missing behavior.
+- `get_group_rules()` queries published `b2bking_grule` posts, keeps only rules whose `b2bking_post_status_enabled` metadata is `1`, then matches `b2bking_rule_agents_who` against `all_groups`, a single `group_{id}` or the normalized values in `b2bking_rule_agents_who_multiple_options`. It returns an array of rule post IDs. Preserve the post type, metadata keys, matching sentinels and array return shape.
+
+**No methods were renamed.** These are public methods exposed through the shared `b2bking()` accessor. The observed call graph is mapped for the inspected files, but public visibility means third-party callers cannot be ruled out. The credit updater has no observed internal call in this subset; that is not evidence that it is unused. The VIES fallback's disabled TLS peer verification was noted but deliberately left outside this naming-only pass.
