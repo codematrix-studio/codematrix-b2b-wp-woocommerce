@@ -1552,3 +1552,15 @@ No hooks, AJAX action names, metadata keys, option/transient names, file format 
 - `persist_rule_order` → `codematrix_b2b_group_rule_persist_rule_order`
 
 Это приватные методы класса, используемые внутренними вызовами. Публичные методы, WordPress/WooCommerce hooks, meta-ключи и сохраняемые значения не переименовывались. Проверка текущего файла: старые имена отсутствуют в коде; тесты и CI в рамках этого прохода не запускались.
+
+
+## 64. Group Rules Pro — методы отката и обработки правил
+
+В `modules/group-rules/class-group-rules-pro.php` переименованы ещё четыре приватных метода. Обновлены объявления `private function` и внутренние вызовы `$this->...`:
+
+- `restore_rule_post_snapshot` → `codematrix_b2b_group_rule_restore_rule_post_snapshot`
+- `get_valid_group_rule_id` → `codematrix_b2b_group_rule_get_valid_group_rule_id`
+- `get_valid_bulk_group_rule_ids` → `codematrix_b2b_group_rule_get_valid_bulk_group_rule_ids`
+- `delete_group_rules` → `codematrix_b2b_group_rule_delete_group_rules`
+
+Публичные интерфейсы и внешние контракты не менялись. Проверено отсутствие старых имён в текущем файле. Тесты и CI не запускались.
