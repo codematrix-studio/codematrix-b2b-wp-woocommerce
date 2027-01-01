@@ -1701,3 +1701,11 @@ No hooks, AJAX action names, metadata keys, option/transient names, file format 
 - WordPress runtime smoke на коммите `0511dafd4041a328ed17b5f346473e3312784f55` прошёл проверки Reflection и Registration Files, но завершился на проверке Customer Pricing: `removes an individual sale price from optimized Price Storage while preserving the regular price`. Причина этого отдельного функционального сбоя пока не установлена.
 
 Итого: PHP-синтаксис и standalone PHP validation подтверждены CI; полный CI пока не зелёный. Не заявлять общий успех CI до устранения двух независимых тестовых сбоев.
+
+## 77. Registration Files quote cleanup regression test — synchronized and revalidated
+
+CI выявил, что `tests/js/quote-turnstile-ticket.test.js` всё ещё проверял старые приватные имена Registration Files (`record`, `schedule_cleanup`, `uploader_hash`) после миграции активного файла из раздела 75. Исправлены только статические ссылки теста на актуальные имена `codematrix_b2b_registration_file_record`, `codematrix_b2b_registration_file_schedule_cleanup` и `codematrix_b2b_registration_file_uploader_hash`. Проверка по-прежнему подтверждает, что публичная точка входа `handle_upload()` ставит очистку в расписание, а приватный scheduler не вызывается извне.
+
+На последнем коммите с этими исправлениями `4300f0f59ae4a49de0ba7d916a4237b426260ca4` workflow **Static checks завершился успешно**: PHP syntax check, standalone PHP validation и JavaScript regression tests прошли на PHP 8.2, 8.3, 8.4 и 8.5.
+
+Отдельно остаётся красным WordPress/WooCommerce runtime smoke и матрица order storage: оба прерываются на функциональной проверке удаления индивидуальной sale price из оптимизированного Price Storage при сохранении regular price. Переименования Customer Pricing в трёх соответствующих коммитах содержали только изменения приватных имён и внутренних вызовов; логика `save_price()` и Globalhelper не менялась. Поэтому этот сбой нельзя приписывать неймингу без отдельного доказательства. Следующий шаг — изолировать поведение удаления sale price в Price Storage; до этого полный runtime CI не считать зелёным.
