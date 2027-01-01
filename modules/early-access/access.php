@@ -30,10 +30,10 @@ class B2BKing_Early_Access_Module {
     }
     
     private function __construct() {
-        $this->init_hooks();
+        $this->codematrix_b2b_early_access_init_hooks();
     }
     
-    private function init_hooks() {
+    private function codematrix_b2b_early_access_init_hooks() {
         // Only load if we're in admin
         if (is_admin()) {
             // Use a later priority so the main B2BKing menu is registered first
@@ -232,7 +232,7 @@ class B2BKing_Early_Access_Module {
                                     $categories = is_array($feature['categories']) ? $feature['categories'] : array($feature['categories']);
                                     foreach ($categories as $category): 
                                     ?>
-                                        <span class="b2bking-feature-category"><?php echo esc_html($this->get_category_display_name($category)); ?></span>
+                                        <span class="b2bking-feature-category"><?php echo esc_html($this->codematrix_b2b_early_access_get_category_display_name($category)); ?></span>
                                     <?php endforeach; ?>
                                 </div>
                                 
@@ -348,7 +348,7 @@ class B2BKing_Early_Access_Module {
     /**
      * Get category display name
      */
-    private function get_category_display_name($category) {
+    private function codematrix_b2b_early_access_get_category_display_name($category) {
         $category_names = array(
             'ui' => esc_html__('UI/UX','b2bking'),
             'functionality' => esc_html__('Functionality','b2bking'),
@@ -442,7 +442,7 @@ class B2BKing_Early_Access_Module {
     /**
      * Validate either nonce accepted by the existing Early Access AJAX clients.
      */
-    private function verify_ajax_nonce() {
+    private function codematrix_b2b_early_access_verify_ajax_nonce() {
         $nonce = isset($_POST['nonce']) ? wp_unslash($_POST['nonce']) : '';
         if (is_scalar($nonce) && '' !== (string) $nonce && wp_verify_nonce((string) $nonce, 'b2bking_early_access_nonce')) {
             return true;
@@ -456,7 +456,7 @@ class B2BKing_Early_Access_Module {
      * Read a scalar POST value without passing arrays or objects to sanitizers.
      * Returns null for malformed values and an empty string for missing fields.
      */
-    private function get_post_scalar($key) {
+    private function codematrix_b2b_early_access_get_post_scalar($key) {
         if (!isset($_POST[$key])) {
             return '';
         }
@@ -472,7 +472,7 @@ class B2BKing_Early_Access_Module {
      * Toggle feature via AJAX
      */
     public function toggle_feature() {
-        if (!$this->verify_ajax_nonce()) {
+        if (!$this->codematrix_b2b_early_access_verify_ajax_nonce()) {
             wp_send_json_error(esc_html__('Security check failed', 'b2bking'));
         }
 
@@ -480,8 +480,8 @@ class B2BKing_Early_Access_Module {
             wp_send_json_error(esc_html__('Insufficient permissions', 'b2bking'));
         }
 
-        $feature_id_raw = $this->get_post_scalar('feature_id');
-        $enabled_raw = $this->get_post_scalar('enabled');
+        $feature_id_raw = $this->codematrix_b2b_early_access_get_post_scalar('feature_id');
+        $enabled_raw = $this->codematrix_b2b_early_access_get_post_scalar('enabled');
 
         if (null === $feature_id_raw || null === $enabled_raw) {
             wp_send_json_error(esc_html__('Invalid feature settings.', 'b2bking'));
@@ -516,7 +516,7 @@ class B2BKing_Early_Access_Module {
     }
 
     public function get_feature_info() {
-        if (!$this->verify_ajax_nonce()) {
+        if (!$this->codematrix_b2b_early_access_verify_ajax_nonce()) {
             wp_send_json_error(esc_html__('Security check failed', 'b2bking'));
         }
 
@@ -524,7 +524,7 @@ class B2BKing_Early_Access_Module {
             wp_send_json_error(esc_html__('Insufficient permissions', 'b2bking'));
         }
 
-        $feature_id_raw = $this->get_post_scalar('feature_id');
+        $feature_id_raw = $this->codematrix_b2b_early_access_get_post_scalar('feature_id');
         if (null === $feature_id_raw) {
             wp_send_json_error(esc_html__('Feature not found', 'b2bking'));
         }
@@ -548,7 +548,7 @@ class B2BKing_Early_Access_Module {
     }
 
     public function submit_feedback() {
-        if (!$this->verify_ajax_nonce()) {
+        if (!$this->codematrix_b2b_early_access_verify_ajax_nonce()) {
             wp_send_json_error(esc_html__('Security check failed', 'b2bking'));
         }
 
@@ -556,10 +556,10 @@ class B2BKing_Early_Access_Module {
             wp_send_json_error(esc_html__('Insufficient permissions', 'b2bking'));
         }
 
-        $feedback_type_raw = $this->get_post_scalar('feedback_type');
-        $feature_id_raw = $this->get_post_scalar('feature_id');
-        $message_raw = $this->get_post_scalar('message');
-        $email_raw = $this->get_post_scalar('email');
+        $feedback_type_raw = $this->codematrix_b2b_early_access_get_post_scalar('feedback_type');
+        $feature_id_raw = $this->codematrix_b2b_early_access_get_post_scalar('feature_id');
+        $message_raw = $this->codematrix_b2b_early_access_get_post_scalar('message');
+        $email_raw = $this->codematrix_b2b_early_access_get_post_scalar('email');
 
         if (null === $feedback_type_raw || null === $feature_id_raw || null === $message_raw || null === $email_raw) {
             wp_send_json_error(esc_html__('Please provide valid feedback details.', 'b2bking'));
