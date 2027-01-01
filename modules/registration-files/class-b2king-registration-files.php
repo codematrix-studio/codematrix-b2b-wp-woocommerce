@@ -553,7 +553,7 @@ class B2bking_Registration_Files {
 	private static function codematrix_b2b_registration_file_in_use( $id ) {
 		global $wpdb;
 		$id   = (string) absint( $id );
-		$keys = self::field_keys(); // Only file fields: other fields can hold any number (postcodes, phone numbers).
+		$keys = self::codematrix_b2b_registration_file_field_keys(); // Only file fields: other fields can hold any number (postcodes, phone numbers).
 		if ( $keys ) {
 			$reference = $wpdb->get_var( $wpdb->prepare( "SELECT umeta_id FROM {$wpdb->usermeta} WHERE meta_key IN (" . implode( ',', array_fill( 0, count( $keys ), '%s' ) ) . ') AND meta_value = %s LIMIT 1', array_merge( $keys, array( $id ) ) ) ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders
 			if ( $wpdb->last_error ) {
@@ -1134,14 +1134,14 @@ class B2bking_Registration_Files {
 	public static function legacy_count( $refresh = false ) {
 		$count = $refresh ? false : get_transient( self::COUNT_CACHE );
 		if ( false === $count ) {
-			self::recheck_missing();
+			self::codematrix_b2b_registration_file_recheck_missing();
 			$registration_sql = self::codematrix_b2b_registration_file_candidate_sql( 'p.ID', '' );
-			$po_sql           = self::order_sql( 'x.ID', '' );
+			$po_sql           = self::codematrix_b2b_registration_file_order_sql( 'x.ID', '' );
 			$legacy_sql       = array_filter( array( $registration_sql, $po_sql ) );
 			$legacy_count     = $legacy_sql
 				? self::codematrix_b2b_registration_file_query_int( 'SELECT COUNT(DISTINCT legacy.ID) FROM (' . implode( ' UNION ', $legacy_sql ) . ') legacy' )
 				: 0;
-			$count = $legacy_count + self::codematrix_b2b_registration_file_query_int( self::pending_sql( 'COUNT(*)', '' ) );
+			$count = $legacy_count + self::codematrix_b2b_registration_file_query_int( self::codematrix_b2b_registration_file_pending_sql( 'COUNT(*)', '' ) );
 			set_transient( self::COUNT_CACHE, $count, HOUR_IN_SECONDS );
 		}
 		return (int) $count;
@@ -1166,7 +1166,7 @@ class B2bking_Registration_Files {
 	 */
 	private static function codematrix_b2b_registration_file_candidate_sql( $select, $suffix ) {
 		global $wpdb;
-		$keys = self::field_keys();
+		$keys = self::codematrix_b2b_registration_file_field_keys();
 		if ( ! $keys ) {
 			return '';
 		}
@@ -1192,7 +1192,7 @@ class B2bking_Registration_Files {
 	 * Older Purchase Order documents: unattached B2BKing uploads referenced from an order's po_document_attachment_id
 	 * (order post meta and the HPOS order meta table). $select and $suffix use the alias x.ID.
 	 */
-	private static function order_sql( $select, $suffix ) {
+	private static function codematrix_b2b_registration_file_order_sql( $select, $suffix ) {
 		global $wpdb;
 		$prefix = (string) apply_filters( 'b2bking_uploaded_file_prefix', 'b2bking-' );
 		if ( '' === $prefix ) {
@@ -1219,7 +1219,7 @@ class B2bking_Registration_Files {
 	/**
 	 * Older files the job left as they are because the server couldn't change them; "Try again" offers them once more.
 	 */
-	private static function retryable_count() {
+	private static function codematrix_b2b_registration_file_retryable_count() {
 		global $wpdb;
 		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->postmeta} s INNER JOIN {$wpdb->posts} p ON p.ID = s.post_id WHERE s.meta_key = '_b2bking_rf_skip' AND s.meta_value = 'other'" );
 	}
@@ -1227,7 +1227,7 @@ class B2bking_Registration_Files {
 	/**
 	 * Protected records whose unencrypted copies still have to be removed after an interrupted run.
 	 */
-	private static function pending_sql( $select, $suffix ) {
+	private static function codematrix_b2b_registration_file_pending_sql( $select, $suffix ) {
 		global $wpdb;
 		return $wpdb->prepare( "SELECT {$select} FROM {$wpdb->postmeta} c INNER JOIN {$wpdb->posts} p ON p.ID = c.post_id AND p.post_type = %s LEFT JOIN {$wpdb->postmeta} s ON s.post_id = c.post_id AND s.meta_key = '_b2bking_rf_skip' WHERE c.meta_key = '_b2bking_rf_cleanup' AND s.meta_id IS NULL {$suffix}", self::POST_TYPE ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
@@ -1236,7 +1236,7 @@ class B2bking_Registration_Files {
 	 * User meta keys that can hold registration file IDs. Multi-file keys are the field ID followed by an index,
 	 * so "12" + "3" can be field 123's own key; such keys are left out when field 123 isn't a file field.
 	 */
-	private static function field_keys() {
+	private static function codematrix_b2b_registration_file_field_keys() {
 		global $wpdb;
 		$fields = $wpdb->get_results( "SELECT p.ID AS id, m.meta_value AS type FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'b2bking_custom_field_field_type' WHERE p.post_type = 'b2bking_custom_field'" );
 		if ( $wpdb->last_error ) {
@@ -1262,7 +1262,7 @@ class B2bking_Registration_Files {
 		}
 		return array_values( array_unique( $keys ) );
 	}
-	private static function recheck_missing() {
+	private static function codematrix_b2b_registration_file_recheck_missing() {
 		global $wpdb;
 		$cursor = max( 0, (int) get_option( 'b2king_rf_missing_cursor', 0 ) );
 		$ids    = $wpdb->get_col(
@@ -1412,7 +1412,7 @@ class B2bking_Registration_Files {
 	}
 
 	private static function step( $codematrix_b2b_registration_file_token ) {
-		$pending = self::codematrix_b2b_registration_file_query_int( self::pending_sql( 'c.post_id', 'ORDER BY c.post_id ASC LIMIT 1' ) );
+		$pending = self::codematrix_b2b_registration_file_query_int( self::codematrix_b2b_registration_file_pending_sql( 'c.post_id', 'ORDER BY c.post_id ASC LIMIT 1' ) );
 		if ( $pending ) {
 			// A file switched by an interrupted run: finish removing its unencrypted copies.
 			self::bump( self::finish( $pending ) ? 'protected' : self::skip( $pending, 'other' ) );
@@ -1425,7 +1425,7 @@ class B2bking_Registration_Files {
 			$context = 'shared';
 		}
 		if ( ! $id ) {
-			$id      = self::codematrix_b2b_registration_file_query_int( self::order_sql( 'x.ID', 'ORDER BY x.ID ASC LIMIT 1' ) );
+			$id      = self::codematrix_b2b_registration_file_query_int( self::codematrix_b2b_registration_file_order_sql( 'x.ID', 'ORDER BY x.ID ASC LIMIT 1' ) );
 			$context = 'po';
 		}
 		if ( ! $id ) {
@@ -1742,7 +1742,7 @@ class B2bking_Registration_Files {
 			$screens       = array( 'b2bking_page_b2bking_tools', strtolower( esc_html__( 'b2bking', 'b2bking' ) ) . '_page_b2bking_tools' );
 			if ( $screen && in_array( $screen->id, $screens, true ) && self::enabled() && current_user_can( 'manage_options' ) ) {
 				$job           = self::job();
-				self::$visible = 'running' === $job['status'] || self::legacy_count() > 0 || ( ! $job['retried'] && self::retryable_count() > 0 );
+				self::$visible = 'running' === $job['status'] || self::legacy_count() > 0 || ( ! $job['retried'] && self::codematrix_b2b_registration_file_retryable_count() > 0 );
 			}
 		}
 		return self::$visible;
@@ -1792,7 +1792,7 @@ class B2bking_Registration_Files {
 		}
 		$count = self::legacy_count();
 		$retry = ! $count && 'running' !== self::job()['status'];
-		$count = $retry ? self::retryable_count() : $count;
+		$count = $retry ? self::codematrix_b2b_registration_file_retryable_count() : $count;
 		?>
 		<div id="b2brf">
 			<h3><?php esc_html_e( 'Registration Files', 'b2bking' ); ?></h3>
