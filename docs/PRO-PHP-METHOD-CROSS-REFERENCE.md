@@ -1398,3 +1398,33 @@ Counts below cover direct textual invocations in eight inspected active PHP file
 ### Naming decision
 
 No methods were renamed in this pass. `codematrix_b2b_wc_get_price_to_display()` already follows the target naming convention. The other three methods have active price/order consumers, and their behavior includes stock validation or parsing of formatted currency values. Keep their current names and behavior until any proposed migration is separately checked against all repository files and external integrations. The counts above are limited to the eight inspected files.
+## 58. Global Helper: locale, product, group and pricing helpers
+
+The current `includes/class-b2bking-global-helper.php` declares these methods as public static methods. This matters for the naming migration: even methods with no direct calls in the inspected first-party files remain externally callable, so absence of an internal call is not proof that a rename is safe.
+
+### Consumer cross-check
+
+The following counts were checked against the current `main` versions of the seven listed files: `includes/class-b2bking.php`, `public/class-b2bking-public.php`, `public/class-b2bking-dynamic-rules.php`, `admin/class-b2bking-admin.php`, `includes/components/class-b2bking-mcp.php`, `modules/dynamic-rules/class-dynamic-rules-pro.php`, and `modules/group-rules/class-group-rules-pro.php`.
+
+| Method | Calls in inspected files |
+|---|---:|
+| `switch_to_user_locale()` | 0 |
+| `restore_locale()` | 0 |
+| `wc_get_product_bk()` | 10 |
+| `group_has_product()` | 2 |
+| `get_rules_apply_priority()` | 20 |
+| `apply_tax_to_tiers()` | 3 |
+| `convert_price_tiers()` | 25 |
+| `price_is_already_formatted()` | 2 |
+| `has_b2b_application_pending()` | 6 |
+
+### Naming decision
+
+- `switch_to_user_locale()` and `restore_locale()` have no direct calls in these seven files. They are public methods, so do not rename based only on this limited search.
+- `wc_get_product_bk()` is used by Core in ten places. Its custom product lookup/cache behavior must be preserved if a future rename is approved.
+- `group_has_product()` is used by Admin in two places to check group/product applicability.
+- `get_rules_apply_priority()` has twenty Dynamic Rules consumers. Its priority resolution is a shared dependency, not a local helper.
+- `apply_tax_to_tiers()` has three Core consumers. `convert_price_tiers()` has twenty-five consumers across Core and Public; both are high-connectivity methods.
+- `price_is_already_formatted()` has two Public consumers. `has_b2b_application_pending()` has six Public consumers.
+
+No code identifiers or runtime behavior were changed in this pass. The call counts are scoped to the seven inspected files; they are not claimed as whole-repository totals. Since these methods are public static API, a rename requires a deliberate compatibility decision and a repository-wide reference check, not a mechanical prefix operation.
