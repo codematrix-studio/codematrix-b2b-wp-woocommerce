@@ -1679,3 +1679,12 @@ No hooks, AJAX action names, metadata keys, option/transient names, file format 
 ## 74. Early Access — private implementation methods
 
 В `modules/early-access/access.php` переименованы четыре приватных метода: `init_hooks`, `get_category_display_name`, `verify_ajax_nonce`, `get_post_scalar`. Все получили префикс `codematrix_b2b_early_access_`; внутренние вызовы `$this->` синхронизированы. Приватный конструктор `__construct` сохранён как специальный метод PHP. Имена AJAX actions, nonce actions и другие внешние контракты не менялись. Тесты и CI не запускались.
+
+
+## 75. Registration Files — active bootstrap-loaded implementation
+
+Контроль bootstrap выявил два одноимённых по классу файла Registration Files с близким содержимым, но разными путями. В разделе 62 была отражена миграция файла `modules/registration-files/class-b2king-registration-files.php` (одна `b` после `2` в имени `b2king`), однако bootstrap в `b2bking.php` фактически подключает `modules/registration-files/class-b2bking-registration-files.php` (две `b` после `2`). В подключаемом файле 70 приватных static-методов оставались без префикса.
+
+Исправлено: все 70 приватных static-методов именно активного, подключаемого bootstrap файла получили префикс `codematrix_b2b_registration_file_`; соответствующие внутренние вызовы `self::` обновлены. Для каждого метода проверено новое объявление, отсутствие старого приватного объявления и отсутствие старых вызовов `self::` в этом файле. Публичные методы, AJAX actions, nonce actions, option/meta keys, hooks и формат хранения не менялись.
+
+Файл с альтернативным путём из раздела 62 не подключается через найденный bootstrap include; его прежняя миграция не заменяла необходимость изменить активный файл. Коммит активного файла: `bb680bf58a019b8d567245c1fc67449f382747c4`. Тесты и CI не запускались.
