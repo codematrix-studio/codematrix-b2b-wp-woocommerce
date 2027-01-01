@@ -1520,3 +1520,22 @@ This pass used the existing method cross-reference as a decision aid and checked
 ### Decision
 
 No code identifier was changed in this pass. The naming map was applied to classify candidates by runtime role: registered callbacks, global functions, public helper API and framework override methods. These are not safe for blind prefix migration. A future migration of any callback must be an atomic change covering its registration and declaration; a public helper API rename requires an explicit compatibility policy. This decision prevents the naming convention from overriding WordPress/WooCommerce contracts.
+
+
+## 62. Applied naming map: Registration Files private implementation methods
+
+The map was applied to `modules/registration-files/class-b2king-registration-files.php`. All 70 private static implementation methods in this class now use the `codematrix_b2b_*` prefix. Their internal `self::method()` references were updated in the same file.
+
+The migration covered:
+- upload and record helpers: `store_upload`, `uploader_hash`, `schedule_cleanup`, `record`, `prefixed_attachment`;
+- access and reference helpers: `guarded`, `in_use`, `is_po_reference`, `orders_meta_table`, `share_key`;
+- file naming, URL, storage and path helpers;
+- key, nonce, backend-selection and cryptographic helpers;
+- file read/write, encryption, parsing and serving helpers;
+- migration query, job, locking, cleanup and admin-visibility helpers.
+
+### Compatibility boundary
+
+Public methods were intentionally left unchanged because they are called by other plugin components or registered as WordPress/WooCommerce callbacks: `init`, `enabled`, `can_accept_upload`, `register_post_type`, `handle_upload`, `maybe_serve`, `file_link`, `file_url`, `claim`, `file_info`, `download_mode`, `before_delete_post`, `serve_shared`, `cleanup`, `guard_attachment_page`, `guard_redirect`, `guard_oembed`, `crm_remove`, `key_notice`, `new_key`, `legacy_count`, `status`, `tick`, `watchdog`, `enqueue`, `render_section`, `ajax_status`, `ajax_start`, and `ajax_run_step`.
+
+No hooks, AJAX action names, metadata keys, option/transient names, file format fields, storage paths or serialized values were renamed. Verification confirmed that reversing only the new method declarations and `self::` calls reproduces the pre-migration file byte-for-byte. This confirms the change did not alter comments, strings, variable names or other runtime identifiers. The repository workflow API returned no workflow runs for the latest push; CI is therefore not reported as passed.
