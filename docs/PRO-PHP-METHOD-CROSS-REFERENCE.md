@@ -1262,3 +1262,32 @@ Audited the following public Global Helper methods together: `filter_check_rules
 - `get_icons()` returns an associative array of SVG strings under the keys `lock`, `login`, `wholesale`, `business` and `custom`. The custom entry is supplied by the `b2bking_custom_icon` filter. Callers consume the named keys for UI output. Preserve the keys, markup and filter contract.
 
 **No methods were renamed.** These helpers are shared public methods with active consumers. In particular, `get_stock_val_new()` performs a legacy metadata migration, `has_notice()` has a strict one-time-display return convention, and the rule filters have broad call graphs. Their existing names and behaviors should remain unchanged until a separate, explicit compatibility decision is made. The call counts above are limited to the inspected 19-file active PHP subset.
+
+
+## 54. Global Helper offer, backend-order, post-update and min/max/step methods audit (2027-01-01)
+
+Audited `get_offer_quantity_total()`, `get_substitute_user_id()`, `is_manual_backend_order_price()`, `update_sort_order()`, `update_title()`, `update_status()`, `get_product_meta_max()`, `get_product_meta_min()`, `get_product_meta_applies_variations()` and `get_product_meta_step()`. Direct-call inventory is based on the 19 active PHP files used in the preceding batches; it does not establish absence of third-party calls or calls in every template.
+
+### Call-site inventory
+
+- `get_offer_quantity_total()`: 1 call in Public Dynamic Rules.
+- `get_substitute_user_id()`: 2 calls, in Core and Public bootstrap paths.
+- `is_manual_backend_order_price()`: 4 calls outside Global Helper (3 in Core and 1 additional call in the inspected Core flow); it is also called twice internally by `get_top_parent_account()` and `get_substitute_user_id()`. The direct scan surfaced 3 Core call sites plus the two helper-internal calls; the method's filter can extend behavior externally.
+- `update_sort_order()`: 1 call in Admin and 1 internal call from `duplicate_post()`.
+- `update_title()`: 1 call in Core, for custom-field title updates.
+- `update_status()`: 1 call in Core, 1 in MCP and 4 in Dynamic Rules; other search hits named `$order->update_status()` are WooCommerce order methods, not this helper.
+- `get_product_meta_max()`: 7 calls, all in Public Dynamic Rules.
+- `get_product_meta_min()`: 9 calls: 8 in Public Dynamic Rules and 1 in Public.
+- `get_product_meta_applies_variations()`: 7 active calls in Public Dynamic Rules; one additional Admin occurrence is a comment describing the forced return.
+- `get_product_meta_step()`: 13 calls in Public Dynamic Rules.
+
+### Contracts and behavior
+
+- `get_offer_quantity_total()` totals the quantities of products contained in offer-cart items, multiplying each offer component quantity by the cart item's quantity and subtracting the offer product's own quantity. It uses the configured offer product ID and marketplace integration product IDs. Preserve the cart metadata contract `b2bking_offer_id` / `b2bking_offer_details` and the integer-like total return behavior.
+- `get_substitute_user_id()` replaces the supplied user ID with the customer selected in backend order search when manual backend order pricing is active and a customer ID is set. Core and Public use it when preparing user context. Preserve the `b2bking_backend_customer_order_search` user-meta key and the backend-pricing filter contract.
+- `is_manual_backend_order_price()` detects the WooCommerce AJAX action `woocommerce_add_order_item`, then passes the boolean through `b2bking_use_customer_pricing_backend_orders`. It is also used by top-level-account and substitute-user resolution. Preserve the action check and filter; the filter is an intentional extension point.
+- `update_sort_order()`, `update_title()` and `update_status()` directly update the corresponding `wp_posts` columns (`menu_order`, `post_title`, `post_status`) by post ID through `$wpdb->update()`. Their argument order differs by field but is stable. Keep these as distinct helpers; do not confuse the helper `update_status()` with WooCommerce's `WC_Order::update_status()`.
+- `get_product_meta_max()`, `get_product_meta_min()` and `get_product_meta_step()` resolve per-product or per-variation quantity constraints for the current user. They first honor the global disable option, then check B2B group-specific metadata, optionally fall back to B2C metadata through `b2bking_product_minmaxstep_fallback_to_regular`, and apply their respective value filters. Invalid, nonnumeric, non-finite or nonpositive values return `false`; valid values are returned unchanged. Preserve the metadata naming patterns `b2bking_quantity_product_{max|min|step}_{group}` and the existing filters.
+- `get_product_meta_applies_variations()` currently returns `true` unconditionally. The previous metadata-based branch below that return is unreachable. Multiple Dynamic Rules call sites depend on the current unconditional behavior. Do not remove the early return or reactivate the old setting logic as part of a naming-only task.
+
+**No methods were renamed.** These methods have active consumers in Core, Admin, Public and MCP. The product quantity methods have a broad Dynamic Rules call graph, and the variation helper is intentionally forced to `true` in the current implementation. Preserve all existing names, argument order, metadata keys and filters pending a separate compatibility decision. Call counts are limited to the inspected active PHP subset.
