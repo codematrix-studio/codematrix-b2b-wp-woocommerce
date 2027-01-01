@@ -119,7 +119,7 @@ class B2BKing_Customer_Pricing_Module {
 	}
 
 	private function codematrix_b2b_customer_pricing_product_link_html($product_id, $variation = false) {
-		$count = $this->count_customers_with_prices($product_id);
+		$count = $this->codematrix_b2b_customer_pricing_count_customers_with_prices($product_id);
 		?>
 		<div class="options_group b2bking-product-customer-pricing <?php echo $variation ? 'b2bking-product-customer-pricing-variation' : 'b2bking-product-customer-pricing-simple'; ?>">
 			<p class="form-field b2bking-product-customer-pricing-field">
@@ -144,7 +144,7 @@ class B2BKing_Customer_Pricing_Module {
 	}
 
 	public function crm_pricing_products() {
-		if (!$this->can_ajax()) {
+		if (!$this->codematrix_b2b_customer_pricing_can_ajax()) {
 			wp_send_json_error();
 		}
 
@@ -168,17 +168,17 @@ class B2BKing_Customer_Pricing_Module {
 		if (class_exists('B2bking_Price_Storage') && !B2bking_Price_Storage::is_standard()) {
 			$ids = B2bking_Price_Storage::query_customer_products($user_id, $page, 20, $search);
 		} else {
-			$ids = $this->get_customer_product_ids($user_id, $search, $page, 20);
+			$ids = $this->codematrix_b2b_customer_pricing_get_customer_product_ids($user_id, $search, $page, 20);
 		}
 
 		ob_start();
-		$this->render_product_rows($ids['products'], $user_id);
+		$this->codematrix_b2b_customer_pricing_render_product_rows($ids['products'], $user_id);
 		$this->render_pager($page, $ids['total'], 20);
 		wp_send_json_success(array('html' => ob_get_clean()));
 	}
 
 	public function product_customer_prices() {
-		if (!$this->can_ajax()) {
+		if (!$this->codematrix_b2b_customer_pricing_can_ajax()) {
 			wp_send_json_error();
 		}
 
@@ -204,7 +204,7 @@ class B2BKing_Customer_Pricing_Module {
 					<span><?php echo esc_html__('Sale Price', 'b2bking').' ('.esc_html(get_woocommerce_currency_symbol()).')'; ?></span>
 					<span><?php esc_html_e('Actions', 'b2bking'); ?></span>
 				</div>
-				<?php $this->render_customer_rows($product_id); ?>
+				<?php $this->codematrix_b2b_customer_pricing_render_customer_rows($product_id); ?>
 			</div>
 			<div class="b2bking-product-pricing-footer">
 				<button type="button" class="button button-primary b2bking-product-customer-prices-save-all"><?php esc_html_e('Save All', 'b2bking'); ?></button>
@@ -272,7 +272,7 @@ class B2BKing_Customer_Pricing_Module {
 	}
 
 	public function save_price() {
-		if (!$this->can_ajax()) {
+		if (!$this->codematrix_b2b_customer_pricing_can_ajax()) {
 			wp_send_json_error();
 		}
 
@@ -396,12 +396,12 @@ class B2BKing_Customer_Pricing_Module {
 		return wp_unslash((string) $source[$key]);
 	}
 
-	private function can_ajax() {
+	private function codematrix_b2b_customer_pricing_can_ajax() {
 		$nonce = $this->codematrix_b2b_customer_pricing_get_request_scalar($_POST, 'security', '');
 		return $nonce !== null && $nonce !== '' && wp_verify_nonce($nonce, 'b2bking_security_nonce') && current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'));
 	}
 
-	private function get_customer_product_ids($user_id, $search, $page, $per_page) {
+	private function codematrix_b2b_customer_pricing_get_customer_product_ids($user_id, $search, $page, $per_page) {
 		global $wpdb;
 		$offset = ($page - 1) * $per_page;
 		$types = "'product','product_variation'";
@@ -434,7 +434,7 @@ class B2BKing_Customer_Pricing_Module {
 		return array('products' => array_map('intval', (array) $products), 'total' => $total);
 	}
 
-	private function render_product_rows($product_ids, $user_id) {
+	private function codematrix_b2b_customer_pricing_render_product_rows($product_ids, $user_id) {
 		$currency = get_woocommerce_currency_symbol();
 		?>
 		<div class="b2bking-customer-pricing-row b2bking-customer-pricing-head">
@@ -485,7 +485,7 @@ class B2BKing_Customer_Pricing_Module {
 		<?php
 	}
 
-	private function render_customer_rows($product_id) {
+	private function codematrix_b2b_customer_pricing_render_customer_rows($product_id) {
 		global $wpdb;
 		$rows = $wpdb->get_results($wpdb->prepare("SELECT meta_key FROM {$wpdb->postmeta} WHERE post_id = %d AND (meta_key LIKE %s OR meta_key LIKE %s OR meta_key LIKE %s) AND meta_value != ''", $product_id, $wpdb->esc_like('b2bking_regular_price_user_').'%', $wpdb->esc_like('b2bking_sale_price_user_').'%', $wpdb->esc_like('b2bking_product_pricetiers_user_').'%'));
 		$suffixes = array();
@@ -515,7 +515,7 @@ class B2BKing_Customer_Pricing_Module {
 		}
 	}
 
-	private function count_customers_with_prices($product_id) {
+	private function codematrix_b2b_customer_pricing_count_customers_with_prices($product_id) {
 		global $wpdb;
 		$rows = $wpdb->get_results($wpdb->prepare("SELECT meta_key FROM {$wpdb->postmeta} WHERE post_id = %d AND (meta_key LIKE %s OR meta_key LIKE %s OR meta_key LIKE %s) AND meta_value != ''", $product_id, $wpdb->esc_like('b2bking_regular_price_user_').'%', $wpdb->esc_like('b2bking_sale_price_user_').'%', $wpdb->esc_like('b2bking_product_pricetiers_user_').'%'));
 		$suffixes = array();
