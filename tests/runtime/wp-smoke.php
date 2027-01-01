@@ -3777,7 +3777,7 @@ codematrix_runtime_assert(
 	. '; sale=' . var_export( $customer_pricing_storage_deleted_prices['sale'], true )
 	. '; raw_sale_meta=' . var_export( get_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id, true ), true )
 	. '; storage_row=' . var_export( $wpdb->get_row( $wpdb->prepare( 'SELECT regular_price, sale_price, tiers FROM ' . B2bking_Price_Storage::table_name() . ' WHERE product_id = %d AND customer_key = %s', $dynamic_product_id, (string) $dynamic_user_id ), ARRAY_A ), true )
-	. '; response=' . var_export( $customer_pricing_storage_sale_delete_result['response'], true )
+	. '; action_result=' . var_export( $customer_pricing_storage_sale_delete_result, true )
 	. ']'
 );
 $customer_pricing_storage_tier_delete_result = $customer_pricing_run_save_action(
