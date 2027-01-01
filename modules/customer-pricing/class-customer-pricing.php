@@ -108,17 +108,17 @@ class B2BKing_Customer_Pricing_Module {
 		if (!$post || $post->post_type !== 'product' || $post->post_status === 'auto-draft') {
 			return;
 		}
-		$this->product_link_html($post->ID);
+		$this->codematrix_b2b_customer_pricing_product_link_html($post->ID);
 	}
 
 	public function variation_page_link($loop, $variation_data, $variation) {
 		if (empty($variation->ID)) {
 			return;
 		}
-		$this->product_link_html($variation->ID, true);
+		$this->codematrix_b2b_customer_pricing_product_link_html($variation->ID, true);
 	}
 
-	private function product_link_html($product_id, $variation = false) {
+	private function codematrix_b2b_customer_pricing_product_link_html($product_id, $variation = false) {
 		$count = $this->count_customers_with_prices($product_id);
 		?>
 		<div class="options_group b2bking-product-customer-pricing <?php echo $variation ? 'b2bking-product-customer-pricing-variation' : 'b2bking-product-customer-pricing-simple'; ?>">
@@ -148,17 +148,17 @@ class B2BKing_Customer_Pricing_Module {
 			wp_send_json_error();
 		}
 
-		$user_id_raw = $this->get_request_scalar($_POST, 'user_id', '0');
+		$user_id_raw = $this->codematrix_b2b_customer_pricing_get_request_scalar($_POST, 'user_id', '0');
 		if ($user_id_raw === null) {
 			wp_send_json_error(array('message' => esc_html__('Invalid customer.', 'b2bking')));
 		}
 		$user_id = absint($user_id_raw);
-		if (!$this->is_valid_customer($user_id)) {
+		if (!$this->codematrix_b2b_customer_pricing_is_valid_customer($user_id)) {
 			wp_send_json_error(array('message' => esc_html__('Invalid customer.', 'b2bking')));
 		}
 
-		$page_raw = $this->get_request_scalar($_POST, 'page', '1');
-		$search_raw = $this->get_request_scalar($_POST, 'search', '');
+		$page_raw = $this->codematrix_b2b_customer_pricing_get_request_scalar($_POST, 'page', '1');
+		$search_raw = $this->codematrix_b2b_customer_pricing_get_request_scalar($_POST, 'search', '');
 		$validated_page = $page_raw !== null ? filter_var($page_raw, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1, 'max_range' => intdiv(PHP_INT_MAX, 20)))) : false;
 		if ($validated_page === false || $search_raw === null) {
 			wp_send_json_error(array('message' => esc_html__('Invalid customer pricing filters.', 'b2bking')));
@@ -182,12 +182,12 @@ class B2BKing_Customer_Pricing_Module {
 			wp_send_json_error();
 		}
 
-		$product_id_raw = $this->get_request_scalar($_POST, 'product_id', '0');
+		$product_id_raw = $this->codematrix_b2b_customer_pricing_get_request_scalar($_POST, 'product_id', '0');
 		if ($product_id_raw === null) {
 			wp_send_json_error(array('message' => esc_html__('Invalid product.', 'b2bking')));
 		}
 		$product_id = absint($product_id_raw);
-		if (!$this->is_valid_product($product_id)) {
+		if (!$this->codematrix_b2b_customer_pricing_is_valid_product($product_id)) {
 			wp_send_json_error(array('message' => esc_html__('Invalid product.', 'b2bking')));
 		}
 
@@ -216,13 +216,13 @@ class B2BKing_Customer_Pricing_Module {
 	}
 
 	public function export_woo_csv() {
-		$nonce = $this->get_request_scalar($_GET, 'security', '');
+		$nonce = $this->codematrix_b2b_customer_pricing_get_request_scalar($_GET, 'security', '');
 		if ($nonce === null || $nonce === '' || !wp_verify_nonce($nonce, 'b2bking_security_nonce') || !current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'))) {
 			wp_die(esc_html__('You do not have permission to export customer prices.', 'b2bking'));
 		}
 
 		global $wpdb;
-		$user_id_raw = $this->get_request_scalar($_GET, 'user_id', '0');
+		$user_id_raw = $this->codematrix_b2b_customer_pricing_get_request_scalar($_GET, 'user_id', '0');
 		if ($user_id_raw === null) {
 			wp_die(esc_html__('Invalid customer.', 'b2bking'));
 		}
@@ -276,24 +276,24 @@ class B2BKing_Customer_Pricing_Module {
 			wp_send_json_error();
 		}
 
-		$product_id_raw = $this->get_request_scalar($_POST, 'product_id', '0');
-		$user_id_raw = $this->get_request_scalar($_POST, 'user_id', '0');
+		$product_id_raw = $this->codematrix_b2b_customer_pricing_get_request_scalar($_POST, 'product_id', '0');
+		$user_id_raw = $this->codematrix_b2b_customer_pricing_get_request_scalar($_POST, 'user_id', '0');
 		if ($product_id_raw === null || $user_id_raw === null) {
 			wp_send_json_error(array('message' => esc_html__('Invalid product or customer.', 'b2bking')));
 		}
 		$product_id = absint($product_id_raw);
 		$user_id = absint($user_id_raw);
-		if (!$this->is_valid_product($product_id) || !$this->is_valid_customer($user_id)) {
+		if (!$this->codematrix_b2b_customer_pricing_is_valid_product($product_id) || !$this->codematrix_b2b_customer_pricing_is_valid_customer($user_id)) {
 			wp_send_json_error(array('message' => esc_html__('Invalid product or customer.', 'b2bking')));
 		}
 
-		$regular_raw = $this->get_request_scalar($_POST, 'regular', '');
-		$sale_raw = $this->get_request_scalar($_POST, 'sale', '');
+		$regular_raw = $this->codematrix_b2b_customer_pricing_get_request_scalar($_POST, 'regular', '');
+		$sale_raw = $this->codematrix_b2b_customer_pricing_get_request_scalar($_POST, 'sale', '');
 		if ($regular_raw === null || $sale_raw === null) {
 			wp_send_json_error(array('message' => esc_html__('Enter valid non-negative regular and sale prices.', 'b2bking')));
 		}
-		$regular = $this->normalize_price_value($regular_raw, true);
-		$sale = $this->normalize_price_value($sale_raw, true);
+		$regular = $this->codematrix_b2b_customer_pricing_normalize_price_value($regular_raw, true);
+		$sale = $this->codematrix_b2b_customer_pricing_normalize_price_value($sale_raw, true);
 		if ($regular === false || $sale === false) {
 			wp_send_json_error(array('message' => esc_html__('Enter valid non-negative regular and sale prices.', 'b2bking')));
 		}
@@ -321,8 +321,8 @@ class B2BKing_Customer_Pricing_Module {
 				if (is_scalar($raw_quantity) && trim((string) $raw_quantity) === '' && is_scalar($raw_tier_price) && trim((string) $raw_tier_price) === '') {
 					continue;
 				}
-				$quantity = $this->normalize_price_value($raw_quantity, false);
-				$tier_price = $this->normalize_price_value($raw_tier_price, false);
+				$quantity = $this->codematrix_b2b_customer_pricing_normalize_price_value($raw_quantity, false);
+				$tier_price = $this->codematrix_b2b_customer_pricing_normalize_price_value($raw_tier_price, false);
 				if ($quantity === false || (float) $quantity <= 0 || $tier_price === false || ($percentage_tiers && (float) $tier_price > 100)) {
 					wp_send_json_error(array('message' => esc_html__('Enter a valid positive minimum quantity and a valid tier price or discount.', 'b2bking')));
 				}
@@ -351,7 +351,7 @@ class B2BKing_Customer_Pricing_Module {
 		wp_send_json_success();
 	}
 
-	private function normalize_price_value($value, $allow_empty = true) {
+	private function codematrix_b2b_customer_pricing_normalize_price_value($value, $allow_empty = true) {
 		if (!is_scalar($value)) {
 			return false;
 		}
@@ -378,15 +378,15 @@ class B2BKing_Customer_Pricing_Module {
 		return $normalized;
 	}
 
-	private function is_valid_product($product_id) {
+	private function codematrix_b2b_customer_pricing_is_valid_product($product_id) {
 		return $product_id > 0 && function_exists('wc_get_product') && wc_get_product($product_id) instanceof WC_Product;
 	}
 
-	private function is_valid_customer($user_id) {
+	private function codematrix_b2b_customer_pricing_is_valid_customer($user_id) {
 		return $user_id > 0 && get_userdata($user_id) instanceof WP_User;
 	}
 
-	private function get_request_scalar($source, $key, $default = '') {
+	private function codematrix_b2b_customer_pricing_get_request_scalar($source, $key, $default = '') {
 		if (!isset($source[$key])) {
 			return $default;
 		}
@@ -397,7 +397,7 @@ class B2BKing_Customer_Pricing_Module {
 	}
 
 	private function can_ajax() {
-		$nonce = $this->get_request_scalar($_POST, 'security', '');
+		$nonce = $this->codematrix_b2b_customer_pricing_get_request_scalar($_POST, 'security', '');
 		return $nonce !== null && $nonce !== '' && wp_verify_nonce($nonce, 'b2bking_security_nonce') && current_user_can(apply_filters('b2bking_backend_capability_needed', 'manage_woocommerce'));
 	}
 
