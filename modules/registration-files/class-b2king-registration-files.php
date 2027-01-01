@@ -418,7 +418,7 @@ class B2bking_Registration_Files {
 	}
 
 	private static function codematrix_b2b_schedule_cleanup() {
-		if ( self::background() ) {
+		if ( self::codematrix_b2b_registration_file_background() ) {
 			if ( false === as_next_scheduled_action( self::CLEANUP_HOOK, array(), self::GROUP ) ) {
 				as_schedule_recurring_action( time() + DAY_IN_SECONDS, DAY_IN_SECONDS, self::CLEANUP_HOOK, array(), self::GROUP, true );
 			}
@@ -1323,7 +1323,7 @@ class B2bking_Registration_Files {
 			'remote'     => (int) $job['remote'],
 			'other'      => (int) $job['other'],
 			'stale'      => 'running' === $job['status'] && time() - (int) $job['heartbeat'] > 60,
-			'background' => self::background(),
+			'background' => self::codematrix_b2b_registration_file_background(),
 		);
 	}
 
@@ -1362,7 +1362,7 @@ class B2bking_Registration_Files {
 		delete_transient( self::COUNT_CACHE );
 		if ( $total ) {
 			self::schedule_watchdog();
-			self::schedule_tick();
+			self::codematrix_b2b_registration_file_schedule_tick();
 		}
 		return self::status();
 	}
@@ -1376,7 +1376,7 @@ class B2bking_Registration_Files {
 		if ( 'running' !== $job['status'] ) {
 			self::unschedule();
 		} elseif ( time() - (int) $job['heartbeat'] > 90 ) {
-			self::schedule_tick();
+			self::codematrix_b2b_registration_file_schedule_tick();
 		}
 	}
 
@@ -1394,21 +1394,21 @@ class B2bking_Registration_Files {
 			if ( function_exists( 'wc_set_time_limit' ) ) {
 				wc_set_time_limit( 0 );
 			}
-			self::beat( $token, true );
+			self::codematrix_b2b_registration_file_beat( $token, true );
 			$more = true;
-			while ( $more && microtime( true ) - $started < $seconds && self::owns_lock( $token ) ) {
+			while ( $more && microtime( true ) - $started < $seconds && self::codematrix_b2b_registration_file_owns_lock( $token ) ) {
 				$more = self::codematrix_b2b_registration_file_step( $token );
-				self::beat( $token );
+				self::codematrix_b2b_registration_file_beat( $token );
 			}
 			if ( ! $more ) {
 				self::codematrix_b2b_registration_file_complete();
 			} elseif ( $background ) {
-				self::schedule_tick( true );
+				self::codematrix_b2b_registration_file_schedule_tick( true );
 			}
 		} catch ( Throwable $e ) {
 			self::log( 'The registration files job paused and will resume: ' . $e->getMessage() );
 		}
-		self::unlock( $token );
+		self::codematrix_b2b_registration_file_unlock( $token );
 	}
 
 	private static function codematrix_b2b_registration_file_step( $token ) {
@@ -1496,7 +1496,7 @@ class B2bking_Registration_Files {
 			$source,
 			$file_token,
 			function () use ( $token ) {
-				self::beat( $token );
+				self::codematrix_b2b_registration_file_beat( $token );
 			}
 		);
 		clearstatcache( true, $source );
@@ -1504,7 +1504,7 @@ class B2bking_Registration_Files {
 			self::codematrix_b2b_registration_file_discard_staged( $id );
 			return self::codematrix_b2b_registration_file_skip( $id, 'other' );
 		}
-		if ( ! self::owns_lock( $token ) ) {
+		if ( ! self::codematrix_b2b_registration_file_owns_lock( $token ) ) {
 			// Another runner took over after a long pause: drop only this copy and let it continue.
 			self::codematrix_b2b_registration_file_delete_path( $relative );
 			return '';
@@ -1674,13 +1674,13 @@ class B2bking_Registration_Files {
 		return false;
 	}
 
-	private static function owns_lock( $token ) {
+	private static function codematrix_b2b_registration_file_owns_lock( $token ) {
 		global $wpdb;
 		$seen = (string) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::LOCK_OPTION ) );
 		return 0 === strpos( $seen, $token . '|' );
 	}
 
-	private static function beat( $token, $force = false ) {
+	private static function codematrix_b2b_registration_file_beat( $token, $force = false ) {
 		global $wpdb;
 		if ( ! $force && time() - self::$beat < 15 ) {
 			return;
@@ -1692,17 +1692,17 @@ class B2bking_Registration_Files {
 		self::codematrix_b2b_registration_file_save_job( $job );
 	}
 
-	private static function unlock( $token ) {
+	private static function codematrix_b2b_registration_file_unlock( $token ) {
 		global $wpdb;
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value LIKE %s", self::LOCK_OPTION, $wpdb->esc_like( $token . '|' ) . '%' ) );
 	}
 
-	private static function background() {
+	private static function codematrix_b2b_registration_file_background() {
 		return function_exists( 'as_enqueue_async_action' ) && function_exists( 'as_schedule_recurring_action' );
 	}
 
-	private static function schedule_tick( $force = false ) {
-		if ( ! self::background() ) {
+	private static function codematrix_b2b_registration_file_schedule_tick( $force = false ) {
+		if ( ! self::codematrix_b2b_registration_file_background() ) {
 			return false;
 		}
 		if ( ! $force && function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::TICK_HOOK, array(), self::GROUP ) ) {
@@ -1712,7 +1712,7 @@ class B2bking_Registration_Files {
 	}
 
 	private static function schedule_watchdog() {
-		if ( ! self::background() || ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::WATCHDOG_HOOK, array(), self::GROUP ) ) ) {
+		if ( ! self::codematrix_b2b_registration_file_background() || ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::WATCHDOG_HOOK, array(), self::GROUP ) ) ) {
 			return;
 		}
 		as_schedule_recurring_action( time() + 300, 300, self::WATCHDOG_HOOK, array(), self::GROUP, true );
