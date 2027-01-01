@@ -747,7 +747,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 
 if ( ! function_exists( 'codematrix_b2b_email_controls' ) ) {
 	function codematrix_b2b_email_controls() {
-		return B2bking_Email_Controls::init();
+		return B2bking_Email_Controls::codematrix_b2b_email_controls_init();
 	}
 }
 
