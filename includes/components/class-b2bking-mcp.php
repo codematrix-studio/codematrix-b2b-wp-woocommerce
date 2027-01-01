@@ -634,14 +634,14 @@ class B2bking_Mcp {
 	private static function codematrix_b2b_mcp_field_schema( $update ) {
 		$properties = array(
 			'label'                       => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 200 ),
-			'type'                        => array( 'type' => 'string', 'enum' => self::field_types(), 'description' => __( 'Input type; select, radio and checkbox need options. Defaults to text.', 'b2bking' ) ),
+			'type'                        => array( 'type' => 'string', 'enum' => self::codematrix_b2b_mcp_field_types(), 'description' => __( 'Input type; select, radio and checkbox need options. Defaults to text.', 'b2bking' ) ),
 			'role_ids'                    => array( 'type' => 'array', 'items' => array( 'type' => 'integer', 'minimum' => 1 ), 'maxItems' => 50, 'description' => __( 'Registration roles that show this field; empty array means all roles.', 'b2bking' ) ),
 			'required'                    => array( 'type' => 'boolean' ),
 			'enabled'                     => array( 'type' => 'boolean' ),
 			'editable_after_registration' => array( 'type' => 'boolean', 'description' => __( 'Customers can edit the value later in My Account.', 'b2bking' ) ),
 			'placeholder'                 => array( 'type' => 'string', 'maxLength' => 200 ),
 			'options'                     => array( 'type' => 'array', 'items' => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 200 ), 'maxItems' => 100, 'description' => __( 'Choices for select, radio and checkbox fields.', 'b2bking' ) ),
-			'billing_connection'          => array( 'type' => 'string', 'enum' => self::billing_connections(), 'description' => __( 'Save the value into this WooCommerce billing field. billing_countrystate shows a country dropdown with state; billing_vat makes this the VAT number field.', 'b2bking' ) ),
+			'billing_connection'          => array( 'type' => 'string', 'enum' => self::codematrix_b2b_mcp_billing_connections(), 'description' => __( 'Save the value into this WooCommerce billing field. billing_countrystate shows a country dropdown with state; billing_vat makes this the VAT number field.', 'b2bking' ) ),
 			'show_at_checkout'            => array( 'type' => 'boolean', 'description' => __( 'Also show the field in the checkout billing form (only for fields without a billing connection, or the VAT field).', 'b2bking' ) ),
 			'required_at_checkout'        => array( 'type' => 'boolean' ),
 			'checkout_only'               => array( 'type' => 'boolean', 'description' => __( 'Show the field at checkout but not in registration.', 'b2bking' ) ),
@@ -1510,12 +1510,12 @@ class B2bking_Mcp {
 
 		// Registration roles.
 		$selectable = array();
-		foreach ( self::role_posts() as $role ) {
+		foreach ( self::codematrix_b2b_mcp_role_posts() as $role ) {
 			$enabled = 1 === intval( get_post_meta( $role->ID, 'b2bking_custom_role_status', true ) );
 			if ( $enabled && 1 !== intval( get_post_meta( $role->ID, 'b2bking_non_selectable', true ) ) ) {
 				$selectable[] = intval( $role->ID );
 			}
-			$group_id = self::role_group_id( $role->ID );
+			$group_id = self::codematrix_b2b_mcp_role_group_id( $role->ID );
 			if ( $enabled && $group_id > 0 && ! isset( $groups[ $group_id ] ) ) {
 				/* translators: 1: role name, 2: role ID */
 				$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'role_group_missing', sprintf( __( 'Registration role "%1$s" (ID %2$d) assigns a group that no longer exists. Fix it with update-registration-role.', 'b2bking' ), self::title( $role ), $role->ID ) );
@@ -1531,13 +1531,13 @@ class B2bking_Mcp {
 		$vat_in_form   = false;
 		$vat_roles     = array();
 		$country_roles = array();
-		foreach ( self::field_posts() as $field ) {
+		foreach ( self::codematrix_b2b_mcp_field_posts() as $field ) {
 			if ( 1 !== intval( get_post_meta( $field->ID, 'b2bking_custom_field_status', true ) ) ) {
 				continue;
 			}
 			$connection   = get_post_meta( $field->ID, 'b2bking_custom_field_billing_connection', true );
 			$registration = 1 !== intval( get_post_meta( $field->ID, 'b2bking_custom_field_billing_exclusive', true ) );
-			$roles        = self::field_role_ids( $field->ID );
+			$roles        = self::codematrix_b2b_mcp_field_role_ids( $field->ID );
 			if ( 'billing_vat' === $connection ) {
 				$vat_fields++;
 				if ( 1 === intval( get_post_meta( $field->ID, 'b2bking_custom_field_VAT_VIES_validation', true ) ) ) {
@@ -2177,11 +2177,11 @@ class B2bking_Mcp {
 		$roles    = array();
 		$fields   = array();
 
-		foreach ( self::role_posts() as $role ) {
-			$roles[] = self::format_role( $role, $groups );
+		foreach ( self::codematrix_b2b_mcp_role_posts() as $role ) {
+			$roles[] = self::codematrix_b2b_mcp_format_role( $role, $groups );
 		}
-		foreach ( self::field_posts() as $field ) {
-			$fields[] = self::format_field( $field );
+		foreach ( self::codematrix_b2b_mcp_field_posts() as $field ) {
+			$fields[] = self::codematrix_b2b_mcp_format_field( $field );
 		}
 
 		$checks = array();
@@ -2281,7 +2281,7 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_role_publish_failed', __( 'The registration role settings were saved, but the role remains a draft because publishing could not be verified.', 'b2bking' ), array( 'role_id' => intval( $role_id ), 'status' => get_post_status( $role_id ) ) );
 		}
 
-		$role          = self::format_role( get_post( $role_id ), self::codematrix_b2b_mcp_group_names() );
+		$role          = self::codematrix_b2b_mcp_format_role( get_post( $role_id ), self::codematrix_b2b_mcp_group_names() );
 		$role['notes'] = self::codematrix_b2b_mcp_role_notes( $role );
 
 		return $role;
@@ -2452,7 +2452,7 @@ class B2bking_Mcp {
 
 		clean_post_cache( $role_id );
 		$updated_role = get_post( $role_id );
-		$role         = self::format_role( $updated_role, self::codematrix_b2b_mcp_group_names() );
+		$role         = self::codematrix_b2b_mcp_format_role( $updated_role, self::codematrix_b2b_mcp_group_names() );
 		$role['notes'] = self::codematrix_b2b_mcp_role_notes( $role );
 
 		return $role;
@@ -2473,9 +2473,9 @@ class B2bking_Mcp {
 		return $notes;
 	}
 
-	private static function format_role( $role, $groups ) {
+	private static function codematrix_b2b_mcp_format_role( $role, $groups ) {
 		$approval = (string) get_post_meta( $role->ID, 'b2bking_custom_role_approval', true );
-		$group_id = self::role_group_id( $role->ID );
+		$group_id = self::codematrix_b2b_mcp_role_group_id( $role->ID );
 		$group    = $group_id && isset( $groups[ $group_id ] ) ? $groups[ $group_id ] : '';
 		$enabled  = 1 === intval( get_post_meta( $role->ID, 'b2bking_custom_role_status', true ) );
 		$raw      = (string) get_post_meta( $role->ID, 'b2bking_custom_role_automatic_approval_group', true );
@@ -2511,7 +2511,7 @@ class B2bking_Mcp {
 		if ( ! self::can_create_config_post() ) {
 			return new WP_Error( 'b2bking_mcp_forbidden_field_create', __( 'You are not allowed to create B2BKing registration fields.', 'b2bking' ) );
 		}
-		$meta = self::prepare_field_meta( $input, 0 );
+		$meta = self::codematrix_b2b_mcp_prepare_field_meta( $input, 0 );
 		if ( is_wp_error( $meta ) ) {
 			return $meta;
 		}
@@ -2554,7 +2554,7 @@ class B2bking_Mcp {
 
 		b2bking()->clear_caches_transients();
 
-		$field          = self::format_field( get_post( $field_id ) );
+		$field          = self::codematrix_b2b_mcp_format_field( get_post( $field_id ) );
 		$field['notes'] = array( __( 'Ask the merchant to purge page caches so the registration form shows the new field.', 'b2bking' ) );
 
 		return $field;
@@ -2574,7 +2574,7 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_forbidden_field', __( 'You are not allowed to edit this B2BKing registration field.', 'b2bking' ) );
 		}
 
-		$meta = self::prepare_field_meta( $input, $field_id );
+		$meta = self::codematrix_b2b_mcp_prepare_field_meta( $input, $field_id );
 		if ( is_wp_error( $meta ) ) {
 			return $meta;
 		}
@@ -2701,14 +2701,14 @@ class B2bking_Mcp {
 		clean_post_cache( $field_id );
 		b2bking()->clear_caches_transients();
 
-		return self::format_field( get_post( $field_id ) );
+		return self::codematrix_b2b_mcp_format_field( get_post( $field_id ) );
 	}
 
 	/**
 	 * Validates field input and returns the meta to store. For updates ($field_id > 0)
 	 * only supplied properties are returned; for new fields every key gets a value.
 	 */
-	private static function prepare_field_meta( $input, $field_id ) {
+	private static function codematrix_b2b_mcp_prepare_field_meta( $input, $field_id ) {
 		$is_new  = 0 === $field_id;
 		$current = function ( $key, $default = '' ) use ( $field_id ) {
 			return $field_id ? get_post_meta( $field_id, $key, true ) : $default;
@@ -2725,7 +2725,7 @@ class B2bking_Mcp {
 
 		$connection = isset( $input['billing_connection'] ) ? $input['billing_connection'] : ( $is_new ? 'none' : $current( 'b2bking_custom_field_billing_connection', 'none' ) );
 		if ( isset( $input['billing_connection'] ) ) {
-			if ( ! in_array( $connection, self::billing_connections(), true ) ) {
+			if ( ! in_array( $connection, self::codematrix_b2b_mcp_billing_connections(), true ) ) {
 				return new WP_Error( 'b2bking_mcp_invalid_billing_connection', __( 'Unsupported billing_connection.', 'b2bking' ) );
 			}
 			$meta['b2bking_custom_field_billing_connection'] = $connection;
@@ -2755,7 +2755,7 @@ class B2bking_Mcp {
 		}
 
 		if ( 'billing_vat' === $connection && ( isset( $input['billing_connection'] ) || self::bool_input( $input, 'enabled' ) ) ) {
-			foreach ( self::field_posts() as $other ) {
+			foreach ( self::codematrix_b2b_mcp_field_posts() as $other ) {
 				if ( intval( $other->ID ) !== $field_id && 'billing_vat' === get_post_meta( $other->ID, 'b2bking_custom_field_billing_connection', true ) && 1 === intval( get_post_meta( $other->ID, 'b2bking_custom_field_status', true ) ) ) {
 					/* translators: %d: field ID */
 					return new WP_Error( 'b2bking_mcp_vat_field_exists', sprintf( __( 'An enabled VAT field already exists (ID %d). B2BKing supports one VAT field; update that field instead.', 'b2bking' ), $other->ID ) );
@@ -2828,7 +2828,7 @@ class B2bking_Mcp {
 		}
 
 		if ( isset( $input['vat_countries'] ) || ( $is_new && 'billing_vat' === $connection ) || ( isset( $input['billing_connection'] ) && 'billing_vat' === $connection && '' === (string) $current( 'b2bking_custom_field_VAT_countries' ) ) ) {
-			$countries = isset( $input['vat_countries'] ) ? array_map( 'strtoupper', (array) $input['vat_countries'] ) : self::eu_countries();
+			$countries = isset( $input['vat_countries'] ) ? array_map( 'strtoupper', (array) $input['vat_countries'] ) : self::codematrix_b2b_mcp_eu_countries();
 			$valid     = WC()->countries->get_countries();
 			foreach ( $countries as $country ) {
 				if ( ! isset( $valid[ $country ] ) ) {
@@ -2866,9 +2866,9 @@ class B2bking_Mcp {
 		return $meta;
 	}
 
-	private static function format_field( $field ) {
+	private static function codematrix_b2b_mcp_format_field( $field ) {
 		$id         = intval( $field->ID );
-		$roles      = self::field_role_ids( $id );
+		$roles      = self::codematrix_b2b_mcp_field_role_ids( $id );
 		$connection = (string) get_post_meta( $id, 'b2bking_custom_field_billing_connection', true );
 		$connection = '' === $connection ? 'none' : $connection;
 
@@ -2924,7 +2924,7 @@ class B2bking_Mcp {
 		return $data;
 	}
 
-	private static function field_types() {
+	private static function codematrix_b2b_mcp_field_types() {
 		return array( 'text', 'textarea', 'number', 'tel', 'select', 'checkbox', 'radio', 'email', 'file', 'date', 'time' );
 	}
 
@@ -2932,15 +2932,15 @@ class B2bking_Mcp {
 	 * Billing connections available through MCP. "custom_mapping" (arbitrary user meta key)
 	 * is deliberately excluded so registrants can never be made to write sensitive user meta.
 	 */
-	private static function billing_connections() {
+	private static function codematrix_b2b_mcp_billing_connections() {
 		return array( 'none', 'billing_first_name', 'billing_last_name', 'billing_company', 'billing_countrystate', 'billing_country', 'billing_state', 'billing_address_1', 'billing_address_2', 'billing_city', 'billing_postcode', 'billing_phone', 'billing_vat' );
 	}
 
-	private static function eu_countries() {
+	private static function codematrix_b2b_mcp_eu_countries() {
 		return array( 'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE' );
 	}
 
-	private static function role_posts() {
+	private static function codematrix_b2b_mcp_role_posts() {
 		self::ensure_post_types();
 		return get_posts(
 			array(
@@ -2953,7 +2953,7 @@ class B2bking_Mcp {
 		);
 	}
 
-	private static function field_posts() {
+	private static function codematrix_b2b_mcp_field_posts() {
 		self::ensure_post_types();
 		return get_posts(
 			array(
@@ -2969,7 +2969,7 @@ class B2bking_Mcp {
 	/**
 	 * Registration roles a field is shown for: 'all' or a list of role IDs.
 	 */
-	private static function field_role_ids( $field_id ) {
+	private static function codematrix_b2b_mcp_field_role_ids( $field_id ) {
 		$setting = (string) get_post_meta( $field_id, 'b2bking_custom_field_registration_role', true );
 		if ( 'multipleroles' === $setting ) {
 			return self::prefixed_ids( get_post_meta( $field_id, 'b2bking_custom_field_multiple_roles', true ), 'role_' );
@@ -2981,7 +2981,7 @@ class B2bking_Mcp {
 		return 'all';
 	}
 
-	private static function role_group_id( $role_id ) {
+	private static function codematrix_b2b_mcp_role_group_id( $role_id ) {
 		$group = (string) get_post_meta( $role_id, 'b2bking_custom_role_automatic_approval_group', true );
 		return 0 === strpos( $group, 'group_' ) ? intval( substr( $group, 6 ) ) : 0;
 	}
@@ -3274,7 +3274,7 @@ class B2bking_Mcp {
 		$data['approval_group_suggestion'] = 0 === strpos( $suggested, 'group_' ) ? intval( substr( $suggested, 6 ) ) : null;
 		$data['registration_fields']       = array();
 
-		foreach ( self::field_posts() as $field ) {
+		foreach ( self::codematrix_b2b_mcp_field_posts() as $field ) {
 			$value = get_user_meta( $user->ID, 'b2bking_custom_field_' . $field->ID, true );
 			if ( '' === $value || null === $value || false === $value ) {
 				continue;
