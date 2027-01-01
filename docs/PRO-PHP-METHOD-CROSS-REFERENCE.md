@@ -1428,3 +1428,34 @@ The following counts were checked against the current `main` versions of the sev
 - `price_is_already_formatted()` has two Public consumers. `has_b2b_application_pending()` has six Public consumers.
 
 No code identifiers or runtime behavior were changed in this pass. The call counts are scoped to the seven inspected files; they are not claimed as whole-repository totals. Since these methods are public static API, a rename requires a deliberate compatibility decision and a repository-wide reference check, not a mechanical prefix operation.
+## 59. Global Helper: user, account and group methods
+
+Consumer references were counted in the current `main` versions of ten PHP files: Global Helper, Core, Public, Public Dynamic Rules, Admin, Settings, MCP, Dynamic Rules Pro, Group Rules Pro and Customer Pricing. Counts below are raw method-call-pattern matches; the Global Helper count includes its own declaration and internal references, so it is not presented as an external-call total.
+
+| Method | Matches by file (Global Helper; Core; Public; Public Dynamic Rules; Admin; MCP; Group Rules Pro; Customer Pricing) |
+|---|---|
+| `get_customer_total_spent_without_tax()` | 1; 2; 1; —; 1; —; —; — |
+| `is_b2b_user()` | 2; 2; 6; —; —; —; —; — |
+| `get_user_group()` | 7; 26; 49; 37; 7; 5; 1; 1 |
+| `get_user_group_name()` | 1; —; —; —; —; —; —; — |
+| `get_user_subaccounts()` | 2; —; —; —; —; 3; —; — |
+| `is_subaccount()` | 1; 1; —; —; —; 1; —; — |
+| `is_approved()` | 1; —; —; —; —; —; —; — |
+| `get_user_custom_field()` | 1; —; —; —; —; —; —; — |
+| `get_user_vat_number()` | 1; 2; 4; —; 4; —; —; — |
+| `set_user_vat_number()` | 1; 4; 1; —; —; —; —; — |
+| `get_user_phone()` / `get_user_company()` | 1 each; —; —; —; —; —; —; — |
+| `find_first_parent_account()` | 2; —; 1; —; —; 1; —; — |
+| `update_user_group()` | 1; 8; 4; —; 3; 4; 1; — |
+
+### Behavior and naming decision
+
+- `get_user_group()` is a heavily shared accessor. It reads the customer-group user meta through the `b2bking_group_key_name` filter; its default storage key is `b2bking_customergroup`. The filter and stored key are integration/data contracts, not method-name candidates.
+- `update_user_group()` writes the selected group and, when parent-account equivalence is enabled, propagates it through subaccounts. Its consumers span Core, Public, Admin, MCP and Group Rules. Do not rename or alter its propagation semantics as part of a blind prefix pass.
+- `get_user_vat_number()` and `set_user_vat_number()` participate in VAT/custom-field storage. The setter writes several legacy and WooCommerce billing/shipping metadata locations; those keys must remain unchanged.
+- `is_b2b_user()` exposes the `b2bking_is_b2b_user` filter. `get_user_group()` and `get_user_group_name()` use `b2bking_group_key_name`. These hook names remain external contracts even if a PHP method is ever migrated.
+- `get_user_subaccounts()`, `is_subaccount()` and `find_first_parent_account()` operate on the parent/subaccount metadata model. `find_first_parent_account()` walks upward through parent IDs; changing its behavior could affect account hierarchy resolution.
+- `get_user_group_name()`, `is_approved()`, `get_user_custom_field()`, `get_user_phone()` and `get_user_company()` show no direct consumers outside the helper in the inspected files. They are public static methods; this limited result does not establish that they are unused by templates, extensions or external callers.
+- `get_customer_total_spent_without_tax()` has consumers in Core, Public and Admin. Its SQL and paid-order status handling were not modified in this pass.
+
+No PHP methods, hooks, metadata keys or runtime behavior were changed. The audit only records consumer evidence and identifies public methods whose apparent lack of internal consumers is insufficient grounds for renaming.
