@@ -52,7 +52,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 
 		foreach ( $rules as $index => $rule_id ) {
 			$rule_id = absint( $rule_id );
-			if ( $rule_id && ! self::rule_passes( $rule_id ) ) {
+			if ( $rule_id && ! self::codematrix_b2b_dynamic_rule_conditions_rule_passes( $rule_id ) ) {
 				unset( $rules[ $index ] );
 			}
 		}
@@ -63,8 +63,8 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * Check every Applicable Products Total Quantity condition on one rule.
 	 */
-	private static function rule_passes( $rule_id ) {
-		$conditions = self::get_matching_conditions( $rule_id );
+	private static function codematrix_b2b_dynamic_rule_conditions_rule_passes( $rule_id ) {
+		$conditions = self::codematrix_b2b_dynamic_rule_conditions_get_matching_conditions( $rule_id );
 		if ( empty( $conditions ) ) {
 			return true;
 		}
@@ -73,13 +73,13 @@ final class B2bking_Dynamic_Rule_Conditions {
 		if ( ! apply_filters( 'b2bking_enable_applicable_products_total_quantity_condition', true, $rule_id ) ) {
 			return false;
 		}
-		if ( ! self::has_cart() || ! self::has_supported_scope( $rule_id ) ) {
+		if ( ! self::codematrix_b2b_dynamic_rule_conditions_has_cart() || ! self::codematrix_b2b_dynamic_rule_conditions_has_supported_scope( $rule_id ) ) {
 			return false;
 		}
 
 		$quantity = self::get_applicable_products_total_quantity( $rule_id );
 		foreach ( $conditions as $condition ) {
-			if ( ! self::compare( $quantity, $condition['operator'], $condition['value'] ) ) {
+			if ( ! self::codematrix_b2b_dynamic_rule_conditions_compare( $quantity, $condition['operator'], $condition['value'] ) ) {
 				return false;
 			}
 		}
@@ -90,7 +90,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * Extract only the condition owned by this evaluator.
 	 */
-	private static function get_matching_conditions( $rule_id ) {
+	private static function codematrix_b2b_dynamic_rule_conditions_get_matching_conditions( $rule_id ) {
 		$raw_conditions = get_post_meta( $rule_id, 'b2bking_rule_conditions', true );
 		if ( '' === $raw_conditions || null === $raw_conditions || false === $raw_conditions ) {
 			return array();
@@ -143,21 +143,21 @@ final class B2bking_Dynamic_Rule_Conditions {
 		}
 
 		$cart_items = $cart->get_cart();
-		$cache_key  = self::get_quantity_cache_key( $rule_id, $cart_items );
+		$cache_key  = self::codematrix_b2b_dynamic_rule_conditions_get_quantity_cache_key( $rule_id, $cart_items );
 		if ( false !== $cache_key && array_key_exists( $cache_key, self::$quantity_cache ) ) {
 			return self::$quantity_cache[ $cache_key ];
 		}
 
 		$applies   = (string) get_post_meta( $rule_id, 'b2bking_rule_applies', true );
-		$selectors = self::get_scope_selectors( $rule_id, $applies );
+		$selectors = self::codematrix_b2b_dynamic_rule_conditions_get_scope_selectors( $rule_id, $applies );
 		$quantity  = 0.0;
 
 		foreach ( $cart_items as $cart_item_key => $cart_item ) {
-			if ( ! self::include_cart_item( $cart_item, $cart_item_key, $rule_id ) ) {
+			if ( ! self::codematrix_b2b_dynamic_rule_conditions_include_cart_item( $cart_item, $cart_item_key, $rule_id ) ) {
 				continue;
 			}
 
-			if ( self::cart_item_is_in_scope( $cart_item, $applies, $selectors ) ) {
+			if ( self::codematrix_b2b_dynamic_rule_conditions_cart_item_is_in_scope( $cart_item, $applies, $selectors ) ) {
 				$quantity += isset( $cart_item['quantity'] ) ? (float) $cart_item['quantity'] : 0.0;
 			}
 		}
@@ -179,7 +179,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * A cart-dependent condition must never become active when no cart exists.
 	 */
-	private static function has_cart() {
+	private static function codematrix_b2b_dynamic_rule_conditions_has_cart() {
 		$woocommerce = function_exists( 'WC' ) ? WC() : null;
 		return is_object( $woocommerce )
 			&& is_object( $woocommerce->cart )
@@ -189,7 +189,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * Fail closed for a future/unknown Applies To value until its semantics exist.
 	 */
-	private static function has_supported_scope( $rule_id ) {
+	private static function codematrix_b2b_dynamic_rule_conditions_has_supported_scope( $rule_id ) {
 		$applies = (string) get_post_meta( $rule_id, 'b2bking_rule_applies', true );
 
 		if ( in_array( $applies, array( 'cart_total', 'one_time' ), true ) ) {
@@ -218,7 +218,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * Return the normalized selectors used by multi-select and legacy scopes.
 	 */
-	private static function get_scope_selectors( $rule_id, $applies ) {
+	private static function codematrix_b2b_dynamic_rule_conditions_get_scope_selectors( $rule_id, $applies ) {
 		if ( 'multiple_options' === $applies || 'excluding_multiple_options' === $applies ) {
 			$raw = (string) get_post_meta( $rule_id, 'b2bking_rule_applies_multiple_options', true );
 			return array_values( array_filter( array_map( 'trim', explode( ',', $raw ) ) ) );
@@ -234,14 +234,14 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * Determine whether one cart line belongs to the rule's complete scope.
 	 */
-	private static function cart_item_is_in_scope( $cart_item, $applies, $selectors ) {
+	private static function codematrix_b2b_dynamic_rule_conditions_cart_item_is_in_scope( $cart_item, $applies, $selectors ) {
 		if ( 'cart_total' === $applies || 'one_time' === $applies ) {
 			return true;
 		}
 
 		$matches = false;
 		foreach ( $selectors as $selector ) {
-			if ( self::cart_item_matches_selector( $cart_item, $selector ) ) {
+			if ( self::codematrix_b2b_dynamic_rule_conditions_cart_item_matches_selector( $cart_item, $selector ) ) {
 				$matches = true;
 				break;
 			}
@@ -257,7 +257,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * Match a cart line against one product, category, or tag selector.
 	 */
-	private static function cart_item_matches_selector( $cart_item, $selector ) {
+	private static function codematrix_b2b_dynamic_rule_conditions_cart_item_matches_selector( $cart_item, $selector ) {
 		$parts = explode( '_', $selector, 2 );
 		if ( 2 !== count( $parts ) ) {
 			return false;
@@ -284,7 +284,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * Ignore child/free lines that B2BKing already excludes from quantity rules.
 	 */
-	private static function include_cart_item( $cart_item, $cart_item_key, $rule_id ) {
+	private static function codematrix_b2b_dynamic_rule_conditions_include_cart_item( $cart_item, $cart_item_key, $rule_id ) {
 		$excluded_keys = array(
 			'free_product',
 			'wd_is_free_gift',
@@ -318,7 +318,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * Request-local cache key that changes whenever relevant cart data changes.
 	 */
-	private static function get_quantity_cache_key( $rule_id, $cart_items ) {
+	private static function codematrix_b2b_dynamic_rule_conditions_get_quantity_cache_key( $rule_id, $cart_items ) {
 		if ( ! apply_filters( 'b2bking_applicable_products_total_quantity_request_cache_enabled', true, $rule_id ) ) {
 			return false;
 		}
@@ -336,7 +336,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 				'product_id'   => isset( $cart_item['product_id'] ) ? absint( $cart_item['product_id'] ) : 0,
 				'variation_id' => isset( $cart_item['variation_id'] ) ? absint( $cart_item['variation_id'] ) : 0,
 				'quantity'     => isset( $cart_item['quantity'] ) ? (float) $cart_item['quantity'] : 0.0,
-				'included'     => self::include_cart_item( $cart_item, $cart_item_key, $rule_id ),
+				'included'     => self::codematrix_b2b_dynamic_rule_conditions_include_cart_item( $cart_item, $cart_item_key, $rule_id ),
 			);
 		}
 
@@ -346,7 +346,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * Compare a total to the operator/value stored by both rule editors.
 	 */
-	private static function compare( $quantity, $operator, $value ) {
+	private static function codematrix_b2b_dynamic_rule_conditions_compare( $quantity, $operator, $value ) {
 		if ( ! is_numeric( $value ) ) {
 			return false;
 		}
