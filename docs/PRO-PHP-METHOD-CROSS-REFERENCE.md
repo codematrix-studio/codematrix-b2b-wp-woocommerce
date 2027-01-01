@@ -1723,3 +1723,13 @@ GitHub Actions для этого коммита подтвердили:
 - WooCommerce order storage compatibility — успешно для HPOS и legacy storage на PHP 8.2 и 8.5.
 
 Таким образом, ранее описанный в разделе 77 runtime/order-storage сбой устранён, и все три указанных CI-направления прошли после исправления.
+
+
+
+## 79. Repository-wide private-method naming verification
+
+После исправления runtime regression выполнена повторная статическая сверка приватных методов по всем 37 активным PRO-классам из инвентаря раздела 1. Проверены реальные PHP-файлы классов, включая Globalhelper, Admin/Settings/Public, gateway и Blocks-классы, email-классы, MCP/Shopify components и модули Customer Pricing, Dynamic Rules, Group Rules, Price Storage и Registration Files.
+
+Результат: среди проверенных объявлений `private function` и `private static function` не обнаружено методов без префикса `codematrix_b2b_`, за исключением специальных конструкторов `__construct`, которые должны сохранять имя PHP magic method. В частности, в `includes/class-b2bking-global-helper.php` все четыре приватных метода уже имеют префикс; в `public/class-b2bking-public.php` все пять приватных методов также имеют префикс.
+
+Это статическая проверка объявлений приватных методов, а не аудит всех публичных методов, callback identifiers, hooks, storage keys или внешних интеграционных контрактов. Никаких переименований кода в этом проходе не выполнялось. Проверка проведена по состоянию ветки `main` перед коммитом этого раздела.
