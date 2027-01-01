@@ -1172,7 +1172,7 @@ class B2BKing_Group_Rules_Pro {
 
         // Backward compatibility for clients that still submit one group as group_ID.
         if (empty($source_group_ids) && strpos($rule_source_groups, 'group_') === 0) {
-            $legacy_source_group_id = self::parse_group_id($rule_source_groups);
+            $legacy_source_group_id = self::codematrix_b2b_group_rule_parse_group_id($rule_source_groups);
             if ($legacy_source_group_id !== '' && ctype_digit((string) $legacy_source_group_id)) {
                 $source_group_ids[] = (int) $legacy_source_group_id;
             }
@@ -1199,7 +1199,7 @@ class B2BKing_Group_Rules_Pro {
 
         // The destination must be an existing, published B2BKing group.
         // Validate the complete ID instead of allowing numeric-prefix coercion.
-        $target_group_id = self::get_valid_group_id($rule_target_group);
+        $target_group_id = self::codematrix_b2b_group_rule_get_valid_group_id($rule_target_group);
         $target_group = $target_group_id > 0 ? get_post($target_group_id) : null;
         if (!$target_group || $target_group->post_type !== 'b2bking_group' || $target_group->post_status !== 'publish') {
             wp_send_json_error('Invalid target group.');
@@ -1788,7 +1788,7 @@ class B2BKing_Group_Rules_Pro {
 		}
 
 		$current_group_id = b2bking()->get_user_group($user_id);
-		$rules = self::get_all_rules_cached();
+		$rules = self::codematrix_b2b_group_rule_get_all_rules_cached();
 		if (empty($rules)){
 			return false;
 		}
@@ -1824,7 +1824,7 @@ class B2BKing_Group_Rules_Pro {
 			$threshold_max = get_post_meta($rule->ID,'b2bking_rule_threshold_max', true);
 			$rolling_days = (int) get_post_meta($rule->ID,'b2bking_rule_rolling_days', true);
 			$target_group_raw = get_post_meta($rule->ID,'b2bking_rule_target_group', true) ?: get_post_meta($rule->ID,'b2bking_rule_who', true);
-			$target_group_id = self::parse_group_id($target_group_raw);
+			$target_group_id = self::codematrix_b2b_group_rule_parse_group_id($target_group_raw);
 			if (empty($target_group_id)){
 				continue;
 			}
@@ -2349,7 +2349,7 @@ class B2BKing_Group_Rules_Pro {
         // Get all-time totals via a separate full-history query.
         // These power total_spent / order_count_total and must not be capped at the rolling-index window.
         // The delta mechanism keeps them accurate on every subsequent order status change.
-        $rebuilt['all'] = self::compute_all_time_totals_from_db($user_id, $statuses);
+        $rebuilt['all'] = self::codematrix_b2b_group_rule_compute_all_time_totals_from_db($user_id, $statuses);
 
         // Mark as initialized so we don't backfill again
         $rebuilt['init'] = 1;
@@ -2367,14 +2367,14 @@ class B2BKing_Group_Rules_Pro {
      * WOOCS sites require full order objects for per-order currency conversion, so
      * those fall back to a batched wc_get_orders() loop.
      */
-    private static function compute_all_time_totals_from_db($user_id, $statuses) {
+    private static function codematrix_b2b_group_rule_compute_all_time_totals_from_db($user_id, $statuses) {
         $customer_ids = self::codematrix_b2b_group_rule_get_account_customer_ids($user_id);
         if (empty($customer_ids) || empty($statuses)){
             return array('c' => 0, 'a' => 0.0);
         }
 
         if (defined('WOOCS_VERSION')) {
-            return self::compute_all_time_totals_via_orders($user_id, $statuses);
+            return self::codematrix_b2b_group_rule_compute_all_time_totals_via_orders($user_id, $statuses);
         }
 
         global $wpdb;
@@ -2424,7 +2424,7 @@ class B2BKing_Group_Rules_Pro {
      * Fallback for WOOCS sites: loads orders in batches to keep memory bounded
      * while still applying per-order currency conversion.
      */
-    private static function compute_all_time_totals_via_orders($user_id, $statuses) {
+    private static function codematrix_b2b_group_rule_compute_all_time_totals_via_orders($user_id, $statuses) {
         if (empty($statuses)){
             return array('c' => 0, 'a' => 0.0);
         }
@@ -2457,7 +2457,7 @@ class B2BKing_Group_Rules_Pro {
 
 	/* -------------------- Helpers (private static) -------------------- */
 
-	private static function get_all_rules_cached(){
+	private static function codematrix_b2b_group_rule_get_all_rules_cached(){
 		$cache_key = self::RULES_CACHE_KEY;
 		$rules = get_transient($cache_key);
 		if ($rules === false){
@@ -2480,7 +2480,7 @@ class B2BKing_Group_Rules_Pro {
      * @param mixed $raw_group_id Untrusted destination group value.
      * @return int Valid positive group ID, or 0 when invalid.
      */
-    private static function get_valid_group_id($raw_group_id) {
+    private static function codematrix_b2b_group_rule_get_valid_group_id($raw_group_id) {
         if (!is_string($raw_group_id) && !is_int($raw_group_id)) {
             return 0;
         }
@@ -2506,7 +2506,7 @@ class B2BKing_Group_Rules_Pro {
         return $group_id === false ? 0 : $group_id;
     }
 
-	private static function parse_group_id($raw){
+	private static function codematrix_b2b_group_rule_parse_group_id($raw){
 		if (empty($raw)){
 			return '';
 		}
