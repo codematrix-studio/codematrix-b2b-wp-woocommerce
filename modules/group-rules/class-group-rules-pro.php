@@ -46,7 +46,7 @@ class B2BKing_Group_Rules_Pro {
 
         // CPT order storage restores via wp_untrash_post(); HPOS has its own
         // WooCommerce lifecycle hook. Register only the active storage path.
-        $hpos_enabled = self::is_hpos_enabled();
+        $hpos_enabled = self::codematrix_b2b_group_rule_is_hpos_enabled();
         if ($hpos_enabled) {
             add_action('woocommerce_untrash_order', array($this, 'on_order_untrashed'), 10, 1);
         } else {
@@ -761,7 +761,7 @@ class B2BKing_Group_Rules_Pro {
             // Build concise description (avoid redundancy), allow override via filter
             $raw_description = $rule->post_content;
             if (trim((string) $raw_description) === '') {
-                $raw_description = $this->generate_rule_description($condition_text, $condition);
+                $raw_description = $this->codematrix_b2b_group_rule_generate_rule_description($condition_text, $condition);
             }
             $description = apply_filters(
                 'b2bking_group_rules_pro_rule_description',
@@ -1254,7 +1254,7 @@ class B2BKing_Group_Rules_Pro {
         $rule_id = (int) $result;
         
         // Convert new condition format to old format for backward compatibility
-        $old_condition = $this->convert_new_condition_to_old($rule_applies, $rule_operator);
+        $old_condition = $this->codematrix_b2b_group_rule_convert_new_condition_to_old($rule_applies, $rule_operator);
         
         // Save current and legacy metadata together. If any write fails,
         // restore the previous metadata so the rule cannot be left half-updated.
@@ -1649,7 +1649,7 @@ class B2BKing_Group_Rules_Pro {
      * - Days Since Last Order → "Reactivation trigger"
      * - Days Since First Order → "Onboarding progression"
      */
-    private function generate_rule_description($condition_text, $condition_key) {
+    private function codematrix_b2b_group_rule_generate_rule_description($condition_text, $condition_key) {
         $label = trim((string) $condition_text);
         $key = (string) $condition_key;
         $l = strtolower($label);
@@ -1705,7 +1705,7 @@ class B2BKing_Group_Rules_Pro {
      * Convert new condition format to old format for backward compatibility
      * Note: Order count and days conditions are NOT converted to old format since the old system doesn't support them
      */
-    private function convert_new_condition_to_old($new_condition, $operator) {
+    private function codematrix_b2b_group_rule_convert_new_condition_to_old($new_condition, $operator) {
         // Preserve legacy aliases only where the legacy engine can represent
         // the exact operator and period semantics. New PRO-only semantics stay
         // in the normalized format and are ignored by the legacy fallback.
@@ -1746,7 +1746,7 @@ class B2BKing_Group_Rules_Pro {
 			return false;
 		}
 		$user_id = b2bking()->get_top_parent_account($user_id);
-		return self::apply_group_rules_pro_for_user($user_id, array('order' => $order));
+		return self::codematrix_b2b_group_rule_apply_for_user($user_id, array('order' => $order));
 	}
 
 	/**
@@ -1768,7 +1768,7 @@ class B2BKing_Group_Rules_Pro {
 		if ($last_run === $today){
 			return false;
 		}
-		$changed = self::apply_group_rules_pro_for_user($user_id, array('context' => 'periodic'));
+		$changed = self::codematrix_b2b_group_rule_apply_for_user($user_id, array('context' => 'periodic'));
 		update_user_meta($user_id, 'b2bking_grpro_last_periodic_run', $today);
 		return $changed;
 	}
@@ -1781,7 +1781,7 @@ class B2BKing_Group_Rules_Pro {
 	 * @param array $context Optional: ['order'=>WC_Order, 'context'=>'periodic']
 	 * @return bool
 	 */
-	private static function apply_group_rules_pro_for_user($user_id, $context = array()){
+	private static function codematrix_b2b_group_rule_apply_for_user($user_id, $context = array()){
 		// Only B2B users are moved by rules
 		if (get_user_meta($user_id,'b2bking_b2buser', true) !== 'yes'){
 			return false;
@@ -1907,7 +1907,7 @@ class B2BKing_Group_Rules_Pro {
 			return;
 		}
 
-		self::$order_customer_ids_before_save[$order_id] = self::get_persisted_order_customer_id($order_id);
+		self::$order_customer_ids_before_save[$order_id] = self::codematrix_b2b_group_rule_get_persisted_order_customer_id($order_id);
 	}
 
 	/**
@@ -1917,17 +1917,17 @@ class B2BKing_Group_Rules_Pro {
 	/**
 	 * Detect the active WooCommerce order storage without duplicating HPOS API checks.
 	 */
-	private static function is_hpos_enabled(){
+	private static function codematrix_b2b_group_rule_is_hpos_enabled(){
 		$class = 'Automattic\\WooCommerce\\Utilities\\OrderUtil';
 		return class_exists($class)
 			&& method_exists($class, 'custom_orders_table_usage_is_enabled')
 			&& $class::custom_orders_table_usage_is_enabled();
 	}
 
-	private static function get_persisted_order_customer_id($order_id){
+	private static function codematrix_b2b_group_rule_get_persisted_order_customer_id($order_id){
 		global $wpdb;
 
-		if (self::is_hpos_enabled()) {
+		if (self::codematrix_b2b_group_rule_is_hpos_enabled()) {
 			return absint($wpdb->get_var($wpdb->prepare(
 				"SELECT customer_id FROM {$wpdb->prefix}wc_orders WHERE id = %d",
 				(int) $order_id
@@ -2092,7 +2092,7 @@ class B2BKing_Group_Rules_Pro {
 		}
 
 		// Immediately evaluate rules for this user (bypass daily throttle)
-		$changed = self::apply_group_rules_pro_for_user($user_id, array('context' => 'status_change'));
+		$changed = self::codematrix_b2b_group_rule_apply_for_user($user_id, array('context' => 'status_change'));
 		if ($changed){
 			b2bking()->clear_caches_transients($user_id);
 			b2bking()->codematrix_b2b_clear_rules_caches();
@@ -2381,7 +2381,7 @@ class B2BKing_Group_Rules_Pro {
         $customer_placeholders = implode(',', array_fill(0, count($customer_ids), '%d'));
         $status_placeholders = implode(',', array_fill(0, count($statuses), '%s'));
 
-        if (self::is_hpos_enabled()) {
+        if (self::codematrix_b2b_group_rule_is_hpos_enabled()) {
 
             // HPOS
             $row = $wpdb->get_row($wpdb->prepare(
@@ -2710,7 +2710,7 @@ class B2BKing_Group_Rules_Pro {
 			$customer_placeholders = implode(',', array_fill(0, count($customer_ids), '%d'));
 			$status_placeholders = implode(',', array_fill(0, count($statuses), '%s'));
 
-			if (self::is_hpos_enabled()) {
+			if (self::codematrix_b2b_group_rule_is_hpos_enabled()) {
 				$row = $wpdb->get_row($wpdb->prepare(
 					"SELECT
 						COALESCE(SUM(total_amount), 0) AS incl_tax,
