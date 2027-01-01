@@ -14,25 +14,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class B2bking_Dynamic_Rule_Conditions {
 	const APPLICABLE_PRODUCTS_TOTAL_QUANTITY = 'selected_products_total_quantity';
 
-	private static $initialized = false;
+	private static $codematrix_b2b_dynamic_rule_conditions_initialized = false;
 	private static $quantity_cache = array();
 
 	/**
 	 * Register the shared rule precondition.
 	 */
-	public static function init() {
-		if ( self::$initialized ) {
+	public static function codematrix_b2b_dynamic_rule_conditions_init() {
+		if ( self::$codematrix_b2b_dynamic_rule_conditions_initialized ) {
 			return;
 		}
 
-		self::$initialized = true;
-		add_filter( 'b2bking_applied_rules', array( __CLASS__, 'filter_rules' ), 5 );
+		self::$codematrix_b2b_dynamic_rule_conditions_initialized = true;
+		add_filter( 'b2bking_applied_rules', array( __CLASS__, 'codematrix_b2b_dynamic_rule_conditions_filter_rules' ), 5 );
 	}
 
 	/**
 	 * Human-readable label shared by both dynamic-rule editors.
 	 */
-	public static function get_applicable_products_total_quantity_label() {
+	public static function codematrix_b2b_dynamic_rule_conditions_codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity_label() {
 		return esc_html__( 'Applicable Products Total Quantity', 'b2bking' );
 	}
 
@@ -45,7 +45,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 	 * @param array $rules Rule post IDs.
 	 * @return array
 	 */
-	public static function filter_rules( $rules ) {
+	public static function codematrix_b2b_dynamic_rule_conditions_filter_rules( $rules ) {
 		if ( ! is_array( $rules ) || empty( $rules ) ) {
 			return $rules;
 		}
@@ -77,7 +77,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 			return false;
 		}
 
-		$quantity = self::get_applicable_products_total_quantity( $rule_id );
+		$quantity = self::codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity( $rule_id );
 		foreach ( $conditions as $condition ) {
 			if ( ! self::codematrix_b2b_dynamic_rule_conditions_compare( $quantity, $condition['operator'], $condition['value'] ) ) {
 				return false;
@@ -135,7 +135,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * Calculate quantity across the rule's complete Applies To scope.
 	 */
-	public static function get_applicable_products_total_quantity( $rule_id ) {
+	public static function codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity( $rule_id ) {
 		$woocommerce = function_exists( 'WC' ) ? WC() : null;
 		$cart        = is_object( $woocommerce ) ? $woocommerce->cart : null;
 		if ( ! is_object( $cart ) || ! is_callable( array( $cart, 'get_cart' ) ) ) {
