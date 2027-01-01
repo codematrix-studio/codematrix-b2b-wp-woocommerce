@@ -487,7 +487,7 @@ class B2bking_Price_Storage {
 		}
 
 		if ( $table_hit && class_exists( 'B2bking_Globalhelper' ) ) {
-			B2bking_Globalhelper::sync_wpml_product_meta_change( 0, $object_id, $meta_key, '' );
+			B2bking_Globalhelper::codematrix_b2b_sync_wpml_product_meta_change( 0, $object_id, $meta_key, '' );
 		}
 		return $table_hit ? true : false;
 	}
