@@ -4183,7 +4183,7 @@ class B2bking {
 			$exclude_arr[] = $mkcredit_id;
 		}
 
-		$exclude_arr = array_merge($exclude_arr, $this->get_products_hidden_from_public_sitemaps());
+		$exclude_arr = array_merge($exclude_arr, $this->codematrix_b2b_legacy_core_get_products_hidden_from_public_sitemaps());
 
 	    return array_values(array_unique(array_map('absint', $exclude_arr)));
 	}
@@ -4192,14 +4192,14 @@ class B2bking {
 		if ('product' === $post_type){
 			$args['post__not_in'] = array_values(array_unique(array_merge(
 				isset($args['post__not_in']) ? (array) $args['post__not_in'] : array(),
-				$this->get_products_hidden_from_public_sitemaps()
+				$this->codematrix_b2b_legacy_core_get_products_hidden_from_public_sitemaps()
 			)));
 		}
 
 		return $args;
 	}
 
-	private function get_products_hidden_from_public_sitemaps() {
+	private function codematrix_b2b_legacy_core_get_products_hidden_from_public_sitemaps() {
 		if (intval(get_option('b2bking_disable_visibility_setting', 0)) === 1 || intval(get_option('b2bking_all_products_visible_all_users_setting', 1)) === 1 || get_option('b2bking_plugin_status_setting', 'b2b') === 'disabled'){
 			return array();
 		}
@@ -8749,7 +8749,7 @@ class B2bking {
 		update_user_meta($user_id, 'b2bking_account_approved', 'no');
 		update_user_meta($user_id, 'b2bking_b2buser', 'no');
 		update_user_meta($user_id, 'b2bking_account_deactivated', 'yes');
-		$this->b2bking_destroy_account_sessions($user_id);
+		$this->codematrix_b2b_legacy_core_b2bking_destroy_account_sessions($user_id);
 
 		echo 'success';
 		exit();	
@@ -8792,7 +8792,7 @@ class B2bking {
 		return $user;
 	}
 
-	private function b2bking_destroy_account_sessions($user_id){
+	private function codematrix_b2b_legacy_core_b2bking_destroy_account_sessions($user_id){
 		$accounts = array(array(absint($user_id), 0));
 		$checked_accounts = array();
 
