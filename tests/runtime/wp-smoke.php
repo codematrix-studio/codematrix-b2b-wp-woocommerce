@@ -311,7 +311,7 @@ $runtime_registration_field_id = wp_insert_post(
 update_post_meta( $runtime_registration_field_id, 'b2bking_custom_field_field_label', 'Original runtime field label' );
 update_post_meta( $runtime_registration_field_id, 'b2bking_custom_field_field_type', 'text' );
 update_post_meta( $runtime_registration_field_id, 'b2bking_custom_field_field_placeholder', 'Original placeholder' );
-$runtime_update_registration_field = new ReflectionMethod( 'B2bking_Mcp', 'update_registration_field' );
+$runtime_update_registration_field = new ReflectionMethod( 'B2bking_Mcp', 'codematrix_b2b_mcp_update_registration_field' );
 $runtime_update_registration_field->setAccessible( true );
 $runtime_registration_meta_fault = static function ( $query ) {
 	if ( false !== strpos( $query, 'UPDATE ' . $GLOBALS['wpdb']->postmeta ) && false !== strpos( $query, "meta_key = 'b2bking_custom_field_field_placeholder'" ) && false !== strpos( $query, 'Changed placeholder' ) ) {
@@ -6632,7 +6632,7 @@ $runtime_registration_role_id = wp_insert_post(
 update_post_meta( $runtime_registration_role_id, 'b2bking_custom_role_approval', 'automatic' );
 update_post_meta( $runtime_registration_role_id, 'b2bking_custom_role_automatic_approval_group', 'none' );
 update_post_meta( $runtime_registration_role_id, 'b2bking_custom_role_status', 1 );
-$runtime_update_registration_role = new ReflectionMethod( 'B2bking_Mcp', 'update_registration_role' );
+$runtime_update_registration_role = new ReflectionMethod( 'B2bking_Mcp', 'codematrix_b2b_mcp_update_registration_role' );
 $runtime_update_registration_role->setAccessible( true );
 $runtime_registration_role_faulted = false;
 $runtime_registration_role_fault = static function ( $query ) use ( &$runtime_registration_role_faulted ) {
@@ -6676,7 +6676,7 @@ $runtime_group_credit_fault = static function ( $query ) use ( &$runtime_group_c
 	return $query;
 };
 add_filter( 'query', $runtime_group_credit_fault );
-$runtime_partial_group_result = B2bking_Mcp::create_group(
+$runtime_partial_group_result = B2bking_Mcp::codematrix_b2b_mcp_create_group(
 	array(
 		'name'                => 'CodeMatrix Runtime Partial Persistence Group',
 		'credit_limit'        => 123.45,
