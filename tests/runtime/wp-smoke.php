@@ -3772,6 +3772,12 @@ codematrix_runtime_assert(
 	&& '55.00' === (string) $customer_pricing_storage_deleted_prices['regular']
 	&& '' === (string) $customer_pricing_storage_deleted_prices['sale'],
 	'Customer Pricing removes an individual sale price from optimized Price Storage while preserving the regular price'
+	. ' [save_success=' . var_export( $customer_pricing_storage_sale_delete_success, true )
+	. '; regular=' . var_export( $customer_pricing_storage_deleted_prices['regular'], true )
+	. '; sale=' . var_export( $customer_pricing_storage_deleted_prices['sale'], true )
+	. '; raw_sale_meta=' . var_export( get_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id, true ), true )
+	. '; storage_row=' . var_export( $wpdb->get_row( $wpdb->prepare( 'SELECT regular_price, sale_price, tiers FROM ' . B2bking_Price_Storage::table_name() . ' WHERE product_id = %d AND customer_key = %s', $dynamic_product_id, (string) $dynamic_user_id ), ARRAY_A ), true )
+	. ']'
 );
 $customer_pricing_storage_tier_delete_result = $customer_pricing_run_save_action(
 	'wp_ajax_b2bking_product_customer_price_save',
