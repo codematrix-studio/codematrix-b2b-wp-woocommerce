@@ -1518,7 +1518,7 @@ class B2bking_Mcp {
 			$group_id = self::codematrix_b2b_mcp_role_group_id( $role->ID );
 			if ( $enabled && $group_id > 0 && ! isset( $groups[ $group_id ] ) ) {
 				/* translators: 1: role name, 2: role ID */
-				$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'role_group_missing', sprintf( __( 'Registration role "%1$s" (ID %2$d) assigns a group that no longer exists. Fix it with update-registration-role.', 'b2bking' ), self::title( $role ), $role->ID ) );
+				$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'role_group_missing', sprintf( __( 'Registration role "%1$s" (ID %2$d) assigns a group that no longer exists. Fix it with update-registration-role.', 'b2bking' ), self::codematrix_b2b_mcp_title( $role ), $role->ID ) );
 			}
 		}
 		if ( $settings['registration_enabled'] && $settings['registration_roles_dropdown'] && empty( $selectable ) ) {
@@ -1698,7 +1698,7 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_invalid_group_name', __( 'A non-empty group name is required.', 'b2bking' ) );
 		}
 
-		if ( self::post_title_exists( 'b2bking_group', $name ) ) {
+		if ( self::codematrix_b2b_mcp_post_title_exists( 'b2bking_group', $name ) ) {
 			return new WP_Error( 'b2bking_mcp_group_exists', __( 'A B2BKing group with this name already exists.', 'b2bking' ) );
 		}
 
@@ -1785,7 +1785,7 @@ class B2bking_Mcp {
 			if ( '' === $name ) {
 				return new WP_Error( 'b2bking_mcp_invalid_group_name', __( 'A non-empty group name is required.', 'b2bking' ) );
 			}
-			if ( self::post_title_exists( 'b2bking_group', $name, $group_id ) ) {
+			if ( self::codematrix_b2b_mcp_post_title_exists( 'b2bking_group', $name, $group_id ) ) {
 				return new WP_Error( 'b2bking_mcp_group_exists', __( 'A B2BKing group with this name already exists.', 'b2bking' ) );
 			}
 
@@ -1843,7 +1843,7 @@ class B2bking_Mcp {
 	private static function codematrix_b2b_mcp_format_group( $group, $member_counts = null ) {
 		$data = array(
 			'id'           => intval( $group->ID ),
-			'name'         => self::title( $group ),
+			'name'         => self::codematrix_b2b_mcp_title( $group ),
 			'credit_limit' => get_post_meta( $group->ID, 'b2bking_group_credit_limit', true ),
 		);
 
@@ -1871,7 +1871,7 @@ class B2bking_Mcp {
 		);
 
 		foreach ( $groups as $group ) {
-			$names[ intval( $group->ID ) ] = self::title( $group );
+			$names[ intval( $group->ID ) ] = self::codematrix_b2b_mcp_title( $group );
 		}
 
 		return $names;
@@ -2227,7 +2227,7 @@ class B2bking_Mcp {
 		if ( ! isset( $input['approval'] ) || ! in_array( $input['approval'], array( 'automatic', 'manual' ), true ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_approval', __( 'approval must be "automatic" or "manual".', 'b2bking' ) );
 		}
-		if ( self::post_title_exists( 'b2bking_custom_role', $name ) ) {
+		if ( self::codematrix_b2b_mcp_post_title_exists( 'b2bking_custom_role', $name ) ) {
 			return new WP_Error( 'b2bking_mcp_role_exists', __( 'A registration role with this name already exists.', 'b2bking' ) );
 		}
 
@@ -2244,7 +2244,7 @@ class B2bking_Mcp {
 				'post_type'   => 'b2bking_custom_role',
 				'post_status' => 'draft',
 				'post_title'  => $name,
-				'menu_order'  => isset( $input['sort_order'] ) ? intval( $input['sort_order'] ) : self::next_menu_order( 'b2bking_custom_role' ),
+				'menu_order'  => isset( $input['sort_order'] ) ? intval( $input['sort_order'] ) : self::codematrix_b2b_mcp_next_menu_order( 'b2bking_custom_role' ),
 			),
 			true
 		);
@@ -2253,7 +2253,7 @@ class B2bking_Mcp {
 		}
 
 		$meta = array(
-			'b2bking_custom_role_status'                    => self::bool_input( $input, 'enabled', true ) ? 1 : 0,
+			'b2bking_custom_role_status'                    => self::codematrix_b2b_mcp_bool_input( $input, 'enabled', true ) ? 1 : 0,
 			'b2bking_non_selectable'                         => 0,
 			'b2bking_custom_role_approval'                   => 'manual' === $input['approval'] ? 'manual' : 'automatic',
 			'b2bking_custom_role_automatic_approval_group'  => $group_id > 0 ? 'group_' . $group_id : 'none',
@@ -2323,7 +2323,7 @@ class B2bking_Mcp {
 			if ( '' === $name ) {
 				return new WP_Error( 'b2bking_mcp_invalid_role_name', __( 'A non-empty role name is required.', 'b2bking' ) );
 			}
-			if ( self::post_title_exists( 'b2bking_custom_role', $name, $role_id ) ) {
+			if ( self::codematrix_b2b_mcp_post_title_exists( 'b2bking_custom_role', $name, $role_id ) ) {
 				return new WP_Error( 'b2bking_mcp_role_exists', __( 'A registration role with this name already exists.', 'b2bking' ) );
 			}
 			$post_data['post_title'] = $name;
@@ -2339,7 +2339,7 @@ class B2bking_Mcp {
 		if ( null !== $group_id ) {
 			$meta['b2bking_custom_role_automatic_approval_group'] = $group_id > 0 ? 'group_' . $group_id : 'none';
 		}
-		$enabled = self::bool_input( $input, 'enabled' );
+		$enabled = self::codematrix_b2b_mcp_bool_input( $input, 'enabled' );
 		if ( null !== $enabled ) {
 			$meta['b2bking_custom_role_status'] = $enabled ? 1 : 0;
 		}
@@ -2494,7 +2494,7 @@ class B2bking_Mcp {
 
 		return array(
 			'id'          => intval( $role->ID ),
-			'name'        => self::title( $role ),
+			'name'        => self::codematrix_b2b_mcp_title( $role ),
 			'enabled'     => $enabled,
 			'placeholder' => 1 === intval( get_post_meta( $role->ID, 'b2bking_non_selectable', true ) ),
 			'approval'    => 'manual' === $approval ? 'manual' : 'automatic',
@@ -2521,7 +2521,7 @@ class B2bking_Mcp {
 				'post_type'   => 'b2bking_custom_field',
 				'post_status' => 'draft',
 				'post_title'  => $meta['b2bking_custom_field_field_label'],
-				'menu_order'  => isset( $input['sort_order'] ) ? intval( $input['sort_order'] ) : self::next_menu_order( 'b2bking_custom_field' ),
+				'menu_order'  => isset( $input['sort_order'] ) ? intval( $input['sort_order'] ) : self::codematrix_b2b_mcp_next_menu_order( 'b2bking_custom_field' ),
 			),
 			true
 		);
@@ -2754,7 +2754,7 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_field_options_required', __( 'select, checkbox and radio fields need options.', 'b2bking' ) );
 		}
 
-		if ( 'billing_vat' === $connection && ( isset( $input['billing_connection'] ) || self::bool_input( $input, 'enabled' ) ) ) {
+		if ( 'billing_vat' === $connection && ( isset( $input['billing_connection'] ) || self::codematrix_b2b_mcp_bool_input( $input, 'enabled' ) ) ) {
 			foreach ( self::codematrix_b2b_mcp_field_posts() as $other ) {
 				if ( intval( $other->ID ) !== $field_id && 'billing_vat' === get_post_meta( $other->ID, 'b2bking_custom_field_billing_connection', true ) && 1 === intval( get_post_meta( $other->ID, 'b2bking_custom_field_status', true ) ) ) {
 					/* translators: %d: field ID */
@@ -2795,13 +2795,13 @@ class B2bking_Mcp {
 			'vies_validation'             => 'b2bking_custom_field_VAT_VIES_validation',
 		);
 		foreach ( $flags as $property => $key ) {
-			$value = self::bool_input( $input, $property );
+			$value = self::codematrix_b2b_mcp_bool_input( $input, $property );
 			if ( null !== $value ) {
 				$meta[ $key ] = $value ? 1 : 0;
 			}
 		}
 
-		$show_at_checkout = self::bool_input( $input, 'show_at_checkout' );
+		$show_at_checkout = self::codematrix_b2b_mcp_bool_input( $input, 'show_at_checkout' );
 		if ( true === $show_at_checkout && ! in_array( $connection, array( 'none', 'billing_vat' ), true ) ) {
 			return new WP_Error( 'b2bking_mcp_checkout_not_applicable', __( 'show_at_checkout only applies to fields without a billing connection or to the VAT field; WooCommerce already shows its own billing fields at checkout.', 'b2bking' ) );
 		}
@@ -2972,7 +2972,7 @@ class B2bking_Mcp {
 	private static function codematrix_b2b_mcp_field_role_ids( $field_id ) {
 		$setting = (string) get_post_meta( $field_id, 'b2bking_custom_field_registration_role', true );
 		if ( 'multipleroles' === $setting ) {
-			return self::prefixed_ids( get_post_meta( $field_id, 'b2bking_custom_field_multiple_roles', true ), 'role_' );
+			return self::codematrix_b2b_mcp_prefixed_ids( get_post_meta( $field_id, 'b2bking_custom_field_multiple_roles', true ), 'role_' );
 		}
 		if ( 0 === strpos( $setting, 'role_' ) ) {
 			return array( intval( substr( $setting, 5 ) ) );
@@ -3371,7 +3371,7 @@ class B2bking_Mcp {
 			'products'        => $products,
 			'total'           => intval( $total ),
 			'tier_value_type' => self::codematrix_b2b_mcp_tier_value_type(),
-			'groups'          => self::group_list( $groups ),
+			'groups'          => self::codematrix_b2b_mcp_group_list( $groups ),
 		);
 		if ( ! empty( $not_found ) ) {
 			$result['not_found'] = $not_found;
@@ -3494,7 +3494,7 @@ class B2bking_Mcp {
 		if ( 1 === intval( get_option( 'b2bking_disable_group_tiered_pricing_setting', 0 ) ) ) {
 			$result['warning'] = __( 'Group and tiered pricing is disabled in B2BKing > Settings > Other > Components, so these prices are saved but not applied.', 'b2bking' );
 		}
-		if ( self::wpml_active() ) {
+		if ( self::codematrix_b2b_mcp_wpml_active() ) {
 			$result['note'] = __( 'WPML is active: prices were saved on the given product IDs. If translated products do not copy B2BKing price fields, set prices on the translations too.', 'b2bking' );
 		}
 
@@ -4108,7 +4108,7 @@ class B2bking_Mcp {
 			'total'                => $total,
 			'visibility_enforced'  => 1 !== intval( get_option( 'b2bking_all_products_visible_all_users_setting', 1 ) ) && 1 !== intval( get_option( 'b2bking_disable_visibility_setting', 0 ) ),
 			'hidden_has_priority'  => 1 === intval( get_option( 'b2bking_hidden_has_priority_setting', 0 ) ),
-			'groups'               => self::group_list( $groups ),
+			'groups'               => self::codematrix_b2b_mcp_group_list( $groups ),
 		);
 	}
 
@@ -4120,7 +4120,7 @@ class B2bking_Mcp {
 		if ( false === $ids || empty( $ids ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_ids', __( 'ids must be a non-empty list of positive integer IDs.', 'b2bking' ) );
 		}
-		$inherit_requested = true === self::bool_input( $input, 'inherit_from_categories' );
+		$inherit_requested = true === self::codematrix_b2b_mcp_bool_input( $input, 'inherit_from_categories' );
 		if ( 'category' === $type && $inherit_requested ) {
 			return new WP_Error( 'b2bking_mcp_invalid_inheritance', __( 'inherit_from_categories is available for products only.', 'b2bking' ) );
 		}
@@ -4129,12 +4129,12 @@ class B2bking_Mcp {
 		// Audience changes as meta key => 1/0.
 		$changes = array();
 		foreach ( array( 'guests' => 'b2bking_group_0', 'b2c' => 'b2bking_group_b2c' ) as $property => $key ) {
-			$value = self::bool_input( $input, $property );
+			$value = self::codematrix_b2b_mcp_bool_input( $input, $property );
 			if ( null !== $value ) {
 				$changes[ $key ] = $value ? 1 : 0;
 			}
 		}
-		$all_groups = self::bool_input( $input, 'all_groups' );
+		$all_groups = self::codematrix_b2b_mcp_bool_input( $input, 'all_groups' );
 		if ( null !== $all_groups ) {
 			foreach ( array_keys( $groups ) as $group_id ) {
 				$changes[ 'b2bking_group_' . $group_id ] = $all_groups ? 1 : 0;
@@ -4395,7 +4395,7 @@ class B2bking_Mcp {
 	 */
 	private static function codematrix_b2b_mcp_sync_wpml_term_visibility( $term_id, $changes ) {
 		$errors = array();
-		if ( ! self::wpml_active() || 'product_cat' !== self::codematrix_b2b_mcp_visibility_taxonomy() ) {
+		if ( ! self::codematrix_b2b_mcp_wpml_active() || 'product_cat' !== self::codematrix_b2b_mcp_visibility_taxonomy() ) {
 			return $errors;
 		}
 
@@ -4429,7 +4429,7 @@ class B2bking_Mcp {
 	 */
 	private static function codematrix_b2b_mcp_sync_wpml_product_visibility( $product_id, $meta ) {
 		$errors = array();
-		if ( ! self::wpml_active() ) {
+		if ( ! self::codematrix_b2b_mcp_wpml_active() ) {
 			return $errors;
 		}
 
@@ -4565,7 +4565,7 @@ class B2bking_Mcp {
 		if ( '' === $name ) {
 			return new WP_Error( 'b2bking_mcp_invalid_rule_name', __( 'A non-empty rule name is required.', 'b2bking' ) );
 		}
-		if ( self::post_title_exists( 'b2bking_rule', $name ) ) {
+		if ( self::codematrix_b2b_mcp_post_title_exists( 'b2bking_rule', $name ) ) {
 			return new WP_Error( 'b2bking_mcp_rule_exists', __( 'A B2BKing pricing rule with this name already exists.', 'b2bking' ) );
 		}
 
@@ -4666,19 +4666,19 @@ class B2bking_Mcp {
 				}
 			}
 
-			if ( 1 === count( $objects ) && ! self::wpml_active() ) {
+			if ( 1 === count( $objects ) && ! self::codematrix_b2b_mcp_wpml_active() ) {
 				$applies = $prefix . $objects[0];
 			} else {
 				// Several items, or WPML: store as multiple options so translations are included.
 				$applies      = 'multiple_options';
-				$applies_list = self::expand_wpml_rule_items( $prefix . implode( ',' . $prefix, $objects ) );
+				$applies_list = self::codematrix_b2b_mcp_expand_wpml_rule_items( $prefix . implode( ',' . $prefix, $objects ) );
 			}
 		}
 
 		// Type-specific settings.
 		$stored_type = $type;
 		$raise       = 'no';
-		$show_sale   = self::bool_input( $input, 'show_as_sale_price', false ) ? 1 : 0;
+		$show_sale   = self::codematrix_b2b_mcp_bool_input( $input, 'show_as_sale_price', false ) ? 1 : 0;
 		$countries   = '';
 		$requires    = '';
 		$showtax     = '';
@@ -4697,13 +4697,13 @@ class B2bking_Mcp {
 				}
 			}
 			$countries = implode( ',', $list );
-			$requires  = self::bool_input( $input, 'require_validated_vat', false ) ? 'validated_vat' : 'nothing';
+			$requires  = self::codematrix_b2b_mcp_bool_input( $input, 'require_validated_vat', false ) ? 'validated_vat' : 'nothing';
 			$tax_modes = array( 'exempt' => 'no', 'charge_in_cart' => 'yes', 'withholding_display' => 'display_only' );
 			$tax_mode  = isset( $input['tax_payment'], $tax_modes[ $input['tax_payment'] ] ) ? $input['tax_payment'] : 'exempt';
 			$showtax   = $tax_modes[ $tax_mode ];
 		}
 
-		$duplicates = self::similar_rule_ids( $stored_type, $raise, $who, $applies, $who_list, $applies_list );
+		$duplicates = self::codematrix_b2b_mcp_similar_rule_ids( $stored_type, $raise, $who, $applies, $who_list, $applies_list );
 
 		global $wpdb;
 		$min_order = $wpdb->get_var( $wpdb->prepare( "SELECT MIN(menu_order) FROM {$wpdb->posts} WHERE post_type = %s AND post_status IN ('publish', 'draft')", 'b2bking_rule' ) );
@@ -4856,15 +4856,15 @@ class B2bking_Mcp {
 
 		$data = array(
 			'id'                 => intval( $rule->ID ),
-			'name'               => self::title( $rule ),
+			'name'               => self::codematrix_b2b_mcp_title( $rule ),
 			'type'               => $public,
 			'amount'             => get_post_meta( $rule->ID, 'b2bking_rule_howmuch', true ),
 			'target'             => $who,
 			'scope'              => $applies,
 			'calculation'        => get_post_meta( $rule->ID, 'b2bking_rule_quantity_value', true ),
 			'enabled'            => 'publish' === $rule->post_status,
-			'target_description' => self::describe_rule_items( 'multiple_options' === $who ? get_post_meta( $rule->ID, 'b2bking_rule_who_multiple_options', true ) : $who, $groups ),
-			'scope_description'  => self::describe_rule_items( in_array( $applies, array( 'multiple_options', 'excluding_multiple_options' ), true ) ? get_post_meta( $rule->ID, 'b2bking_rule_applies_multiple_options', true ) : $applies, $groups ),
+			'target_description' => self::codematrix_b2b_mcp_describe_rule_items( 'multiple_options' === $who ? get_post_meta( $rule->ID, 'b2bking_rule_who_multiple_options', true ) : $who, $groups ),
+			'scope_description'  => self::codematrix_b2b_mcp_describe_rule_items( in_array( $applies, array( 'multiple_options', 'excluding_multiple_options' ), true ) ? get_post_meta( $rule->ID, 'b2bking_rule_applies_multiple_options', true ) : $applies, $groups ),
 		);
 
 		if ( $public !== $type ) {
@@ -4906,7 +4906,7 @@ class B2bking_Mcp {
 	/**
 	 * Human readable form of rule audience/scope values such as "group_12" or "product_5,category_7".
 	 */
-	private static function describe_rule_items( $value, $groups ) {
+	private static function codematrix_b2b_mcp_describe_rule_items( $value, $groups ) {
 		$labels = array(
 			'everyone_registered_b2b' => __( 'All B2B customers', 'b2bking' ),
 			'everyone_registered_b2c' => __( 'B2C customers', 'b2bking' ),
@@ -4963,7 +4963,7 @@ class B2bking_Mcp {
 	 * Enabled rules with the same type, audience and scope (including the same group/product lists)
 	 * as a rule about to be created.
 	 */
-	private static function similar_rule_ids( $type, $raise, $who, $applies, $who_list, $applies_list ) {
+	private static function codematrix_b2b_mcp_similar_rule_ids( $type, $raise, $who, $applies, $who_list, $applies_list ) {
 		$meta_query = array(
 			'relation' => 'AND',
 			array( 'key' => 'b2bking_rule_what', 'value' => $type ),
@@ -5011,8 +5011,8 @@ class B2bking_Mcp {
 	/**
 	 * Adds WPML translations of products and categories to a rule item list, like the rule editors do.
 	 */
-	private static function expand_wpml_rule_items( $items ) {
-		if ( ! self::wpml_active() ) {
+	private static function codematrix_b2b_mcp_expand_wpml_rule_items( $items ) {
+		if ( ! self::codematrix_b2b_mcp_wpml_active() ) {
 			return $items;
 		}
 
@@ -5048,7 +5048,7 @@ class B2bking_Mcp {
 	/**
 	 * Reads a boolean input property, accepting the string forms the REST validator allows.
 	 */
-	private static function bool_input( $input, $key, $default = null ) {
+	private static function codematrix_b2b_mcp_bool_input( $input, $key, $default = null ) {
 		if ( ! is_array( $input ) || ! array_key_exists( $key, $input ) || null === $input[ $key ] ) {
 			return $default;
 		}
@@ -5056,11 +5056,11 @@ class B2bking_Mcp {
 		return rest_sanitize_boolean( $input[ $key ] );
 	}
 
-	private static function title( $post ) {
+	private static function codematrix_b2b_mcp_title( $post ) {
 		return wp_strip_all_tags( $post->post_title );
 	}
 
-	private static function group_list( $groups ) {
+	private static function codematrix_b2b_mcp_group_list( $groups ) {
 		$list = array();
 		foreach ( $groups as $group_id => $group_name ) {
 			$list[] = array( 'id' => $group_id, 'name' => $group_name );
@@ -5069,7 +5069,7 @@ class B2bking_Mcp {
 		return $list;
 	}
 
-	private static function prefixed_ids( $value, $prefix ) {
+	private static function codematrix_b2b_mcp_prefixed_ids( $value, $prefix ) {
 		$ids = array();
 		foreach ( explode( ',', (string) $value ) as $item ) {
 			$item = trim( $item );
@@ -5081,7 +5081,7 @@ class B2bking_Mcp {
 		return array_values( array_filter( $ids ) );
 	}
 
-	private static function post_title_exists( $post_type, $title, $exclude_id = 0 ) {
+	private static function codematrix_b2b_mcp_post_title_exists( $post_type, $title, $exclude_id = 0 ) {
 		$existing = get_posts(
 			array(
 				'post_type'   => $post_type,
@@ -5095,7 +5095,7 @@ class B2bking_Mcp {
 		return ! empty( array_diff( array_map( 'intval', $existing ), array( intval( $exclude_id ) ) ) );
 	}
 
-	private static function next_menu_order( $post_type ) {
+	private static function codematrix_b2b_mcp_next_menu_order( $post_type ) {
 		global $wpdb;
 
 		$max = $wpdb->get_var( $wpdb->prepare( "SELECT MAX(menu_order) FROM {$wpdb->posts} WHERE post_type = %s AND post_status IN ('publish','draft')", $post_type ) );
@@ -5103,7 +5103,7 @@ class B2bking_Mcp {
 		return null === $max ? 1 : intval( $max ) + 1;
 	}
 
-	private static function wpml_active() {
+	private static function codematrix_b2b_mcp_wpml_active() {
 		return defined( 'WPML_PLUGIN_FILE' ) || defined( 'ICL_SITEPRESS_VERSION' );
 	}
 
