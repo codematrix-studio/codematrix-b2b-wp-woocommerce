@@ -182,7 +182,7 @@ if ( $runtime_dynamic_minmax_enabled || $runtime_dynamic_required_multiple_enabl
 
 $runtime_default_shipping_zone = new WC_Shipping_Zone( 0 );
 $runtime_default_shipping_instance = $runtime_default_shipping_zone->add_shipping_method( 'flat_rate' );
-$runtime_shipping_methods_method = new ReflectionMethod( 'B2bking_Mcp', 'shipping_methods' );
+$runtime_shipping_methods_method = new ReflectionMethod( 'B2bking_Mcp', 'codematrix_b2b_mcp_shipping_methods' );
 $runtime_shipping_methods_method->setAccessible( true );
 $runtime_shipping_methods = $runtime_shipping_methods_method->invoke( null );
 $runtime_default_shipping_key = 'flat_rate:' . $runtime_default_shipping_instance;
@@ -214,7 +214,7 @@ $runtime_reference_fault_check = static function ( $needle, $replacement, $callb
 	codematrix_runtime_assert( $thrown, $message );
 };
 
-$runtime_query_int_method = new ReflectionMethod( 'B2bking_Registration_Files', 'query_int' );
+$runtime_query_int_method = new ReflectionMethod( 'B2bking_Registration_Files', 'codematrix_b2b_registration_file_query_int' );
 $runtime_query_int_method->setAccessible( true );
 $runtime_reference_fault_check(
 	'SELECT ID FROM codematrix_missing_registration_batch',
@@ -237,7 +237,7 @@ $runtime_shared_source_id = wp_insert_post(
 	true
 );
 update_post_meta( $runtime_shared_source_id, '_wp_attached_file', 'codematrix-runtime-shared-source.txt' );
-$runtime_process_method = new ReflectionMethod( 'B2bking_Registration_Files', 'process' );
+$runtime_process_method = new ReflectionMethod( 'B2bking_Registration_Files', 'codematrix_b2b_registration_file_process' );
 $runtime_process_method->setAccessible( true );
 $runtime_reference_fault_check(
 	'SELECT post_id FROM',
@@ -253,7 +253,7 @@ if ( file_exists( $runtime_shared_source_path ) ) {
 }
 
 
-$runtime_field_keys_method = new ReflectionMethod( 'B2bking_Registration_Files', 'field_keys' );
+$runtime_field_keys_method = new ReflectionMethod( 'B2bking_Registration_Files', 'codematrix_b2b_registration_file_field_keys' );
 $runtime_field_keys_method->setAccessible( true );
 $runtime_reference_fault_check(
 	'SELECT p.ID AS id',
@@ -266,7 +266,7 @@ $runtime_reference_fault_check(
 
 $runtime_reference_field_id = wp_insert_post( array( 'post_type' => 'b2bking_custom_field', 'post_status' => 'publish', 'post_title' => 'Runtime file reference field' ) );
 update_post_meta( $runtime_reference_field_id, 'b2bking_custom_field_field_type', 'file' );
-$runtime_in_use_method = new ReflectionMethod( 'B2bking_Registration_Files', 'in_use' );
+$runtime_in_use_method = new ReflectionMethod( 'B2bking_Registration_Files', 'codematrix_b2b_registration_file_in_use' );
 $runtime_in_use_method->setAccessible( true );
 $runtime_reference_fault_check(
 	'SELECT umeta_id FROM',
@@ -278,7 +278,7 @@ $runtime_reference_fault_check(
 );
 wp_delete_post( $runtime_reference_field_id, true );
 
-$runtime_po_reference_method = new ReflectionMethod( 'B2bking_Registration_Files', 'is_po_reference' );
+$runtime_po_reference_method = new ReflectionMethod( 'B2bking_Registration_Files', 'codematrix_b2b_registration_file_is_po_reference' );
 $runtime_po_reference_method->setAccessible( true );
 $runtime_reference_fault_check(
 	'SELECT meta_id FROM',
@@ -289,7 +289,7 @@ $runtime_reference_fault_check(
 	'Registration Files refuses deletion when classic Purchase Order reference lookup fails'
 );
 
-$runtime_orders_table_method = new ReflectionMethod( 'B2bking_Registration_Files', 'orders_meta_table' );
+$runtime_orders_table_method = new ReflectionMethod( 'B2bking_Registration_Files', 'codematrix_b2b_registration_file_orders_meta_table' );
 $runtime_orders_table_method->setAccessible( true );
 $runtime_reference_fault_check(
 	'SHOW TABLES LIKE',
@@ -363,7 +363,7 @@ $runtime_registration_dir_property = new ReflectionProperty( 'B2bking_Registrati
 $runtime_registration_dir_property->setAccessible( true );
 $runtime_previous_registration_dir = $runtime_registration_dir_property->getValue();
 $runtime_registration_dir_property->setValue( null, '/dev/null' );
-$runtime_process_method = new ReflectionMethod( 'B2bking_Registration_Files', 'process' );
+$runtime_process_method = new ReflectionMethod( 'B2bking_Registration_Files', 'codematrix_b2b_registration_file_process' );
 $runtime_process_method->setAccessible( true );
 $runtime_interrupted_result = $runtime_process_method->invoke( null, $runtime_interrupted_attachment, 'runtime-lock-token' );
 $runtime_registration_dir_property->setValue( null, $runtime_previous_registration_dir );
@@ -384,7 +384,7 @@ if ( file_exists( $runtime_interrupted_stage ) ) {
 	unlink( $runtime_interrupted_stage );
 }
 
-$runtime_plain_copies_method = new ReflectionMethod( 'B2bking_Registration_Files', 'plain_copies' );
+$runtime_plain_copies_method = new ReflectionMethod( 'B2bking_Registration_Files', 'codematrix_b2b_registration_file_plain_copies' );
 $runtime_plain_copies_method->setAccessible( true );
 $runtime_companion_file = trailingslashit( wp_upload_dir()['basedir'] ) . '2026/12/source.jpg';
 $runtime_companion_paths = $runtime_plain_copies_method->invoke(
@@ -5727,7 +5727,7 @@ $group_rules_rule_id = wp_insert_post(
 codematrix_runtime_assert( $group_rules_rule_id > 0, 'Group Rules PRO rule is created as a published Group Rule record' );
 
 // Destination group identifiers must be fully numeric after the optional group_ prefix.
-$group_rules_group_id_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'get_valid_group_id' );
+$group_rules_group_id_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'codematrix_b2b_group_rule_get_valid_group_id' );
 $group_rules_group_id_method->setAccessible( true );
 codematrix_runtime_assert(
     123 === $group_rules_group_id_method->invoke( null, 'group_123' )
@@ -5741,7 +5741,7 @@ codematrix_runtime_assert(
     'Group Rules target group ID parser accepts only complete positive numeric IDs'
 );
 
-$group_rules_threshold_sanitizer_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'sanitize_threshold_display' );
+$group_rules_threshold_sanitizer_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'codematrix_b2b_group_rule_sanitize_threshold_display' );
 $group_rules_threshold_sanitizer_method->setAccessible( true );
 $group_rules_threshold_sanitized = $group_rules_threshold_sanitizer_method->invoke(
     null,
@@ -5782,13 +5782,13 @@ wp_update_post(
 );
 $group_rules_instance = B2BKing_Group_Rules_Pro::get_instance();
 
-$group_rules_persist_meta_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'persist_rule_meta' );
+$group_rules_persist_meta_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'codematrix_b2b_group_rule_persist_rule_meta' );
 $group_rules_persist_meta_method->setAccessible( true );
 
-$group_rules_bulk_status_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'persist_bulk_rule_status' );
+$group_rules_bulk_status_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'codematrix_b2b_group_rule_persist_bulk_rule_status' );
 $group_rules_bulk_status_method->setAccessible( true );
 
-$group_rules_order_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'persist_rule_order' );
+$group_rules_order_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'codematrix_b2b_group_rule_persist_rule_order' );
 $group_rules_order_method->setAccessible( true );
 $group_rules_order_test_ids = array();
 foreach ( array( 10, 30 ) as $position ) {
@@ -5898,7 +5898,7 @@ codematrix_runtime_assert(
     && true === $group_rules_bulk_restored,
     'Group Rules bulk status update rolls every selected rule back when a later metadata write fails'
 );
-$group_rules_delete_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'delete_group_rules' );
+$group_rules_delete_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'codematrix_b2b_group_rule_delete_group_rules' );
 $group_rules_delete_method->setAccessible( true );
 $group_rules_delete_ids = array();
 foreach ( array( 'first', 'blocked' ) as $suffix ) {
@@ -5997,7 +5997,7 @@ $group_rules_rollback_meta_saved = $group_rules_persist_meta_method->invoke(
     array( 'b2bking_rule_name' => 'CI Group Rules value that must fail' )
 );
 remove_filter( 'update_post_metadata', $group_rules_rollback_meta_filter, 10 );
-$group_rules_rollback_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'restore_rule_post_snapshot' );
+$group_rules_rollback_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'codematrix_b2b_group_rule_restore_rule_post_snapshot' );
 $group_rules_rollback_method->setAccessible( true );
 $group_rules_rollback_restored = $group_rules_rollback_method->invoke(
     $group_rules_instance,
@@ -6017,7 +6017,7 @@ wp_delete_post( $group_rules_rollback_test_id, true );
 
 // Exercise cache invalidation for Group Rule post lifecycle changes made through
 // the WordPress APIs rather than the module's own AJAX handlers.
-$group_rules_cache_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'get_all_rules_cached' );
+$group_rules_cache_method = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'codematrix_b2b_group_rule_get_all_rules_cached' );
 $group_rules_cache_method->setAccessible( true );
 $group_rules_cache_method->invoke( null );
 $group_rules_lifecycle_rule_id = wp_insert_post(
@@ -6274,7 +6274,7 @@ delete_transient( 'b2bking_grpro_rules_all' );
 $group_rules_previous_order_index = get_user_meta( $group_rules_customer_id, 'b2bking_user_order_info', true );
 $group_rules_had_order_index = metadata_exists( 'user', $group_rules_customer_id, 'b2bking_user_order_info' );
 delete_user_meta( $group_rules_customer_id, 'b2bking_user_order_info' );
-$group_rules_ensure_index = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'ensure_order_index_recent_days' );
+$group_rules_ensure_index = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'codematrix_b2b_group_rule_ensure_order_index_recent_days' );
 $group_rules_ensure_index->setAccessible( true );
 $group_rules_order_index = $group_rules_ensure_index->invoke( null, $group_rules_customer_id );
 $group_rules_today_key = current_datetime()->format( 'Ymd' );
@@ -6289,7 +6289,7 @@ codematrix_runtime_assert(
 	&& 225.0 === (float) $group_rules_order_index['days'][ $group_rules_today_key ]['a'],
 	'Group Rules recent order index includes parent and subaccount orders in the daily aggregate'
 );
-$group_rules_get_account_ids = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'get_account_customer_ids' );
+$group_rules_get_account_ids = new ReflectionMethod( 'B2BKing_Group_Rules_Pro', 'codematrix_b2b_group_rule_get_account_customer_ids' );
 $group_rules_get_account_ids->setAccessible( true );
 update_option( 'b2bking_enable_parent_account_equivalence', 'no' );
 $group_rules_individual_customer_ids = $group_rules_get_account_ids->invoke( null, $group_rules_customer_id );
