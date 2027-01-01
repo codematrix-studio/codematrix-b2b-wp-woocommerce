@@ -1564,3 +1564,28 @@ No hooks, AJAX action names, metadata keys, option/transient names, file format 
 - `delete_group_rules` → `codematrix_b2b_group_rule_delete_group_rules`
 
 Публичные интерфейсы и внешние контракты не менялись. Проверено отсутствие старых имён в текущем файле. Тесты и CI не запускались.
+
+
+## 65. Customer Pricing — private implementation methods
+
+В `modules/customer-pricing/class-customer-pricing.php` применена карта нейминга к 13 приватным методам. Переименованы только объявления `private function` и соответствующие внутренние вызовы `$this->...`:
+
+- `product_link_html` → `codematrix_b2b_customer_pricing_product_link_html`
+- `normalize_price_value` → `codematrix_b2b_customer_pricing_normalize_price_value`
+- `is_valid_product` → `codematrix_b2b_customer_pricing_is_valid_product`
+- `is_valid_customer` → `codematrix_b2b_customer_pricing_is_valid_customer`
+- `get_request_scalar` → `codematrix_b2b_customer_pricing_get_request_scalar`
+- `can_ajax` → `codematrix_b2b_customer_pricing_can_ajax`
+- `get_customer_product_ids` → `codematrix_b2b_customer_pricing_get_customer_product_ids`
+- `render_product_rows` → `codematrix_b2b_customer_pricing_render_product_rows`
+- `render_customer_rows` → `codematrix_b2b_customer_pricing_render_customer_rows`
+- `count_customers_with_prices` → `codematrix_b2b_customer_pricing_count_customers_with_prices`
+- `render_customer_row` → `codematrix_b2b_customer_pricing_render_customer_row`
+- `render_tiers_panel` → `codematrix_b2b_customer_pricing_render_tiers_panel`
+- `render_pager` → `codematrix_b2b_customer_pricing_render_pager`
+
+### Compatibility boundary
+
+Публичные методы и callback-имена не менялись: в частности, `enqueue`, `product_page_link`, `variation_page_link`, `crm_pricing_products`, `product_customer_prices`, `export_woo_csv` и `save_price`. Также сохранены AJAX action names, nonce/capability filters, мета-ключи индивидуальных цен, формат CSV и интеграция с Price Storage. Все изменения ограничены приватными объявлениями и внутренними вызовами класса.
+
+Проверка текущего файла подтвердила, что все приватные методы имеют префикс `codematrix_b2b_`; старых имён среди приватных объявлений и их вызовов не осталось. Тесты и CI в этом проходе не запускались.
