@@ -119,7 +119,7 @@ class B2BKing_Group_Rules_Pro {
      * WordPress metadata writes are not transactional. Keep the previous
      * values and restore them if any write cannot be verified.
      */
-    private function persist_rule_meta($rule_id, $updates, $deletes = array()) {
+    private function codematrix_b2b_group_rule_persist_rule_meta($rule_id, $updates, $deletes = array()) {
         $keys = array_unique(array_merge(array_keys($updates), $deletes));
         $snapshot = array();
 
@@ -140,7 +140,7 @@ class B2BKing_Group_Rules_Pro {
                 ? (string) $stored === (string) $value
                 : serialize($stored) === serialize($value);
             if (!metadata_exists('post', $rule_id, $key) || !$values_match) {
-                $this->restore_rule_meta_snapshot($rule_id, $snapshot);
+                $this->codematrix_b2b_group_rule_restore_rule_meta_snapshot($rule_id, $snapshot);
                 return false;
             }
         }
@@ -148,7 +148,7 @@ class B2BKing_Group_Rules_Pro {
         foreach ($deletes as $key) {
             delete_post_meta($rule_id, $key);
             if (metadata_exists('post', $rule_id, $key)) {
-                $this->restore_rule_meta_snapshot($rule_id, $snapshot);
+                $this->codematrix_b2b_group_rule_restore_rule_meta_snapshot($rule_id, $snapshot);
                 return false;
             }
         }
@@ -159,7 +159,7 @@ class B2BKing_Group_Rules_Pro {
     /**
      * Restore metadata captured before a failed save.
      */
-    private function restore_rule_meta_snapshot($rule_id, $snapshot) {
+    private function codematrix_b2b_group_rule_restore_rule_meta_snapshot($rule_id, $snapshot) {
         foreach ($snapshot as $key => $previous) {
             if ($previous['exists']) {
                 update_post_meta($rule_id, $key, $previous['value']);
@@ -187,7 +187,7 @@ class B2BKing_Group_Rules_Pro {
             return $check;
         }
 
-        $this->invalidate_account_parent_order_data($user_id, $old_parent_id, $new_parent_id);
+        $this->codematrix_b2b_group_rule_invalidate_account_parent_order_data($user_id, $old_parent_id, $new_parent_id);
         return $check;
     }
 
@@ -196,7 +196,7 @@ class B2BKing_Group_Rules_Pro {
      */
     public function invalidate_order_data_after_account_parent_add($meta_id, $user_id, $meta_key, $meta_value) {
         if ('b2bking_account_parent' === $meta_key) {
-            $this->invalidate_account_parent_order_data($user_id, 0, absint($meta_value));
+            $this->codematrix_b2b_group_rule_invalidate_account_parent_order_data($user_id, 0, absint($meta_value));
         }
     }
 
@@ -214,7 +214,7 @@ class B2BKing_Group_Rules_Pro {
 
         $old_parent_id = absint(get_user_meta($user_id, 'b2bking_account_parent', true));
         if ($old_parent_id > 0) {
-            $this->invalidate_account_parent_order_data($user_id, $old_parent_id, 0);
+            $this->codematrix_b2b_group_rule_invalidate_account_parent_order_data($user_id, $old_parent_id, 0);
         }
 
         return $check;
@@ -223,7 +223,7 @@ class B2BKing_Group_Rules_Pro {
     /**
      * Clear the subaccount's current aggregate and both affected parent aggregates.
      */
-    private function invalidate_account_parent_order_data($user_id, $old_parent_id, $new_parent_id) {
+    private function codematrix_b2b_group_rule_invalidate_account_parent_order_data($user_id, $old_parent_id, $new_parent_id) {
         $this->invalidate_order_data_for_customer($user_id);
         if ($old_parent_id > 0) {
             $this->invalidate_order_data_for_customer($old_parent_id);
@@ -241,7 +241,7 @@ class B2BKing_Group_Rules_Pro {
      * @param bool  $enabled  Target enabled state.
      * @return array{success:bool,rollback_success:bool}
      */
-    private function persist_bulk_rule_status($rule_ids, $enabled) {
+    private function codematrix_b2b_group_rule_persist_bulk_rule_status($rule_ids, $enabled) {
         if (!is_array($rule_ids) || empty($rule_ids)) {
             return array('success' => false, 'rollback_success' => true);
         }
@@ -309,7 +309,7 @@ class B2BKing_Group_Rules_Pro {
      * @param array $target_orders    Menu-order values to assign.
      * @return array{success:bool,rollback_success:bool}
      */
-    private function persist_rule_order($ordered_rule_ids, $target_orders) {
+    private function codematrix_b2b_group_rule_persist_rule_order($ordered_rule_ids, $target_orders) {
         global $wpdb;
 
         if (!is_array($ordered_rule_ids) || !is_array($target_orders) ||
@@ -853,7 +853,7 @@ class B2BKing_Group_Rules_Pro {
         // A failed metadata write restores the previous values instead of
         // leaving the list and evaluator with conflicting enabled states.
         $status = $enabled ? 1 : 0;
-        if (!$this->persist_rule_meta($rule_id, array(
+        if (!$this->codematrix_b2b_group_rule_persist_rule_meta($rule_id, array(
             'b2bking_post_status_enabled' => $status,
             'b2bking_rule_enabled' => $status,
         ))) {
@@ -976,7 +976,7 @@ class B2BKing_Group_Rules_Pro {
             $min = $existing_orders[0];
             $existing_orders = range($min, $min + count($existing_orders) - 1);
         }
-        $order_result = $this->persist_rule_order($ordered_rule_ids, $existing_orders);
+        $order_result = $this->codematrix_b2b_group_rule_persist_rule_order($ordered_rule_ids, $existing_orders);
         if (!$order_result['success']) {
             $message = $order_result['rollback_success']
                 ? 'Failed to update rule order. The previous order was restored.'
@@ -1289,7 +1289,7 @@ class B2BKing_Group_Rules_Pro {
             $rule_meta_deletes[] = 'b2bking_rule_agents_who_multiple_options';
         }
 
-        if (!$this->persist_rule_meta($rule_id, $rule_meta, $rule_meta_deletes)) {
+        if (!$this->codematrix_b2b_group_rule_persist_rule_meta($rule_id, $rule_meta, $rule_meta_deletes)) {
             if (!$is_update) {
                 // A failed new rule must not remain published without complete metadata.
                 wp_delete_post($rule_id, true);
@@ -1380,7 +1380,7 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('No rules selected');
         }
 
-        $status_result = $this->persist_bulk_rule_status($rule_ids, true);
+        $status_result = $this->codematrix_b2b_group_rule_persist_bulk_rule_status($rule_ids, true);
         if (!$status_result['success']) {
             $message = $status_result['rollback_success']
                 ? 'Failed to enable selected rules. Previous statuses were restored.'
@@ -1417,7 +1417,7 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('No rules selected');
         }
 
-        $status_result = $this->persist_bulk_rule_status($rule_ids, false);
+        $status_result = $this->codematrix_b2b_group_rule_persist_bulk_rule_status($rule_ids, false);
         if (!$status_result['success']) {
             $message = $status_result['rollback_success']
                 ? 'Failed to disable selected rules. Previous statuses were restored.'
