@@ -50,7 +50,7 @@ if (!function_exists('b2bking_run')){
 		require_once ( B2BKING_DIR . 'includes/components/class-b2bking-email-controls.php' );
 		require_once ( B2BKING_DIR . 'includes/components/class-b2bking-mcp.php' );
 		require_once ( B2BKING_DIR . 'includes/components/class-b2bking-shopify-rest.php' );
-		B2bking_Dynamic_Rule_Conditions::init();
+		B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_init();
 
 		if (!function_exists('b2bking')){
 			function b2bking() {
