@@ -37,9 +37,9 @@ class B2bking_Price_Storage_CLI {
 
 	/** Enable optimized storage and process all batches in this process. */
 	public function optimize( $args, $assoc_args ) {
-		$this->require_yes( $assoc_args, 'This will move individual customer prices into the optimized table.' );
+		$this->codematrix_b2b_price_storage_cli_require_yes( $assoc_args, 'This will move individual customer prices into the optimized table.' );
 		$result = B2bking_Price_Storage_Job::start_optimize();
-		$this->handle_result( $result );
+		$this->codematrix_b2b_price_storage_cli_handle_result( $result );
 		$this->run();
 	}
 
@@ -49,9 +49,9 @@ class B2bking_Price_Storage_CLI {
 	 * @subcommand move-back
 	 */
 	public function move_back( $args, $assoc_args ) {
-		$this->require_yes( $assoc_args, 'This will move optimized customer prices back to product meta.' );
+		$this->codematrix_b2b_price_storage_cli_require_yes( $assoc_args, 'This will move optimized customer prices back to product meta.' );
 		$result = B2bking_Price_Storage_Job::start_restore();
-		$this->handle_result( $result );
+		$this->codematrix_b2b_price_storage_cli_handle_result( $result );
 		$this->run();
 	}
 
@@ -130,13 +130,13 @@ class B2bking_Price_Storage_CLI {
 		$this->run();
 	}
 
-	private function require_yes( $assoc_args, $message ) {
+	private function codematrix_b2b_price_storage_cli_require_yes( $assoc_args, $message ) {
 		if ( empty( $assoc_args['yes'] ) ) {
 			WP_CLI::confirm( $message );
 		}
 	}
 
-	private function handle_result( $result ) {
+	private function codematrix_b2b_price_storage_cli_handle_result( $result ) {
 		if ( is_wp_error( $result ) ) {
 			WP_CLI::error( $result->get_error_message() );
 		}
