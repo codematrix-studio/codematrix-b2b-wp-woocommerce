@@ -39,7 +39,7 @@ class B2bking_Activator {
 		update_user_meta(get_current_user_id(), 'b2bking_dismiss_activate_woocommerce_notice', 0);
 
 		// Prepare the first-run welcome page.
-		self::b2bking_set_welcome_redirect_state();
+		self::codematrix_b2b_activator_b2bking_set_welcome_redirect_state();
 
 		// Update from sort_number to menu_order only once
 		if (get_option('b2bking_update_sort_number_menu_order', 'no') === 'no'){
@@ -670,7 +670,7 @@ class B2bking_Activator {
 		}
 	}
 
-	private static function b2bking_set_welcome_redirect_state() {
+	private static function codematrix_b2b_activator_b2bking_set_welcome_redirect_state() {
 		$user_id = get_current_user_id();
 
 		if ( empty( $user_id ) ) {
