@@ -407,7 +407,7 @@ class B2BKing_Group_Rules_Pro {
      * @param mixed $threshold_display Formatted threshold value.
      * @return string Safe HTML for the Group Rules list.
      */
-    private static function sanitize_threshold_display($threshold_display) {
+    private static function codematrix_b2b_group_rule_sanitize_threshold_display($threshold_display) {
         if (!is_scalar($threshold_display)) {
             return '';
         }
@@ -701,7 +701,7 @@ class B2BKing_Group_Rules_Pro {
             }
             
             // Clean, reliable condition formatting
-            $condition_text = $this->format_condition_display($condition, $operator, $rolling_days);
+            $condition_text = $this->codematrix_b2b_group_rule_format_condition_display($condition, $operator, $rolling_days);
 
             // Apply filters
             if (!empty($source_group_filter) && !in_array((string) $source_group_filter, $source_group_ids, true)) {
@@ -714,7 +714,7 @@ class B2BKing_Group_Rules_Pro {
             
             if (!empty($condition_filter)) {
                 // Normalize condition to new keys for reliable filtering
-                $normalized = $this->normalize_condition_key_for_filter($condition);
+                $normalized = $this->codematrix_b2b_group_rule_normalize_condition_key_for_filter($condition);
                 // Allow direct match to either normalized or legacy key
                 if (!in_array($condition_filter, array($normalized, $condition), true)) {
                     continue;
@@ -756,7 +756,7 @@ class B2BKing_Group_Rules_Pro {
                 }
             }
             
-            $threshold_display = self::sanitize_threshold_display($threshold_display);
+            $threshold_display = self::codematrix_b2b_group_rule_sanitize_threshold_display($threshold_display);
 
             // Build concise description (avoid redundancy), allow override via filter
             $raw_description = $rule->post_content;
@@ -1519,9 +1519,9 @@ class B2BKing_Group_Rules_Pro {
      * Format condition display text with proper operators
      * This is the single source of truth for condition display formatting
      */
-    private function format_condition_display($condition, $operator, $rolling_days = null) {
+    private function codematrix_b2b_group_rule_format_condition_display($condition, $operator, $rolling_days = null) {
         // Step 1: Get the base condition text (without operators)
-        $base_text = $this->get_condition_base_text($condition);
+        $base_text = $this->codematrix_b2b_group_rule_get_condition_base_text($condition);
         
         // Step 2: Add rolling days if it's a rolling period condition
         if (($condition === 'spent_rolling' || $condition === 'order_count_rolling' || 
@@ -1530,7 +1530,7 @@ class B2BKing_Group_Rules_Pro {
         }
         
         // Step 3: Determine the operator symbol
-        $operator_symbol = $this->get_operator_symbol($condition, $operator);
+        $operator_symbol = $this->codematrix_b2b_group_rule_get_operator_symbol($condition, $operator);
         
         // Step 4: Combine them
         return $base_text . $operator_symbol;
@@ -1539,7 +1539,7 @@ class B2BKing_Group_Rules_Pro {
     /**
      * Normalize a condition key (old/new) to a canonical new-format key for filtering
      */
-    private function normalize_condition_key_for_filter($condition_key) {
+    private function codematrix_b2b_group_rule_normalize_condition_key_for_filter($condition_key) {
         // Keep list filtering consistent with normalize_condition() in the evaluator.
         // Legacy amount keys may represent any previous/current/rolling period.
         $map = array(
@@ -1565,7 +1565,7 @@ class B2BKing_Group_Rules_Pro {
     /**
      * Get the base text for a condition (without operators)
      */
-    private function get_condition_base_text($condition) {
+    private function codematrix_b2b_group_rule_get_condition_base_text($condition) {
         $condition_map = array(
             // Old format conditions
             'order_value_total' => esc_html__('Total Spent (All-Time)', 'b2bking'),
@@ -1611,7 +1611,7 @@ class B2BKing_Group_Rules_Pro {
     /**
      * Get the operator symbol for a condition
      */
-    private function get_operator_symbol($condition, $operator) {
+    private function codematrix_b2b_group_rule_get_operator_symbol($condition, $operator) {
         // ALWAYS use the explicit operator from the database if it exists
         // This ensures that database operators take priority over embedded condition operators
         if (!empty($operator)) {
