@@ -673,7 +673,7 @@ class B2BKing_Group_Rules_Pro {
             if ($source_group === 'multiple_options') {
                 $source_group = get_post_meta($rule->ID, 'b2bking_rule_agents_who_multiple_options', true);
             }
-            $source_group_ids = self::parse_group_ids($source_group);
+            $source_group_ids = self::codematrix_b2b_group_rule_parse_group_ids($source_group);
             $source_group_names = array();
             foreach ($source_group_ids as $source_group_id) {
                 $source_group_names[] = $group_names[$source_group_id] ?? esc_html__('Unknown Group', 'b2bking');
@@ -1804,7 +1804,7 @@ class B2BKing_Group_Rules_Pro {
 			if ($source_group_raw === 'multiple_options') {
 				$source_group_raw = get_post_meta($rule->ID, 'b2bking_rule_agents_who_multiple_options', true);
 			}
-			$source_group_ids = self::parse_group_ids($source_group_raw);
+			$source_group_ids = self::codematrix_b2b_group_rule_parse_group_ids($source_group_raw);
 			if ($source_group_restricted && (empty($source_group_ids) || !in_array((string) $current_group_id, $source_group_ids, true))) {
 				continue;
 			}
@@ -1829,7 +1829,7 @@ class B2BKing_Group_Rules_Pro {
 				continue;
 			}
 
-			$value = self::compute_condition_value($user_id, $condition, $rolling_days, $context);
+			$value = self::codematrix_b2b_group_rule_compute_condition_value($user_id, $condition, $rolling_days, $context);
 			if ($value === null){
 				continue;
 			}
@@ -2519,7 +2519,7 @@ class B2BKing_Group_Rules_Pro {
 	/**
 	 * Преобразует одиночный или сохранённый через Legacy список групп в массив ID.
 	 */
-	private static function parse_group_ids($raw){
+	private static function codematrix_b2b_group_rule_parse_group_ids($raw){
 		if (empty($raw)) {
 			return array();
 		}
@@ -2538,17 +2538,17 @@ class B2BKing_Group_Rules_Pro {
 		return array_values(array_unique($group_ids));
 	}
 
-	private static function compute_condition_value($user_id, $condition, $rolling_days, $context){
-		$condition = self::normalize_condition($condition);
+	private static function codematrix_b2b_group_rule_compute_condition_value($user_id, $condition, $rolling_days, $context){
+		$condition = self::codematrix_b2b_group_rule_normalize_condition($condition);
 
 		// Lifetime spend follows WooCommerce paid-status semantics and legacy filters.
 		if ($condition === 'total_spent'){
-			return self::compute_total_spent($user_id, $context);
+			return self::codematrix_b2b_group_rule_compute_total_spent($user_id, $context);
 		}
 
 		// Period-based amount spent conditions use the Group Rules status filter.
 		if (in_array($condition, array('spent_yearly','spent_monthly','spent_quarterly','spent_current_year','spent_current_month','spent_current_quarter','spent_rolling'), true)){
-			return self::compute_spent($user_id, $condition, $rolling_days);
+			return self::codematrix_b2b_group_rule_compute_spent($user_id, $condition, $rolling_days);
 		}
 
 		// Order count conditions
@@ -2571,7 +2571,7 @@ class B2BKing_Group_Rules_Pro {
 		return null;
 	}
 
-	private static function normalize_condition($condition){
+	private static function codematrix_b2b_group_rule_normalize_condition($condition){
 		// Map legacy amount conditions to new normalized names
 		$map = array(
 			'order_value_total' => 'total_spent',
@@ -2593,7 +2593,7 @@ class B2BKing_Group_Rules_Pro {
 		return isset($map[$condition]) ? $map[$condition] : $condition;
 	}
 
-	private static function compute_spent($user_id, $type, $rolling_days){
+	private static function codematrix_b2b_group_rule_compute_spent($user_id, $type, $rolling_days){
 		$cache_key = 'b2bking_grpro_spent_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::codematrix_b2b_group_rule_get_order_index_scope_key();
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
@@ -2609,7 +2609,7 @@ class B2BKing_Group_Rules_Pro {
 	 * Lifetime spend uses WooCommerce paid statuses (unlike the configurable
 	 * Group Rules status set used by period and order-count conditions).
 	 */
-	private static function compute_total_spent($user_id, $context = array()){
+	private static function codematrix_b2b_group_rule_compute_total_spent($user_id, $context = array()){
 		$order = isset($context['order']) ? $context['order'] : null;
 		$count_last_order = apply_filters('b2bking_group_rules_count_last_order', false);
 		$include_current_order = $count_last_order &&
