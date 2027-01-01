@@ -1757,3 +1757,8 @@ In commit `cbd84931bf25bdd2ce951c37e29d527185271305`, all 41 public static metho
 The 26 registered ability IDs remain unchanged (for example `b2bking/get-guide` and `b2bking/list-groups`). WordPress Abilities API hook names, input schemas, permission behavior, response shapes and external identifiers were not changed. The 41 public declarations were checked after the commit: all use the new prefix, and no old public method identifiers remain in the component source.
 
 GitHub Actions for this commit were still queued at the time of verification; CI success is not yet confirmed.
+
+
+### MCP public-method test references — correction (2027-01-02)
+
+The first runtime smoke-test run after the public-method rename exposed stale test-only references in `tests/runtime/wp-smoke.php` and `tests/php/validation-tests.php`. Updated the ReflectionMethod targets and direct static calls to the new `codematrix_b2b_mcp_*` method names. No compatibility aliases were added to the production class. A follow-up source scan of both test files found no remaining references to the old MCP public method names. Runtime CI was running after the test correction; its final result remains pending.
