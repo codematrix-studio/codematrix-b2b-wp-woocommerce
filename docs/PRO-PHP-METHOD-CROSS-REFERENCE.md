@@ -1233,3 +1233,32 @@ Audited the following public Global Helper methods together: `fix_stock_status()
 - The percentage methods are used internally by `get_tiered_raise_price_val()`, which applies the raise first and the discount percentage second. Preserve this order and the `b2bking_raise_price_final` filter documented in section 51.
 
 **No methods were renamed.** The Blocks cart helper has a comparatively high observed call count, while the stock and tier-table helpers have active Core/Public consumers. The pricing percentage methods are coupled to the tiered price calculation. The remaining methods have no observed direct consumers in this inspected subset, but all are public on the shared `b2bking()` accessor; a complete external-compatibility check is still required before any rename.
+
+
+## 53. Global Helper rule filters, credit display, stock metadata and UI utility methods audit (2027-01-01)
+
+Audited the following public Global Helper methods together: `filter_check_rules_apply_countries_requires()`, `filter_check_rules_apply_meta_value()`, `filter_check_rules_apply_current_user()`, `get_credit_gateway_content()`, `get_stock_val_new()`, `has_notice()`, `duplicate_post()` and `get_icons()`. Direct-call checks covered the same 19 active PHP files listed in the preceding audit batches. This is not a complete scan of every bundled template/vendor file or third-party integration.
+
+### Call-site inventory
+
+- `filter_check_rules_apply_countries_requires()`: 6 calls, all in Public Dynamic Rules tax-exemption processing.
+- `filter_check_rules_apply_meta_value()`: 8 calls: 1 in Core, 2 in Public and 5 in Dynamic Rules. The calls use both exact matching and the literal `LIKE` operator.
+- `filter_check_rules_apply_current_user()`: 25 calls: 5 in Core, 4 in Public and 16 in Dynamic Rules.
+- `get_credit_gateway_content()`: 1 call in the Blocks credit gateway integration, where its HTML is returned as payment fields.
+- `get_stock_val_new()`: 10 calls in Core, all related to variable-product B2B stock, backorder and separate-stock values.
+- `has_notice()`: 24 calls in Dynamic Rules. Searches also surfaced WooCommerce's separate `wc_has_notice()`; those are not calls to this helper.
+- `duplicate_post()`: 1 call in Core, in custom-field duplication.
+- `get_icons()`: 9 calls: 4 in Core, 1 in Settings, 3 in Public and 1 in Dynamic Rules.
+
+### Contracts and behavior
+
+- `filter_check_rules_apply_countries_requires()` filters a list of rule post IDs in two stages: first by the current WooCommerce customer country against `b2bking_rule_countries`, then by VAT status against `b2bking_rule_requires`. It uses the top-level account for user VAT metadata and can use the `b2bking_validated_vat_status` cookie when the checkout VAT-validation button is enabled. Preserve the country and VAT matching behavior, the metadata keys and the input/output array-of-rule-IDs shape.
+- `filter_check_rules_apply_meta_value()` removes rules whose selected post-meta value does not match the supplied value. The default operator `equal` uses strict equality; `LIKE` uses substring matching. Preserve the operator spelling and default, argument order, strict comparison semantics and returned filtered array.
+- `filter_check_rules_apply_current_user()` keeps rules applicable to the current top-level account, its group, all registered users, registered B2B/B2C users, or matching entries in `b2bking_rule_who_multiple_options`. The user/group and audience tokens are persisted rule values. Preserve those tokens and the array return shape; many Core and Dynamic Rules flows depend on this filter.
+- `get_credit_gateway_content()` builds and returns an HTML string showing available credit or insufficient credit, based on the top-level account's user credit limit, group limit or configured default, minus consumed balance. It can run during the `b2bking_update_fees` AJAX action even in admin context; otherwise it returns an empty string in admin. Filters `b2bking_credit_gateway_cart_total_for_credit_check` and `b2bking_credit_gateway_available_credit_html` are integration contracts. Preserve the HTML-string return type and the Blocks payment-fields consumer.
+- `get_stock_val_new()` reads the requested variation metadata key. If the canonical value is empty, it checks the deprecated key formed by appending `_{variation_id}`; when a legacy value exists, it copies it to the canonical key and blanks the legacy key. This is a one-way data migration performed during read. Preserve the argument order and legacy-key migration; do not rename or rewrite the stored metadata keys as part of method naming.
+- `has_notice()` uses the global `$b2bking_notices` array to deduplicate notice text during the request. It returns `true` when the exact text is already present; otherwise it adds the text and returns `false`. Callers use the inverse condition to show a notice only once. Preserve this somewhat non-obvious return polarity and request-global state behavior.
+- `duplicate_post()` creates a new post with the source title, slug, status and post type, copies its post metadata and taxonomy terms, updates its menu sort order and returns the new post ID (or zero for an invalid source post). The Core consumer uses it when duplicating custom fields. The helper does not clone every possible post property; do not silently broaden its behavior during a naming change.
+- `get_icons()` returns an associative array of SVG strings under the keys `lock`, `login`, `wholesale`, `business` and `custom`. The custom entry is supplied by the `b2bking_custom_icon` filter. Callers consume the named keys for UI output. Preserve the keys, markup and filter contract.
+
+**No methods were renamed.** These helpers are shared public methods with active consumers. In particular, `get_stock_val_new()` performs a legacy metadata migration, `has_notice()` has a strict one-time-display return convention, and the rule filters have broad call graphs. Their existing names and behaviors should remain unchanged until a separate, explicit compatibility decision is made. The call counts above are limited to the inspected 19-file active PHP subset.
