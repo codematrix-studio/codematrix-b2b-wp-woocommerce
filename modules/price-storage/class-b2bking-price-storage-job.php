@@ -159,7 +159,7 @@ class B2bking_Price_Storage_Job {
 	public static function analyze() {
 		global $wpdb;
 		$limit = max( 100, (int) apply_filters( 'b2bking_price_storage_analysis_limit', 100001 ) );
-		$like  = self::key_like_sql();
+		$like  = self::codematrix_b2b_price_storage_job_key_like_sql();
 		$raw_count  = $wpdb->get_var( "SELECT COUNT(*) FROM (SELECT 1 FROM {$wpdb->postmeta} WHERE {$like} LIMIT {$limit}) b2bking_price_rows" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$scan_error = $wpdb->last_error;
 		$count      = null === $raw_count ? 0 : (int) $raw_count;
@@ -232,14 +232,14 @@ class B2bking_Price_Storage_Job {
 		}
 
 		try {
-			$bounds = self::forward_bounds();
+			$bounds = self::codematrix_b2b_price_storage_job_forward_bounds();
 		} catch ( Throwable $error ) {
 			return new WP_Error( 'scan_failed', $error->getMessage() );
 		}
 		$new_state = empty( $bounds['max'] ) ? B2bking_Price_Storage::STATE_ACTIVE : B2bking_Price_Storage::STATE_OPTIMIZING;
 		B2bking_Price_Storage::set_state(
 			$new_state,
-			array( 'key_collation' => self::table_key_collation( $analysis['collation'] ), 'schema' => 1 )
+			array( 'key_collation' => self::codematrix_b2b_price_storage_job_table_key_collation( $analysis['collation'] ), 'schema' => 1 )
 		);
 		if ( B2bking_Price_Storage::get_state( true ) !== $new_state ) {
 			return new WP_Error( 'state_save_failed', __( 'The customer price storage state could not be saved. No prices were moved.', 'b2bking' ) );
@@ -276,7 +276,7 @@ class B2bking_Price_Storage_Job {
 			return new WP_Error( 'missing_table', __( 'The optimized price table is missing. Restore cannot continue.', 'b2bking' ) );
 		}
 		try {
-			$target = self::table_value_count();
+			$target = self::codematrix_b2b_price_storage_job_table_value_count();
 		} catch ( Throwable $error ) {
 			return new WP_Error( 'count_failed', $error->getMessage() );
 		}
@@ -442,7 +442,7 @@ class B2bking_Price_Storage_Job {
 		}
 		$revision = $job['revision'];
 		$limit = max( 10, (int) apply_filters( 'b2bking_price_storage_batch_rows', 1000 ) );
-		$like  = self::key_like_sql();
+		$like  = self::codematrix_b2b_price_storage_job_key_like_sql();
 		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_id > %d AND ({$like}) ORDER BY meta_id ASC LIMIT %d", $job['cursor'], $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		if ( ! is_array( $rows ) ) {
 			throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'The legacy customer price batch could not be read.', 'b2bking' ) );
@@ -450,14 +450,14 @@ class B2bking_Price_Storage_Job {
 
 		if ( empty( $rows ) ) {
 			if ( $job['pending'] ) {
-				$bounds              = self::forward_bounds();
+				$bounds              = self::codematrix_b2b_price_storage_job_forward_bounds();
 				$job['cursor']       = empty( $bounds['min'] ) ? 0 : max( 0, (int) $bounds['min'] - 1 );
 				$job['start_cursor'] = $job['cursor'];
 				$job['target']       = (int) $bounds['max'];
 				$job['pending']      = 0;
 				return (bool) self::save_job( $job, $revision ) && ! empty( $bounds['max'] );
 			}
-			$bounds = self::forward_bounds();
+			$bounds = self::codematrix_b2b_price_storage_job_forward_bounds();
 			if ( (int) $bounds['max'] > (int) $job['cursor'] ) {
 				$job['target'] = (int) $bounds['max'];
 				return (bool) self::save_job( $job, $revision );
@@ -585,7 +585,7 @@ class B2bking_Price_Storage_Job {
 			}
 		}
 
-		self::clear_product_caches( array_keys( $touched ) );
+		self::codematrix_b2b_price_storage_job_clear_product_caches( array_keys( $touched ) );
 		return $result;
 	}
 
@@ -646,7 +646,7 @@ class B2bking_Price_Storage_Job {
 			return false;
 		}
 		$revision = $job['revision'];
-		$remaining_values = self::table_value_count();
+		$remaining_values = self::codematrix_b2b_price_storage_job_table_value_count();
 		$restored_values  = max( 0, min( (int) $job['target'], (int) $job['target'] - $remaining_values ) );
 		if ( $restored_values > (int) $job['moved'] ) {
 			$job['moved'] = $restored_values;
@@ -696,7 +696,7 @@ class B2bking_Price_Storage_Job {
 				if ( ! $myisam && false === $wpdb->query( 'COMMIT' ) ) {
 					throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'The restore transaction could not be committed.', 'b2bking' ) );
 				}
-				if ( self::table_has_rows_or_throw() ) {
+				if ( self::codematrix_b2b_price_storage_job_table_has_rows_or_throw() ) {
 					$job['reverse_id']  = 0;
 					$job['reverse_key'] = '';
 					return (bool) self::save_job( $job, $revision );
@@ -757,7 +757,7 @@ class B2bking_Price_Storage_Job {
 			if ( ! $myisam && false === $wpdb->query( 'COMMIT' ) ) {
 				throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'The restore transaction could not be committed.', 'b2bking' ) );
 			}
-			self::clear_product_caches( array_keys( $touched ) );
+			self::codematrix_b2b_price_storage_job_clear_product_caches( array_keys( $touched ) );
 			$job['heartbeat'] = time();
 			return (bool) self::save_job( $job, $revision );
 		} catch ( Throwable $error ) {
@@ -796,7 +796,7 @@ class B2bking_Price_Storage_Job {
 			self::unschedule();
 		} elseif ( B2bking_Price_Storage::STATE_ACTIVE === $state && ( $job['pending'] || in_array( $job['status'], array( 'running', 'waiting' ), true ) ) ) {
 			try {
-				$bounds = self::forward_bounds();
+				$bounds = self::codematrix_b2b_price_storage_job_forward_bounds();
 			} catch ( Throwable $error ) {
 				self::codematrix_b2b_price_storage_job_record_failure( $error, $job['revision'] );
 				return;
@@ -976,7 +976,7 @@ class B2bking_Price_Storage_Job {
 	private static function codematrix_b2b_price_storage_job_create_and_test_table( $postmeta_collation ) {
 		global $wpdb;
 		$table     = B2bking_Price_Storage::table_name();
-		$key_collation = self::table_key_collation( $postmeta_collation );
+		$key_collation = self::codematrix_b2b_price_storage_job_table_key_collation( $postmeta_collation );
 		$sql = "CREATE TABLE IF NOT EXISTS {$table} (
 			product_id BIGINT UNSIGNED NOT NULL,
 			customer_key VARCHAR(60) CHARACTER SET ascii COLLATE {$key_collation} NOT NULL,
@@ -1075,13 +1075,13 @@ class B2bking_Price_Storage_Job {
 		return (bool) preg_match( '/_(?:ci|bin|cs)$/', (string) $collation );
 	}
 
-	private static function table_key_collation( $postmeta_collation ) {
+	private static function codematrix_b2b_price_storage_job_table_key_collation( $postmeta_collation ) {
 		return preg_match( '/_(?:bin|cs)$/', (string) $postmeta_collation ) ? 'ascii_bin' : 'ascii_general_ci';
 	}
 
-	private static function forward_bounds() {
+	private static function codematrix_b2b_price_storage_job_forward_bounds() {
 		global $wpdb;
-		$like = self::key_like_sql();
+		$like = self::codematrix_b2b_price_storage_job_key_like_sql();
 		$row  = $wpdb->get_row( "SELECT MIN(meta_id) AS min_id, MAX(meta_id) AS max_id FROM {$wpdb->postmeta} WHERE {$like}", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		if ( null === $row && $wpdb->last_error ) {
 			throw new RuntimeException( $wpdb->last_error );
@@ -1089,7 +1089,7 @@ class B2bking_Price_Storage_Job {
 		return array( 'min' => isset( $row['min_id'] ) ? (int) $row['min_id'] : 0, 'max' => isset( $row['max_id'] ) ? (int) $row['max_id'] : 0 );
 	}
 
-	private static function key_like_sql() {
+	private static function codematrix_b2b_price_storage_job_key_like_sql() {
 		global $wpdb;
 		return $wpdb->prepare(
 			'(meta_key LIKE %s OR meta_key LIKE %s OR meta_key LIKE %s)',
@@ -1118,7 +1118,7 @@ class B2bking_Price_Storage_Job {
 		return (int) $estimate;
 	}
 
-	private static function table_value_count() {
+	private static function codematrix_b2b_price_storage_job_table_value_count() {
 		global $wpdb;
 		if ( ! B2bking_Price_Storage::table_exists( true ) ) {
 			return 0;
@@ -1144,7 +1144,7 @@ class B2bking_Price_Storage_Job {
 		return null !== $row;
 	}
 
-	private static function table_has_rows_or_throw() {
+	private static function codematrix_b2b_price_storage_job_table_has_rows_or_throw() {
 		global $wpdb;
 		$table = B2bking_Price_Storage::table_name();
 		$row   = $wpdb->get_var( "SELECT 1 FROM {$table} LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -1154,7 +1154,7 @@ class B2bking_Price_Storage_Job {
 		return null !== $row;
 	}
 
-	private static function clear_product_caches( $product_ids ) {
+	private static function codematrix_b2b_price_storage_job_clear_product_caches( $product_ids ) {
 		foreach ( array_unique( array_map( 'absint', $product_ids ) ) as $product_id ) {
 			wp_cache_delete( $product_id, 'post_meta' );
 			B2bking_Price_Storage::clear_read_cache( $product_id );
