@@ -173,7 +173,7 @@ class B2BKing_Customer_Pricing_Module {
 
 		ob_start();
 		$this->codematrix_b2b_customer_pricing_render_product_rows($ids['products'], $user_id);
-		$this->render_pager($page, $ids['total'], 20);
+		$this->codematrix_b2b_customer_pricing_render_pager($page, $ids['total'], 20);
 		wp_send_json_success(array('html' => ob_get_clean()));
 	}
 
@@ -474,7 +474,7 @@ class B2BKing_Customer_Pricing_Module {
 				<span><input type="text" class="b2bking-customer-sale short wc_input_price" value="<?php echo esc_attr($prices['sale']); ?>"></span>
 				<span class="b2bking-customer-pricing-actions"><button type="button" class="button button-small b2bking-customer-pricing-tiers-toggle"><?php echo esc_html($tiers_count ? sprintf(esc_html__('Tiers (%s)', 'b2bking'), $tiers_count) : esc_html__('Tiers', 'b2bking')); ?></button><button type="button" class="button button-small b2bking-customer-price-save"><?php esc_html_e('Save', 'b2bking'); ?></button><button type="button" class="button button-small b2bking-customer-price-clear" title="<?php esc_attr_e('Remove prices', 'b2bking'); ?>" aria-label="<?php esc_attr_e('Remove prices', 'b2bking'); ?>">&times;</button><span class="b2bking-customer-price-status"></span></span>
 			</div>
-			<?php $this->render_tiers_panel($product_id, $user_id); ?>
+			<?php $this->codematrix_b2b_customer_pricing_render_tiers_panel($product_id, $user_id); ?>
 			<?php
 		}
 		?>
@@ -511,7 +511,7 @@ class B2BKing_Customer_Pricing_Module {
 			return;
 		}
 		foreach ($users as $user) {
-			$this->render_customer_row($product_id, $user);
+			$this->codematrix_b2b_customer_pricing_render_customer_row($product_id, $user);
 		}
 	}
 
@@ -539,7 +539,7 @@ class B2BKing_Customer_Pricing_Module {
 		return count($users);
 	}
 
-	private function render_customer_row($product_id, $user) {
+	private function codematrix_b2b_customer_pricing_render_customer_row($product_id, $user) {
 		$prices = b2bking()->get_user_product_prices($product_id, $user->ID);
 		$tiers = b2bking()->get_user_product_tiers($product_id, $user->ID);
 		$tiers_count = count(array_filter(explode(';', $tiers)));
@@ -550,11 +550,11 @@ class B2BKing_Customer_Pricing_Module {
 			<input type="text" class="b2bking-customer-sale short wc_input_price" value="<?php echo esc_attr($prices['sale']); ?>">
 			<span class="b2bking-customer-pricing-actions"><button type="button" class="button button-small b2bking-customer-pricing-tiers-toggle"><?php echo esc_html($tiers_count ? sprintf(esc_html__('Tiers (%s)', 'b2bking'), $tiers_count) : esc_html__('Tiers', 'b2bking')); ?></button><button type="button" class="button button-small b2bking-customer-price-save"><?php esc_html_e('Save', 'b2bking'); ?></button><button type="button" class="button button-small b2bking-customer-price-clear" title="<?php esc_attr_e('Remove prices', 'b2bking'); ?>" aria-label="<?php esc_attr_e('Remove prices', 'b2bking'); ?>">&times;</button><span class="b2bking-customer-price-status"></span></span>
 		</div>
-		<?php $this->render_tiers_panel($product_id, $user->ID); ?>
+		<?php $this->codematrix_b2b_customer_pricing_render_tiers_panel($product_id, $user->ID); ?>
 		<?php
 	}
 
-	private function render_tiers_panel($product_id, $user_id) {
+	private function codematrix_b2b_customer_pricing_render_tiers_panel($product_id, $user_id) {
 		$tiers = array_filter(explode(';', b2bking()->get_user_product_tiers($product_id, $user_id)));
 		$product = wc_get_product($product_id);
 		$percentage_tiers = (bool) apply_filters('b2bking_use_percentage_tiered_pricing', intval(get_option('b2bking_enter_percentage_tiered_setting', 0)) === 1, $product_id, $user_id);
@@ -584,7 +584,7 @@ class B2BKing_Customer_Pricing_Module {
 		<?php
 	}
 
-	private function render_pager($page, $total, $per_page) {
+	private function codematrix_b2b_customer_pricing_render_pager($page, $total, $per_page) {
 		if ($total <= $per_page) {
 			return;
 		}
