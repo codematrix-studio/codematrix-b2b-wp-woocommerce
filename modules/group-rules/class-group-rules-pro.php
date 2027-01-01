@@ -1834,7 +1834,7 @@ class B2BKing_Group_Rules_Pro {
 				continue;
 			}
 
-			if (self::compare_value($value, $operator, $threshold, $threshold_min, $threshold_max, $condition)){
+			if (self::codematrix_b2b_group_rule_compare_value($value, $operator, $threshold, $threshold_min, $threshold_max, $condition)){
 				// Promote/Demote to target group
 				if ((string)$current_group_id !== (string)$target_group_id){
 					$old_group_id = $current_group_id;
@@ -2560,12 +2560,12 @@ class B2BKing_Group_Rules_Pro {
 		if ($condition === 'days_since_first_order'){
 			$first = self::codematrix_b2b_group_rule_get_user_first_last_order_date($user_id, 'first');
 			if (!$first){ return null; }
-			return self::days_between_dates($first, current_time('mysql'));
+			return self::codematrix_b2b_group_rule_days_between_dates($first, current_time('mysql'));
 		}
 		if ($condition === 'days_since_last_order'){
 			$last = self::codematrix_b2b_group_rule_get_user_first_last_order_date($user_id, 'last');
 			if (!$last){ return null; }
-			return self::days_between_dates($last, current_time('mysql'));
+			return self::codematrix_b2b_group_rule_days_between_dates($last, current_time('mysql'));
 		}
 
 		return null;
@@ -2598,7 +2598,7 @@ class B2BKing_Group_Rules_Pro {
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
 
-		list($start, $end) = self::date_range_for_type($type, $rolling_days);
+		list($start, $end) = self::codematrix_b2b_group_rule_date_range_for_type($type, $rolling_days);
 		$data = self::codematrix_b2b_group_rule_ensure_order_index_recent_days($user_id);
 		$total = self::codematrix_b2b_group_rule_sum_days_between($data['days'], $start, $end, 'a');
 		self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $total, HOUR_IN_SECONDS);
@@ -2768,7 +2768,7 @@ class B2BKing_Group_Rules_Pro {
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return (int)$cached; }
 
-		list($start, $end) = self::date_range_for_type($type, $rolling_days);
+		list($start, $end) = self::codematrix_b2b_group_rule_date_range_for_type($type, $rolling_days);
 		$data = self::codematrix_b2b_group_rule_ensure_order_index_recent_days($user_id);
 		if ($type === 'order_count_total'){
 			$count = isset($data['all']['c']) ? (int)$data['all']['c'] : 0;
@@ -2845,14 +2845,14 @@ class B2BKing_Group_Rules_Pro {
 		return null;
 	}
 
-	private static function days_between_dates($from_mysql, $to_mysql){
+	private static function codematrix_b2b_group_rule_days_between_dates($from_mysql, $to_mysql){
 		$timezone = wp_timezone();
 		$from = new DateTime($from_mysql, $timezone);
 		$to = new DateTime($to_mysql, $timezone);
 		return (int)$to->diff($from)->format('%a');
 	}
 
-	private static function date_range_for_type($type, $rolling_days){
+	private static function codematrix_b2b_group_rule_date_range_for_type($type, $rolling_days){
 		// Use the WordPress site timezone explicitly. PHP's default timezone can
 		// differ from the store timezone, while order-index keys use WC_DateTime.
 		$now = current_datetime();
@@ -2910,7 +2910,7 @@ class B2BKing_Group_Rules_Pro {
 		return array($start, $end);
 	}
 
-	private static function compare_value($value, $operator, $threshold, $min, $max, $condition){
+	private static function codematrix_b2b_group_rule_compare_value($value, $operator, $threshold, $min, $max, $condition){
 		// Default operator fallback from legacy condition naming
 		if (empty($operator)){
 			if ($condition === 'order_value_total'){ $operator = 'greater_equal'; }
