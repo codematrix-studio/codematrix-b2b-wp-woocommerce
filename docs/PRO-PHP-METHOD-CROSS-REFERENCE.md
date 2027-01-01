@@ -1589,3 +1589,24 @@ No hooks, AJAX action names, metadata keys, option/transient names, file format 
 Публичные методы и callback-имена не менялись: в частности, `enqueue`, `product_page_link`, `variation_page_link`, `crm_pricing_products`, `product_customer_prices`, `export_woo_csv` и `save_price`. Также сохранены AJAX action names, nonce/capability filters, мета-ключи индивидуальных цен, формат CSV и интеграция с Price Storage. Все изменения ограничены приватными объявлениями и внутренними вызовами класса.
 
 Проверка текущего файла подтвердила, что все приватные методы имеют префикс `codematrix_b2b_`; старых имён среди приватных объявлений и их вызовов не осталось. Тесты и CI в этом проходе не запускались.
+
+
+## 66. Dynamic Rules Pro — private implementation methods
+
+В `modules/dynamic-rules/class-dynamic-rules-pro.php` переименованы все 13 приватных методов. Изменены только объявления `private function` и соответствующие внутренние вызовы `$this->...`:
+
+- `persist_rule_meta` → `codematrix_b2b_dynamic_rule_persist_rule_meta`
+- `restore_rule_meta_snapshot` → `codematrix_b2b_dynamic_rule_restore_rule_meta_snapshot`
+- `get_valid_dynamic_rule_id` → `codematrix_b2b_dynamic_rule_get_valid_dynamic_rule_id`
+- `get_valid_bulk_rule_ids` → `codematrix_b2b_dynamic_rule_get_valid_bulk_rule_ids`
+- `get_condition_base_text` → `codematrix_b2b_dynamic_rule_get_condition_base_text`
+- `get_operator_symbol` → `codematrix_b2b_dynamic_rule_get_operator_symbol`
+- `get_rule_type_display` → `codematrix_b2b_dynamic_rule_get_rule_type_display`
+- `get_applies_to_display` → `codematrix_b2b_dynamic_rule_get_applies_to_display`
+- `get_customer_group_display` → `codematrix_b2b_dynamic_rule_get_customer_group_display`
+- `get_how_much_display` → `codematrix_b2b_dynamic_rule_get_how_much_display`
+- `get_how_much_label` → `codematrix_b2b_dynamic_rule_get_how_much_label`
+- `get_products_for_scope_term` → `codematrix_b2b_dynamic_rule_get_products_for_scope_term`
+- `expand_wpml_translations` → `codematrix_b2b_dynamic_rule_expand_wpml_translations`
+
+Публичные AJAX-обработчики и методы, зарегистрированные как callbacks, не переименовывались. Сохранены имена AJAX actions, фильтров, meta/options keys, WPML-интеграции и формат сохранённых правил. Проверка текущего файла подтвердила отсутствие старых имён приватных методов и наличие префикса у всех приватных методов. Тесты и CI в этом проходе не запускались.
