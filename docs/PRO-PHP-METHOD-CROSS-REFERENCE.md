@@ -1324,3 +1324,52 @@ The following counts are direct textual invocations in the 12 inspected active P
 ### Naming decision
 
 No methods were renamed in this pass. Several methods have multiple consumers or manipulate locale state, cached product objects, visibility metadata, or serialized tier data. The absence of calls in the inspected subset is not proof that locale methods are unused elsewhere. Their current names remain unchanged pending a complete repository-wide reference check.
+
+
+## 56. Global Helper: customer accounts, user fields, currency and taxonomy helpers
+
+Audited 21 methods. Call counts below are direct textual invocations in the 14 inspected active PHP files, not whole-repository totals:
+
+- `get_customer_total_spent_without_tax()`: 4 calls (Core 2, Admin 1, Public 1).
+- `is_b2b_user()`: 8 calls (Core 2, Public 6).
+- `get_user_group_name()`: no calls found in the inspected files.
+- `get_user_subaccounts()`: 3 calls in MCP.
+- `is_subaccount()`: 2 calls (Core 1, MCP 1).
+- `is_approved()`: no calls found.
+- `get_user_custom_field()`: no calls found.
+- `get_user_vat_number()`: 12 calls (Core 2, Admin 4, Public 4, Blocks checkout registration 2).
+- `set_user_vat_number()`: 5 calls (Core 4, Public 1).
+- `get_user_phone()` and `get_user_company()`: no calls found.
+- `find_first_parent_account()`: 2 calls (Public 1, MCP 1).
+- `update_user_group()`: 20 calls (Core 8, Admin 3, Public 4, MCP 4, Group Rules 1).
+- `custom_modulo()`: 6 calls in Dynamic Rules.
+- `get_woocs_price()`: 159 calls (Core 16, Public 64, Dynamic Rules 79).
+- `is_rest_api_request()`: 10 calls (Core 3, Admin 1, Public 6).
+- `get_taxonomy_name()`: 40 calls in Dynamic Rules.
+- `get_taxonomies()`: 11 calls (Core 1, Public 2, Dynamic Rules 8).
+- `get_all_product_categories_taxonomies()`: 56 calls (Core 2, Public 2, Dynamic Rules 52).
+- `is_side_cart()`: 14 calls in Dynamic Rules.
+- `codematrix_b2b_has_taxonomy()`: 50 calls (Core 5, Dynamic Rules 45).
+
+### Behavior and compatibility contracts
+
+- `get_customer_total_spent_without_tax($user_id)` sums paid WooCommerce order totals less order tax using legacy `shop_order` posts and order post meta. It returns zero when no total is found. Its SQL/data assumptions are part of its current behavior; this audit did not modernize it for HPOS.
+- `is_b2b_user()` reads B2B status and customer group, then always passes the boolean result through `b2bking_is_b2b_user`. The `b2bking_b2buser`, `b2bking_customergroup` metadata and filter are contracts.
+- `get_user_group_name()` resolves the configured group meta key through `b2bking_group_key_name` and returns the group's post title. No in-scope direct calls found.
+- `get_user_subaccounts()` parses the comma-separated `b2bking_subaccounts_list` user meta into unique non-empty values. `is_subaccount()` checks `b2bking_account_type`; `find_first_parent_account()` walks `b2bking_account_parent` until it reaches a non-subaccount. These are persisted account-tree contracts.
+- `is_approved()` returns false only when `b2bking_account_approved` is exactly `no`; all other values return true. No in-scope calls found.
+- `get_user_custom_field()` reads `b2bking_custom_field_{field_id}`. No in-scope calls found.
+- `get_user_vat_number()` searches configured active custom fields connected to `billing_vat`, then legacy `vat_number` / `billing_vat` user meta. When a field ID is supplied, it avoids returning a different configured VAT field's value. `set_user_vat_number()` normalizes the value and writes several legacy, custom-field and WooCommerce billing/shipping meta keys. Preserve all of these storage keys and the argument order.
+- `get_user_phone()` and `get_user_company()` prefer billing user meta and fall back to shipping meta. No in-scope calls found.
+- `update_user_group()` updates the selected group meta key, propagates it to subaccounts and second-level subaccounts when parent-account equivalence is enabled, and fires `b2bking_user_group_updated`. Preserve the filter, action signature and propagation behavior.
+- `custom_modulo()` checks whether a quantity is evenly divisible by a step, with tolerance for floating-point error. Invalid or nonpositive step input returns 1 rather than dividing.
+- `get_woocs_price()` integrates WOOCS, WCML, WCCS and CURCY, then applies `b2bking_currency_converted_price`. At 159 inspected calls it is high-fan-out and a critical integration boundary. Do not rename or alter conversion order as part of a naming-only pass.
+- `is_rest_api_request()` detects WordPress/WooCommerce REST and legacy API request paths, consumer credentials, REST_REQUEST, and an optional CLI cron override. It applies both `b2bking_force_cancel_cron_requests` and `is_rest_api_request` filters. Preserve those hooks and request-detection semantics.
+- `get_taxonomy_name()` maps `category` to `product_cat`, and `tag` through `b2bking_dynamic_rules_taxonomy_option`. `get_taxonomies()` conditionally includes tags through `b2bking_dynamic_rules_show_tags`.
+- `get_all_product_categories_taxonomies()` caches product term IDs, adds parent-product terms for variations, and normally includes ancestor terms. The `b2bking_apply_rules_to_direct_categories_only` filter changes that behavior. Its transient/global cache identifiers must remain stable.
+- `codematrix_b2b_has_taxonomy()` checks whether a category/term ID is present in the product's cached direct and ancestor taxonomy IDs, respecting the same direct-categories-only filter. Its name already uses the agreed `codematrix_b2b_` prefix.
+- `is_side_cart()` detects the plugin mini-cart global and a specific AJAX popup action, then applies `b2bking_is_side_cart`. The AJAX action belongs to a third-party theme integration.
+
+### Naming decision
+
+No method was renamed in this pass. The 159 currency-conversion calls, 56 category-resolution calls, 50 taxonomy-membership calls and 20 group-update calls make mechanical renaming especially risky. Methods with no calls in the inspected subset remain candidates for a broader repository/template search; zero here is not proof of dead code. Existing `b2bking_*` user-meta keys, filters, actions, transient names and third-party integration identifiers are data/API contracts, not method names to migrate.
