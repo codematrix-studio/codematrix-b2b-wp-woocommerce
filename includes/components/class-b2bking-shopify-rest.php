@@ -6,51 +6,51 @@ if ( ! defined( 'WPINC' ) ) {
 
 class B2bking_Shopify_Rest {
 
-	public static function init() {
-		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
+	public static function codematrix_b2b_shopify_rest_init() {
+		add_action( 'rest_api_init', array( __CLASS__, 'codematrix_b2b_shopify_rest_register_routes' ) );
 	}
 
-	public static function register_routes() {
+	public static function codematrix_b2b_shopify_rest_register_routes() {
 		if ( ! defined( 'WC_PLUGIN_FILE' ) || ! function_exists( 'WC' ) ) {
 			return;
 		}
 
 		register_rest_route( 'wc/v3', '/b2bking/status', array(
 			'methods'             => 'GET',
-			'permission_callback' => array( __CLASS__, 'permission_check' ),
-			'callback'            => array( __CLASS__, 'get_status' ),
+			'permission_callback' => array( __CLASS__, 'codematrix_b2b_shopify_rest_permission_check' ),
+			'callback'            => array( __CLASS__, 'codematrix_b2b_shopify_rest_get_status' ),
 		) );
 
 		register_rest_route( 'wc/v3', '/b2bking/mappings', array(
 			'methods'             => 'GET',
-			'permission_callback' => array( __CLASS__, 'permission_check' ),
+			'permission_callback' => array( __CLASS__, 'codematrix_b2b_shopify_rest_permission_check' ),
 			'args'                => array(
 				'shop'       => array(
 					'required'          => true,
 					'type'               => 'string',
-					'validate_callback' => array( __CLASS__, 'validate_shop' ),
+					'validate_callback' => array( __CLASS__, 'codematrix_b2b_shopify_rest_validate_shop' ),
 				),
 				'product_id' => array(
 					'type'               => 'string',
-					'validate_callback' => array( __CLASS__, 'validate_product_id' ),
+					'validate_callback' => array( __CLASS__, 'codematrix_b2b_shopify_rest_validate_product_id' ),
 				),
 				'page'       => array(
 					'default'           => 1,
-					'validate_callback' => array( __CLASS__, 'validate_page' ),
+					'validate_callback' => array( __CLASS__, 'codematrix_b2b_shopify_rest_validate_page' ),
 				),
 			),
-			'callback'            => array( __CLASS__, 'get_mappings' ),
+			'callback'            => array( __CLASS__, 'codematrix_b2b_shopify_rest_get_mappings' ),
 		) );
 	}
 
-	public static function permission_check() {
+	public static function codematrix_b2b_shopify_rest_permission_check() {
 		return current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) );
 	}
 
 	/**
 	 * Validate the shop key without assuming a particular Shopify domain format.
 	 */
-	public static function validate_shop( $value ) {
+	public static function codematrix_b2b_shopify_rest_validate_shop( $value ) {
 		if ( ! is_string( $value ) ) {
 			return false;
 		}
@@ -66,7 +66,7 @@ class B2bking_Shopify_Rest {
 	 *
 	 * Shopify identifiers may be numeric strings or opaque GraphQL GIDs.
 	 */
-	public static function validate_product_id( $value ) {
+	public static function codematrix_b2b_shopify_rest_validate_product_id( $value ) {
 		if ( '' === $value ) {
 			return true;
 		}
@@ -83,7 +83,7 @@ class B2bking_Shopify_Rest {
 	/**
 	 * Restrict pagination to a positive integer and a bounded page range.
 	 */
-	public static function validate_page( $value ) {
+	public static function codematrix_b2b_shopify_rest_validate_page( $value ) {
 		if ( is_int( $value ) ) {
 			$page = $value;
 		} elseif ( is_string( $value ) && preg_match( '/^[0-9]+$/', $value ) ) {
@@ -95,11 +95,11 @@ class B2bking_Shopify_Rest {
 		return $page >= 1 && $page <= 10000;
 	}
 
-	public static function sanitize_page( $value ) {
+	public static function codematrix_b2b_shopify_rest_sanitize_page( $value ) {
 		return (int) $value;
 	}
 
-	public static function get_status() {
+	public static function codematrix_b2b_shopify_rest_get_status() {
 		$groups = get_posts( array(
 			'post_type'      => 'b2bking_group',
 			'post_status'    => 'publish',
@@ -114,17 +114,17 @@ class B2bking_Shopify_Rest {
 		) );
 	}
 
-	public static function get_mappings( $request ) {
+	public static function codematrix_b2b_shopify_rest_get_mappings( $request ) {
 		$shop = isset( $request['shop'] ) ? $request['shop'] : '';
-		if ( ! self::validate_shop( $shop ) ) {
+		if ( ! self::codematrix_b2b_shopify_rest_validate_shop( $shop ) ) {
 			return new WP_Error( 'b2bking_shopify_invalid_shop', __( 'A non-empty shop identifier of at most 255 characters is required.', 'b2bking' ), array( 'status' => 400 ) );
 		}
 
 		$page = isset( $request['page'] ) ? $request['page'] : 1;
-		if ( ! self::validate_page( $page ) ) {
+		if ( ! self::codematrix_b2b_shopify_rest_validate_page( $page ) ) {
 			return new WP_Error( 'b2bking_shopify_invalid_page', __( 'Page must be an integer between 1 and 10000.', 'b2bking' ), array( 'status' => 400 ) );
 		}
-		$page = self::sanitize_page( $page );
+		$page = self::codematrix_b2b_shopify_rest_sanitize_page( $page );
 
 		$meta_query = array(
 			array(
@@ -133,7 +133,7 @@ class B2bking_Shopify_Rest {
 			),
 		);
 		$product_id = isset( $request['product_id'] ) ? $request['product_id'] : '';
-		if ( ! self::validate_product_id( $product_id ) ) {
+		if ( ! self::codematrix_b2b_shopify_rest_validate_product_id( $product_id ) ) {
 			return new WP_Error( 'b2bking_shopify_invalid_product_id', __( 'Product ID must be a string of at most 255 characters without surrounding whitespace.', 'b2bking' ), array( 'status' => 400 ) );
 		}
 
@@ -199,4 +199,4 @@ class B2bking_Shopify_Rest {
 	}
 }
 
-B2bking_Shopify_Rest::init();
+B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_init();
