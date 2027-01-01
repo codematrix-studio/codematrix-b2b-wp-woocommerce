@@ -1207,3 +1207,29 @@ Audited the following public Global Helper methods as a related group: `is_marke
 - `get_group_rules()` queries published `b2bking_grule` posts, keeps only rules whose `b2bking_post_status_enabled` metadata is `1`, then matches `b2bking_rule_agents_who` against `all_groups`, a single `group_{id}` or the normalized values in `b2bking_rule_agents_who_multiple_options`. It returns an array of rule post IDs. Preserve the post type, metadata keys, matching sentinels and array return shape.
 
 **No methods were renamed.** These are public methods exposed through the shared `b2bking()` accessor. The observed call graph is mapped for the inspected files, but public visibility means third-party callers cannot be ruled out. The credit updater has no observed internal call in this subset; that is not evidence that it is unused. The VIES fallback's disabled TLS peer verification was noted but deliberately left outside this naming-only pass.
+
+## 52. Global Helper stock, pricing-rule and WooCommerce Blocks utility audit (2027-01-01)
+
+Audited the following public Global Helper methods together: `fix_stock_status()`, `has_tiered_price_table()`, `has_blocks_cart()`, `has_blocks_checkout()`, `make_clickable()`, `convert_after_date_from_to_range()`, `get_raise_price_percentage()`, `get_discount_everywhere_percentage()` and `get_discount_everywhere_amount()`. Direct-call checks covered the same 19 active PHP files used in the preceding batches. This inventory does not cover every bundled template/vendor file or third-party integration.
+
+### Call-site inventory
+
+- `fix_stock_status()`: 3 calls in Core.
+- `has_tiered_price_table()`: 1 call in Public.
+- `has_blocks_cart()`: 22 calls in the inspected files: 1 in Public and 21 in Dynamic Rules.
+- `has_blocks_checkout()`: no direct call found in the inspected files.
+- `make_clickable()`: no direct call found in the inspected files.
+- `convert_after_date_from_to_range()`: no direct call found in the inspected files.
+- `get_raise_price_percentage()`, `get_discount_everywhere_percentage()` and `get_discount_everywhere_amount()`: no direct call found outside the Global Helper in the inspected files. The first two are called internally by `get_tiered_raise_price_val()`.
+
+### Contracts and behavior
+
+- `fix_stock_status()` reconciles WooCommerce's persisted `_stock`, `_stock_status` and `_backorders` metadata. It can update stock status to `instock`, `outofstock` or `onbackorder`; it does not return a status value. Preserve the exact WooCommerce metadata keys and status strings.
+- `has_tiered_price_table()` checks whether the pricing table is enabled for a product and whether any child variation has B2C or current-group tier metadata. It uses the top-level account and the `b2bking_b2b_group_for_pricing` filter. It returns a boolean. Preserve the `b2bking_show_pricing_table`, `b2bking_product_pricetiers_group_b2c` and `b2bking_product_pricetiers_group_{group}` metadata contracts.
+- `has_blocks_cart()` and `has_blocks_checkout()` inspect the configured WooCommerce cart/checkout page for the corresponding WooCommerce Blocks block and otherwise inspect the legacy shortcode. Both return booleans. Their checks depend on WooCommerce Blocks' `WC_Blocks_Utils::has_block_in_page()`, page IDs and the legacy shortcodes `woocommerce_cart` / `woocommerce_checkout`.
+- `make_clickable()` converts plain HTTP(S) URLs into anchor markup unless the `b2bking_disable_make_clickable` filter disables conversion. It returns the original input unchanged when disabled. No direct consumer was found in the inspected files; retain the filter and HTML output behavior if it is ever changed.
+- `convert_after_date_from_to_range()` converts the supplied start date through the current local date into a timestamp range, using WordPress timezone handling. No direct consumer was found in the inspected files; absence here does not rule out extension use.
+- `get_raise_price_percentage()` filters applicable `discount_everywhere` rules to raise-price rules and returns the highest configured percentage. `get_discount_everywhere_percentage()` excludes raise-price and fixed-amount rules, then returns the highest percentage. `get_discount_everywhere_amount()` excludes raise-price and percentage rules, then returns the highest fixed amount. These are distinct rule calculations and must not be merged or treated as interchangeable. They rely on `get_applicable_rules()`, rule priority and persisted rule meta including `b2bking_rule_raise_price`, `b2bking_rule_howmuch` and `b2bking_rule_what`.
+- The percentage methods are used internally by `get_tiered_raise_price_val()`, which applies the raise first and the discount percentage second. Preserve this order and the `b2bking_raise_price_final` filter documented in section 51.
+
+**No methods were renamed.** The Blocks cart helper has a comparatively high observed call count, while the stock and tier-table helpers have active Core/Public consumers. The pricing percentage methods are coupled to the tiered price calculation. The remaining methods have no observed direct consumers in this inspected subset, but all are public on the shared `b2bking()` accessor; a complete external-compatibility check is still required before any rename.
