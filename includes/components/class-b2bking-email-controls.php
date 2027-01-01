@@ -49,7 +49,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 				wp_send_json_error( array( 'message' => esc_html__( 'Invalid email type or recipient address.', 'b2bking' ) ) );
 			}
 
-			$instance = $this->get_wc_email_instance( $email_id );
+			$instance = $this->codematrix_b2b_email_controls_get_wc_email_instance( $email_id );
 			if ( ! $instance ) {
 				wp_send_json_error( array( 'message' => esc_html__( 'Email handler not found.', 'b2bking' ) ) );
 			}
@@ -218,7 +218,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 			return 'woocommerce_' . $email_id . '_settings';
 		}
 
-		private function get_wc_email_instance( $email_id ) {
+		private function codematrix_b2b_email_controls_get_wc_email_instance( $email_id ) {
 			if ( ! function_exists( 'WC' ) || ! WC()->mailer() ) {
 				return null;
 			}
@@ -274,11 +274,11 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 				$content = preg_replace( '/(?<!href=")(?<!href=\')\{(review_link|offer_link)\}/', '<a href="{$1}">{$1}</a>', $content );
 			}
 
-			foreach ( $this->get_placeholder_values( $email_id, $context, $plain_text ) as $placeholder => $value ) {
+			foreach ( $this->codematrix_b2b_email_controls_get_placeholder_values( $email_id, $context, $plain_text ) as $placeholder => $value ) {
 				$content = str_replace( '{' . $placeholder . '}', $value, $content );
 			}
 
-			$user = $this->get_context_user( $email_id, $context );
+			$user = $this->codematrix_b2b_email_controls_get_context_user( $email_id, $context );
 			if ( $user && isset( $user->ID ) ) {
 				$user_id = $user->ID;
 				$content = preg_replace_callback(
@@ -317,7 +317,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 				}
 			}
 
-			$values = $this->get_placeholder_values( $email->id, $context, true );
+			$values = $this->codematrix_b2b_email_controls_get_placeholder_values( $email->id, $context, true );
 			foreach ( $emails[ $email->id ]['subject_placeholders'] as $placeholder ) {
 				if ( isset( $values[ $placeholder ] ) ) {
 					$text = str_replace( '{' . $placeholder . '}', $values[ $placeholder ], $text );
@@ -327,7 +327,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 			return wp_strip_all_tags( $text );
 		}
 
-		private function build_registration_fields( $user_id, $plain_text ) {
+		private function codematrix_b2b_email_controls_build_registration_fields( $user_id, $plain_text ) {
 			$field_ids = get_posts( array(
 				'post_type'   => 'b2bking_custom_field',
 				'post_status' => 'publish',
@@ -360,8 +360,8 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 			return implode( $plain_text ? "\n" : '<br>', $lines );
 		}
 
-		private function get_placeholder_values( $email_id, $context, $plain_text = false ) {
-			$user       = $this->get_context_user( $email_id, $context );
+		private function codematrix_b2b_email_controls_get_placeholder_values( $email_id, $context, $plain_text = false ) {
+			$user       = $this->codematrix_b2b_email_controls_get_context_user( $email_id, $context );
 			$user_login = '';
 			$user_email = '';
 			$first_name = '';
@@ -398,7 +398,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 				}
 			}
 
-			$registration_fields = ( $user && isset( $user->ID ) ) ? $this->build_registration_fields( $user->ID, $plain_text ) : '';
+			$registration_fields = ( $user && isset( $user->ID ) ) ? $this->codematrix_b2b_email_controls_build_registration_fields( $user->ID, $plain_text ) : '';
 
 			if ( $plain_text ) {
 				return array(
@@ -435,7 +435,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 			);
 		}
 
-		private function get_context_user( $email_id, $context ) {
+		private function codematrix_b2b_email_controls_get_context_user( $email_id, $context ) {
 			if ( 'b2bking_new_message_email' === $email_id && ! empty( $context['conversationid'] ) ) {
 				$conversation_user = get_post_meta( absint( $context['conversationid'] ), 'b2bking_conversation_user', true );
 				if ( '' !== $conversation_user ) {
@@ -596,7 +596,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 
 					<div class="ui styled accordion b2bking_accordion b2bking_settings_accordion b2bking_email_settings_accordion">
 						<?php foreach ( $this->get_emails() as $email_id => $email ) : ?>
-							<?php $this->render_email_panel( $email_id, $email ); ?>
+							<?php $this->codematrix_b2b_email_controls_render_email_panel( $email_id, $email ); ?>
 						<?php endforeach; ?>
 					</div>
 				</div>
@@ -604,7 +604,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 			<?php
 		}
 
-		private function render_email_panel( $email_id, $email ) {
+		private function codematrix_b2b_email_controls_render_email_panel( $email_id, $email ) {
 			$wc_settings  = get_option( $this->get_wc_option_name( $email_id ), array() );
 			$all_controls = get_option( 'b2bking_email_controls_settings', array() );
 			$wc_settings  = is_array( $wc_settings ) ? $wc_settings : array();
@@ -613,13 +613,13 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 			if ( isset( $wc_settings['enabled'] ) ) {
 				$enabled = $wc_settings['enabled'];
 			} else {
-				$instance = $this->get_wc_email_instance( $email_id );
+				$instance = $this->codematrix_b2b_email_controls_get_wc_email_instance( $email_id );
 				$enabled  = $instance ? $instance->enabled : 'yes';
 				}
 				$is_custom   = isset( $controls['custom_enabled'] ) && 'yes' === $controls['custom_enabled'];
 				$content     = isset( $controls['custom_content'] ) && '' !== trim( $controls['custom_content'] ) ? $controls['custom_content'] : $email['default_content'];
 				$preview_content = $email['default_content'];
-				foreach ( $this->get_placeholder_values( $email_id, array(), false ) as $placeholder => $value ) {
+				foreach ( $this->codematrix_b2b_email_controls_get_placeholder_values( $email_id, array(), false ) as $placeholder => $value ) {
 					if ( '' !== trim( wp_strip_all_tags( (string) $value ) ) ) {
 						$preview_content = str_replace( '{' . $placeholder . '}', $value, $preview_content );
 					}
