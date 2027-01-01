@@ -760,7 +760,7 @@ class B2bking_Mcp {
 	}
 
 	public static function can_edit_visibility_terms() {
-		$taxonomy = get_taxonomy( self::visibility_taxonomy() );
+		$taxonomy = get_taxonomy( self::codematrix_b2b_mcp_visibility_taxonomy() );
 		return $taxonomy && isset( $taxonomy->cap->edit_terms ) && current_user_can( $taxonomy->cap->edit_terms );
 	}
 
@@ -787,7 +787,7 @@ class B2bking_Mcp {
 		}
 
 		if ( is_array( $input ) && isset( $input['object_type'] ) && 'category' === $input['object_type'] ) {
-			$taxonomy = get_taxonomy( self::visibility_taxonomy() );
+			$taxonomy = get_taxonomy( self::codematrix_b2b_mcp_visibility_taxonomy() );
 			return $taxonomy && current_user_can( $taxonomy->cap->edit_terms );
 		}
 
@@ -3354,7 +3354,7 @@ class B2bking_Mcp {
 		}
 
 		// Variations whose SKU or ID matched the search are always included under their parent.
-		$matched = empty( $input['product_ids'] ) && ! empty( $input['search'] ) ? self::matching_variations( $input['search'], $ids ) : array();
+		$matched = empty( $input['product_ids'] ) && ! empty( $input['search'] ) ? self::codematrix_b2b_mcp_matching_variations( $input['search'], $ids ) : array();
 
 		$products  = array();
 		$not_found = array();
@@ -3370,7 +3370,7 @@ class B2bking_Mcp {
 		$result = array(
 			'products'        => $products,
 			'total'           => intval( $total ),
-			'tier_value_type' => self::tier_value_type(),
+			'tier_value_type' => self::codematrix_b2b_mcp_tier_value_type(),
 			'groups'          => self::group_list( $groups ),
 		);
 		if ( ! empty( $not_found ) ) {
@@ -3387,9 +3387,9 @@ class B2bking_Mcp {
 		$targets    = array();
 
 		foreach ( (array) $input['items'] as $index => $item ) {
-			$product = self::priceable_product( isset( $item['product_id'] ) ? $item['product_id'] : 0 );
+			$product = self::codematrix_b2b_mcp_priceable_product( isset( $item['product_id'] ) ? $item['product_id'] : 0 );
 			if ( is_wp_error( $product ) ) {
-				$errors[] = self::item_error( $index, $product );
+				$errors[] = self::codematrix_b2b_mcp_item_error( $index, $product );
 				continue;
 			}
 
@@ -3399,16 +3399,16 @@ class B2bking_Mcp {
 			} elseif ( ( is_int( $group ) && $group > 0 ) || ( is_string( $group ) && ctype_digit( $group ) && (int) $group > 0 ) ) {
 				$group = (int) $group;
 				if ( ! isset( $groups[ $group ] ) ) {
-					$errors[] = self::item_error( $index, new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be a published group ID or "b2c".', 'b2bking' ) ) );
+					$errors[] = self::codematrix_b2b_mcp_item_error( $index, new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be a published group ID or "b2c".', 'b2bking' ) ) );
 					continue;
 				}
 			} else {
-				$errors[] = self::item_error( $index, new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be a published group ID or "b2c".', 'b2bking' ) ) );
+				$errors[] = self::codematrix_b2b_mcp_item_error( $index, new WP_Error( 'b2bking_mcp_invalid_group', __( 'group_id must be a published group ID or "b2c".', 'b2bking' ) ) );
 				continue;
 			}
 
 			if ( 'b2c' === $group && ( array_key_exists( 'regular_price', $item ) || array_key_exists( 'sale_price', $item ) ) ) {
-				$errors[] = self::item_error( $index, new WP_Error( 'b2bking_mcp_b2c_prices', __( 'B2C prices are the WooCommerce regular and sale prices; change them with WooCommerce. For "b2c" only tiers can be set.', 'b2bking' ) ) );
+				$errors[] = self::codematrix_b2b_mcp_item_error( $index, new WP_Error( 'b2bking_mcp_b2c_prices', __( 'B2C prices are the WooCommerce regular and sale prices; change them with WooCommerce. For "b2c" only tiers can be set.', 'b2bking' ) ) );
 				continue;
 			}
 
@@ -3417,12 +3417,12 @@ class B2bking_Mcp {
 			$target = $id . '|' . $group;
 			if ( isset( $targets[ $target ] ) ) {
 				/* translators: 1: product ID, 2: item index */
-				$errors[] = self::item_error( $index, new WP_Error( 'b2bking_mcp_duplicate_item', sprintf( __( 'Product %1$d and this group_id are already in item %2$d; combine them into one item.', 'b2bking' ), $id, $targets[ $target ] ) ) );
+				$errors[] = self::codematrix_b2b_mcp_item_error( $index, new WP_Error( 'b2bking_mcp_duplicate_item', sprintf( __( 'Product %1$d and this group_id are already in item %2$d; combine them into one item.', 'b2bking' ), $id, $targets[ $target ] ) ) );
 				continue;
 			}
 			$targets[ $target ] = $index;
 
-			$percentage = 'percentage_discount' === self::tier_value_type( $id, 0, $product );
+			$percentage = 'percentage_discount' === self::codematrix_b2b_mcp_tier_value_type( $id, 0, $product );
 			$changes    = self::codematrix_b2b_mcp_prepare_price_changes(
 				$item,
 				get_post_meta( $id, 'b2bking_regular_product_price_group_' . $group, true ),
@@ -3430,7 +3430,7 @@ class B2bking_Mcp {
 				$percentage
 			);
 			if ( is_wp_error( $changes ) ) {
-				$errors[] = self::item_error( $index, $changes );
+				$errors[] = self::codematrix_b2b_mcp_item_error( $index, $changes );
 				continue;
 			}
 
@@ -3467,7 +3467,7 @@ class B2bking_Mcp {
 				$exists  = metadata_exists( 'post', $id, $key );
 				$verified = '' === $changes[ $change ] ? ! $exists : ( $exists && (string) $stored === (string) $changes[ $change ] );
 				if ( ! $verified ) {
-					$write_errors[] = self::item_error( $entry['index'], new WP_Error( 'b2bking_mcp_persistence_failed', sprintf( __( 'The %s value for product %d could not be verified after saving.', 'b2bking' ), $change, $id ) ) );
+					$write_errors[] = self::codematrix_b2b_mcp_item_error( $entry['index'], new WP_Error( 'b2bking_mcp_persistence_failed', sprintf( __( 'The %s value for product %d could not be verified after saving.', 'b2bking' ), $change, $id ) ) );
 				}
 			}
 
@@ -3475,13 +3475,13 @@ class B2bking_Mcp {
 			$results[] = array(
 				'product_id'    => $id,
 				'group_id'      => $group,
-				'regular_price' => self::price_value( get_post_meta( $id, $keys['regular'], true ) ),
-				'sale_price'    => self::price_value( get_post_meta( $id, $keys['sale'], true ) ),
+				'regular_price' => self::codematrix_b2b_mcp_price_value( get_post_meta( $id, $keys['regular'], true ) ),
+				'sale_price'    => self::codematrix_b2b_mcp_price_value( get_post_meta( $id, $keys['sale'], true ) ),
 				'tiers'         => self::codematrix_b2b_mcp_parse_tiers( get_post_meta( $id, $keys['tiers'], true ) ),
 			);
 		}
 
-		self::clear_product_caches( array_keys( $touched ) );
+		self::codematrix_b2b_mcp_clear_product_caches( array_keys( $touched ) );
 		if ( ! empty( $write_errors ) ) {
 			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'Some group price changes could not be verified. Review partial_results before retrying.', 'b2bking' ), array( 'partial_results' => $results, 'errors' => $write_errors ) );
 		}
@@ -3489,7 +3489,7 @@ class B2bking_Mcp {
 		$result = array(
 			'updated'         => count( $results ),
 			'results'         => $results,
-			'tier_value_type' => self::tier_value_type(),
+			'tier_value_type' => self::codematrix_b2b_mcp_tier_value_type(),
 		);
 		if ( 1 === intval( get_option( 'b2bking_disable_group_tiered_pricing_setting', 0 ) ) ) {
 			$result['warning'] = __( 'Group and tiered pricing is disabled in B2BKing > Settings > Other > Components, so these prices are saved but not applied.', 'b2bking' );
@@ -3552,11 +3552,11 @@ class B2bking_Mcp {
 				'product_id'          => $id,
 				'name'                => wp_strip_all_tags( $product->get_name() ),
 				'sku'                 => $product->get_sku(),
-				'regular_price'       => self::price_value( $customer['regular'] ),
-				'sale_price'          => self::price_value( $customer['sale'] ),
+				'regular_price'       => self::codematrix_b2b_mcp_price_value( $customer['regular'] ),
+				'sale_price'          => self::codematrix_b2b_mcp_price_value( $customer['sale'] ),
 				'tiers'               => self::codematrix_b2b_mcp_parse_tiers( b2bking()->get_user_product_tiers( $id, $user->ID ) ),
-				'group_regular_price' => is_numeric( $group_id ) ? self::price_value( get_post_meta( $id, 'b2bking_regular_product_price_group_' . $group_id, true ) ) : null,
-				'woocommerce_price'   => self::price_value( get_post_meta( $id, '_regular_price', true ) ),
+				'group_regular_price' => is_numeric( $group_id ) ? self::codematrix_b2b_mcp_price_value( get_post_meta( $id, 'b2bking_regular_product_price_group_' . $group_id, true ) ) : null,
+				'woocommerce_price'   => self::codematrix_b2b_mcp_price_value( get_post_meta( $id, '_regular_price', true ) ),
 			);
 		}
 
@@ -3564,7 +3564,7 @@ class B2bking_Mcp {
 			'user_id'         => intval( $user->ID ),
 			'prices'          => $prices,
 			'total'           => $total,
-			'tier_value_type' => self::tier_value_type(),
+			'tier_value_type' => self::codematrix_b2b_mcp_tier_value_type(),
 		);
 	}
 
@@ -3587,9 +3587,9 @@ class B2bking_Mcp {
 		$targets    = array();
 
 		foreach ( (array) $input['items'] as $index => $item ) {
-			$product = self::priceable_product( isset( $item['product_id'] ) ? $item['product_id'] : 0 );
+			$product = self::codematrix_b2b_mcp_priceable_product( isset( $item['product_id'] ) ? $item['product_id'] : 0 );
 			if ( is_wp_error( $product ) ) {
-				$errors[] = self::item_error( $index, $product );
+				$errors[] = self::codematrix_b2b_mcp_item_error( $index, $product );
 				continue;
 			}
 
@@ -3597,16 +3597,16 @@ class B2bking_Mcp {
 			$id = $product->get_id();
 			if ( isset( $targets[ $id ] ) ) {
 				/* translators: 1: product ID, 2: item index */
-				$errors[] = self::item_error( $index, new WP_Error( 'b2bking_mcp_duplicate_item', sprintf( __( 'Product %1$d is already in item %2$d; combine them into one item.', 'b2bking' ), $id, $targets[ $id ] ) ) );
+				$errors[] = self::codematrix_b2b_mcp_item_error( $index, new WP_Error( 'b2bking_mcp_duplicate_item', sprintf( __( 'Product %1$d is already in item %2$d; combine them into one item.', 'b2bking' ), $id, $targets[ $id ] ) ) );
 				continue;
 			}
 			$targets[ $id ] = $index;
 
 			$current    = b2bking()->get_user_product_prices( $id, $user->ID );
-			$percentage = 'percentage_discount' === self::tier_value_type( $id, $user->ID, $product );
+			$percentage = 'percentage_discount' === self::codematrix_b2b_mcp_tier_value_type( $id, $user->ID, $product );
 			$changes    = self::codematrix_b2b_mcp_prepare_price_changes( $item, $current['regular'], $current['sale'], $percentage );
 			if ( is_wp_error( $changes ) ) {
-				$errors[] = self::item_error( $index, $changes );
+				$errors[] = self::codematrix_b2b_mcp_item_error( $index, $changes );
 				continue;
 			}
 
@@ -3641,20 +3641,20 @@ class B2bking_Mcp {
 			$prices = b2bking()->get_user_product_prices( $id, $user->ID );
 			$tiers  = b2bking()->get_user_product_tiers( $id, $user->ID );
 			if ( ! $prices_saved || ! $tiers_saved ) {
-				$write_errors[] = self::item_error( $entry['index'], new WP_Error( 'b2bking_mcp_persistence_failed', sprintf( __( 'Customer prices or tiers for product %d could not be verified after saving.', 'b2bking' ), $id ) ) );
+				$write_errors[] = self::codematrix_b2b_mcp_item_error( $entry['index'], new WP_Error( 'b2bking_mcp_persistence_failed', sprintf( __( 'Customer prices or tiers for product %d could not be verified after saving.', 'b2bking' ), $id ) ) );
 			}
 
 			$results[] = array(
 				'product_id'    => $id,
-				'regular_price' => self::price_value( $prices['regular'] ),
-				'sale_price'    => self::price_value( $prices['sale'] ),
+				'regular_price' => self::codematrix_b2b_mcp_price_value( $prices['regular'] ),
+				'sale_price'    => self::codematrix_b2b_mcp_price_value( $prices['sale'] ),
 				'tiers'         => self::codematrix_b2b_mcp_parse_tiers( $tiers ),
 			);
 
 			$touched[ $entry['product']->get_parent_id() ? $entry['product']->get_parent_id() : $id ] = true;
 		}
 
-		self::clear_product_caches( array_keys( $touched ) );
+		self::codematrix_b2b_mcp_clear_product_caches( array_keys( $touched ) );
 		if ( ! empty( $write_errors ) ) {
 			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'Some customer price changes could not be verified. Review partial_results before retrying.', 'b2bking' ), array( 'partial_results' => $results, 'errors' => $write_errors ) );
 		}
@@ -3663,7 +3663,7 @@ class B2bking_Mcp {
 			'user_id'         => intval( $user->ID ),
 			'updated'         => count( $results ),
 			'results'         => $results,
-			'tier_value_type' => self::tier_value_type(),
+			'tier_value_type' => self::codematrix_b2b_mcp_tier_value_type(),
 		);
 	}
 
@@ -3776,8 +3776,8 @@ class B2bking_Mcp {
 				continue;
 			}
 			$tiers[] = array(
-				'quantity' => self::decimal( b2bking()->tofloat( $parts[0] ) ),
-				'value'    => self::decimal( b2bking()->tofloat( $parts[1] ) ),
+				'quantity' => self::codematrix_b2b_mcp_decimal( b2bking()->tofloat( $parts[0] ) ),
+				'value'    => self::codematrix_b2b_mcp_decimal( b2bking()->tofloat( $parts[1] ) ),
 			);
 		}
 
@@ -3793,12 +3793,12 @@ class B2bking_Mcp {
 			'type'                      => $product->get_type(),
 			'status'                    => get_post_status( $id ),
 			'parent_id'                 => $product->get_parent_id() ? $product->get_parent_id() : null,
-			'woocommerce_regular_price' => self::price_value( get_post_meta( $id, '_regular_price', true ) ),
-			'woocommerce_sale_price'    => self::price_value( get_post_meta( $id, '_sale_price', true ) ),
+			'woocommerce_regular_price' => self::codematrix_b2b_mcp_price_value( get_post_meta( $id, '_regular_price', true ) ),
+			'woocommerce_sale_price'    => self::codematrix_b2b_mcp_price_value( get_post_meta( $id, '_sale_price', true ) ),
 		);
 
 		if ( $product->is_type( array( 'variable', 'variable-subscription' ) ) ) {
-			$children                 = self::variation_ids( $id );
+			$children                 = self::codematrix_b2b_mcp_variation_ids( $id );
 			$data['variations_total'] = count( $children );
 			$data['note']             = __( 'Variable products are priced per variation; use the variation IDs.', 'b2bking' );
 			if ( $with_variations ) {
@@ -3832,8 +3832,8 @@ class B2bking_Mcp {
 
 		$data['group_prices'] = array();
 		foreach ( $groups as $group_id => $group_name ) {
-			$regular = self::price_value( get_post_meta( $id, 'b2bking_regular_product_price_group_' . $group_id, true ) );
-			$sale    = self::price_value( get_post_meta( $id, 'b2bking_sale_product_price_group_' . $group_id, true ) );
+			$regular = self::codematrix_b2b_mcp_price_value( get_post_meta( $id, 'b2bking_regular_product_price_group_' . $group_id, true ) );
+			$sale    = self::codematrix_b2b_mcp_price_value( get_post_meta( $id, 'b2bking_sale_product_price_group_' . $group_id, true ) );
 			$tiers   = self::codematrix_b2b_mcp_parse_tiers( get_post_meta( $id, 'b2bking_product_pricetiers_group_' . $group_id, true ) );
 			if ( null === $regular && null === $sale && empty( $tiers ) ) {
 				continue;
@@ -3913,7 +3913,7 @@ class B2bking_Mcp {
 	/**
 	 * Variations of the given parents whose SKU or ID matches the search, as parent ID => variation IDs.
 	 */
-	private static function matching_variations( $search, $parent_ids ) {
+	private static function codematrix_b2b_mcp_matching_variations( $search, $parent_ids ) {
 		global $wpdb;
 
 		$parent_ids = array_filter( array_map( 'intval', (array) $parent_ids ) );
@@ -3938,7 +3938,7 @@ class B2bking_Mcp {
 		return $matched;
 	}
 
-	private static function variation_ids( $product_id ) {
+	private static function codematrix_b2b_mcp_variation_ids( $product_id ) {
 		global $wpdb;
 
 		return array_map(
@@ -3955,7 +3955,7 @@ class B2bking_Mcp {
 	/**
 	 * Returns a product whose own price fields can hold B2BKing prices, or WP_Error.
 	 */
-	private static function priceable_product( $product_id ) {
+	private static function codematrix_b2b_mcp_priceable_product( $product_id ) {
 		$product_id = intval( $product_id );
 		$product    = $product_id ? wc_get_product( $product_id ) : false;
 		if ( ! $product ) {
@@ -3970,7 +3970,7 @@ class B2bking_Mcp {
 		}
 
 		if ( $product->is_type( array( 'variable', 'variable-subscription', 'grouped' ) ) ) {
-			$children = self::variation_ids( $product_id );
+			$children = self::codematrix_b2b_mcp_variation_ids( $product_id );
 			/* translators: 1: product ID, 2: variation IDs */
 			return new WP_Error( 'b2bking_mcp_parent_product', sprintf( __( 'Product %1$d has no price of its own; set prices on its variations or child products (%2$s).', 'b2bking' ), $product_id, $children ? implode( ', ', array_slice( $children, 0, 20 ) ) : '-' ) );
 		}
@@ -3983,12 +3983,12 @@ class B2bking_Mcp {
 		return $product;
 	}
 
-	private static function item_error( $index, $error ) {
+	private static function codematrix_b2b_mcp_item_error( $index, $error ) {
 		/* translators: 1: item index, 2: error message */
 		return sprintf( __( 'Item %1$d: %2$s', 'b2bking' ), intval( $index ), $error->get_error_message() );
 	}
 
-	private static function clear_product_caches( $product_ids ) {
+	private static function codematrix_b2b_mcp_clear_product_caches( $product_ids ) {
 		if ( empty( $product_ids ) ) {
 			return;
 		}
@@ -4002,7 +4002,7 @@ class B2bking_Mcp {
 		b2bking()->clear_caches_transients();
 	}
 
-	private static function tier_value_type( $product_id = 0, $user_id = 0, $product = null ) {
+	private static function codematrix_b2b_mcp_tier_value_type( $product_id = 0, $user_id = 0, $product = null ) {
 		$percentage = (bool) apply_filters(
 			'b2bking_use_percentage_tiered_pricing',
 			1 === intval( get_option( 'b2bking_enter_percentage_tiered_setting', 0 ) ),
@@ -4019,15 +4019,15 @@ class B2bking_Mcp {
 	 * Stored price as a normalized decimal string ("12.5"), or null when empty. Strings avoid
 	 * float noise such as 0.69999999999999996 on servers with a high serialize_precision.
 	 */
-	private static function price_value( $value ) {
+	private static function codematrix_b2b_mcp_price_value( $value ) {
 		if ( null === $value || '' === trim( (string) $value ) ) {
 			return null;
 		}
 
-		return self::decimal( b2bking()->tofloat( $value ) );
+		return self::codematrix_b2b_mcp_decimal( b2bking()->tofloat( $value ) );
 	}
 
-	private static function decimal( $value ) {
+	private static function codematrix_b2b_mcp_decimal( $value ) {
 		return wc_format_decimal( floatval( $value ), false, true );
 	}
 
@@ -4038,7 +4038,7 @@ class B2bking_Mcp {
 	public static function get_visibility( $input = array() ) {
 		$input    = wp_parse_args( is_array( $input ) ? $input : array(), array( 'object_type' => 'category', 'page' => 1, 'per_page' => 50 ) );
 		$groups   = self::codematrix_b2b_mcp_group_names();
-		$taxonomy = self::visibility_taxonomy();
+		$taxonomy = self::codematrix_b2b_mcp_visibility_taxonomy();
 		$items    = array();
 
 		if ( 'product' === $input['object_type'] ) {
@@ -4061,7 +4061,7 @@ class B2bking_Mcp {
 					'mode'         => $manual ? 'manual_override' : 'inherit_from_categories',
 					'category_ids' => self::product_category_ids( $product_id ),
 				);
-				$item  += $manual ? self::stored_visibility( 'post', $product_id, $groups ) : self::visibility_flags( self::effective_product_visibility( $product_id, $groups ), $groups );
+				$item  += $manual ? self::codematrix_b2b_mcp_stored_visibility( 'post', $product_id, $groups ) : self::visibility_flags( self::effective_product_visibility( $product_id, $groups ), $groups );
 				$items[] = $item;
 				$total++;
 			}
@@ -4093,7 +4093,7 @@ class B2bking_Mcp {
 					'parent'        => intval( $term->parent ),
 					'product_count' => intval( $term->count ),
 				);
-				$item   += self::stored_visibility( 'term', $term->term_id, $groups );
+				$item   += self::codematrix_b2b_mcp_stored_visibility( 'term', $term->term_id, $groups );
 				$users   = (string) get_term_meta( $term->term_id, 'b2bking_category_users_textarea', true );
 				if ( '' !== trim( $users ) ) {
 					$item['also_visible_to_users'] = $users;
@@ -4114,7 +4114,7 @@ class B2bking_Mcp {
 
 	public static function set_visibility( $input ) {
 		$groups   = self::codematrix_b2b_mcp_group_names();
-		$taxonomy = self::visibility_taxonomy();
+		$taxonomy = self::codematrix_b2b_mcp_visibility_taxonomy();
 		$type = 'product' === $input['object_type'] ? 'product' : 'category';
 		$ids  = self::positive_ids( $input['ids'] );
 		if ( false === $ids || empty( $ids ) ) {
@@ -4247,11 +4247,11 @@ class B2bking_Mcp {
 		return $result;
 	}
 
-	private static function visibility_taxonomy() {
+	private static function codematrix_b2b_mcp_visibility_taxonomy() {
 		return apply_filters( 'b2bking_visibility_taxonomy', 'product_cat' );
 	}
 
-	private static function stored_visibility( $object, $id, $groups ) {
+	private static function codematrix_b2b_mcp_stored_visibility( $object, $id, $groups ) {
 		$flags = array(
 			'b2bking_group_0'   => 1 === intval( get_metadata( $object, $id, 'b2bking_group_0', true ) ),
 			'b2bking_group_b2c' => 1 === intval( get_metadata( $object, $id, 'b2bking_group_b2c', true ) ),
@@ -4287,7 +4287,7 @@ class B2bking_Mcp {
 	 * categories), following the same logic as the storefront visibility query.
 	 */
 	private static function effective_product_visibility( $product_id, $groups ) {
-		$taxonomy = self::visibility_taxonomy();
+		$taxonomy = self::codematrix_b2b_mcp_visibility_taxonomy();
 		$parents  = ! apply_filters( 'b2bking_category_visibility_direct_categories_only', false );
 		$terms    = array();
 		foreach ( self::product_category_ids( $product_id ) as $term_id ) {
@@ -4329,7 +4329,7 @@ class B2bking_Mcp {
 				$wpdb->prepare(
 					"SELECT tt.term_id FROM {$wpdb->term_relationships} tr INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id WHERE tr.object_id = %d AND tt.taxonomy = %s",
 					$product_id,
-					self::visibility_taxonomy()
+					self::codematrix_b2b_mcp_visibility_taxonomy()
 				)
 			)
 		);
@@ -4341,7 +4341,7 @@ class B2bking_Mcp {
 	private static function visible_category_counts() {
 		global $wpdb;
 
-		$taxonomy = self::visibility_taxonomy();
+		$taxonomy = self::codematrix_b2b_mcp_visibility_taxonomy();
 		$counts   = array( 'total' => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s", $taxonomy ) ) );
 		$rows     = $wpdb->get_results(
 			$wpdb->prepare(
@@ -4364,7 +4364,7 @@ class B2bking_Mcp {
 	private static function grant_category_visibility( $meta_key ) {
 		global $wpdb;
 
-		$taxonomy = self::visibility_taxonomy();
+		$taxonomy = self::codematrix_b2b_mcp_visibility_taxonomy();
 		$terms    = $wpdb->get_col( $wpdb->prepare( "SELECT term_id FROM {$wpdb->term_taxonomy} WHERE taxonomy = %s", $taxonomy ) );
 		$result   = array(
 			'granted' => 0,
@@ -4395,7 +4395,7 @@ class B2bking_Mcp {
 	 */
 	private static function sync_wpml_term_visibility( $term_id, $changes ) {
 		$errors = array();
-		if ( ! self::wpml_active() || 'product_cat' !== self::visibility_taxonomy() ) {
+		if ( ! self::wpml_active() || 'product_cat' !== self::codematrix_b2b_mcp_visibility_taxonomy() ) {
 			return $errors;
 		}
 
