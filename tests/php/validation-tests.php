@@ -266,24 +266,24 @@ check_result( 'MCP rejects email that requires sanitization', true, is_wp_error(
 // MCP ability permission checks. Capabilities are isolated per assertion.
 $GLOBALS['test_capabilities'] = array( 'manage_woocommerce' => true, 'edit_user' => true, 'list_users' => true, 'edit_products' => true );
 $GLOBALS['test_filters'] = array();
-check_result( 'MCP read permission requires manage_woocommerce', true, B2bking_Mcp::can_read() );
-check_result( 'MCP write permission requires manage_woocommerce', true, B2bking_Mcp::can_write() );
+check_result( 'MCP read permission requires manage_woocommerce', true, B2bking_Mcp::codematrix_b2b_mcp_can_read() );
+check_result( 'MCP write permission requires manage_woocommerce', true, B2bking_Mcp::codematrix_b2b_mcp_can_write() );
 
 $GLOBALS['test_capabilities']['publish_products'] = true;
-check_result( 'MCP configuration post creation requires publish_products', true, B2bking_Mcp::can_create_config_post() );
+check_result( 'MCP configuration post creation requires publish_products', true, B2bking_Mcp::codematrix_b2b_mcp_can_create_config_post() );
 $GLOBALS['test_capabilities']['publish_products'] = false;
-check_result( 'MCP configuration post creation denies users without publish_products', false, B2bking_Mcp::can_create_config_post() );
+check_result( 'MCP configuration post creation denies users without publish_products', false, B2bking_Mcp::codematrix_b2b_mcp_can_create_config_post() );
 $GLOBALS['test_capabilities']['edit_post'] = true;
-check_result( 'MCP configuration post editing requires edit_post for the target', true, B2bking_Mcp::can_edit_config_post( 42 ) );
+check_result( 'MCP configuration post editing requires edit_post for the target', true, B2bking_Mcp::codematrix_b2b_mcp_can_edit_config_post( 42 ) );
 $GLOBALS['test_capabilities']['edit_post'] = false;
-check_result( 'MCP configuration post editing denies users without edit_post', false, B2bking_Mcp::can_edit_config_post( 42 ) );
-check_result( 'MCP configuration post editing rejects invalid IDs', false, B2bking_Mcp::can_edit_config_post( '0' ) );
-check_result( 'MCP configuration post editing rejects malformed IDs', false, B2bking_Mcp::can_edit_config_post( '42x' ) );
+check_result( 'MCP configuration post editing denies users without edit_post', false, B2bking_Mcp::codematrix_b2b_mcp_can_edit_config_post( 42 ) );
+check_result( 'MCP configuration post editing rejects invalid IDs', false, B2bking_Mcp::codematrix_b2b_mcp_can_edit_config_post( '0' ) );
+check_result( 'MCP configuration post editing rejects malformed IDs', false, B2bking_Mcp::codematrix_b2b_mcp_can_edit_config_post( '42x' ) );
 
 $GLOBALS['test_capabilities']['manage_product_terms'] = true;
-check_result( 'MCP group visibility grants require product category edit capability', true, B2bking_Mcp::can_edit_visibility_terms() );
+check_result( 'MCP group visibility grants require product category edit capability', true, B2bking_Mcp::codematrix_b2b_mcp_can_edit_visibility_terms() );
 $GLOBALS['test_capabilities']['manage_product_terms'] = false;
-check_result( 'MCP group visibility grants deny users without product category edit capability', false, B2bking_Mcp::can_edit_visibility_terms() );
+check_result( 'MCP group visibility grants deny users without product category edit capability', false, B2bking_Mcp::codematrix_b2b_mcp_can_edit_visibility_terms() );
 
 // Creating a group with visibility control must verify every category grant.
 $GLOBALS['wpdb'] = new Test_Visibility_WPDB();
@@ -343,34 +343,34 @@ $GLOBALS['test_fail_option_updates'] = false;
 
 
 $GLOBALS['test_capabilities']['manage_woocommerce'] = false;
-check_result( 'MCP read permission denies users without manage_woocommerce', false, B2bking_Mcp::can_read() );
-check_result( 'MCP write permission denies users without manage_woocommerce', false, B2bking_Mcp::can_write() );
+check_result( 'MCP read permission denies users without manage_woocommerce', false, B2bking_Mcp::codematrix_b2b_mcp_can_read() );
+check_result( 'MCP write permission denies users without manage_woocommerce', false, B2bking_Mcp::codematrix_b2b_mcp_can_write() );
 $GLOBALS['test_capabilities']['manage_woocommerce'] = true;
 $GLOBALS['test_filters']['b2bking_mcp_write_enabled'] = false;
-check_result( 'MCP global write kill switch denies writes', false, B2bking_Mcp::can_write() );
+check_result( 'MCP global write kill switch denies writes', false, B2bking_Mcp::codematrix_b2b_mcp_can_write() );
 unset( $GLOBALS['test_filters']['b2bking_mcp_write_enabled'] );
-check_result( 'MCP customer read permission allows editable customer', true, B2bking_Mcp::can_read_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer read permission allows editable customer', true, B2bking_Mcp::codematrix_b2b_mcp_can_read_customer( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['edit_user'] = false;
-check_result( 'MCP customer read permission denies non-editable customer', false, B2bking_Mcp::can_read_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer read permission denies non-editable customer', false, B2bking_Mcp::codematrix_b2b_mcp_can_read_customer( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['edit_user'] = true;
-check_result( 'MCP customer write permission allows editable customer', true, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer write permission allows editable customer', true, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['edit_user'] = false;
-check_result( 'MCP customer write permission denies non-editable customer', false, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer write permission denies non-editable customer', false, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['edit_user'] = true;
 $GLOBALS['test_capabilities']['edit_products'] = false;
-check_result( 'MCP customer-specific pricing permission requires edit_products', false, B2bking_Mcp::can_write_customer_prices( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer-specific pricing permission requires edit_products', false, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer_prices( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['edit_products'] = true;
-check_result( 'MCP customer-specific pricing permission allows product editor', true, B2bking_Mcp::can_write_customer_prices( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer-specific pricing permission allows product editor', true, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer_prices( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['list_users'] = false;
-check_result( 'MCP customer listing permission requires list_users', false, B2bking_Mcp::can_list_customers() );
+check_result( 'MCP customer listing permission requires list_users', false, B2bking_Mcp::codematrix_b2b_mcp_can_list_customers() );
 $GLOBALS['test_capabilities']['list_users'] = true;
-check_result( 'MCP customer listing permission allows list_users', true, B2bking_Mcp::can_list_customers() );
+check_result( 'MCP customer listing permission allows list_users', true, B2bking_Mcp::codematrix_b2b_mcp_can_list_customers() );
 $GLOBALS['test_filters']['b2bking_use_wp_roles'] = true;
 $GLOBALS['test_capabilities']['promote_user'] = false;
-check_result( 'MCP customer group write requires promote_user when WordPress roles mode is enabled', false, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
-check_result( 'MCP customer-specific pricing does not require promote_user', true, B2bking_Mcp::can_write_customer_prices( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer group write requires promote_user when WordPress roles mode is enabled', false, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer-specific pricing does not require promote_user', true, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer_prices( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['promote_user'] = true;
-check_result( 'MCP customer group write allows promote_user in WordPress roles mode', true, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer group write allows promote_user in WordPress roles mode', true, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer( array( 'user_id' => 12 ) ) );
 unset( $GLOBALS['test_filters']['b2bking_use_wp_roles'] );
 
 check_result( 'Shopify REST permission requires manage_woocommerce', true, B2bking_Shopify_Rest::permission_check() );
