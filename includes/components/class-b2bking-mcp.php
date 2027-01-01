@@ -66,7 +66,7 @@ class B2bking_Mcp {
 				'properties'           => array(
 					'topic' => array(
 						'type'        => 'string',
-						'enum'        => self::guide_topics(),
+						'enum'        => self::codematrix_b2b_mcp_guide_topics(),
 						'default'     => 'overview',
 						'description' => __( 'Guide topic. overview: concepts, price resolution and principles. setup_workflow: step-by-step store setup. Other topics explain one area in depth.', 'b2bking' ),
 					),
@@ -91,7 +91,7 @@ class B2bking_Mcp {
 			__( 'Update B2BKing Store Configuration', 'b2bking' ),
 			__( 'Updates an allowlisted set of B2BKing settings: shop mode, guest access restriction, product visibility control, registration options, quote button, account features and price display options. Only supplied settings are changed and the response lists previous and current values. Confirm mode, guest restriction, visibility and approval changes with the merchant first, because they change what every visitor sees.', 'b2bking' ),
 			'update_store_configuration',
-			self::settings_schema(),
+			self::codematrix_b2b_mcp_settings_schema(),
 			false,
 			true,
 			true
@@ -798,17 +798,17 @@ class B2bking_Mcp {
 	 * Guide
 	 */
 
-	private static function guide_topics() {
+	private static function codematrix_b2b_mcp_guide_topics() {
 		return array( 'overview', 'setup_workflow', 'groups_and_customers', 'registration', 'pricing', 'visibility', 'dynamic_rules', 'tax_and_vat', 'payment_and_shipping', 'quotes_and_offers', 'account_features', 'troubleshooting', 'limitations' );
 	}
 
 	public static function get_guide( $input = array() ) {
 		$topic = ( is_array( $input ) && ! empty( $input['topic'] ) ) ? $input['topic'] : 'overview';
-		if ( ! in_array( $topic, self::guide_topics(), true ) ) {
+		if ( ! in_array( $topic, self::codematrix_b2b_mcp_guide_topics(), true ) ) {
 			$topic = 'overview';
 		}
 
-		$guide = self::guide_content( $topic );
+		$guide = self::codematrix_b2b_mcp_guide_content( $topic );
 		$guide = array( 'topic' => $topic ) + $guide;
 
 		if ( defined( 'B2BKINGLABEL_DIR' ) ) {
@@ -843,7 +843,7 @@ class B2bking_Mcp {
 	/**
 	 * Static guide content. Written for AI agents, so it is intentionally not translated.
 	 */
-	private static function guide_content( $topic ) {
+	private static function codematrix_b2b_mcp_guide_content( $topic ) {
 		switch ( $topic ) {
 			case 'setup_workflow':
 				return array(
@@ -1265,7 +1265,7 @@ class B2bking_Mcp {
 	/**
 	 * Settings that this integration can read and change, keyed by input name.
 	 */
-	private static function settings_map() {
+	private static function codematrix_b2b_mcp_settings_map() {
 		return array(
 			'guest_access_restriction'       => array( 'option' => 'b2bking_guest_access_restriction_setting', 'type' => 'enum', 'default' => 'hide_prices', 'values' => array( 'none', 'hide_prices', 'hide_website', 'hide_website_completely', 'replace_prices_quote' ), 'description' => __( 'Restriction for logged-out visitors: none, hide prices, hide the shop and products, force login for the website, or replace prices with quote requests.', 'b2bking' ) ),
 			'all_products_visible'           => array( 'option' => 'b2bking_all_products_visible_all_users_setting', 'type' => 'bool', 'default' => 1, 'description' => __( 'When false, product visibility is controlled by B2BKing product, category, group, and user assignments; it does not hide every product automatically.', 'b2bking' ) ),
@@ -1290,12 +1290,12 @@ class B2bking_Mcp {
 		);
 	}
 
-	private static function settings_schema() {
+	private static function codematrix_b2b_mcp_settings_schema() {
 		$properties = array(
 			'mode' => array( 'type' => 'string', 'enum' => array( 'b2b', 'hybrid' ), 'description' => __( 'B2B-only or hybrid B2B/B2C mode. hybrid: B2C customers see a normal store and B2B account features are shown to B2B customers only; b2b: every logged-in user gets B2B account features.', 'b2bking' ) ),
 		);
 
-		foreach ( self::settings_map() as $key => $setting ) {
+		foreach ( self::codematrix_b2b_mcp_settings_map() as $key => $setting ) {
 			$properties[ $key ] = array(
 				'type'        => 'enum' === $setting['type'] ? 'string' : 'boolean',
 				'description' => $setting['description'],
@@ -1313,10 +1313,10 @@ class B2bking_Mcp {
 		);
 	}
 
-	private static function settings_values() {
+	private static function codematrix_b2b_mcp_settings_values() {
 		$values = array();
 
-		foreach ( self::settings_map() as $key => $setting ) {
+		foreach ( self::codematrix_b2b_mcp_settings_map() as $key => $setting ) {
 			$value = get_option( $setting['option'], $setting['default'] );
 			if ( 'enum' === $setting['type'] ) {
 				$values[ $key ] = (string) $value;
@@ -1355,7 +1355,7 @@ class B2bking_Mcp {
 				'meta_value'  => 'no',
 			)
 		);
-		$settings = self::settings_values();
+		$settings = self::codematrix_b2b_mcp_settings_values();
 		$pending  = intval( $pending->get_total() );
 
 		$group_list = array();
@@ -1375,7 +1375,7 @@ class B2bking_Mcp {
 				'shipping_control_by_zone'    => (bool) apply_filters( 'b2bking_use_zone_shipping_control', true ),
 				'uses_wp_roles_for_groups'    => (bool) apply_filters( 'b2bking_use_wp_roles', false ),
 			),
-			'woocommerce'        => self::woocommerce_info(),
+			'woocommerce'        => self::codematrix_b2b_mcp_woocommerce_info(),
 			'counts'             => array(
 				'groups'                  => isset( $groups->publish ) ? intval( $groups->publish ) : 0,
 				'pricing_rules'           => isset( $rules->publish ) ? intval( $rules->publish ) : 0,
@@ -1386,14 +1386,14 @@ class B2bking_Mcp {
 				'pending_approvals'       => $pending,
 			),
 			'groups'             => $group_list,
-			'setup_checks'       => self::setup_checks( $settings, $pending ),
+			'setup_checks'       => self::codematrix_b2b_mcp_setup_checks( $settings, $pending ),
 			'next_steps'         => __( 'Read b2bking/get-guide (topic "overview" or "setup_workflow") if you have not yet; use b2bking/get-registration-setup for registration details.', 'b2bking' ),
 		);
 	}
 
 	public static function update_store_configuration( $input ) {
 		$input   = is_array( $input ) ? $input : array();
-		$before  = self::settings_values();
+		$before  = self::codematrix_b2b_mcp_settings_values();
 		$changed = array();
 		$errors  = array();
 
@@ -1401,7 +1401,7 @@ class B2bking_Mcp {
 		if ( array_key_exists( 'mode', $input ) && ! in_array( $input['mode'], array( 'b2b', 'hybrid' ), true ) ) {
 			$errors[] = __( 'mode must be "b2b" or "hybrid".', 'b2bking' );
 		}
-		foreach ( self::settings_map() as $field => $setting ) {
+		foreach ( self::codematrix_b2b_mcp_settings_map() as $field => $setting ) {
 			if ( ! array_key_exists( $field, $input ) || null === $input[ $field ] ) {
 				continue;
 			}
@@ -1424,7 +1424,7 @@ class B2bking_Mcp {
 			}
 		}
 
-		foreach ( self::settings_map() as $field => $setting ) {
+		foreach ( self::codematrix_b2b_mcp_settings_map() as $field => $setting ) {
 			if ( ! array_key_exists( $field, $input ) || null === $input[ $field ] ) {
 				continue;
 			}
@@ -1472,7 +1472,7 @@ class B2bking_Mcp {
 		return array( 'changed' => $changed, 'configuration' => $configuration );
 	}
 
-	private static function woocommerce_info() {
+	private static function codematrix_b2b_mcp_woocommerce_info() {
 		return array(
 			'version'                                 => defined( 'WC_VERSION' ) ? WC_VERSION : '',
 			'account_creation_on_my_account_page'     => 'yes' === get_option( 'woocommerce_enable_myaccount_registration', 'no' ),
@@ -1490,22 +1490,22 @@ class B2bking_Mcp {
 	/**
 	 * Detects common misconfigurations. Each check is cheap and read-only.
 	 */
-	private static function setup_checks( $settings, $pending ) {
+	private static function codematrix_b2b_mcp_setup_checks( $settings, $pending ) {
 		$checks = array();
 		$groups = self::group_names();
 		$mode   = get_option( 'b2bking_plugin_status_setting', 'b2b' );
 
 		if ( 'disabled' === $mode ) {
-			$checks[] = self::check( 'warning', 'plugin_disabled', __( 'B2BKing is disabled (plugin status). Set mode to "hybrid" or "b2b" with update-store-configuration after confirming with the merchant.', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'plugin_disabled', __( 'B2BKing is disabled (plugin status). Set mode to "hybrid" or "b2b" with update-store-configuration after confirming with the merchant.', 'b2bking' ) );
 		}
 		if ( empty( $groups ) ) {
-			$checks[] = self::check( 'warning', 'no_groups', __( 'There are no customer groups, so no customer can be B2B. Create one with create-group.', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'no_groups', __( 'There are no customer groups, so no customer can be B2B. Create one with create-group.', 'b2bking' ) );
 		}
 		if ( $settings['registration_enabled'] && 'yes' !== get_option( 'woocommerce_enable_myaccount_registration', 'no' ) ) {
-			$checks[] = self::check( 'warning', 'woocommerce_registration_disabled', __( 'WooCommerce account creation on the My account page is disabled, so the My Account page and the [b2bking_b2b_registration] shortcode show no registration form ([b2bking_b2b_registration_only] still works). To register through My Account, the merchant must enable WooCommerce > Settings > Accounts & Privacy > "Allow customers to create an account on the My account page".', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'woocommerce_registration_disabled', __( 'WooCommerce account creation on the My account page is disabled, so the My Account page and the [b2bking_b2b_registration] shortcode show no registration form ([b2bking_b2b_registration_only] still works). To register through My Account, the merchant must enable WooCommerce > Settings > Accounts & Privacy > "Allow customers to create an account on the My account page".', 'b2bking' ) );
 		}
 		if ( '' === get_option( 'permalink_structure' ) ) {
-			$checks[] = self::check( 'warning', 'plain_permalinks', __( 'Plain permalinks are active, so B2BKing My Account pages (bulk order form, purchase lists, conversations, offers, subaccounts) can return 404. Choose another structure in Settings > Permalinks.', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'plain_permalinks', __( 'Plain permalinks are active, so B2BKing My Account pages (bulk order form, purchase lists, conversations, offers, subaccounts) can return 404. Choose another structure in Settings > Permalinks.', 'b2bking' ) );
 		}
 
 		// Registration roles.
@@ -1518,11 +1518,11 @@ class B2bking_Mcp {
 			$group_id = self::role_group_id( $role->ID );
 			if ( $enabled && $group_id > 0 && ! isset( $groups[ $group_id ] ) ) {
 				/* translators: 1: role name, 2: role ID */
-				$checks[] = self::check( 'warning', 'role_group_missing', sprintf( __( 'Registration role "%1$s" (ID %2$d) assigns a group that no longer exists. Fix it with update-registration-role.', 'b2bking' ), self::title( $role ), $role->ID ) );
+				$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'role_group_missing', sprintf( __( 'Registration role "%1$s" (ID %2$d) assigns a group that no longer exists. Fix it with update-registration-role.', 'b2bking' ), self::title( $role ), $role->ID ) );
 			}
 		}
 		if ( $settings['registration_enabled'] && $settings['registration_roles_dropdown'] && empty( $selectable ) ) {
-			$checks[] = self::check( 'warning', 'no_selectable_roles', __( 'The registration role dropdown is enabled but no selectable role is enabled.', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'no_selectable_roles', __( 'The registration role dropdown is enabled but no selectable role is enabled.', 'b2bking' ) );
 		}
 
 		// Registration fields. The VAT field only appears after a country is chosen in the same form.
@@ -1552,75 +1552,75 @@ class B2bking_Mcp {
 			}
 		}
 		if ( $vat_fields > 1 ) {
-			$checks[] = self::check( 'warning', 'multiple_vat_fields', __( 'More than one VAT field is enabled; B2BKing supports a single VAT field. Disable the extra ones with update-registration-field.', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'multiple_vat_fields', __( 'More than one VAT field is enabled; B2BKing supports a single VAT field. Disable the extra ones with update-registration-field.', 'b2bking' ) );
 		}
 		$missing = 'all' === $country_roles ? array() : array_values( array_unique( array_diff( $vat_roles, $country_roles ) ) );
 		if ( $vat_in_form && array() === $country_roles ) {
-			$checks[] = self::check( 'warning', 'vat_without_country_field', __( 'A VAT field is enabled but no enabled Country + State field exists. The VAT field only appears after a country is selected, so add a field with billing_connection "billing_countrystate" for the same roles.', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'vat_without_country_field', __( 'A VAT field is enabled but no enabled Country + State field exists. The VAT field only appears after a country is selected, so add a field with billing_connection "billing_countrystate" for the same roles.', 'b2bking' ) );
 		} elseif ( ! empty( $missing ) ) {
 			/* translators: %s: registration role IDs */
-			$checks[] = self::check( 'warning', 'vat_without_country_field', sprintf( __( 'The VAT field is shown for registration roles without a Country + State field (role IDs %s). The VAT field only appears after a country is selected, so add those roles to a field with billing_connection "billing_countrystate".', 'b2bking' ), implode( ', ', $missing ) ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'vat_without_country_field', sprintf( __( 'The VAT field is shown for registration roles without a Country + State field (role IDs %s). The VAT field only appears after a country is selected, so add those roles to a field with billing_connection "billing_countrystate".', 'b2bking' ), implode( ', ', $missing ) ) );
 		}
 		if ( $vies_fields > 0 && ! class_exists( 'SoapClient' ) ) {
-			$checks[] = self::check( 'warning', 'vies_without_soap', __( 'VIES VAT validation is enabled but the PHP SOAP extension is missing on the server, so VAT numbers cannot be validated. Ask the host to enable PHP SOAP.', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'vies_without_soap', __( 'VIES VAT validation is enabled but the PHP SOAP extension is missing on the server, so VAT numbers cannot be validated. Ask the host to enable PHP SOAP.', 'b2bking' ) );
 		}
 
 		// Visibility.
 		if ( ! $settings['all_products_visible'] ) {
 			if ( 1 === intval( get_option( 'b2bking_disable_visibility_setting', 0 ) ) ) {
-				$checks[] = self::check( 'warning', 'visibility_component_disabled', __( 'Visibility control is on but the visibility component is disabled in B2BKing > Settings > Other > Components, so it is not enforced.', 'b2bking' ) );
+				$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'visibility_component_disabled', __( 'Visibility control is on but the visibility component is disabled in B2BKing > Settings > Other > Components, so it is not enforced.', 'b2bking' ) );
 			}
 			$counts = self::visible_category_counts();
 			if ( $counts['total'] > 0 ) {
 				foreach ( $groups as $group_id => $group_name ) {
 					if ( empty( $counts[ 'b2bking_group_' . $group_id ] ) ) {
 						/* translators: 1: group name, 2: group ID */
-						$checks[] = self::check( 'warning', 'group_sees_no_categories', sprintf( __( 'Visibility control is on and group "%1$s" (ID %2$d) cannot see any product category, so its customers see no products. Use set-visibility.', 'b2bking' ), $group_name, $group_id ) );
+						$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'group_sees_no_categories', sprintf( __( 'Visibility control is on and group "%1$s" (ID %2$d) cannot see any product category, so its customers see no products. Use set-visibility.', 'b2bking' ), $group_name, $group_id ) );
 					}
 				}
 				if ( empty( $counts['b2bking_group_b2c'] ) && 'b2b' !== $mode ) {
-					$checks[] = self::check( 'info', 'b2c_sees_no_categories', __( 'B2C customers cannot see any product category. This is only intended for B2B-only shops.', 'b2bking' ) );
+					$checks[] = self::codematrix_b2b_mcp_check( 'info', 'b2c_sees_no_categories', __( 'B2C customers cannot see any product category. This is only intended for B2B-only shops.', 'b2bking' ) );
 				}
 				if ( empty( $counts['b2bking_group_0'] ) ) {
-					$checks[] = self::check( 'info', 'guests_see_no_categories', __( 'Guests cannot see any product category. If the shop should be hidden from guests, guest_access_restriction is usually the simpler tool.', 'b2bking' ) );
+					$checks[] = self::codematrix_b2b_mcp_check( 'info', 'guests_see_no_categories', __( 'Guests cannot see any product category. If the shop should be hidden from guests, guest_access_restriction is usually the simpler tool.', 'b2bking' ) );
 				}
 			}
 			if ( 1 !== intval( get_option( 'b2bking_product_visibility_cache_setting', 1 ) ) ) {
-				$checks[] = self::check( 'info', 'visibility_cache_off', __( 'The product visibility cache is disabled, which slows down stores that use visibility control.', 'b2bking' ) );
+				$checks[] = self::codematrix_b2b_mcp_check( 'info', 'visibility_cache_off', __( 'The product visibility cache is disabled, which slows down stores that use visibility control.', 'b2bking' ) );
 			}
 		}
 
 		// Rules.
-		$rule_types = self::enabled_rule_type_counts();
+		$rule_types = self::codematrix_b2b_mcp_enabled_rule_type_counts();
 		if ( ! empty( $rule_types['tax_exemption_user'] ) && ! ( function_exists( 'wc_tax_enabled' ) && wc_tax_enabled() ) ) {
-			$checks[] = self::check( 'warning', 'tax_rules_without_taxes', __( 'Tax exemption rules exist but WooCommerce taxes are disabled, so they have no effect.', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'tax_rules_without_taxes', __( 'Tax exemption rules exist but WooCommerce taxes are disabled, so they have no effect.', 'b2bking' ) );
 		}
-		if ( ! empty( $rule_types['free_shipping'] ) && ! self::has_free_shipping_method() ) {
-			$checks[] = self::check( 'warning', 'free_shipping_without_method', __( 'Free shipping rules exist but no shipping zone has an enabled Free Shipping method. Free shipping rules unlock that method, so add one to the zones (with a very high minimum amount).', 'b2bking' ) );
+		if ( ! empty( $rule_types['free_shipping'] ) && ! self::codematrix_b2b_mcp_has_free_shipping_method() ) {
+			$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'free_shipping_without_method', __( 'Free shipping rules exist but no shipping zone has an enabled Free Shipping method. Free shipping rules unlock that method, so add one to the zones (with a very high minimum amount).', 'b2bking' ) );
 		}
 		if ( array_sum( $rule_types ) > 50 ) {
-			$checks[] = self::check( 'info', 'many_dynamic_rules', __( 'More than 50 dynamic rules are enabled. Consider replacing per-product rules with group or tiered prices for better performance.', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'info', 'many_dynamic_rules', __( 'More than 50 dynamic rules are enabled. Consider replacing per-product rules with group or tiered prices for better performance.', 'b2bking' ) );
 		}
 		if ( 1 === intval( get_option( 'b2bking_enter_percentage_tiered_setting', 0 ) ) ) {
-			$checks[] = self::check( 'info', 'percentage_tiers', __( 'Tiered price values on this store are percentage discounts, not prices.', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'info', 'percentage_tiers', __( 'Tiered price values on this store are percentage discounts, not prices.', 'b2bking' ) );
 		}
 		if ( $pending > 0 ) {
 			/* translators: %d: number of users */
-			$checks[] = self::check( 'info', 'pending_approvals', sprintf( __( '%d users are pending approval or deactivated. Review them with list-customers (approval "pending").', 'b2bking' ), $pending ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'info', 'pending_approvals', sprintf( __( '%d users are pending approval or deactivated. Review them with list-customers (approval "pending").', 'b2bking' ), $pending ) );
 		}
 
 		if ( empty( $checks ) ) {
-			$checks[] = self::check( 'info', 'ok', __( 'No configuration problems detected.', 'b2bking' ) );
+			$checks[] = self::codematrix_b2b_mcp_check( 'info', 'ok', __( 'No configuration problems detected.', 'b2bking' ) );
 		}
 
 		return $checks;
 	}
 
-	private static function check( $severity, $code, $message ) {
+	private static function codematrix_b2b_mcp_check( $severity, $code, $message ) {
 		return array( 'severity' => $severity, 'code' => $code, 'message' => $message );
 	}
 
-	private static function enabled_rule_type_counts() {
+	private static function codematrix_b2b_mcp_enabled_rule_type_counts() {
 		global $wpdb;
 
 		$rows   = $wpdb->get_results(
@@ -1639,7 +1639,7 @@ class B2bking_Mcp {
 		return $counts;
 	}
 
-	private static function has_free_shipping_method() {
+	private static function codematrix_b2b_mcp_has_free_shipping_method() {
 		if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
 			return true;
 		}
@@ -2173,7 +2173,7 @@ class B2bking_Mcp {
 	public static function get_registration_setup( $input = array() ) {
 		self::ensure_post_types();
 		$groups   = self::group_names();
-		$settings = self::settings_values();
+		$settings = self::codematrix_b2b_mcp_settings_values();
 		$roles    = array();
 		$fields   = array();
 
@@ -2185,7 +2185,7 @@ class B2bking_Mcp {
 		}
 
 		$checks = array();
-		foreach ( self::setup_checks( $settings, 0 ) as $check ) {
+		foreach ( self::codematrix_b2b_mcp_setup_checks( $settings, 0 ) as $check ) {
 			if ( in_array( $check['code'], array( 'woocommerce_registration_disabled', 'role_group_missing', 'no_selectable_roles', 'multiple_vat_fields', 'vat_without_country_field', 'vies_without_soap' ), true ) ) {
 				$checks[] = $check;
 			}
@@ -4788,7 +4788,7 @@ class B2bking_Mcp {
 			/* translators: %s: rule IDs */
 			$notes[] = sprintf( __( 'Other enabled rules of the same type, target and scope exist (IDs %s). Review them with list-pricing-rules; overlapping rules are hard for merchants to maintain.', 'b2bking' ), implode( ', ', $duplicates ) );
 		}
-		if ( 'free_shipping' === $type && ! self::has_free_shipping_method() ) {
+		if ( 'free_shipping' === $type && ! self::codematrix_b2b_mcp_has_free_shipping_method() ) {
 			$notes[] = __( 'No shipping zone has an enabled Free Shipping method, so this rule has nothing to unlock yet. Add a Free Shipping method to the zones (with a very high minimum amount).', 'b2bking' );
 		}
 		if ( 'tax_exemption' === $type && ! ( function_exists( 'wc_tax_enabled' ) && wc_tax_enabled() ) ) {
