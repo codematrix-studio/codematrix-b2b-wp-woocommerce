@@ -1709,3 +1709,17 @@ CI выявил, что `tests/js/quote-turnstile-ticket.test.js` всё ещё 
 На последнем коммите с этими исправлениями `4300f0f59ae4a49de0ba7d916a4237b426260ca4` workflow **Static checks завершился успешно**: PHP syntax check, standalone PHP validation и JavaScript regression tests прошли на PHP 8.2, 8.3, 8.4 и 8.5.
 
 Отдельно остаётся красным WordPress/WooCommerce runtime smoke и матрица order storage: оба прерываются на функциональной проверке удаления индивидуальной sale price из оптимизированного Price Storage при сохранении regular price. Переименования Customer Pricing в трёх соответствующих коммитах содержали только изменения приватных имён и внутренних вызовов; логика `save_price()` и Globalhelper не менялась. Поэтому этот сбой нельзя приписывать неймингу без отдельного доказательства. Следующий шаг — изолировать поведение удаления sale price в Price Storage; до этого полный runtime CI не считать зелёным.
+
+
+## 78. Price Storage WPML helper callsite — runtime regression fixed
+
+После диагностики падения Customer Pricing в runtime smoke и order-storage compatibility установлена причина: в `modules/price-storage/class-b2bking-price-storage.php` оставался вызов старого имени публичного метода `B2bking_Globalhelper::sync_wpml_product_meta_change()`, тогда как объявление в `includes/class-b2bking-global-helper.php` уже использовало имя `codematrix_b2b_sync_wpml_product_meta_change()`. Обработчик AJAX завершался с исключением до формирования JSON-ответа; при этом сама проверка таблицы Price Storage показывала корректное сохранение regular price, удаление sale price и сохранение tiers.
+
+Исправлен ровно один устаревший callsite; объявление метода и остальные внешние контракты не менялись. Коммит исправления: `7d45967cc1908a959714ef8af381fb9221e64880`.
+
+GitHub Actions для этого коммита подтвердили:
+- Static checks — успешно на PHP 8.2, 8.3, 8.4 и 8.5.
+- WordPress/WooCommerce runtime smoke — успешно на PHP 8.2 и 8.5.
+- WooCommerce order storage compatibility — успешно для HPOS и legacy storage на PHP 8.2 и 8.5.
+
+Таким образом, ранее описанный в разделе 77 runtime/order-storage сбой устранён, и все три указанных CI-направления прошли после исправления.
