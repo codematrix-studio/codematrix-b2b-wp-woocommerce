@@ -173,7 +173,7 @@ class B2BKing_Dynamic_Rules_Pro {
                 'main_page_url' => admin_url('admin.php?page=' . self::SLUG),
                 'admin_url' => admin_url(),
                 'use_percentage_tiered' => intval(get_option('b2bking_enter_percentage_tiered_setting', 0)) === 1,
-				'applicable_products_total_quantity' => B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity_label(),
+				'applicable_products_total_quantity' => B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity_label(),
             ));
         }
     }
@@ -1446,7 +1446,7 @@ class B2BKing_Dynamic_Rules_Pro {
             
             // Cart conditions
             'cart_total_quantity' => esc_html__('Cart Total Quantity', 'b2bking'),
-			'selected_products_total_quantity' => B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity_label(),
+			'selected_products_total_quantity' => B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity_label(),
             'cart_total_value' => esc_html__('Cart Total Value', 'b2bking'),
             'category_product_quantity' => esc_html__('Category / Tag Product Quantity', 'b2bking'),
             'category_product_value' => esc_html__('Category / Tag Product Value', 'b2bking'),
