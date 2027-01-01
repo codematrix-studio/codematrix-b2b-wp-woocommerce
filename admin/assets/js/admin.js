@@ -207,7 +207,7 @@
 
 			button.disabled = true;
 			const requestBody = new URLSearchParams({
-				action: 'b2bking_send_test_email',
+				action: 'codematrix_b2b_email_controls_send_test_email',
 				security: b2bking.security,
 				email_id: emailId || '',
 				recipient: recipient
