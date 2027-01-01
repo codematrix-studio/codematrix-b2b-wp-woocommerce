@@ -11930,7 +11930,7 @@ class B2bking_Admin{
 	}
 
 	function codematrix_b2b_sync_wpml_product_visibility_meta($post_id, $groups){
-		B2bking_Globalhelper::sync_wpml_product_meta($post_id);
+		B2bking_Globalhelper::codematrix_b2b_sync_wpml_product_meta($post_id);
 	}
 	/*
 	* Functions dealing with custom product meta data END
