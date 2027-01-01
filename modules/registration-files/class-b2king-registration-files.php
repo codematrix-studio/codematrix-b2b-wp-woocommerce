@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Purchase Order documents and quote request files use the same storage. They are "shared" files: the people
  * who receive the order or quote open them through a signed link, so they never get a public uploads URL.
  *
- * File format (every backend writes and reads the same bytes):
+ * File format (every codematrix_b2b_registration_file_backend writes and reads the same bytes):
  * - header: "B2BKSF", version 1, algorithm 1, chunk size (uint32 BE), key id (8 bytes), salt (32 bytes)
  * - body:   ChaCha20-Poly1305 IETF (RFC 8439) per chunk; key = HKDF-SHA256(site key, salt),
  *           codematrix_b2b_registration_file_nonce = 11-byte big-endian chunk counter + final-chunk flag, associated data = header.
@@ -42,9 +42,9 @@ class B2bking_Registration_Files {
 	const MAGIC         = 'B2BKSF';
 	const HEADER_BYTES  = 52;
 	const CHUNK_BYTES   = 1048576;
-	const SLOW_LIMIT    = 524288; // Most bytes one upload request encrypts when only the pure-PHP implementation is available.
+	const SLOW_LIMIT    = 524288; // Most bytes one upload request encrypts when only the pure-PHP implementation is codematrix_b2b_registration_file_backend_available.
 
-	private static $backend = null;
+	private static $codematrix_b2b_registration_file_backend = null;
 	private static $key     = null;
 	private static $dir     = null;
 	private static $visible = null;
@@ -101,7 +101,7 @@ class B2bking_Registration_Files {
 			self::log( 'A protected registration upload was rejected during preflight (reason: ' . self::$reason . ').' );
 			return false;
 		}
-		if ( 'php' === self::backend() && self::$slow + $size > self::SLOW_LIMIT ) {
+		if ( 'php' === self::codematrix_b2b_registration_file_backend() && self::$slow + $size > self::SLOW_LIMIT ) {
 			self::$reason = 'slow_backend_budget';
 			self::log( 'A protected registration upload was rejected during preflight (reason: ' . self::$reason . ').' );
 			return false;
@@ -739,7 +739,7 @@ class B2bking_Registration_Files {
 	 */
 	private static function codematrix_b2b_registration_file_ready( $size, $upload = false ) {
 		$dir = self::codematrix_b2b_registration_file_storage_dir();
-		if ( ! $dir || ! self::codematrix_b2b_registration_file_site_key() || ! self::backend() ) {
+		if ( ! $dir || ! self::codematrix_b2b_registration_file_site_key() || ! self::codematrix_b2b_registration_file_backend() ) {
 			self::$reason = 'storage_unavailable';
 			return false;
 		}
@@ -748,7 +748,7 @@ class B2bking_Registration_Files {
 			self::$reason = 'low_disk_space';
 			return false;
 		}
-		if ( $upload && 'php' === self::backend() ) {
+		if ( $upload && 'php' === self::codematrix_b2b_registration_file_backend() ) {
 			if ( self::$slow + $size > self::SLOW_LIMIT ) {
 				self::$reason = 'slow_backend_budget';
 				return false;
@@ -838,55 +838,55 @@ class B2bking_Registration_Files {
 	}
 
 	/**
-	 * First working backend: native sodium, then OpenSSL, then the sodium_compat library bundled with WordPress.
+	 * First working codematrix_b2b_registration_file_backend: native sodium, then OpenSSL, then the sodium_compat library bundled with WordPress.
 	 */
-	private static function backend() {
-		if ( null === self::$backend ) {
-			self::$backend = false;
+	private static function codematrix_b2b_registration_file_backend() {
+		if ( null === self::$codematrix_b2b_registration_file_backend ) {
+			self::$codematrix_b2b_registration_file_backend = false;
 			foreach ( array( 'sodium', 'openssl', 'php' ) as $candidate ) {
-				if ( self::available( $candidate ) && self::works( $candidate ) ) {
-					self::$backend = $candidate;
+				if ( self::codematrix_b2b_registration_file_backend_available( $candidate ) && self::codematrix_b2b_registration_file_backend_works( $candidate ) ) {
+					self::$codematrix_b2b_registration_file_backend = $candidate;
 					break;
 				}
 			}
 		}
-		return self::$backend;
+		return self::$codematrix_b2b_registration_file_backend;
 	}
 
-	private static function available( $backend ) {
-		if ( 'sodium' === $backend ) {
+	private static function codematrix_b2b_registration_file_backend_available( $codematrix_b2b_registration_file_backend ) {
+		if ( 'sodium' === $codematrix_b2b_registration_file_backend ) {
 			return extension_loaded( 'sodium' ) && function_exists( 'sodium_crypto_aead_chacha20poly1305_ietf_encrypt' );
 		}
-		if ( 'openssl' === $backend ) {
+		if ( 'openssl' === $codematrix_b2b_registration_file_backend ) {
 			// PHP 8.2 added AEAD support for chacha20-poly1305 to openssl_encrypt().
-			return PHP_VERSION_ID >= 80200 && function_exists( 'openssl_encrypt' ) && in_array( 'chacha20-poly1305', array_map( 'strtolower', (array) openssl_get_cipher_methods() ), true ) && self::load_compat();
+			return PHP_VERSION_ID >= 80200 && function_exists( 'openssl_encrypt' ) && in_array( 'chacha20-poly1305', array_map( 'strtolower', (array) openssl_get_cipher_methods() ), true ) && self::codematrix_b2b_registration_file_load_compat();
 		}
-		return self::load_compat();
+		return self::codematrix_b2b_registration_file_load_compat();
 	}
 
-	private static function load_compat() {
+	private static function codematrix_b2b_registration_file_load_compat() {
 		if ( ! class_exists( 'ParagonIE_Sodium_Compat', false ) && is_readable( ABSPATH . WPINC . '/sodium_compat/autoload.php' ) ) {
 			require_once ABSPATH . WPINC . '/sodium_compat/autoload.php';
 		}
 		return class_exists( 4 === PHP_INT_SIZE ? 'ParagonIE_Sodium_Crypto32' : 'ParagonIE_Sodium_Crypto' );
 	}
 
-	private static function works( $backend ) {
+	private static function codematrix_b2b_registration_file_backend_works( $codematrix_b2b_registration_file_backend ) {
 		try {
 			$key   = random_bytes( 32 );
 			$ad    = random_bytes( self::HEADER_BYTES );
 			$codematrix_b2b_registration_file_nonce = self::codematrix_b2b_registration_file_nonce( 3, true );
 			foreach ( array( '', random_bytes( 1000 ) ) as $plain ) {
-				$sealed = self::seal( $backend, $plain, $ad, $codematrix_b2b_registration_file_nonce, $key );
-				if ( ! is_string( $sealed ) || strlen( $plain ) + 16 !== strlen( $sealed ) || self::open( $backend, $sealed, $ad, $codematrix_b2b_registration_file_nonce, $key ) !== $plain ) {
+				$sealed = self::codematrix_b2b_registration_file_seal( $codematrix_b2b_registration_file_backend, $plain, $ad, $codematrix_b2b_registration_file_nonce, $key );
+				if ( ! is_string( $sealed ) || strlen( $plain ) + 16 !== strlen( $sealed ) || self::open( $codematrix_b2b_registration_file_backend, $sealed, $ad, $codematrix_b2b_registration_file_nonce, $key ) !== $plain ) {
 					return false;
 				}
 				// OpenSSL is used only when its output is byte-identical to sodium_compat, so every file stays readable without it.
-				if ( 'openssl' === $backend && self::seal( 'php', $plain, $ad, $codematrix_b2b_registration_file_nonce, $key ) !== $sealed ) {
+				if ( 'openssl' === $codematrix_b2b_registration_file_backend && self::codematrix_b2b_registration_file_seal( 'php', $plain, $ad, $codematrix_b2b_registration_file_nonce, $key ) !== $sealed ) {
 					return false;
 				}
 				$sealed[0] = chr( ord( $sealed[0] ) ^ 1 );
-				if ( false !== self::open( $backend, $sealed, $ad, $codematrix_b2b_registration_file_nonce, $key ) ) {
+				if ( false !== self::open( $codematrix_b2b_registration_file_backend, $sealed, $ad, $codematrix_b2b_registration_file_nonce, $key ) ) {
 					return false;
 				}
 			}
@@ -896,11 +896,11 @@ class B2bking_Registration_Files {
 		}
 	}
 
-	private static function seal( $backend, $plain, $ad, $codematrix_b2b_registration_file_nonce, $key ) {
-		if ( 'sodium' === $backend ) {
+	private static function codematrix_b2b_registration_file_seal( $codematrix_b2b_registration_file_backend, $plain, $ad, $codematrix_b2b_registration_file_nonce, $key ) {
+		if ( 'sodium' === $codematrix_b2b_registration_file_backend ) {
 			return sodium_crypto_aead_chacha20poly1305_ietf_encrypt( $plain, $ad, $codematrix_b2b_registration_file_nonce, $key );
 		}
-		if ( 'openssl' === $backend ) {
+		if ( 'openssl' === $codematrix_b2b_registration_file_backend ) {
 			$tag    = '';
 			$cipher = openssl_encrypt( $plain, 'chacha20-poly1305', $key, OPENSSL_RAW_DATA, $codematrix_b2b_registration_file_nonce, $tag, $ad, 16 );
 			return ( is_string( $cipher ) && 16 === strlen( $tag ) ) ? $cipher . $tag : false;
@@ -908,12 +908,12 @@ class B2bking_Registration_Files {
 		return 4 === PHP_INT_SIZE ? ParagonIE_Sodium_Crypto32::aead_chacha20poly1305_ietf_encrypt( $plain, $ad, $codematrix_b2b_registration_file_nonce, $key ) : ParagonIE_Sodium_Crypto::aead_chacha20poly1305_ietf_encrypt( $plain, $ad, $codematrix_b2b_registration_file_nonce, $key );
 	}
 
-	private static function open( $backend, $sealed, $ad, $codematrix_b2b_registration_file_nonce, $key ) {
+	private static function open( $codematrix_b2b_registration_file_backend, $sealed, $ad, $codematrix_b2b_registration_file_nonce, $key ) {
 		try {
-			if ( 'sodium' === $backend ) {
+			if ( 'sodium' === $codematrix_b2b_registration_file_backend ) {
 				return sodium_crypto_aead_chacha20poly1305_ietf_decrypt( $sealed, $ad, $codematrix_b2b_registration_file_nonce, $key );
 			}
-			if ( 'openssl' === $backend ) {
+			if ( 'openssl' === $codematrix_b2b_registration_file_backend ) {
 				return openssl_decrypt( substr( $sealed, 0, -16 ), 'chacha20-poly1305', $key, OPENSSL_RAW_DATA, $codematrix_b2b_registration_file_nonce, substr( $sealed, -16 ), $ad );
 			}
 			return 4 === PHP_INT_SIZE ? ParagonIE_Sodium_Crypto32::aead_chacha20poly1305_ietf_decrypt( $sealed, $ad, $codematrix_b2b_registration_file_nonce, $key ) : ParagonIE_Sodium_Crypto::aead_chacha20poly1305_ietf_decrypt( $sealed, $ad, $codematrix_b2b_registration_file_nonce, $key );
@@ -927,8 +927,8 @@ class B2bking_Registration_Files {
 	 */
 	private static function encrypt_file( $source, $target, $heartbeat = null ) {
 		$key     = self::codematrix_b2b_registration_file_site_key();
-		$backend = self::backend();
-		$in      = ( $key && $backend ) ? @fopen( $source, 'rb' ) : false; // phpcs:ignore
+		$codematrix_b2b_registration_file_backend = self::codematrix_b2b_registration_file_backend();
+		$in      = ( $key && $codematrix_b2b_registration_file_backend ) ? @fopen( $source, 'rb' ) : false; // phpcs:ignore
 		$out     = $in ? @fopen( $target, 'xb' ) : false; // phpcs:ignore
 		if ( ! $in || ! $out ) {
 			if ( $in ) {
@@ -948,7 +948,7 @@ class B2bking_Registration_Files {
 			for ( $index = 0; $ok && is_string( $chunk ); $index++ ) {
 				$next   = strlen( $chunk ) < self::CHUNK_BYTES ? '' : self::read( $in, self::CHUNK_BYTES );
 				$final  = '' === $next;
-				$sealed = is_string( $next ) ? self::seal( $backend, $chunk, $header, self::codematrix_b2b_registration_file_nonce( $index, $final ), $codematrix_b2b_registration_file_file_key ) : false;
+				$sealed = is_string( $next ) ? self::codematrix_b2b_registration_file_seal( $codematrix_b2b_registration_file_backend, $chunk, $header, self::codematrix_b2b_registration_file_nonce( $index, $final ), $codematrix_b2b_registration_file_file_key ) : false;
 				$ok     = is_string( $sealed ) && self::write( $out, $sealed );
 				hash_update( $hash, $chunk );
 				$size += strlen( $chunk );
@@ -1005,8 +1005,8 @@ class B2bking_Registration_Files {
 		$header  = self::read( $handle, self::HEADER_BYTES );
 		$info    = is_string( $header ) ? self::parse_header( $header ) : null;
 		$key     = self::codematrix_b2b_registration_file_site_key();
-		$backend = self::backend();
-		if ( ! $info || ! $key || ! $backend || ! hash_equals( self::codematrix_b2b_registration_file_key_id( $key ), $info['kid'] ) ) {
+		$codematrix_b2b_registration_file_backend = self::codematrix_b2b_registration_file_backend();
+		if ( ! $info || ! $key || ! $codematrix_b2b_registration_file_backend || ! hash_equals( self::codematrix_b2b_registration_file_key_id( $key ), $info['kid'] ) ) {
 			throw new RuntimeException( 'The protected file has an unknown format or was created with a different site key.' );
 		}
 		$codematrix_b2b_registration_file_file_key  = self::codematrix_b2b_registration_file_file_key( $key, $info['salt'] );
@@ -1018,7 +1018,7 @@ class B2bking_Registration_Files {
 				throw new RuntimeException( 'The protected file is incomplete.' );
 			}
 			$remaining -= $length;
-			$plain      = self::open( $backend, $sealed, $header, self::codematrix_b2b_registration_file_nonce( $index, 0 === $remaining ), $codematrix_b2b_registration_file_file_key );
+			$plain      = self::open( $codematrix_b2b_registration_file_backend, $sealed, $header, self::codematrix_b2b_registration_file_nonce( $index, 0 === $remaining ), $codematrix_b2b_registration_file_file_key );
 			if ( ! is_string( $plain ) ) {
 				throw new RuntimeException( 'The protected file failed its integrity check.' );
 			}
@@ -1333,7 +1333,7 @@ class B2bking_Registration_Files {
 		if ( 'running' === $job['status'] ) {
 			return self::status();
 		}
-		if ( ! self::codematrix_b2b_registration_file_storage_dir() || ! self::codematrix_b2b_registration_file_site_key() || ! self::backend() ) {
+		if ( ! self::codematrix_b2b_registration_file_storage_dir() || ! self::codematrix_b2b_registration_file_site_key() || ! self::codematrix_b2b_registration_file_backend() ) {
 			return new WP_Error( 'not_ready', __( "Older files can't be protected on this server right now, so nothing was changed.", 'b2bking' ) );
 		}
 		if ( $retry ) {
