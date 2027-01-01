@@ -215,29 +215,29 @@ check_result( 'Dynamic Rules metadata rollback preserves the failed key', 'befor
 check_result( 'Dynamic Rules metadata rollback removes newly introduced keys', false, metadata_exists( 'post', 902, 'new_value' ) );
 
 // Shopify REST input validation.
-check_result( 'Shopify accepts a normal shop key', true, B2bking_Shopify_Rest::validate_shop( 'example-shop' ) );
-check_result( 'Shopify rejects an empty shop key', false, B2bking_Shopify_Rest::validate_shop( '' ) );
-check_result( 'Shopify rejects surrounding whitespace', false, B2bking_Shopify_Rest::validate_shop( ' example-shop ' ) );
-check_result( 'Shopify rejects a non-string shop key', false, B2bking_Shopify_Rest::validate_shop( array( 'example-shop' ) ) );
-check_result( 'Shopify rejects markup in shop key', false, B2bking_Shopify_Rest::validate_shop( '<script>' ) );
-check_result( 'Shopify rejects a shop key over 255 bytes', false, B2bking_Shopify_Rest::validate_shop( str_repeat( 'a', 256 ) ) );
+check_result( 'Shopify accepts a normal shop key', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( 'example-shop' ) );
+check_result( 'Shopify rejects an empty shop key', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( '' ) );
+check_result( 'Shopify rejects surrounding whitespace', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( ' example-shop ' ) );
+check_result( 'Shopify rejects a non-string shop key', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( array( 'example-shop' ) ) );
+check_result( 'Shopify rejects markup in shop key', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( '<script>' ) );
+check_result( 'Shopify rejects a shop key over 255 bytes', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( str_repeat( 'a', 256 ) ) );
 
-check_result( 'Shopify accepts numeric product ID', true, B2bking_Shopify_Rest::validate_product_id( '12345' ) );
-check_result( 'Shopify accepts opaque GraphQL product ID', true, B2bking_Shopify_Rest::validate_product_id( 'gid://shopify/Product/12345' ) );
-check_result( 'Shopify accepts omitted product ID', true, B2bking_Shopify_Rest::validate_product_id( '' ) );
-check_result( 'Shopify rejects whitespace-padded product ID', false, B2bking_Shopify_Rest::validate_product_id( ' 12345 ' ) );
-check_result( 'Shopify rejects non-string product ID', false, B2bking_Shopify_Rest::validate_product_id( 12345 ) );
-check_result( 'Shopify rejects product ID over 255 bytes', false, B2bking_Shopify_Rest::validate_product_id( str_repeat( 'x', 256 ) ) );
+check_result( 'Shopify accepts numeric product ID', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( '12345' ) );
+check_result( 'Shopify accepts opaque GraphQL product ID', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( 'gid://shopify/Product/12345' ) );
+check_result( 'Shopify accepts omitted product ID', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( '' ) );
+check_result( 'Shopify rejects whitespace-padded product ID', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( ' 12345 ' ) );
+check_result( 'Shopify rejects non-string product ID', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( 12345 ) );
+check_result( 'Shopify rejects product ID over 255 bytes', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( str_repeat( 'x', 256 ) ) );
 
-check_result( 'Shopify accepts first page', true, B2bking_Shopify_Rest::validate_page( 1 ) );
-check_result( 'Shopify accepts maximum page', true, B2bking_Shopify_Rest::validate_page( 10000 ) );
-check_result( 'Shopify accepts digit-only page string', true, B2bking_Shopify_Rest::validate_page( '25' ) );
-check_result( 'Shopify rejects page zero', false, B2bking_Shopify_Rest::validate_page( 0 ) );
-check_result( 'Shopify rejects page above maximum', false, B2bking_Shopify_Rest::validate_page( 10001 ) );
-check_result( 'Shopify rejects partially numeric page', false, B2bking_Shopify_Rest::validate_page( '2abc' ) );
-check_result( 'Shopify rejects negative page', false, B2bking_Shopify_Rest::validate_page( '-1' ) );
-check_result( 'Shopify rejects floating-point page', false, B2bking_Shopify_Rest::validate_page( 1.5 ) );
-check_result( 'Shopify rejects boolean page', false, B2bking_Shopify_Rest::validate_page( true ) );
+check_result( 'Shopify accepts first page', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( 1 ) );
+check_result( 'Shopify accepts maximum page', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( 10000 ) );
+check_result( 'Shopify accepts digit-only page string', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( '25' ) );
+check_result( 'Shopify rejects page zero', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( 0 ) );
+check_result( 'Shopify rejects page above maximum', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( 10001 ) );
+check_result( 'Shopify rejects partially numeric page', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( '2abc' ) );
+check_result( 'Shopify rejects negative page', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( '-1' ) );
+check_result( 'Shopify rejects floating-point page', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( 1.5 ) );
+check_result( 'Shopify rejects boolean page', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( true ) );
 
 // MCP numeric identifier normalization.
 check_result( 'MCP accepts positive integer ID', 12, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_id', array( 12 ) ) );
@@ -373,9 +373,9 @@ $GLOBALS['test_capabilities']['promote_user'] = true;
 check_result( 'MCP customer group write allows promote_user in WordPress roles mode', true, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer( array( 'user_id' => 12 ) ) );
 unset( $GLOBALS['test_filters']['b2bking_use_wp_roles'] );
 
-check_result( 'Shopify REST permission requires manage_woocommerce', true, B2bking_Shopify_Rest::permission_check() );
+check_result( 'Shopify REST permission requires manage_woocommerce', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_permission_check() );
 $GLOBALS['test_capabilities']['manage_woocommerce'] = false;
-check_result( 'Shopify REST permission denies users without manage_woocommerce', false, B2bking_Shopify_Rest::permission_check() );
+check_result( 'Shopify REST permission denies users without manage_woocommerce', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_permission_check() );
 $GLOBALS['test_capabilities']['manage_woocommerce'] = true;
 
 
