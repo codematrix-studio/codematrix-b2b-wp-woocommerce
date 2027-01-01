@@ -1415,7 +1415,7 @@ class B2bking_Registration_Files {
 		$pending = self::codematrix_b2b_registration_file_query_int( self::codematrix_b2b_registration_file_pending_sql( 'c.post_id', 'ORDER BY c.post_id ASC LIMIT 1' ) );
 		if ( $pending ) {
 			// A file switched by an interrupted run: finish removing its unencrypted copies.
-			self::bump( self::finish( $pending ) ? 'protected' : self::skip( $pending, 'other' ) );
+			self::bump( self::codematrix_b2b_registration_file_finish( $pending ) ? 'protected' : self::skip( $pending, 'other' ) );
 			return true;
 		}
 		$id      = self::codematrix_b2b_registration_file_query_int( self::codematrix_b2b_registration_file_candidate_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
@@ -1431,7 +1431,7 @@ class B2bking_Registration_Files {
 		if ( ! $id ) {
 			return false;
 		}
-		$outcome = self::process( $id, $token, $context );
+		$outcome = self::codematrix_b2b_registration_file_process( $id, $token, $context );
 		if ( '' !== $outcome ) {
 			self::bump( $outcome );
 		}
@@ -1441,12 +1441,12 @@ class B2bking_Registration_Files {
 	/**
 	 * Copy, verify, switch, delete: the original stays untouched until its encrypted copy has been verified.
 	 */
-	private static function process( $id, $token, $context = 'registration' ) {
+	private static function codematrix_b2b_registration_file_process( $id, $token, $context = 'registration' ) {
 		global $wpdb;
 		if ( 'attachment' !== get_post_type( $id ) ) {
 			return '';
 		}
-		self::discard_staged( $id );
+		self::codematrix_b2b_registration_file_discard_staged( $id );
 
 		// A file that keeps stopping the job (for example by running out of time or memory) is left as it is.
 		$run      = self::codematrix_b2b_registration_file_job()['run'];
@@ -1501,7 +1501,7 @@ class B2bking_Registration_Files {
 		);
 		clearstatcache( true, $source );
 		if ( false === $stored || @filesize( $source ) !== $size || @filemtime( $source ) !== $mtime ) { // phpcs:ignore
-			self::discard_staged( $id );
+			self::codematrix_b2b_registration_file_discard_staged( $id );
 			return self::skip( $id, 'other' );
 		}
 		if ( ! self::owns_lock( $token ) ) {
@@ -1525,14 +1525,14 @@ class B2bking_Registration_Files {
 		);
 
 		// Switch: from this single update on, B2BKing serves the protected copy under the same ID.
-		if ( ! self::convert( $id, $file_token ) ) {
-			self::discard_staged( $id );
+		if ( ! self::codematrix_b2b_registration_file_convert( $id, $file_token ) ) {
+			self::codematrix_b2b_registration_file_discard_staged( $id );
 			return '';
 		}
-		return self::finish( $id ) ? 'protected' : self::skip( $id, 'other' );
+		return self::codematrix_b2b_registration_file_finish( $id ) ? 'protected' : self::skip( $id, 'other' );
 	}
 
-	private static function finish( $id ) {
+	private static function codematrix_b2b_registration_file_finish( $id ) {
 		$cleanup = get_post_meta( $id, '_b2bking_rf_cleanup', true );
 		if ( ! self::codematrix_b2b_registration_file_record( $id ) || ! is_array( $cleanup ) || empty( $cleanup['file'] ) ) {
 			return false;
@@ -1549,7 +1549,7 @@ class B2bking_Registration_Files {
 		$uploads = wp_get_upload_dir();
 		wp_delete_attachment_files( $id, $meta, ( is_array( $backup ) && $backup && ! empty( $meta['file'] ) ) ? $backup : false, $cleanup['file'] );
 		$left = false;
-		foreach ( self::plain_copies( $id, $cleanup['file'], $meta, $backup ) as $path ) {
+		foreach ( self::codematrix_b2b_registration_file_plain_copies( $id, $cleanup['file'], $meta, $backup ) as $path ) {
 			clearstatcache( true, $path );
 			if ( @file_exists( $path ) ) { // phpcs:ignore
 				wp_delete_file_from_directory( $path, $uploads['basedir'] );
@@ -1564,7 +1564,7 @@ class B2bking_Registration_Files {
 		return true;
 	}
 
-	private static function plain_copies( $post_id, $file, $meta, $backup ) {
+	private static function codematrix_b2b_registration_file_plain_copies( $post_id, $file, $meta, $backup ) {
 		$dir   = dirname( $file );
 		$paths = array( $file );
 
@@ -1600,14 +1600,14 @@ class B2bking_Registration_Files {
 		return array_unique( $paths );
 	}
 
-	private static function convert( $id, $file_token ) {
+	private static function codematrix_b2b_registration_file_convert( $id, $file_token ) {
 		global $wpdb;
 		$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->posts} SET post_type = %s, post_status = 'private', post_title = %s, post_name = %s, guid = '' WHERE ID = %d AND post_type = 'attachment'", self::POST_TYPE, self::TITLE, 'rf-' . $file_token . '-' . (int) $id, (int) $id ) );
 		clean_post_cache( (int) $id );
 		return 1 === (int) $updated;
 	}
 
-	private static function discard_staged( $id ) {
+	private static function codematrix_b2b_registration_file_discard_staged( $id ) {
 		$relative = get_post_meta( $id, '_b2bking_rf_path', true );
 		if ( $relative && 'attachment' === get_post_type( $id ) ) {
 			self::codematrix_b2b_registration_file_delete_path( $relative );
