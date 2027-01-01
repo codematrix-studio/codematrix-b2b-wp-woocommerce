@@ -1645,3 +1645,10 @@ No hooks, AJAX action names, metadata keys, option/transient names, file format 
 - `includes/class-b2bking-purchase-order-gateway.php`: приватный `get_post` → `codematrix_b2b_purchase_order_gateway_get_post`.
 
 Менялись только приватные объявления и соответствующие внутренние вызовы `self::` / `$this->`. Конструктор, публичные callbacks, защищённые методы WooCommerce gateway (`setup_properties`), имена хуков и внешние контракты не менялись. Тесты и CI в этом проходе не запускались.
+
+
+## 70. MCP component — first private-method group
+
+В `includes/components/class-b2bking-mcp.php` переименована первая группа из 10 приватных static-методов: `register_ability`, `pagination_schema`, `customer_schema`, `price_schema`, `tiers_schema`, `audience_schema`, `role_schema`, `field_schema`, `rule_schema`, `enabled`. Новые имена используют префикс `codematrix_b2b_mcp_`.
+
+Для каждого метода изменены только приватное объявление и внутренние вызовы `self::`. Публичные точки входа MCP, имена зарегистрированных abilities/tools и внешние схемы не переименовывались. В этом классе остаётся следующая группа приватных методов без префикса; миграция продолжается поэтапно. Тесты и CI в этом проходе не запускались.
