@@ -240,28 +240,28 @@ check_result( 'Shopify rejects floating-point page', false, B2bking_Shopify_Rest
 check_result( 'Shopify rejects boolean page', false, B2bking_Shopify_Rest::validate_page( true ) );
 
 // MCP numeric identifier normalization.
-check_result( 'MCP accepts positive integer ID', 12, invoke_private_static( 'B2bking_Mcp', 'positive_id', array( 12 ) ) );
-check_result( 'MCP accepts digit string with leading zeroes', 12, invoke_private_static( 'B2bking_Mcp', 'positive_id', array( '0012' ) ) );
-check_result( 'MCP rejects zero as positive ID', 0, invoke_private_static( 'B2bking_Mcp', 'positive_id', array( '0' ) ) );
-check_result( 'MCP rejects negative ID', 0, invoke_private_static( 'B2bking_Mcp', 'positive_id', array( '-12' ) ) );
-check_result( 'MCP rejects decimal ID', 0, invoke_private_static( 'B2bking_Mcp', 'positive_id', array( '12.0' ) ) );
-check_result( 'MCP rejects float ID', 0, invoke_private_static( 'B2bking_Mcp', 'positive_id', array( 12.0 ) ) );
-check_result( 'MCP rejects boolean ID', 0, invoke_private_static( 'B2bking_Mcp', 'positive_id', array( true ) ) );
-check_result( 'MCP rejects integer overflow string', 0, invoke_private_static( 'B2bking_Mcp', 'positive_id', array( str_repeat( '9', strlen( (string) PHP_INT_MAX ) + 1 ) ) ) );
+check_result( 'MCP accepts positive integer ID', 12, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_id', array( 12 ) ) );
+check_result( 'MCP accepts digit string with leading zeroes', 12, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_id', array( '0012' ) ) );
+check_result( 'MCP rejects zero as positive ID', 0, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_id', array( '0' ) ) );
+check_result( 'MCP rejects negative ID', 0, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_id', array( '-12' ) ) );
+check_result( 'MCP rejects decimal ID', 0, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_id', array( '12.0' ) ) );
+check_result( 'MCP rejects float ID', 0, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_id', array( 12.0 ) ) );
+check_result( 'MCP rejects boolean ID', 0, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_id', array( true ) ) );
+check_result( 'MCP rejects integer overflow string', 0, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_id', array( str_repeat( '9', strlen( (string) PHP_INT_MAX ) + 1 ) ) ) );
 
-check_result( 'MCP accepts explicit zero for nonnegative ID', 0, invoke_private_static( 'B2bking_Mcp', 'nonnegative_id', array( '0' ) ) );
-check_result( 'MCP rejects negative nonnegative ID', 0, invoke_private_static( 'B2bking_Mcp', 'nonnegative_id', array( '-1' ) ) );
-check_result( 'MCP accepts and deduplicates positive ID list', array( 2, 3 ), invoke_private_static( 'B2bking_Mcp', 'positive_ids', array( array( 2, '03', 2 ) ) ) );
-check_result( 'MCP rejects a list containing an invalid ID', false, invoke_private_static( 'B2bking_Mcp', 'positive_ids', array( array( 2, '-3' ) ) ) );
-check_result( 'MCP rejects a non-array ID list', false, invoke_private_static( 'B2bking_Mcp', 'positive_ids', array( '2,3' ) ) );
-check_result( 'MCP resolves a valid customer ID', 12, invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'user_id' => 12 ) ) )->ID );
-check_result( 'MCP resolves a valid customer email', 'test@example.com', invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'email' => 'test@example.com' ) ) )->user_email );
-check_result( 'MCP rejects both customer identifiers', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'user_id' => 12, 'email' => 'test@example.com' ) ) ) ) );
-check_result( 'MCP rejects a blank second customer identifier', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'user_id' => 12, 'email' => '' ) ) ) ) );
-check_result( 'MCP rejects a null customer identifier', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'user_id' => null ) ) ) ) );
-check_result( 'MCP rejects overflowing customer ID', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'user_id' => str_repeat( '9', strlen( (string) PHP_INT_MAX ) + 1 ) ) ) ) ) );
-check_result( 'MCP rejects email with surrounding whitespace', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'email' => ' test@example.com ' ) ) ) ) );
-check_result( 'MCP rejects email that requires sanitization', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'resolve_user', array( array( 'email' => '<test@example.com>' ) ) ) ) );
+check_result( 'MCP accepts explicit zero for nonnegative ID', 0, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_nonnegative_id', array( '0' ) ) );
+check_result( 'MCP rejects negative nonnegative ID', 0, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_nonnegative_id', array( '-1' ) ) );
+check_result( 'MCP accepts and deduplicates positive ID list', array( 2, 3 ), invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_ids', array( array( 2, '03', 2 ) ) ) );
+check_result( 'MCP rejects a list containing an invalid ID', false, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_ids', array( array( 2, '-3' ) ) ) );
+check_result( 'MCP rejects a non-array ID list', false, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_ids', array( '2,3' ) ) );
+check_result( 'MCP resolves a valid customer ID', 12, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_resolve_user', array( array( 'user_id' => 12 ) ) )->ID );
+check_result( 'MCP resolves a valid customer email', 'test@example.com', invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_resolve_user', array( array( 'email' => 'test@example.com' ) ) )->user_email );
+check_result( 'MCP rejects both customer identifiers', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_resolve_user', array( array( 'user_id' => 12, 'email' => 'test@example.com' ) ) ) ) );
+check_result( 'MCP rejects a blank second customer identifier', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_resolve_user', array( array( 'user_id' => 12, 'email' => '' ) ) ) ) );
+check_result( 'MCP rejects a null customer identifier', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_resolve_user', array( array( 'user_id' => null ) ) ) ) );
+check_result( 'MCP rejects overflowing customer ID', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_resolve_user', array( array( 'user_id' => str_repeat( '9', strlen( (string) PHP_INT_MAX ) + 1 ) ) ) ) ) );
+check_result( 'MCP rejects email with surrounding whitespace', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_resolve_user', array( array( 'email' => ' test@example.com ' ) ) ) ) );
+check_result( 'MCP rejects email that requires sanitization', true, is_wp_error( invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_resolve_user', array( array( 'email' => '<test@example.com>' ) ) ) ) );
 
 // MCP ability permission checks. Capabilities are isolated per assertion.
 $GLOBALS['test_capabilities'] = array( 'manage_woocommerce' => true, 'edit_user' => true, 'list_users' => true, 'edit_products' => true );
@@ -289,13 +289,13 @@ check_result( 'MCP group visibility grants deny users without product category e
 $GLOBALS['wpdb'] = new Test_Visibility_WPDB();
 $GLOBALS['test_term_meta'] = array();
 $GLOBALS['test_term_meta_fail_ids'] = array();
-$visibility_grants = invoke_private_static( 'B2bking_Mcp', 'grant_category_visibility', array( 'b2bking_group_77' ) );
+$visibility_grants = invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_grant_category_visibility', array( 'b2bking_group_77' ) );
 check_result( 'MCP group visibility grants every category', 3, $visibility_grants['granted'] );
 check_result( 'MCP group visibility grant reports no errors when all categories save', array(), $visibility_grants['errors'] );
 
 $GLOBALS['test_term_meta'] = array();
 $GLOBALS['test_term_meta_fail_ids'] = array( 102 );
-$visibility_grants = invoke_private_static( 'B2bking_Mcp', 'grant_category_visibility', array( 'b2bking_group_78' ) );
+$visibility_grants = invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_grant_category_visibility', array( 'b2bking_group_78' ) );
 check_result( 'MCP group visibility grant counts only verified categories after a write failure', 2, $visibility_grants['granted'] );
 check_result( 'MCP group visibility grant reports failed category IDs', true, 1 === count( $visibility_grants['errors'] ) && false !== strpos( $visibility_grants['errors'][0], '102' ) );
 
@@ -308,7 +308,7 @@ $GLOBALS['test_wp_roles'] = (object) array(
 );
 $GLOBALS['test_options']['wp_user_roles'] = $GLOBALS['test_wp_roles']->roles;
 $GLOBALS['test_fail_option_updates'] = false;
-check_result( 'MCP group WordPress role rename verifies saved option', true, invoke_private_static( 'B2bking_Mcp', 'rename_wp_role', array( 'b2bking_role_77', 'New group' ) ) );
+check_result( 'MCP group WordPress role rename verifies saved option', true, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_rename_wp_role', array( 'b2bking_role_77', 'New group' ) ) );
 check_result( 'MCP group WordPress role rename persists the display name', 'New group', $GLOBALS['test_options']['wp_user_roles']['b2bking_role_77']['name'] );
 
 $GLOBALS['test_wp_roles'] = (object) array(
@@ -319,7 +319,7 @@ $GLOBALS['test_wp_roles'] = (object) array(
 );
 $GLOBALS['test_options']['wp_user_roles'] = $GLOBALS['test_wp_roles']->roles;
 $GLOBALS['test_fail_option_updates'] = true;
-check_result( 'MCP group WordPress role rename reports failed option persistence', false, invoke_private_static( 'B2bking_Mcp', 'rename_wp_role', array( 'b2bking_role_77', 'Failed group' ) ) );
+check_result( 'MCP group WordPress role rename reports failed option persistence', false, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_rename_wp_role', array( 'b2bking_role_77', 'Failed group' ) ) );
 
 // Enabling visibility control initializes missing category defaults and reports failed writes.
 $GLOBALS['test_visibility_term_ids'] = array( 201 );
