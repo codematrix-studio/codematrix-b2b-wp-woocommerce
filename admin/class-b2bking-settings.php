@@ -23,7 +23,7 @@ class B2bking_Settings {
 		if ( function_exists( 'codematrix_b2b_email_controls' ) ) {
 			register_setting(
 				'b2bking',
-				'codematrix_b2b_email_controls_settings',
+				'b2bking_email_controls_settings',
 				array(
 					'sanitize_callback' => array( codematrix_b2b_email_controls(), 'codematrix_b2b_email_controls_sanitize_controls' ),
 				)
