@@ -1632,3 +1632,16 @@ No hooks, AJAX action names, metadata keys, option/transient names, file format 
 - `class-b2bking-price-storage-myisam.php`: приватных методов нет.
 
 Публичные методы и зарегистрированные callbacks сохранены. Не менялись имена хуков, WP-CLI-команд, Action Scheduler hooks, option/transient keys, названия таблиц и колонок, meta keys, SQL-контракты и формат задания. Проверка актуальных пяти файлов подтвердила: все приватные методы имеют префикс `codematrix_b2b_`; непереименованных приватных методов не осталось. Тесты и CI в этом проходе не запускались.
+
+
+
+## 69. Additional classes — private implementation methods
+
+В этом проходе карта нейминга применена ещё к четырём классам:
+
+- `includes/class-b2bking-activator.php`: `b2bking_set_welcome_redirect_state` → `codematrix_b2b_activator_b2bking_set_welcome_redirect_state`.
+- `includes/components/class-b2bking-dynamic-rule-conditions.php`: 10 приватных static-методов (`rule_passes`, `get_matching_conditions`, `has_cart`, `has_supported_scope`, `get_scope_selectors`, `cart_item_is_in_scope`, `cart_item_matches_selector`, `include_cart_item`, `get_quantity_cache_key`, `compare`) получили префикс `codematrix_b2b_dynamic_rule_conditions_`.
+- `includes/components/class-b2bking-email-controls.php`: 5 приватных методов (`get_wc_email_instance`, `build_registration_fields`, `get_placeholder_values`, `get_context_user`, `render_email_panel`) получили префикс `codematrix_b2b_email_controls_`.
+- `includes/class-b2bking-purchase-order-gateway.php`: приватный `get_post` → `codematrix_b2b_purchase_order_gateway_get_post`.
+
+Менялись только приватные объявления и соответствующие внутренние вызовы `self::` / `$this->`. Конструктор, публичные callbacks, защищённые методы WooCommerce gateway (`setup_properties`), имена хуков и внешние контракты не менялись. Тесты и CI в этом проходе не запускались.
