@@ -32,7 +32,7 @@ final class B2bking_Dynamic_Rule_Conditions {
 	/**
 	 * Human-readable label shared by both dynamic-rule editors.
 	 */
-	public static function codematrix_b2b_dynamic_rule_conditions_codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity_label() {
+	public static function codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity_label() {
 		return esc_html__( 'Applicable Products Total Quantity', 'b2bking' );
 	}
 
