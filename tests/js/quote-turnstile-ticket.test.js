@@ -90,7 +90,7 @@ test('abandoned verified quote uploads are scheduled for cleanup and submitted f
   assert.match(upload, /_b2bking_rf_quote_pending/);
   assert.match(upload, /update_post_meta\( \$attachment_id, '_b2bking_rf_context', 'quote' \)/, 'public Media Library fallback uploads receive quote context');
   assert.doesNotMatch(upload, /B2bking_Registration_Files::schedule_cleanup\(\)/, 'the private cleanup scheduler is not called from outside its class');
-  assert.match(registrationFiles, /public static function handle_upload[\s\S]*?if \( is_int\( \$id \) && \$id && 'quote' === \$context && \( self::record\( \$id \) \|\| 'attachment' === get_post_type\( \$id \) \) \) \{\s*self::schedule_cleanup\(\);/);
+  assert.match(registrationFiles, /public static function handle_upload[\s\S]*?if \( is_int\( \$id \) && \$id && 'quote' === \$context && \( self::codematrix_b2b_registration_file_record\( \$id \) \|\| 'attachment' === get_post_type\( \$id \) \) \) \{\s*self::codematrix_b2b_registration_file_schedule_cleanup\(\);/);
   assert.match(registrationFiles, /private static function codematrix_b2b_registration_file_schedule_cleanup\(\)/);
   assert.match(cleanup, /_b2bking_rf_quote_pending/);
   assert.match(cleanup, /_b2bking_rf_quote_linked/);
