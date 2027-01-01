@@ -2062,7 +2062,7 @@ class B2BKing_Group_Rules_Pro {
 		$new_in = in_array('wc-'.$new_status, $statuses, true);
 
 		// Lifetime spend follows WooCommerce paid statuses, matching WC_Customer.
-		$paid_statuses = self::get_paid_order_statuses();
+		$paid_statuses = self::codematrix_b2b_group_rule_get_paid_order_statuses();
 		$old_paid_in = in_array('wc-'.$old_status, $paid_statuses, true);
 		$new_paid_in = in_array('wc-'.$new_status, $paid_statuses, true);
 		if ($old_in === $new_in && $old_paid_in === $new_paid_in){
@@ -2553,17 +2553,17 @@ class B2BKing_Group_Rules_Pro {
 
 		// Order count conditions
 		if (in_array($condition, array('order_count_total','order_count_yearly','order_count_monthly','order_count_quarterly','order_count_current_year','order_count_current_month','order_count_current_quarter','order_count_rolling'), true)){
-			return self::compute_order_count($user_id, $condition, $rolling_days);
+			return self::codematrix_b2b_group_rule_compute_order_count($user_id, $condition, $rolling_days);
 		}
 
 		// Days since first/last order
 		if ($condition === 'days_since_first_order'){
-			$first = self::get_user_first_last_order_date($user_id, 'first');
+			$first = self::codematrix_b2b_group_rule_get_user_first_last_order_date($user_id, 'first');
 			if (!$first){ return null; }
 			return self::days_between_dates($first, current_time('mysql'));
 		}
 		if ($condition === 'days_since_last_order'){
-			$last = self::get_user_first_last_order_date($user_id, 'last');
+			$last = self::codematrix_b2b_group_rule_get_user_first_last_order_date($user_id, 'last');
 			if (!$last){ return null; }
 			return self::days_between_dates($last, current_time('mysql'));
 		}
@@ -2600,7 +2600,7 @@ class B2BKing_Group_Rules_Pro {
 
 		list($start, $end) = self::date_range_for_type($type, $rolling_days);
 		$data = self::codematrix_b2b_group_rule_ensure_order_index_recent_days($user_id);
-		$total = self::sum_days_between($data['days'], $start, $end, 'a');
+		$total = self::codematrix_b2b_group_rule_sum_days_between($data['days'], $start, $end, 'a');
 		self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $total, HOUR_IN_SECONDS);
 		return $total;
 	}
@@ -2629,7 +2629,7 @@ class B2BKing_Group_Rules_Pro {
 		}
 		$totals = get_transient($cache_key);
 		if (!is_array($totals) || !isset($totals['incl_tax'], $totals['excl_tax'])){
-			$totals = self::compute_all_time_spend_totals($user_id, $exclude_order_id);
+			$totals = self::codematrix_b2b_group_rule_compute_all_time_spend_totals($user_id, $exclude_order_id);
 			self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $totals, self::SPENT_TTL);
 		}
 
@@ -2648,7 +2648,7 @@ class B2BKing_Group_Rules_Pro {
 	 * Normalize WooCommerce paid statuses to the wc- prefixed form used by
 	 * both order queries and the HPOS/classic order tables.
 	 */
-	private static function get_paid_order_statuses(){
+	private static function codematrix_b2b_group_rule_get_paid_order_statuses(){
 		if (!function_exists('wc_get_is_paid_statuses')){
 			return array();
 		}
@@ -2673,9 +2673,9 @@ class B2BKing_Group_Rules_Pro {
 	 * follows the same top-level-order and account aggregation policy as the
 	 * Group Rules order index, while remaining HPOS compatible.
 	 */
-	private static function compute_all_time_spend_totals($user_id, $exclude_order_id = 0){
+	private static function codematrix_b2b_group_rule_compute_all_time_spend_totals($user_id, $exclude_order_id = 0){
 		$customer_ids = self::codematrix_b2b_group_rule_get_account_customer_ids($user_id);
-		$statuses = self::get_paid_order_statuses();
+		$statuses = self::codematrix_b2b_group_rule_get_paid_order_statuses();
 		$totals = array('incl_tax' => 0.0, 'excl_tax' => 0.0);
 		if (empty($customer_ids) || empty($statuses)){
 			return $totals;
@@ -2763,7 +2763,7 @@ class B2BKing_Group_Rules_Pro {
 		return $totals;
 	}
 
-	private static function compute_order_count($user_id, $type, $rolling_days){
+	private static function codematrix_b2b_group_rule_compute_order_count($user_id, $type, $rolling_days){
 		$cache_key = 'b2bking_grpro_count_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::codematrix_b2b_group_rule_get_order_index_scope_key();
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return (int)$cached; }
@@ -2775,12 +2775,12 @@ class B2BKing_Group_Rules_Pro {
 			self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $count, self::COUNT_TTL);
 			return $count;
 		}
-		$count = (int) self::sum_days_between($data['days'], $start, $end, 'c');
+		$count = (int) self::codematrix_b2b_group_rule_sum_days_between($data['days'], $start, $end, 'c');
 		self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $count, HOUR_IN_SECONDS);
 		return $count;
 	}
 
-	private static function sum_days_between($daysMap, $start, $end, $key){
+	private static function codematrix_b2b_group_rule_sum_days_between($daysMap, $start, $end, $key){
 		$total = 0.0;
 		if ($start && $end){
 			// Index keys are already store-local calendar dates (Ymd).
@@ -2796,7 +2796,7 @@ class B2BKing_Group_Rules_Pro {
 		return $total;
 	}
 
-	private static function get_user_first_last_order_date($user_id, $which = 'first'){
+	private static function codematrix_b2b_group_rule_get_user_first_last_order_date($user_id, $which = 'first'){
 		$cache_key = 'b2bking_grpro_v2_'.$which.'_order_date_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::codematrix_b2b_group_rule_get_order_index_scope_key();
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
