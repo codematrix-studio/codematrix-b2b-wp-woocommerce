@@ -7,8 +7,8 @@ defined( 'ABSPATH' ) || exit;
  */
 do_action( 'woocommerce_email_header', $email_heading, $email );
 
-if ( function_exists( 'b2bking_email_controls' ) && isset( $email->id ) ) {
-	echo b2bking_email_controls()->codematrix_b2b_email_controls_render_custom_content( $email->id, get_defined_vars(), false );
+if ( function_exists( 'codematrix_b2b_email_controls' ) && isset( $email->id ) ) {
+	echo codematrix_b2b_email_controls()->codematrix_b2b_email_controls_render_custom_content( $email->id, get_defined_vars(), false );
 }
 
 /**
