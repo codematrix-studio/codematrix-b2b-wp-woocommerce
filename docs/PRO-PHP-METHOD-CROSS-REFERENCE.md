@@ -1733,3 +1733,18 @@ GitHub Actions для этого коммита подтвердили:
 Результат: среди проверенных объявлений `private function` и `private static function` не обнаружено методов без префикса `codematrix_b2b_`, за исключением специальных конструкторов `__construct`, которые должны сохранять имя PHP magic method. В частности, в `includes/class-b2bking-global-helper.php` все четыре приватных метода уже имеют префикс; в `public/class-b2bking-public.php` все пять приватных методов также имеют префикс.
 
 Это статическая проверка объявлений приватных методов, а не аудит всех публичных методов, callback identifiers, hooks, storage keys или внешних интеграционных контрактов. Никаких переименований кода в этом проходе не выполнялось. Проверка проведена по состоянию ветки `main` перед коммитом этого раздела.
+
+
+
+## 80. Admin WPML helper callsite — stale public method reference fixed
+
+После предыдущего исправления WPML-вызова в Price Storage дополнительная сверка статических обращений к `B2bking_Globalhelper::` выявила второй устаревший вызов в `admin/class-b2bking-admin.php`: `B2bking_Globalhelper::sync_wpml_product_meta($post_id)`. Фактическое публичное объявление в `includes/class-b2bking-global-helper.php` — `codematrix_b2b_sync_wpml_product_meta($source_id, $target_id = 0, $only_meta_key = '')`.
+
+Исправлен один callsite с сохранением аргумента и поведения: вызов теперь обращается к `B2bking_Globalhelper::codematrix_b2b_sync_wpml_product_meta($post_id)`. Проверка файла подтвердила, что старое имя встречалось в нём один раз. Коммит: `f949f6635ea1a56c7358f32adc0b7d05d01e6c90`.
+
+GitHub Actions на этом коммите прошли полностью:
+- Static checks — PHP 8.2, 8.3, 8.4 и 8.5.
+- WordPress/WooCommerce runtime smoke — PHP 8.2 и 8.5.
+- WooCommerce order storage compatibility — HPOS и legacy storage, PHP 8.2 и 8.5.
+
+Таким образом, оба выявленных устаревших WPML callsite исправлены и подтверждены runtime/order-storage CI. Это закрывает найденные ссылки на четыре WPML-метода Globalhelper в проверенных местах, но не является завершением общего аудита всех публичных методов и callback/string references.
