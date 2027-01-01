@@ -256,14 +256,14 @@ class B2BKing_Purchase_Order_Gateway extends WC_Payment_Gateway {
 	public function process_payment( $order_id ) {
 		$order = new WC_Order( $order_id );
 
-		$poorder = $this->get_post( 'po_number_field' );
+		$poorder = $this->codematrix_b2b_purchase_order_gateway_get_post( 'po_number_field' );
 
 		if ( isset( $poorder ) ) {
 			$order->update_meta_data( 'po_number', esc_attr( $poorder ) );
 			$order->set_transaction_id( esc_attr( $poorder ) );
 		}
 
-		$attachment_id = B2bking_Registration_Files::claim( $this->get_post( 'po_document_attachment_id' ), get_current_user_id(), 'po' );
+		$attachment_id = B2bking_Registration_Files::claim( $this->codematrix_b2b_purchase_order_gateway_get_post( 'po_document_attachment_id' ), get_current_user_id(), 'po' );
 		if ( $attachment_id ) {
 			$order->update_meta_data( 'po_document_attachment_id', $attachment_id );
 		}
@@ -295,7 +295,7 @@ class B2BKing_Purchase_Order_Gateway extends WC_Payment_Gateway {
 		echo $instructions != '' ? wp_kses_post( wpautop( $instructions ) ) : '';
     }
 
-	private function get_post ( $name ) {
+	private function codematrix_b2b_purchase_order_gateway_get_post ( $name ) {
 		if( isset( $_POST[$name] ) ) {
 			return $_POST[$name];
 		} else {
@@ -308,7 +308,7 @@ class B2BKing_Purchase_Order_Gateway extends WC_Payment_Gateway {
 		$valid = true;
 
 		if ( ! apply_filters( 'b2bking_po_number_optional', $this->get_option( 'po_number_required' ) !== 'yes' ) ) {
-			$poorder = $this->get_post( 'po_number_field' );
+			$poorder = $this->codematrix_b2b_purchase_order_gateway_get_post( 'po_number_field' );
 			if ( ! $poorder || empty( $poorder ) ) {
 				wc_add_notice( __( 'Please enter your PO Number.', 'b2bking' ), 'error' );
 				$valid = false;
@@ -317,7 +317,7 @@ class B2BKing_Purchase_Order_Gateway extends WC_Payment_Gateway {
 
 		if ( apply_filters( 'b2bking_allow_po_document', $this->get_option( 'allow_po_document' ) === 'yes' ) ) {
 			if ( $this->get_option( 'po_document_required' ) === 'yes' ) {
-				$attachment_id = B2bking_Registration_Files::claim( $this->get_post( 'po_document_attachment_id' ), get_current_user_id(), 'po' );
+				$attachment_id = B2bking_Registration_Files::claim( $this->codematrix_b2b_purchase_order_gateway_get_post( 'po_document_attachment_id' ), get_current_user_id(), 'po' );
 				if ( ! $attachment_id ) {
 					wc_add_notice( __( 'Please upload a PO document.', 'b2bking' ), 'error' );
 					$valid = false;
