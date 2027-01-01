@@ -7,7 +7,7 @@ echo esc_html( wp_strip_all_tags( $email_heading ) );
 echo "\n=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n\n";
 
 if ( function_exists( 'b2bking_email_controls' ) && isset( $email->id ) ) {
-	echo esc_html( b2bking_email_controls()->render_custom_content( $email->id, get_defined_vars(), true ) );
+	echo esc_html( b2bking_email_controls()->codematrix_b2b_email_controls_render_custom_content( $email->id, get_defined_vars(), true ) );
 }
 
 echo "\n\n----------------------------------------\n\n";
