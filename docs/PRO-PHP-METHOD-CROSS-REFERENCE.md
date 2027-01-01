@@ -1674,3 +1674,8 @@ No hooks, AJAX action names, metadata keys, option/transient names, file format 
 - `includes/class-b2king.php`: 2 приватных метода получили префикс `codematrix_b2b_legacy_core_`; обновлены внутренние вызовы `$this->`.
 
 В этих двух классах не обнаружено ссылок на указанные методы в виде строковых callback-имён; публичные методы и внешние точки регистрации не затрагивались. Названия самих legacy-классов и файлов не менялись. Тесты и CI не запускались.
+
+
+## 74. Early Access — private implementation methods
+
+В `modules/early-access/access.php` переименованы четыре приватных метода: `init_hooks`, `get_category_display_name`, `verify_ajax_nonce`, `get_post_scalar`. Все получили префикс `codematrix_b2b_early_access_`; внутренние вызовы `$this->` синхронизированы. Приватный конструктор `__construct` сохранён как специальный метод PHP. Имена AJAX actions, nonce actions и другие внешние контракты не менялись. Тесты и CI не запускались.
