@@ -194,6 +194,11 @@ if ( $runtime_default_shipping_instance > 0 ) {
 }
 codematrix_runtime_assert( $runtime_default_shipping_found, 'MCP payment/shipping methods include the WooCommerce Rest of the world zone' );
 
+codematrix_runtime_assert(
+	B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( 'example-shop' ),
+	'Shopify REST shop validation uses the renamed component method'
+);
+
 codematrix_runtime_assert( class_exists( 'B2bking_Registration_Files' ), 'Registration Files protected storage class is loaded' );
 
 $runtime_reference_fault_check = static function ( $needle, $replacement, $callback, $message ) {
