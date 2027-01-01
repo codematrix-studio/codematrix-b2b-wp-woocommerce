@@ -98,12 +98,12 @@ class B2bking_Registration_Files {
 		}
 		$size = max( 0, (int) $size );
 		if ( ! self::codematrix_b2b_registration_file_ready( $size, false ) ) {
-			self::log( 'A protected registration upload was rejected during preflight (reason: ' . self::$reason . ').' );
+			self::codematrix_b2b_registration_file_log( 'A protected registration upload was rejected during preflight (reason: ' . self::$reason . ').' );
 			return false;
 		}
 		if ( 'php' === self::codematrix_b2b_registration_file_backend() && self::$slow + $size > self::SLOW_LIMIT ) {
 			self::$reason = 'slow_backend_budget';
-			self::log( 'A protected registration upload was rejected during preflight (reason: ' . self::$reason . ').' );
+			self::codematrix_b2b_registration_file_log( 'A protected registration upload was rejected during preflight (reason: ' . self::$reason . ').' );
 			return false;
 		}
 		return true;
@@ -148,7 +148,7 @@ class B2bking_Registration_Files {
 			if ( '' === $uploader ) {
 				// Without a browser token, the guest cannot claim this file on the next request.
 				wp_delete_post( $id, true );
-				self::log( 'An anonymous protected upload was rejected because its browser session cookie could not be set.' );
+				self::codematrix_b2b_registration_file_log( 'An anonymous protected upload was rejected because its browser session cookie could not be set.' );
 				return new WP_Error( 'b2bking_protected_upload_session', __( 'The secure upload session could not be started. Please reload the page and try again.', 'b2bking' ) );
 			}
 			update_post_meta( $id, '_b2bking_rf_uploader', $uploader );
@@ -181,14 +181,14 @@ class B2bking_Registration_Files {
 			return media_handle_upload( $file_id, $post_id, array(), $given );
 		}
 		if ( ! $simple ) {
-			self::log( 'A protected file upload was rejected because it used unsupported upload overrides.' );
+			self::codematrix_b2b_registration_file_log( 'A protected file upload was rejected because it used unsupported upload overrides.' );
 			return new WP_Error( 'b2bking_protected_upload_unsupported', __( 'This file cannot be uploaded securely with the current upload settings. Please contact the site administrator.', 'b2bking' ) );
 		}
 		if ( ! $usable ) {
 			return new WP_Error( 'b2bking_protected_upload_invalid', __( 'The file could not be uploaded securely. Please select the file again and retry.', 'b2bking' ) );
 		}
 		if ( ! self::codematrix_b2b_registration_file_ready( (int) $file['size'], true ) ) {
-			self::log( 'A protected file upload was rejected (context: ' . sanitize_key( $context ) . '; reason: ' . self::$reason . ').' );
+			self::codematrix_b2b_registration_file_log( 'A protected file upload was rejected (context: ' . sanitize_key( $context ) . '; reason: ' . self::$reason . ').' );
 			return new WP_Error( 'b2bking_protected_upload_unavailable', __( 'The file could not be stored securely. Please try again later or contact the site administrator.', 'b2bking' ) );
 		}
 
@@ -225,7 +225,7 @@ class B2bking_Registration_Files {
 
 		// Never downgrade a protected upload to a public Media Library attachment.
 		self::$reason = 'protected_write_failed';
-		self::log( 'A protected file upload was rejected (context: ' . sanitize_key( $context ) . '; reason: ' . self::$reason . ').' );
+		self::codematrix_b2b_registration_file_log( 'A protected file upload was rejected (context: ' . sanitize_key( $context ) . '; reason: ' . self::$reason . ').' );
 		return new WP_Error( 'b2bking_protected_upload_failed', __( 'The file could not be stored securely. Please try again later or contact the site administrator.', 'b2bking' ) );
 	}
 
@@ -512,7 +512,7 @@ class B2bking_Registration_Files {
 		try {
 			$in_use = self::codematrix_b2b_registration_file_in_use( $id );
 		} catch ( Throwable $error ) {
-			self::log( 'A registration file was retained because its remaining references could not be checked.' );
+			self::codematrix_b2b_registration_file_log( 'A registration file was retained because its remaining references could not be checked.' );
 			wp_send_json_error();
 		}
 		if ( ! $in_use ) {
@@ -776,7 +776,7 @@ class B2bking_Registration_Files {
 				// never open them, so stop and tell the admin. New protected uploads are rejected until the key is restored.
 				if ( ! get_option( self::KEY_MISSING ) ) {
 					update_option( self::KEY_MISSING, 1, true );
-					self::log( 'The registration files key is missing while protected files exist.' );
+					self::codematrix_b2b_registration_file_log( 'The registration files key is missing while protected files exist.' );
 				}
 				return false;
 			}
@@ -819,7 +819,7 @@ class B2bking_Registration_Files {
 			wp_cache_delete( self::KEY_OPTION, 'options' );
 			wp_cache_delete( 'notoptions', 'options' );
 			delete_option( self::KEY_MISSING );
-			self::log( 'An admin created a new registration files key. Files saved with the previous key cannot be opened.' );
+			self::codematrix_b2b_registration_file_log( 'An admin created a new registration files key. Files saved with the previous key cannot be opened.' );
 		}
 		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );
 		exit;
@@ -1082,7 +1082,7 @@ class B2bking_Registration_Files {
 				$chunks = self::codematrix_b2b_registration_file_chunks( $handle, (int) filesize( $file ) );
 				$first  = $chunks->current();
 			} catch ( Throwable $e ) {
-				self::log( 'Registration file ' . absint( $id ) . ' could not be opened: ' . $e->getMessage() );
+				self::codematrix_b2b_registration_file_log( 'Registration file ' . absint( $id ) . ' could not be opened: ' . $e->getMessage() );
 				$first = false;
 			}
 		}
@@ -1122,7 +1122,7 @@ class B2bking_Registration_Files {
 			}
 		} catch ( Throwable $e ) {
 			// Stop here: the shorter body makes the browser report the download as incomplete.
-			self::log( 'Registration file ' . absint( $id ) . ' stopped while downloading: ' . $e->getMessage() );
+			self::codematrix_b2b_registration_file_log( 'Registration file ' . absint( $id ) . ' stopped while downloading: ' . $e->getMessage() );
 		}
 		fclose( $handle );
 	}
@@ -1361,7 +1361,7 @@ class B2bking_Registration_Files {
 		);
 		delete_transient( self::COUNT_CACHE );
 		if ( $total ) {
-			self::schedule_watchdog();
+			self::codematrix_b2b_registration_file_schedule_watchdog();
 			self::codematrix_b2b_registration_file_schedule_tick();
 		}
 		return self::status();
@@ -1374,7 +1374,7 @@ class B2bking_Registration_Files {
 	public static function watchdog() {
 		$job = self::codematrix_b2b_registration_file_job();
 		if ( 'running' !== $job['status'] ) {
-			self::unschedule();
+			self::codematrix_b2b_registration_file_unschedule();
 		} elseif ( time() - (int) $job['heartbeat'] > 90 ) {
 			self::codematrix_b2b_registration_file_schedule_tick();
 		}
@@ -1406,7 +1406,7 @@ class B2bking_Registration_Files {
 				self::codematrix_b2b_registration_file_schedule_tick( true );
 			}
 		} catch ( Throwable $e ) {
-			self::log( 'The registration files job paused and will resume: ' . $e->getMessage() );
+			self::codematrix_b2b_registration_file_log( 'The registration files job paused and will resume: ' . $e->getMessage() );
 		}
 		self::codematrix_b2b_registration_file_unlock( $token );
 	}
@@ -1638,7 +1638,7 @@ class B2bking_Registration_Files {
 		$job['finished'] = time();
 		self::codematrix_b2b_registration_file_save_job( $job );
 		delete_transient( self::COUNT_CACHE );
-		self::unschedule();
+		self::codematrix_b2b_registration_file_unschedule();
 	}
 
 	/**
@@ -1711,21 +1711,21 @@ class B2bking_Registration_Files {
 		return (bool) as_enqueue_async_action( self::TICK_HOOK, array(), self::GROUP, ! $force );
 	}
 
-	private static function schedule_watchdog() {
+	private static function codematrix_b2b_registration_file_schedule_watchdog() {
 		if ( ! self::codematrix_b2b_registration_file_background() || ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( self::WATCHDOG_HOOK, array(), self::GROUP ) ) ) {
 			return;
 		}
 		as_schedule_recurring_action( time() + 300, 300, self::WATCHDOG_HOOK, array(), self::GROUP, true );
 	}
 
-	private static function unschedule() {
+	private static function codematrix_b2b_registration_file_unschedule() {
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
 			as_unschedule_all_actions( self::TICK_HOOK, array(), self::GROUP );
 			as_unschedule_all_actions( self::WATCHDOG_HOOK, array(), self::GROUP );
 		}
 	}
 
-	private static function log( $message ) {
+	private static function codematrix_b2b_registration_file_log( $message ) {
 		if ( function_exists( 'wc_get_logger' ) ) {
 			wc_get_logger()->warning( $message, array( 'source' => 'b2bking-registration-files' ) );
 		}
@@ -1735,7 +1735,7 @@ class B2bking_Registration_Files {
 	 * Tools > Cache & System
 	 */
 
-	private static function visible() {
+	private static function codematrix_b2b_registration_file_visible() {
 		if ( null === self::$visible ) {
 			self::$visible = false;
 			$screen        = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -1749,7 +1749,7 @@ class B2bking_Registration_Files {
 	}
 
 	public static function enqueue() {
-		if ( ! self::visible() ) {
+		if ( ! self::codematrix_b2b_registration_file_visible() ) {
 			return;
 		}
 		$base = plugin_dir_url( __FILE__ );
@@ -1787,7 +1787,7 @@ class B2bking_Registration_Files {
 	}
 
 	public static function render_section() {
-		if ( ! self::visible() ) {
+		if ( ! self::codematrix_b2b_registration_file_visible() ) {
 			return;
 		}
 		$count = self::legacy_count();
@@ -1839,7 +1839,7 @@ class B2bking_Registration_Files {
 		<?php
 	}
 
-	private static function authorize() {
+	private static function codematrix_b2b_registration_file_authorize() {
 		$raw_nonce = isset( $_REQUEST['nonce'] ) ? wp_unslash( $_REQUEST['nonce'] ) : '';
 		if ( ! is_scalar( $raw_nonce ) || ! wp_verify_nonce( (string) $raw_nonce, 'b2bking_registration_files' ) ) {
 			wp_send_json_error( array( 'message' => __( 'The security check failed. Please reload the page and try again.', 'b2bking' ) ), 403 );
@@ -1850,12 +1850,12 @@ class B2bking_Registration_Files {
 	}
 
 	public static function ajax_status() {
-		self::authorize();
+		self::codematrix_b2b_registration_file_authorize();
 		wp_send_json_success( self::status() );
 	}
 
 	public static function ajax_start() {
-		self::authorize();
+		self::codematrix_b2b_registration_file_authorize();
 		$result = self::codematrix_b2b_registration_file_start( ! empty( $_POST['retry'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in authorize().
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
@@ -1864,7 +1864,7 @@ class B2bking_Registration_Files {
 	}
 
 	public static function ajax_run_step() {
-		self::authorize();
+		self::codematrix_b2b_registration_file_authorize();
 		self::codematrix_b2b_registration_file_run( 8.0, false );
 		wp_send_json_success( self::status() );
 	}
