@@ -47,7 +47,7 @@ class B2bking_Price_Storage_Job {
 		);
 	}
 
-	private static function normalize_job( $job ) {
+	private static function codematrix_b2b_price_storage_job_normalize_job( $job ) {
 		$invalid = ! is_array( $job );
 		$job = wp_parse_args( $invalid ? array() : $job, self::default_job() );
 		$numeric_fields = array( 'cursor', 'start_cursor', 'target', 'reverse_id', 'moved', 'kept_key', 'kept_value', 'kept_duplicate', 'heartbeat', 'failures', 'next_attempt', 'started_at', 'completed_at', 'pending', 'revision' );
@@ -110,7 +110,7 @@ class B2bking_Price_Storage_Job {
 		} else {
 			$job = get_option( B2bking_Price_Storage::JOB_OPTION, array() );
 		}
-		return self::normalize_job( $job );
+		return self::codematrix_b2b_price_storage_job_normalize_job( $job );
 	}
 
 	public static function save_job( $job, $expected_revision = null ) {
@@ -135,7 +135,7 @@ class B2bking_Price_Storage_Job {
 			if ( ! is_array( $current_raw ) ) {
 				return false;
 			}
-			$current = self::normalize_job( $current_raw );
+			$current = self::codematrix_b2b_price_storage_job_normalize_job( $current_raw );
 			if ( null !== $expected_revision && (int) $current['revision'] !== (int) $expected_revision ) {
 				return false;
 			}
@@ -373,7 +373,7 @@ class B2bking_Price_Storage_Job {
 			$job   = self::get_job( true );
 			$state = B2bking_Price_Storage::get_state( true );
 		}
-		if ( ! self::job_can_run( $job, $state ) ) {
+		if ( ! self::codematrix_b2b_price_storage_job_can_run( $job, $state ) ) {
 			return self::status();
 		}
 		$token = self::acquire_lock();
@@ -385,7 +385,7 @@ class B2bking_Price_Storage_Job {
 		try {
 			$job = self::get_job( true );
 			$state = B2bking_Price_Storage::get_state( true );
-			if ( ! self::job_can_run( $job, $state ) ) {
+			if ( ! self::codematrix_b2b_price_storage_job_can_run( $job, $state ) ) {
 				return self::status();
 			}
 			$revision        = $job['revision'];
@@ -399,7 +399,7 @@ class B2bking_Price_Storage_Job {
 			do {
 				$job  = self::get_job( true );
 				$state = B2bking_Price_Storage::get_state( true );
-				if ( ! self::job_can_run( $job, $state ) ) {
+				if ( ! self::codematrix_b2b_price_storage_job_can_run( $job, $state ) ) {
 					$more = false;
 				} elseif ( B2bking_Price_Storage::STATE_RESTORING === $state ) {
 					$more = self::reverse_batch();
@@ -412,7 +412,7 @@ class B2bking_Price_Storage_Job {
 			} while ( $more && microtime( true ) - $started < max( 1.0, $seconds ) );
 			$job   = self::get_job( true );
 			$state = B2bking_Price_Storage::get_state( true );
-			if ( $more && self::job_can_run( $job, $state ) && 'browser' !== $source ) {
+			if ( $more && self::codematrix_b2b_price_storage_job_can_run( $job, $state ) && 'browser' !== $source ) {
 				self::schedule_tick( true );
 			}
 		} catch ( Throwable $error ) {
@@ -423,7 +423,7 @@ class B2bking_Price_Storage_Job {
 		return self::status();
 	}
 
-	private static function job_can_run( $job, $state ) {
+	private static function codematrix_b2b_price_storage_job_can_run( $job, $state ) {
 		if ( ! in_array( $job['status'], array( 'running', 'waiting', 'finalizing' ), true ) || ( $job['next_attempt'] && time() < $job['next_attempt'] ) ) {
 			return false;
 		}
@@ -437,7 +437,7 @@ class B2bking_Price_Storage_Job {
 		global $wpdb;
 		$job   = self::get_job( true );
 		$state = B2bking_Price_Storage::get_state( true );
-		if ( ! self::job_can_run( $job, $state ) || 'forward' !== $job['direction'] ) {
+		if ( ! self::codematrix_b2b_price_storage_job_can_run( $job, $state ) || 'forward' !== $job['direction'] ) {
 			return false;
 		}
 		$revision = $job['revision'];
@@ -474,7 +474,7 @@ class B2bking_Price_Storage_Job {
 			return false;
 		}
 
-		$result = self::move_rows( $rows );
+		$result = self::codematrix_b2b_price_storage_job_move_rows( $rows );
 		$last   = end( $rows );
 		$job['cursor']         = (int) $last['meta_id'];
 		$job['target']         = max( (int) $job['target'], (int) $last['meta_id'] );
@@ -516,11 +516,11 @@ class B2bking_Price_Storage_Job {
 		if ( 1 !== count( $rows ) ) {
 			return false;
 		}
-		$result = self::move_rows( $rows );
+		$result = self::codematrix_b2b_price_storage_job_move_rows( $rows );
 		return $result['moved'] > 0;
 	}
 
-	private static function move_rows( $rows ) {
+	private static function codematrix_b2b_price_storage_job_move_rows( $rows ) {
 		global $wpdb;
 		$result = array( 'moved' => 0, 'kept_key' => 0, 'kept_value' => 0, 'kept_duplicate' => 0 );
 		if ( empty( $rows ) ) {
@@ -578,7 +578,7 @@ class B2bking_Price_Storage_Job {
 				}
 			}
 			if ( $nonempty ) {
-				$result['moved'] += self::bulk_copy_delete( $column, $nonempty );
+				$result['moved'] += self::codematrix_b2b_price_storage_job_bulk_copy_delete( $column, $nonempty );
 			}
 			if ( $empty ) {
 				$result['moved'] += self::bulk_clear_empty( $column, $empty );
@@ -589,7 +589,7 @@ class B2bking_Price_Storage_Job {
 		return $result;
 	}
 
-	private static function derived_rows( $items ) {
+	private static function codematrix_b2b_price_storage_job_derived_rows( $items ) {
 		global $wpdb;
 		$selects = array();
 		foreach ( $items as $item ) {
@@ -598,10 +598,10 @@ class B2bking_Price_Storage_Job {
 		return '(' . implode( ' UNION ALL ', $selects ) . ') b2bking_batch';
 	}
 
-	private static function bulk_copy_delete( $column, $items ) {
+	private static function codematrix_b2b_price_storage_job_bulk_copy_delete( $column, $items ) {
 		global $wpdb;
 		$table   = B2bking_Price_Storage::table_name();
-		$derived = self::derived_rows( $items );
+		$derived = self::codematrix_b2b_price_storage_job_derived_rows( $items );
 		$copied = $wpdb->query( "INSERT INTO {$table} (product_id, customer_key, {$column}) SELECT pm.post_id, b2bking_batch.customer_key, pm.meta_value FROM {$wpdb->postmeta} pm INNER JOIN {$derived} ON pm.meta_id = b2bking_batch.meta_id WHERE BINARY pm.meta_value = BINARY b2bking_batch.meta_value ON DUPLICATE KEY UPDATE {$column} = VALUES({$column})" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		if ( false === $copied ) {
 			throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'A price batch could not be copied.', 'b2bking' ) );
@@ -619,7 +619,7 @@ class B2bking_Price_Storage_Job {
 	private static function bulk_clear_empty( $column, $items ) {
 		global $wpdb;
 		$table   = B2bking_Price_Storage::table_name();
-		$derived = self::derived_rows( $items );
+		$derived = self::codematrix_b2b_price_storage_job_derived_rows( $items );
 		$cleared = $wpdb->query( "UPDATE {$table} prices INNER JOIN {$wpdb->postmeta} pm ON prices.product_id = pm.post_id INNER JOIN {$derived} ON pm.meta_id = b2bking_batch.meta_id AND BINARY prices.customer_key = BINARY b2bking_batch.customer_key SET prices.{$column} = NULL WHERE pm.meta_value = ''" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		if ( false === $cleared ) {
 			throw new RuntimeException( $wpdb->last_error ? $wpdb->last_error : __( 'An empty price batch could not be cleared.', 'b2bking' ) );
@@ -642,7 +642,7 @@ class B2bking_Price_Storage_Job {
 		global $wpdb;
 		$job   = self::get_job( true );
 		$state = B2bking_Price_Storage::get_state( true );
-		if ( ! self::job_can_run( $job, $state ) || 'reverse' !== $job['direction'] ) {
+		if ( ! self::codematrix_b2b_price_storage_job_can_run( $job, $state ) || 'reverse' !== $job['direction'] ) {
 			return false;
 		}
 		$revision = $job['revision'];
