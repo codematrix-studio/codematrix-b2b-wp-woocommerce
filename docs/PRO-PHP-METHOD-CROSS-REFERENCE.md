@@ -1503,3 +1503,20 @@ Consumer references were checked in the current `main` versions of five active P
 ### Naming decision
 
 No PHP identifiers, hooks, cache keys, metadata keys or runtime behavior were changed. The highly connected currency, REST, taxonomy, cache and global-data methods are not safe candidates for a mechanical rename based on this scan. The counts above are limited to the five listed PHP files; templates, tests, other modules and third-party callers were not included in this pass.
+
+
+## 61. Applying the naming map: remaining unprefixed methods checked against runtime registrations
+
+This pass used the existing method cross-reference as a decision aid and checked remaining unprefixed declarations in the current Core, Public, Global Helper, Dynamic Rules and email-class sources. It did not treat absence of an in-repository call as sufficient rename approval.
+
+### Candidates rejected for direct rename
+
+- `monthly_yearly_group_rules()` and `cache_calculated_categories()` are registered as callbacks through `add_action()` in the Public class. Their method names are callback targets and must be updated together with registrations if ever migrated.
+- `add_price_suffixb()` and `add_price_suffixtwob()` are registered as WooCommerce price-suffix callbacks. They are conditionally declared global functions; changing names requires updating both registration and guarded declaration paths.
+- `buildCategoryHierarchy()` and `flattenCategoryHierarchy()` are conditionally declared global functions inside the bulk-order rendering path. `flattenCategoryHierarchy()` is recursive. They are not ordinary class methods; changing them would alter globally visible function names and must preserve the recursion and `function_exists()` guards.
+- `get_variation_attribute_string()` is a public (non-static) Global Helper instance method. No direct in-repository consumer was found in the inspected first-party class/module set. Because it remains publicly callable, the absence of internal consumers does not establish external compatibility safety.
+- Email-class methods such as `trigger()`, `get_content_html()`, `get_content_plain()`, `get_headers()`, `get_attachments()`, `get_subject()`, `get_heading()` and `init_form_fields()` are WooCommerce email lifecycle/override methods. They must retain framework-defined method names.
+
+### Decision
+
+No code identifier was changed in this pass. The naming map was applied to classify candidates by runtime role: registered callbacks, global functions, public helper API and framework override methods. These are not safe for blind prefix migration. A future migration of any callback must be an atomic change covering its registration and declaration; a public helper API rename requires an explicit compatibility policy. This decision prevents the naming convention from overriding WordPress/WooCommerce contracts.
