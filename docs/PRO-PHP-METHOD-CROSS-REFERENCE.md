@@ -1652,3 +1652,8 @@ No hooks, AJAX action names, metadata keys, option/transient names, file format 
 В `includes/components/class-b2bking-mcp.php` переименована первая группа из 10 приватных static-методов: `register_ability`, `pagination_schema`, `customer_schema`, `price_schema`, `tiers_schema`, `audience_schema`, `role_schema`, `field_schema`, `rule_schema`, `enabled`. Новые имена используют префикс `codematrix_b2b_mcp_`.
 
 Для каждого метода изменены только приватное объявление и внутренние вызовы `self::`. Публичные точки входа MCP, имена зарегистрированных abilities/tools и внешние схемы не переименовывались. В этом классе остаётся следующая группа приватных методов без префикса; миграция продолжается поэтапно. Тесты и CI в этом проходе не запускались.
+
+
+## 71. MCP component — settings and diagnostics helpers
+
+В том же `includes/components/class-b2bking-mcp.php` переименована следующая группа из 10 приватных static-методов: `guide_topics`, `guide_content`, `settings_map`, `settings_schema`, `settings_values`, `woocommerce_info`, `setup_checks`, `check`, `enabled_rule_type_counts`, `has_free_shipping_method`. Все новые имена имеют префикс `codematrix_b2b_mcp_`; внутренние вызовы `self::` синхронизированы. Публичные MCP-интерфейсы и их внешние идентификаторы не затрагивались. Остальные приватные методы этого класса ещё требуют такой же поэтапной обработки. Тесты и CI не запускались.
