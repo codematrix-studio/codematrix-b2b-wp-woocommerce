@@ -709,7 +709,7 @@ class B2bking_Mcp {
 			return false;
 		}
 
-		$user = self::resolve_user( $input );
+		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			// Nothing to protect: let the ability report that the user does not exist.
 			return current_user_can( 'list_users' );
@@ -723,7 +723,7 @@ class B2bking_Mcp {
 			return false;
 		}
 
-		$user = self::resolve_user( $input );
+		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			return current_user_can( 'list_users' );
 		}
@@ -773,7 +773,7 @@ class B2bking_Mcp {
 			return false;
 		}
 
-		$user = self::resolve_user( $input );
+		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			return current_user_can( 'list_users' );
 		}
@@ -3033,23 +3033,23 @@ class B2bking_Mcp {
 		$query     = new WP_User_Query( $args );
 		$customers = array();
 		foreach ( $query->get_results() as $user ) {
-			$customers[] = self::format_customer( $user );
+			$customers[] = self::codematrix_b2b_mcp_format_customer( $user );
 		}
 
 		return array( 'customers' => $customers, 'total' => intval( $query->get_total() ) );
 	}
 
 	public static function get_customer_configuration( $input ) {
-		$user = self::resolve_user( $input );
+		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		return self::format_customer( $user, true );
+		return self::codematrix_b2b_mcp_format_customer( $user, true );
 	}
 
 	public static function assign_customer_group( $input ) {
-		$user = self::resolve_user( $input );
+		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			return $user;
 		}
@@ -3063,7 +3063,7 @@ class B2bking_Mcp {
 		}
 
 		/* translators: %d: parent user ID */
-		$subaccount = self::subaccount_error( $user, __( 'This user is a subaccount and uses the group of its parent account (user %d). Change the parent account\'s group instead; its subaccounts follow automatically.', 'b2bking' ) );
+		$subaccount = self::codematrix_b2b_mcp_subaccount_error( $user, __( 'This user is a subaccount and uses the group of its parent account (user %d). Change the parent account\'s group instead; its subaccounts follow automatically.', 'b2bking' ) );
 		if ( $subaccount ) {
 			return $subaccount;
 		}
@@ -3094,7 +3094,7 @@ class B2bking_Mcp {
 			b2bking()->update_user_group( $user->ID, $group_id );
 		}
 
-		self::sync_user_wp_roles( $user, $group_id );
+		self::codematrix_b2b_mcp_sync_user_wp_roles( $user, $group_id );
 		// Invalidate cached group-dependent data even when a persistence check below fails.
 		b2bking()->clear_caches_transients( $user->ID );
 		$actual_b2b_user = get_user_meta( $user->ID, 'b2bking_b2buser', true );
@@ -3117,7 +3117,7 @@ class B2bking_Mcp {
 				array( 'user_id' => intval( $user->ID ), 'expected_group' => $expected_group, 'partial_changes' => $partial_changes )
 			);
 		}
-		return self::format_customer( $user );
+		return self::codematrix_b2b_mcp_format_customer( $user );
 	}
 
 	/**
@@ -3125,7 +3125,7 @@ class B2bking_Mcp {
 	 * group, prices and rules, and wp-admin does not let them be changed directly. Returns a WP_Error
 	 * naming the parent for such subaccounts, or null when the user can be changed directly.
 	 */
-	private static function subaccount_error( $user, $message ) {
+	private static function codematrix_b2b_mcp_subaccount_error( $user, $message ) {
 		if ( ! b2bking()->is_subaccount( $user->ID ) || 'no' === get_option( 'b2bking_enable_parent_account_equivalence', 'yes' ) ) {
 			return null;
 		}
@@ -3134,12 +3134,12 @@ class B2bking_Mcp {
 	}
 
 	public static function approve_customer( $input ) {
-		$user = self::resolve_user( $input );
+		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			return $user;
 		}
 
-		$subaccount = self::subaccount_error( $user, __( 'This user is a subaccount and follows the approval and group status of its parent account (user %d). Approve the parent account instead.', 'b2bking' ) );
+		$subaccount = self::codematrix_b2b_mcp_subaccount_error( $user, __( 'This user is a subaccount and follows the approval and group status of its parent account (user %d). Approve the parent account instead.', 'b2bking' ) );
 		if ( $subaccount ) {
 			return $subaccount;
 		}
@@ -3194,7 +3194,7 @@ class B2bking_Mcp {
 			update_user_meta( $user->ID, 'b2bking_b2buser', 'no' );
 		}
 
-		self::sync_user_wp_roles( $user, $group_id );
+		self::codematrix_b2b_mcp_sync_user_wp_roles( $user, $group_id );
 		// Invalidate cached customer state even when the persistence check below fails.
 		b2bking()->clear_caches_transients( $user->ID );
 		$actual_approved = get_user_meta( $user->ID, 'b2bking_account_approved', true );
@@ -3205,7 +3205,7 @@ class B2bking_Mcp {
 		if ( 'yes' !== $actual_approved || ( 0 === $group_id && 'no' !== $actual_b2b_user ) || ( 0 !== $group_id && 'yes' !== $actual_b2b_user ) || $group_mismatch || ! empty( $deactivated ) ) {
 			return new WP_Error( 'b2bking_mcp_approval_persistence_failed', __( 'The approval state could not be verified. For B2B approvals, the approval email may already have been sent; inspect the customer before retrying.', 'b2bking' ), array( 'user_id' => intval( $user->ID ), 'account_approved' => $actual_approved, 'b2b_user' => $actual_b2b_user, 'group_id' => $actual_group, 'deactivated' => $deactivated, 'approval_email_may_have_been_sent' => $group_id > 0 ) );
 		}
-		$customer         = self::format_customer( $user );
+		$customer         = self::codematrix_b2b_mcp_format_customer( $user );
 		$customer['note'] = $group_id > 0 ? __( 'Approved as B2B. The customer was sent the "account approved" email.', 'b2bking' ) : __( 'Approved as B2C. No approval email is sent for B2C approvals.', 'b2bking' );
 
 		return $customer;
@@ -3214,7 +3214,7 @@ class B2bking_Mcp {
 	/**
 	 * Keeps the optional WordPress roles mode (b2bking_use_wp_roles) in sync with the group.
 	 */
-	private static function sync_user_wp_roles( $user, $group_id ) {
+	private static function codematrix_b2b_mcp_sync_user_wp_roles( $user, $group_id ) {
 		if ( ! apply_filters( 'b2bking_use_wp_roles', false ) ) {
 			return;
 		}
@@ -3233,7 +3233,7 @@ class B2bking_Mcp {
 		}
 	}
 
-	private static function format_customer( $user, $detailed = false ) {
+	private static function codematrix_b2b_mcp_format_customer( $user, $detailed = false ) {
 		$group_id = b2bking()->get_user_group( $user->ID );
 		$group_id = is_numeric( $group_id ) ? intval( $group_id ) : 0;
 		$approval = get_user_meta( $user->ID, 'b2bking_account_approved', true );
@@ -3296,7 +3296,7 @@ class B2bking_Mcp {
 		return $data;
 	}
 
-	private static function resolve_user( $input ) {
+	private static function codematrix_b2b_mcp_resolve_user( $input ) {
 		if ( ! is_array( $input ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_customer_identifier', __( 'Provide exactly one customer identifier: user_id or email.', 'b2bking' ) );
 		}
@@ -3344,7 +3344,7 @@ class B2bking_Mcp {
 			}
 			$total = count( $ids );
 		} else {
-			$found = self::search_products( $input );
+			$found = self::codematrix_b2b_mcp_search_products( $input );
 			$ids   = $found['ids'];
 			$total = $found['total'];
 		}
@@ -3364,7 +3364,7 @@ class B2bking_Mcp {
 				$not_found[] = $id;
 				continue;
 			}
-			$products[] = self::format_product_pricing( $product, $groups, true, isset( $matched[ $id ] ) ? $matched[ $id ] : array() );
+			$products[] = self::codematrix_b2b_mcp_format_product_pricing( $product, $groups, true, isset( $matched[ $id ] ) ? $matched[ $id ] : array() );
 		}
 
 		$result = array(
@@ -3423,7 +3423,7 @@ class B2bking_Mcp {
 			$targets[ $target ] = $index;
 
 			$percentage = 'percentage_discount' === self::tier_value_type( $id, 0, $product );
-			$changes    = self::prepare_price_changes(
+			$changes    = self::codematrix_b2b_mcp_prepare_price_changes(
 				$item,
 				get_post_meta( $id, 'b2bking_regular_product_price_group_' . $group, true ),
 				get_post_meta( $id, 'b2bking_sale_product_price_group_' . $group, true ),
@@ -3477,7 +3477,7 @@ class B2bking_Mcp {
 				'group_id'      => $group,
 				'regular_price' => self::price_value( get_post_meta( $id, $keys['regular'], true ) ),
 				'sale_price'    => self::price_value( get_post_meta( $id, $keys['sale'], true ) ),
-				'tiers'         => self::parse_tiers( get_post_meta( $id, $keys['tiers'], true ) ),
+				'tiers'         => self::codematrix_b2b_mcp_parse_tiers( get_post_meta( $id, $keys['tiers'], true ) ),
 			);
 		}
 
@@ -3504,13 +3504,13 @@ class B2bking_Mcp {
 	public static function list_customer_prices( $input ) {
 		global $wpdb;
 
-		$user = self::resolve_user( $input );
+		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			return $user;
 		}
 
 		/* translators: %d: parent user ID */
-		$subaccount = self::subaccount_error( $user, __( 'This user is a subaccount and receives the customer prices of its parent account (user %d). List the parent account\'s prices instead.', 'b2bking' ) );
+		$subaccount = self::codematrix_b2b_mcp_subaccount_error( $user, __( 'This user is a subaccount and receives the customer prices of its parent account (user %d). List the parent account\'s prices instead.', 'b2bking' ) );
 		if ( $subaccount ) {
 			return $subaccount;
 		}
@@ -3554,7 +3554,7 @@ class B2bking_Mcp {
 				'sku'                 => $product->get_sku(),
 				'regular_price'       => self::price_value( $customer['regular'] ),
 				'sale_price'          => self::price_value( $customer['sale'] ),
-				'tiers'               => self::parse_tiers( b2bking()->get_user_product_tiers( $id, $user->ID ) ),
+				'tiers'               => self::codematrix_b2b_mcp_parse_tiers( b2bking()->get_user_product_tiers( $id, $user->ID ) ),
 				'group_regular_price' => is_numeric( $group_id ) ? self::price_value( get_post_meta( $id, 'b2bking_regular_product_price_group_' . $group_id, true ) ) : null,
 				'woocommerce_price'   => self::price_value( get_post_meta( $id, '_regular_price', true ) ),
 			);
@@ -3569,7 +3569,7 @@ class B2bking_Mcp {
 	}
 
 	public static function set_customer_prices( $input ) {
-		$user = self::resolve_user( $input );
+		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			return $user;
 		}
@@ -3577,7 +3577,7 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_unsupported', __( 'Customer price lists require a newer B2BKing version.', 'b2bking' ) );
 		}
 		/* translators: %d: parent user ID */
-		$subaccount = self::subaccount_error( $user, __( 'This user is a subaccount and receives the customer prices of its parent account (user %d). Set the prices on the parent account instead.', 'b2bking' ) );
+		$subaccount = self::codematrix_b2b_mcp_subaccount_error( $user, __( 'This user is a subaccount and receives the customer prices of its parent account (user %d). Set the prices on the parent account instead.', 'b2bking' ) );
 		if ( $subaccount ) {
 			return $subaccount;
 		}
@@ -3604,7 +3604,7 @@ class B2bking_Mcp {
 
 			$current    = b2bking()->get_user_product_prices( $id, $user->ID );
 			$percentage = 'percentage_discount' === self::tier_value_type( $id, $user->ID, $product );
-			$changes    = self::prepare_price_changes( $item, $current['regular'], $current['sale'], $percentage );
+			$changes    = self::codematrix_b2b_mcp_prepare_price_changes( $item, $current['regular'], $current['sale'], $percentage );
 			if ( is_wp_error( $changes ) ) {
 				$errors[] = self::item_error( $index, $changes );
 				continue;
@@ -3635,7 +3635,7 @@ class B2bking_Mcp {
 				);
 			}
 			if ( array_key_exists( 'tiers', $changes ) ) {
-				$tiers_saved = b2bking()->set_user_product_tiers( $id, $user->ID, self::tiers_for_helper( $changes['tiers'] ) );
+				$tiers_saved = b2bking()->set_user_product_tiers( $id, $user->ID, self::codematrix_b2b_mcp_tiers_for_helper( $changes['tiers'] ) );
 			}
 
 			$prices = b2bking()->get_user_product_prices( $id, $user->ID );
@@ -3648,7 +3648,7 @@ class B2bking_Mcp {
 				'product_id'    => $id,
 				'regular_price' => self::price_value( $prices['regular'] ),
 				'sale_price'    => self::price_value( $prices['sale'] ),
-				'tiers'         => self::parse_tiers( $tiers ),
+				'tiers'         => self::codematrix_b2b_mcp_parse_tiers( $tiers ),
 			);
 
 			$touched[ $entry['product']->get_parent_id() ? $entry['product']->get_parent_id() : $id ] = true;
@@ -3671,7 +3671,7 @@ class B2bking_Mcp {
 	 * Validates regular/sale/tiers of one item and returns the values to store
 	 * ('' clears). Keys are only present for supplied fields.
 	 */
-	private static function prepare_price_changes( $item, $current_regular, $current_sale, $percentage ) {
+	private static function codematrix_b2b_mcp_prepare_price_changes( $item, $current_regular, $current_sale, $percentage ) {
 		$changes = array();
 
 		foreach ( array( 'regular' => 'regular_price', 'sale' => 'sale_price' ) as $change => $property ) {
@@ -3699,7 +3699,7 @@ class B2bking_Mcp {
 		}
 
 		if ( array_key_exists( 'tiers', $item ) ) {
-			$tiers = self::build_tiers( $item['tiers'], $percentage );
+			$tiers = self::codematrix_b2b_mcp_build_tiers( $item['tiers'], $percentage );
 			if ( is_wp_error( $tiers ) ) {
 				return $tiers;
 			}
@@ -3716,7 +3716,7 @@ class B2bking_Mcp {
 	/**
 	 * Converts tier input into B2BKing's "quantity:value;" format ('' when empty).
 	 */
-	private static function build_tiers( $tiers, $percentage ) {
+	private static function codematrix_b2b_mcp_build_tiers( $tiers, $percentage ) {
 		if ( empty( $tiers ) ) {
 			return '';
 		}
@@ -3759,16 +3759,16 @@ class B2bking_Mcp {
 		return $string;
 	}
 
-	private static function tiers_for_helper( $tiers ) {
+	private static function codematrix_b2b_mcp_tiers_for_helper( $tiers ) {
 		$list = array();
-		foreach ( self::parse_tiers( $tiers ) as $tier ) {
+		foreach ( self::codematrix_b2b_mcp_parse_tiers( $tiers ) as $tier ) {
 			$list[] = array( 'quantity' => $tier['quantity'], 'price' => $tier['value'] );
 		}
 
 		return $list;
 	}
 
-	private static function parse_tiers( $raw ) {
+	private static function codematrix_b2b_mcp_parse_tiers( $raw ) {
 		$tiers = array();
 		foreach ( array_filter( explode( ';', (string) $raw ) ) as $tier ) {
 			$parts = explode( ':', $tier );
@@ -3784,7 +3784,7 @@ class B2bking_Mcp {
 		return $tiers;
 	}
 
-	private static function format_product_pricing( $product, $groups, $with_variations, $matched_variations = array() ) {
+	private static function codematrix_b2b_mcp_format_product_pricing( $product, $groups, $with_variations, $matched_variations = array() ) {
 		$id   = $product->get_id();
 		$data = array(
 			'id'                        => $id,
@@ -3818,7 +3818,7 @@ class B2bking_Mcp {
 				foreach ( $visible as $child_id ) {
 					$child = wc_get_product( $child_id );
 					if ( $child ) {
-						$data['variations'][] = self::format_product_pricing( $child, $groups, false );
+						$data['variations'][] = self::codematrix_b2b_mcp_format_product_pricing( $child, $groups, false );
 					}
 				}
 			}
@@ -3834,7 +3834,7 @@ class B2bking_Mcp {
 		foreach ( $groups as $group_id => $group_name ) {
 			$regular = self::price_value( get_post_meta( $id, 'b2bking_regular_product_price_group_' . $group_id, true ) );
 			$sale    = self::price_value( get_post_meta( $id, 'b2bking_sale_product_price_group_' . $group_id, true ) );
-			$tiers   = self::parse_tiers( get_post_meta( $id, 'b2bking_product_pricetiers_group_' . $group_id, true ) );
+			$tiers   = self::codematrix_b2b_mcp_parse_tiers( get_post_meta( $id, 'b2bking_product_pricetiers_group_' . $group_id, true ) );
 			if ( null === $regular && null === $sale && empty( $tiers ) ) {
 				continue;
 			}
@@ -3846,7 +3846,7 @@ class B2bking_Mcp {
 				'tiers'         => $tiers,
 			);
 		}
-		$data['b2c_tiers'] = self::parse_tiers( get_post_meta( $id, 'b2bking_product_pricetiers_group_b2c', true ) );
+		$data['b2c_tiers'] = self::codematrix_b2b_mcp_parse_tiers( get_post_meta( $id, 'b2bking_product_pricetiers_group_b2c', true ) );
 
 		$customers = array();
 		foreach ( (array) get_post_meta( $id ) as $key => $values ) {
@@ -3865,7 +3865,7 @@ class B2bking_Mcp {
 	 * Products matching a search or category, using direct queries so storefront
 	 * visibility filters of B2BKing or other plugins cannot hide products from the admin.
 	 */
-	private static function search_products( $input ) {
+	private static function codematrix_b2b_mcp_search_products( $input ) {
 		global $wpdb;
 
 		$per_page = min( 20, max( 1, intval( $input['per_page'] ) ) );
