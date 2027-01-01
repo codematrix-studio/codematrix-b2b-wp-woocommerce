@@ -178,7 +178,7 @@ function invoke_private_static( $class, $method, $arguments ) {
 
 // Dynamic Rules metadata persistence must verify writes and restore the snapshot.
 $dynamic_rules = ( new ReflectionClass( 'B2BKing_Dynamic_Rules_Pro' ) )->newInstanceWithoutConstructor();
-$persist_rule_meta = new ReflectionMethod( 'B2BKing_Dynamic_Rules_Pro', codematrix_b2b_dynamic_rule_persist_rule_meta );
+$persist_rule_meta = new ReflectionMethod( 'B2BKing_Dynamic_Rules_Pro', 'codematrix_b2b_dynamic_rule_persist_rule_meta' );
 $persist_rule_meta->setAccessible( true );
 
 $GLOBALS['test_post_meta'][901] = array(
