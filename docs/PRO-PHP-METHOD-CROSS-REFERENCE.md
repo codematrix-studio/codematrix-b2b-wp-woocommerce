@@ -1459,3 +1459,47 @@ Consumer references were counted in the current `main` versions of ten PHP files
 - `get_customer_total_spent_without_tax()` has consumers in Core, Public and Admin. Its SQL and paid-order status handling were not modified in this pass.
 
 No PHP methods, hooks, metadata keys or runtime behavior were changed. The audit only records consumer evidence and identifies public methods whose apparent lack of internal consumers is insufficient grounds for renaming.
+
+
+## 60. Global Helper: currency, REST, taxonomy and cache methods
+
+Consumer references were checked in the current `main` versions of five active PHP files: Global Helper, Core, Public, Admin and MCP. Counts are raw textual method-call-pattern matches and include the declaration/internal references in Global Helper; they are scoped to these five files, not the entire repository.
+
+| Method | Global Helper | Core | Public | Admin | MCP |
+|---|---:|---:|---:|---:|---:|
+| `custom_modulo()` | 1 | — | — | — | — |
+| `get_woocs_price()` | 1 | 16 | 64 | — | — |
+| `is_rest_api_request()` | 1 | 3 | 6 | 1 | — |
+| `get_taxonomy_name()` | 1 | — | — | — | — |
+| `get_taxonomies()` | 9 | 1 | 2 | — | — |
+| `get_all_product_categories_taxonomies()` | 38 | 2 | 2 | — | — |
+| `is_side_cart()` | 1 | — | — | — | — |
+| `codematrix_b2b_clear_rules_caches()` | 1 | 5 | 3 | 2 | — |
+| `use_wpml_cache()` | 1 | 17 | 16 | — | — |
+| `clear_caches_transients()` | 1 | 17 | 3 | 15 | 14 |
+| `get_all_rules()` | 1 | — | — | — | — |
+| `get_global_data()` | 11 | 10 | 10 | — | — |
+| `set_global_data()` | 6 | 7 | 10 | — | — |
+| `set_global_data_update()` | 1 | 1 | — | — | — |
+| `product_has_quote_rule()` | 1 | 7 | — | — | — |
+| `is_offer_child()` | 1 | — | 3 | — | — |
+| `populate_offer_child_products()` | 2 | — | — | — | — |
+| `user_has_p_in_cart()` | 1 | 4 | 5 | — | — |
+| `get_applicable_rules()` | 7 | 5 | 14 | — | — |
+
+### Contracts and behavior
+
+- `get_woocs_price()` is a currency-conversion integration point. It checks installed currency-switcher integrations and adjusts the supplied price using the active currency/rate. Its 80 direct references in Core and Public in this scan make it a high-connectivity method. Keep integration detection and rate semantics intact.
+- `is_rest_api_request()` centralizes REST/API request detection and is called from Core, Public and Admin. The previously audited filters and CLI/cron handling are part of its behavior; do not replace it with a simple `REST_REQUEST` check.
+- `get_taxonomies()` and `get_all_product_categories_taxonomies()` underpin dynamic-rule taxonomy selection and product term resolution. The latter has 42 matches in this five-file scan and handles product/variation taxonomy context and category ancestry. Preserve its filters, cache identifiers and variation-parent behavior.
+- `get_taxonomy_name()` and `is_side_cart()` have no direct consumers outside Global Helper in these five files. Both are public static methods; this narrow scan does not establish that templates, modules or external integrations do not call them.
+- `codematrix_b2b_clear_rules_caches()` already follows the target prefix and is called from Core, Public and Admin. It delegates rule-number database recalculation to Admin; preserve this coupling unless a separate refactor is designed.
+- `use_wpml_cache()` is called 33 times across Core and Public in this scan. It validates the active WPML language through WPML filters before enabling the plugin's WPML-aware cache path. Keep WPML filter names and cache selection behavior unchanged.
+- `clear_caches_transients()` has 49 matches across the five inspected files. It is a shared invalidation entry point used by Core, Public, Admin and MCP. Transient names, user/product scoping and invalidation order are persistent runtime contracts.
+- `get_global_data()` / `set_global_data()` form a shared global-data storage API with 20 and 17 matches respectively outside/inside the helper scan as tabulated. Their cache keys and storage scope must not be mechanically renamed.
+- `get_applicable_rules()` has 19 matches across Core and Public in addition to helper-internal references. It remains a central dynamic-rule resolver; its previously documented rule-type, filter and cache-key contracts still apply.
+- `custom_modulo()`, `get_all_rules()`, `get_taxonomy_name()`, `is_side_cart()`, `set_global_data_update()`, `product_has_quote_rule()`, `is_offer_child()`, `populate_offer_child_products()` and `user_has_p_in_cart()` show no external matches in at least one of the inspected classes, but their public visibility and/or internal call graph means that a broader search is required before any rename.
+
+### Naming decision
+
+No PHP identifiers, hooks, cache keys, metadata keys or runtime behavior were changed. The highly connected currency, REST, taxonomy, cache and global-data methods are not safe candidates for a mechanical rename based on this scan. The counts above are limited to the five listed PHP files; templates, tests, other modules and third-party callers were not included in this pass.
