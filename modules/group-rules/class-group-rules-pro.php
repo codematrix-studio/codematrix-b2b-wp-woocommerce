@@ -2077,9 +2077,9 @@ class B2BKing_Group_Rules_Pro {
 		if ($old_in !== $new_in){
 			$sign = $new_in ? 1 : -1;
 			// Ensure index exists and is fully initialized
-			$data = self::load_order_index($user_id);
+			$data = self::codematrix_b2b_group_rule_load_order_index($user_id);
 			if (empty($data) || empty($data['init'])){
-				self::ensure_order_index_recent_days($user_id);
+				self::codematrix_b2b_group_rule_ensure_order_index_recent_days($user_id);
 				self::codematrix_b2b_group_rule_invalidate_user_totals_cache($user_id);
 			} else {
 				// Apply delta only if already initialized
@@ -2127,21 +2127,21 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function codematrix_b2b_group_rule_apply_order_delta_to_index($user_id, $order, $sign){
-		$data = self::load_order_index($user_id);
+		$data = self::codematrix_b2b_group_rule_load_order_index($user_id);
 		$created = $order->get_date_created();
 		if (!$created){ return; }
 		$day = $created->date('Ymd');
 		$amount = self::codematrix_b2b_group_rule_order_total_in_base_currency($order);
-		$data += array('v'=>self::ORDER_INDEX_VERSION,'scope'=>self::get_order_index_scope_key(),'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
+		$data += array('v'=>self::ORDER_INDEX_VERSION,'scope'=>self::codematrix_b2b_group_rule_get_order_index_scope_key(),'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
 		$data['v'] = self::ORDER_INDEX_VERSION;
-		$data['scope'] = self::get_order_index_scope_key();
+		$data['scope'] = self::codematrix_b2b_group_rule_get_order_index_scope_key();
 		if (!isset($data['days'][$day])){ $data['days'][$day] = array('c'=>0,'a'=>0.0); }
 		$data['days'][$day]['c'] += (int)$sign;
 		$data['days'][$day]['a'] += (float)($sign*$amount);
 		$data['all']['c'] += (int)$sign;
 		$data['all']['a'] += (float)($sign*$amount);
 		$data['last'] = $day;
-		$data['days'] = self::prune_days($data['days']);
+		$data['days'] = self::codematrix_b2b_group_rule_prune_days($data['days']);
 
         // save order index
 		update_user_meta($user_id, 'b2bking_user_order_info', wp_json_encode($data));
@@ -2208,10 +2208,10 @@ class B2BKing_Group_Rules_Pro {
 		));
 	}
 
-	private static function load_order_index($user_id){
+	private static function codematrix_b2b_group_rule_load_order_index($user_id){
 		$empty_index = array(
 			'v' => self::ORDER_INDEX_VERSION,
-			'scope' => self::get_order_index_scope_key(),
+			'scope' => self::codematrix_b2b_group_rule_get_order_index_scope_key(),
 			'all' => array('c' => 0, 'a' => 0.0),
 			'days' => array(),
 		);
@@ -2232,14 +2232,14 @@ class B2BKing_Group_Rules_Pro {
 		// Old index versions may contain child orders or omit subaccount orders.
 		// Force a full rebuild instead of treating their initialized data as current.
 		if (!isset($data['v']) || (int) $data['v'] !== self::ORDER_INDEX_VERSION ||
-			!isset($data['scope']) || $data['scope'] !== self::get_order_index_scope_key()){
+			!isset($data['scope']) || $data['scope'] !== self::codematrix_b2b_group_rule_get_order_index_scope_key()){
 			return $empty_index;
 		}
 
 		return $data;
 	}
 
-	private static function prune_days($days){
+	private static function codematrix_b2b_group_rule_prune_days($days){
 		$keys = array_keys($days);
 		rsort($keys, SORT_STRING);
 		if (count($keys) <= self::ORDER_INDEX_MAX_DAYS){
@@ -2259,13 +2259,13 @@ class B2BKing_Group_Rules_Pro {
      * Order-status changes are normalized to the top parent account, so the initial
      * history rebuild and all-time totals must include the same subaccount orders.
      */
-    private static function get_order_index_scope_key(){
+    private static function codematrix_b2b_group_rule_get_order_index_scope_key(){
         return get_option('b2bking_enable_parent_account_equivalence', 'yes') === 'no'
             ? 'individual'
             : 'parent_equivalence';
     }
 
-    private static function get_account_customer_ids($user_id){
+    private static function codematrix_b2b_group_rule_get_account_customer_ids($user_id){
         $user_id = absint($user_id);
         if (!$user_id){
             return array();
@@ -2295,8 +2295,8 @@ class B2BKing_Group_Rules_Pro {
         return array_values(array_unique(array_filter($customer_ids)));
     }
 
-    private static function ensure_order_index_recent_days($user_id){
-        $data = self::load_order_index($user_id);
+    private static function codematrix_b2b_group_rule_ensure_order_index_recent_days($user_id){
+        $data = self::codematrix_b2b_group_rule_load_order_index($user_id);
         // If we already have a fully initialized index, return it
         if (!empty($data['init'])){
             return $data;
@@ -2309,12 +2309,12 @@ class B2BKing_Group_Rules_Pro {
         $today = current_datetime();
         $end   = $today->format('Y-m-d');
         $start = $today->modify('-'.(self::ORDER_INDEX_MAX_DAYS - 1).' days')->format('Y-m-d');
-        $rebuilt = array('v'=>self::ORDER_INDEX_VERSION,'scope'=>self::get_order_index_scope_key(),'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
+        $rebuilt = array('v'=>self::ORDER_INDEX_VERSION,'scope'=>self::codematrix_b2b_group_rule_get_order_index_scope_key(),'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
         $batch_size = 200;
 
         // Process each account in bounded batches. Avoid loading every order
         // object from the full 800-day window into memory at the same time.
-        foreach (self::get_account_customer_ids($user_id) as $customer_id){
+        foreach (self::codematrix_b2b_group_rule_get_account_customer_ids($user_id) as $customer_id){
             $page = 1;
             do {
                 $orders = wc_get_orders(array(
@@ -2368,7 +2368,7 @@ class B2BKing_Group_Rules_Pro {
      * those fall back to a batched wc_get_orders() loop.
      */
     private static function compute_all_time_totals_from_db($user_id, $statuses) {
-        $customer_ids = self::get_account_customer_ids($user_id);
+        $customer_ids = self::codematrix_b2b_group_rule_get_account_customer_ids($user_id);
         if (empty($customer_ids) || empty($statuses)){
             return array('c' => 0, 'a' => 0.0);
         }
@@ -2433,7 +2433,7 @@ class B2BKing_Group_Rules_Pro {
         $total_amount = 0.0;
         $batch_size   = 200;
 
-        foreach (self::get_account_customer_ids($user_id) as $customer_id){
+        foreach (self::codematrix_b2b_group_rule_get_account_customer_ids($user_id) as $customer_id){
             $page = 1;
             do {
                 $orders = wc_get_orders(array(
@@ -2594,12 +2594,12 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function compute_spent($user_id, $type, $rolling_days){
-		$cache_key = 'b2bking_grpro_spent_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::get_order_index_scope_key();
+		$cache_key = 'b2bking_grpro_spent_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::codematrix_b2b_group_rule_get_order_index_scope_key();
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
 
 		list($start, $end) = self::date_range_for_type($type, $rolling_days);
-		$data = self::ensure_order_index_recent_days($user_id);
+		$data = self::codematrix_b2b_group_rule_ensure_order_index_recent_days($user_id);
 		$total = self::sum_days_between($data['days'], $start, $end, 'a');
 		self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $total, HOUR_IN_SECONDS);
 		return $total;
@@ -2623,7 +2623,7 @@ class B2BKing_Group_Rules_Pro {
 		// from the base aggregate first so it is included exactly once, whether or
 		// not checkout has already assigned it a paid status.
 		$exclude_order_id = $include_current_order ? (int) $order->get_id() : 0;
-		$cache_key = 'b2bking_grpro_total_spent_v1_u'.$user_id.'_scope'.self::get_order_index_scope_key();
+		$cache_key = 'b2bking_grpro_total_spent_v1_u'.$user_id.'_scope'.self::codematrix_b2b_group_rule_get_order_index_scope_key();
 		if ($exclude_order_id > 0){
 			$cache_key .= '_excluding_order_'.$exclude_order_id;
 		}
@@ -2674,7 +2674,7 @@ class B2BKing_Group_Rules_Pro {
 	 * Group Rules order index, while remaining HPOS compatible.
 	 */
 	private static function compute_all_time_spend_totals($user_id, $exclude_order_id = 0){
-		$customer_ids = self::get_account_customer_ids($user_id);
+		$customer_ids = self::codematrix_b2b_group_rule_get_account_customer_ids($user_id);
 		$statuses = self::get_paid_order_statuses();
 		$totals = array('incl_tax' => 0.0, 'excl_tax' => 0.0);
 		if (empty($customer_ids) || empty($statuses)){
@@ -2764,12 +2764,12 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function compute_order_count($user_id, $type, $rolling_days){
-		$cache_key = 'b2bking_grpro_count_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::get_order_index_scope_key();
+		$cache_key = 'b2bking_grpro_count_v2_'.$type.'_'.$rolling_days.'_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::codematrix_b2b_group_rule_get_order_index_scope_key();
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return (int)$cached; }
 
 		list($start, $end) = self::date_range_for_type($type, $rolling_days);
-		$data = self::ensure_order_index_recent_days($user_id);
+		$data = self::codematrix_b2b_group_rule_ensure_order_index_recent_days($user_id);
 		if ($type === 'order_count_total'){
 			$count = isset($data['all']['c']) ? (int)$data['all']['c'] : 0;
 			self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $count, self::COUNT_TTL);
@@ -2797,7 +2797,7 @@ class B2BKing_Group_Rules_Pro {
 	}
 
 	private static function get_user_first_last_order_date($user_id, $which = 'first'){
-		$cache_key = 'b2bking_grpro_v2_'.$which.'_order_date_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::get_order_index_scope_key();
+		$cache_key = 'b2bking_grpro_v2_'.$which.'_order_date_u'.$user_id.'_idx'.self::ORDER_INDEX_VERSION.'_scope'.self::codematrix_b2b_group_rule_get_order_index_scope_key();
 		$cached = get_transient($cache_key);
 		if ($cached !== false){ return $cached; }
 
@@ -2809,7 +2809,7 @@ class B2BKing_Group_Rules_Pro {
 
 		$selected_timestamp = null;
 		$selected_date = null;
-		foreach (self::get_account_customer_ids($user_id) as $customer_id){
+		foreach (self::codematrix_b2b_group_rule_get_account_customer_ids($user_id) as $customer_id){
 			$orders = wc_get_orders(array(
 				'limit' => 1,
 				'customer_id' => $customer_id,
