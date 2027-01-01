@@ -46,12 +46,12 @@ class B2bking_Price_Storage {
 			B2bking_Price_Storage_CLI::init();
 		}
 
-		if ( self::should_register_runtime_hooks() ) {
-			self::register_runtime_hooks();
+		if ( self::codematrix_b2b_price_storage_should_register_runtime_hooks() ) {
+			self::codematrix_b2b_price_storage_register_runtime_hooks();
 		}
 	}
 
-	private static function should_register_runtime_hooks() {
+	private static function codematrix_b2b_price_storage_should_register_runtime_hooks() {
 		if ( self::get_state() !== self::STATE_STANDARD ) {
 			return true;
 		}
@@ -64,7 +64,7 @@ class B2bking_Price_Storage {
 		return false;
 	}
 
-	private static function register_runtime_hooks() {
+	private static function codematrix_b2b_price_storage_register_runtime_hooks() {
 		if ( self::$hooks_registered ) {
 			return;
 		}
@@ -154,9 +154,9 @@ class B2bking_Price_Storage {
 			update_option( self::OPTION, $config, true );
 		}
 		self::$config_cache[ get_current_blog_id() ] = $config;
-		self::update_network_active_sites( $state );
+		self::codematrix_b2b_price_storage_update_network_active_sites( $state );
 		if ( self::STATE_STANDARD !== $state ) {
-			self::register_runtime_hooks();
+			self::codematrix_b2b_price_storage_register_runtime_hooks();
 		}
 		return true;
 	}
@@ -187,14 +187,14 @@ class B2bking_Price_Storage {
 		wp_cache_delete( self::OPTION, 'options' );
 		wp_cache_delete( 'alloptions', 'options' );
 		self::$config_cache[ get_current_blog_id() ] = $config;
-		self::update_network_active_sites( $state );
+		self::codematrix_b2b_price_storage_update_network_active_sites( $state );
 		if ( self::STATE_STANDARD !== $state ) {
-			self::register_runtime_hooks();
+			self::codematrix_b2b_price_storage_register_runtime_hooks();
 		}
 		return true;
 	}
 
-	private static function update_network_active_sites( $state ) {
+	private static function codematrix_b2b_price_storage_update_network_active_sites( $state ) {
 		if ( ! is_multisite() ) {
 			return;
 		}
@@ -355,17 +355,17 @@ class B2bking_Price_Storage {
 		if ( self::is_internal() || ! self::is_bridge_active() || ! self::parse_key( $meta_key ) ) {
 			return;
 		}
-		self::queue_identity( get_current_blog_id(), $post_id, $meta_key, null );
+		self::codematrix_b2b_price_storage_queue_identity( get_current_blog_id(), $post_id, $meta_key, null );
 	}
 
 	public static function queue_wp_all_import_write( $post_id, $meta_key, $meta_value ) {
 		if ( self::is_internal() || ! self::is_bridge_active() || ! self::parse_key( $meta_key ) ) {
 			return;
 		}
-		self::queue_identity( get_current_blog_id(), $post_id, $meta_key, $meta_value );
+		self::codematrix_b2b_price_storage_queue_identity( get_current_blog_id(), $post_id, $meta_key, $meta_value );
 	}
 
-	private static function queue_identity( $blog_id, $post_id, $meta_key, $fallback ) {
+	private static function codematrix_b2b_price_storage_queue_identity( $blog_id, $post_id, $meta_key, $fallback ) {
 		$key = absint( $post_id ) . '|' . (string) $meta_key;
 		self::$queue[ absint( $blog_id ) ][ $key ] = array(
 			'post_id'  => absint( $post_id ),
@@ -469,7 +469,7 @@ class B2bking_Price_Storage {
 		}
 
 		$has_value = '' !== $meta_value && null !== $meta_value && false !== $meta_value;
-		$table_hit = self::clear_table_value( $delete_all ? 0 : $object_id, $parsed, $has_value ? maybe_serialize( $meta_value ) : null, $delete_all );
+		$table_hit = self::codematrix_b2b_price_storage_clear_table_value( $delete_all ? 0 : $object_id, $parsed, $has_value ? maybe_serialize( $meta_value ) : null, $delete_all );
 
 		$where = $wpdb->prepare( 'meta_key = %s', $meta_key );
 		if ( ! $delete_all ) {
@@ -502,11 +502,11 @@ class B2bking_Price_Storage {
 		}
 		$delete_all = array_key_exists( $meta_key, self::$delete_all );
 		$value      = $delete_all ? self::$delete_all[ $meta_key ] : ( ( '' !== $meta_value && null !== $meta_value && false !== $meta_value ) ? maybe_serialize( $meta_value ) : null );
-		self::clear_table_value( $delete_all ? 0 : $object_id, $parsed, $value, $delete_all );
+		self::codematrix_b2b_price_storage_clear_table_value( $delete_all ? 0 : $object_id, $parsed, $value, $delete_all );
 		unset( self::$delete_all[ $meta_key ] );
 	}
 
-	private static function clear_table_value( $product_id, $parsed, $value = null, $delete_all = false ) {
+	private static function codematrix_b2b_price_storage_clear_table_value( $product_id, $parsed, $value = null, $delete_all = false ) {
 		global $wpdb;
 		$table  = self::table_name();
 		$column = $parsed['column'];
@@ -551,18 +551,18 @@ class B2bking_Price_Storage {
 		if ( self::is_internal() || self::STATE_STANDARD === self::get_state() || ! $parsed || get_metadata_by_mid( 'post', $meta_id ) || ! self::table_exists() ) {
 			return;
 		}
-		self::clear_table_value( $object_id, $parsed );
+		self::codematrix_b2b_price_storage_clear_table_value( $object_id, $parsed );
 	}
 
 	public static function remove_woocommerce_noops( $object, $request ) {
-		return self::remove_object_noops( $object );
+		return self::codematrix_b2b_price_storage_remove_object_noops( $object );
 	}
 
 	public static function remove_woocommerce_import_noops( $object, $data ) {
-		return self::remove_object_noops( $object );
+		return self::codematrix_b2b_price_storage_remove_object_noops( $object );
 	}
 
-	private static function remove_object_noops( $object ) {
+	private static function codematrix_b2b_price_storage_remove_object_noops( $object ) {
 		if ( ! self::is_bridge_active() || ! is_object( $object ) || ! method_exists( $object, 'get_meta_data' ) || ! method_exists( $object, 'delete_meta_data' ) ) {
 			return $object;
 		}
