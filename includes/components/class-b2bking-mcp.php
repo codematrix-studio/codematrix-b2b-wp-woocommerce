@@ -1359,7 +1359,7 @@ class B2bking_Mcp {
 		$pending  = intval( $pending->get_total() );
 
 		$group_list = array();
-		foreach ( array_slice( self::group_names(), 0, 50, true ) as $group_id => $group_name ) {
+		foreach ( array_slice( self::codematrix_b2b_mcp_group_names(), 0, 50, true ) as $group_id => $group_name ) {
 			$group_list[] = array( 'id' => $group_id, 'name' => $group_name );
 		}
 
@@ -1492,7 +1492,7 @@ class B2bking_Mcp {
 	 */
 	private static function codematrix_b2b_mcp_setup_checks( $settings, $pending ) {
 		$checks = array();
-		$groups = self::group_names();
+		$groups = self::codematrix_b2b_mcp_group_names();
 		$mode   = get_option( 'b2bking_plugin_status_setting', 'b2b' );
 
 		if ( 'disabled' === $mode ) {
@@ -1674,11 +1674,11 @@ class B2bking_Mcp {
 				'order'          => 'ASC',
 			)
 		);
-		$counts = self::group_member_counts();
+		$counts = self::codematrix_b2b_mcp_group_member_counts();
 		$groups = array();
 
 		foreach ( $query->posts as $group ) {
-			$groups[] = self::format_group( $group, $counts );
+			$groups[] = self::codematrix_b2b_mcp_format_group( $group, $counts );
 		}
 
 		return array(
@@ -1728,7 +1728,7 @@ class B2bking_Mcp {
 			}
 		}
 
-		if ( apply_filters( 'b2bking_use_wp_roles', false ) && ! self::rename_wp_role( 'b2bking_role_' . $group_id, $name ) ) {
+		if ( apply_filters( 'b2bking_use_wp_roles', false ) && ! self::codematrix_b2b_mcp_rename_wp_role( 'b2bking_role_' . $group_id, $name ) ) {
 			return new WP_Error(
 				'b2bking_mcp_group_role_sync_failed',
 				__( 'The group was created, but its WordPress role could not be verified. Inspect the group and role before retrying.', 'b2bking' ),
@@ -1759,7 +1759,7 @@ class B2bking_Mcp {
 		}
 		$notes[] = __( 'Next: set prices for the group (set-group-prices), payment/shipping methods (set-payment-shipping-methods), and assign customers or a registration role to it.', 'b2bking' );
 
-		$group          = self::format_group( get_post( $group_id ) );
+		$group          = self::codematrix_b2b_mcp_format_group( get_post( $group_id ) );
 		$group['notes'] = $notes;
 
 		return $group;
@@ -1806,7 +1806,7 @@ class B2bking_Mcp {
 				);
 			}
 
-			if ( apply_filters( 'b2bking_use_wp_roles', false ) && ! self::rename_wp_role( 'b2bking_role_' . $group_id, $name ) ) {
+			if ( apply_filters( 'b2bking_use_wp_roles', false ) && ! self::codematrix_b2b_mcp_rename_wp_role( 'b2bking_role_' . $group_id, $name ) ) {
 				return new WP_Error(
 					'b2bking_mcp_group_role_sync_failed',
 					__( 'The group name was saved, but its WordPress role name could not be verified. Inspect partial_changes before retrying.', 'b2bking' ),
@@ -1837,10 +1837,10 @@ class B2bking_Mcp {
 			}
 		}
 
-		return self::format_group( get_post( $group_id ), self::group_member_counts() );
+		return self::codematrix_b2b_mcp_format_group( get_post( $group_id ), self::codematrix_b2b_mcp_group_member_counts() );
 	}
 
-	private static function format_group( $group, $member_counts = null ) {
+	private static function codematrix_b2b_mcp_format_group( $group, $member_counts = null ) {
 		$data = array(
 			'id'           => intval( $group->ID ),
 			'name'         => self::title( $group ),
@@ -1857,7 +1857,7 @@ class B2bking_Mcp {
 	/**
 	 * Published groups as id => name.
 	 */
-	private static function group_names() {
+	private static function codematrix_b2b_mcp_group_names() {
 		self::ensure_post_types();
 		$names  = array();
 		$groups = get_posts(
@@ -1880,7 +1880,7 @@ class B2bking_Mcp {
 	/**
 	 * Number of B2B users per group ID, in one query.
 	 */
-	private static function group_member_counts() {
+	private static function codematrix_b2b_mcp_group_member_counts() {
 		global $wpdb;
 
 		$rows   = $wpdb->get_results(
@@ -1901,7 +1901,7 @@ class B2bking_Mcp {
 		return $counts;
 	}
 
-	private static function rename_wp_role( $role, $name ) {
+	private static function codematrix_b2b_mcp_rename_wp_role( $role, $name ) {
 		$wp_roles = wp_roles();
 		if ( ! isset( $wp_roles->roles[ $role ] ) ) {
 			add_role( $role, $name, array( 'read' => true ) );
@@ -1929,30 +1929,30 @@ class B2bking_Mcp {
 	 */
 
 	public static function get_payment_shipping_methods( $input ) {
-		$audience = self::resolve_audience( $input );
+		$audience = self::codematrix_b2b_mcp_resolve_audience( $input );
 		if ( is_wp_error( $audience ) ) {
 			return $audience;
 		}
 
 		$payment = array();
-		foreach ( self::payment_gateways() as $gateway_id => $gateway ) {
+		foreach ( self::codematrix_b2b_mcp_payment_gateways() as $gateway_id => $gateway ) {
 			$payment[] = array(
 				'id'                     => $gateway_id,
 				'title'                  => $gateway['title'],
 				'enabled_in_woocommerce' => $gateway['enabled'],
-				'allowed'                => self::method_allowed( $audience, 'payment', $gateway_id ),
+				'allowed'                => self::codematrix_b2b_mcp_method_allowed( $audience, 'payment', $gateway_id ),
 			);
 		}
 
 		$shipping = array();
-		foreach ( self::shipping_methods() as $key => $method ) {
+		foreach ( self::codematrix_b2b_mcp_shipping_methods() as $key => $method ) {
 			$shipping[] = array(
 				'key'                    => $key,
 				'title'                  => $method['title'],
 				'method_id'              => $method['method_id'],
 				'zone'                   => $method['zone'],
 				'enabled_in_woocommerce' => $method['enabled'],
-				'allowed'                => self::method_allowed( $audience, 'shipping', $method['suffix'] ),
+				'allowed'                => self::codematrix_b2b_mcp_method_allowed( $audience, 'shipping', $method['suffix'] ),
 			);
 		}
 
@@ -1965,7 +1965,7 @@ class B2bking_Mcp {
 	}
 
 	public static function set_payment_shipping_methods( $input ) {
-		$audience = self::resolve_audience( $input );
+		$audience = self::codematrix_b2b_mcp_resolve_audience( $input );
 		if ( is_wp_error( $audience ) ) {
 			return $audience;
 		}
@@ -1973,8 +1973,8 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_forbidden_group', __( 'You are not allowed to edit this B2BKing group.', 'b2bking' ) );
 		}
 
-		$gateways = self::payment_gateways();
-		$methods  = self::shipping_methods();
+		$gateways = self::codematrix_b2b_mcp_payment_gateways();
+		$methods  = self::codematrix_b2b_mcp_shipping_methods();
 		$updates  = array();
 		$errors   = array();
 		$lists    = array(
@@ -2026,13 +2026,13 @@ class B2bking_Mcp {
 		$changed      = array();
 		$write_errors = array();
 		foreach ( $updates as $update ) {
-			$name = self::method_storage_key( $audience, $update['kind'], $update['suffix'] );
+			$name = self::codematrix_b2b_mcp_method_storage_key( $audience, $update['kind'], $update['suffix'] );
 			if ( 'group' === $audience['type'] ) {
 				update_post_meta( $audience['group_id'], $name, $update['value'] );
 			} else {
 				update_option( $name, $update['value'] );
 			}
-			$actual = self::method_allowed( $audience, $update['kind'], $update['suffix'] );
+			$actual = self::codematrix_b2b_mcp_method_allowed( $audience, $update['kind'], $update['suffix'] );
 			if ( $actual !== ( 1 === $update['value'] ) ) {
 				$write_errors[] = sprintf( __( 'Method "%1$s" (%2$s) could not be verified after saving.', 'b2bking' ), $update['key'], $update['kind'] );
 			} else {
@@ -2063,7 +2063,7 @@ class B2bking_Mcp {
 		return $result;
 	}
 
-	private static function resolve_audience( $input ) {
+	private static function codematrix_b2b_mcp_resolve_audience( $input ) {
 		$type = isset( $input['audience'] ) ? $input['audience'] : '';
 		if ( 'group' === $type ) {
 			$group_id = isset( $input['group_id'] ) ? self::positive_id( $input['group_id'] ) : 0;
@@ -2083,7 +2083,7 @@ class B2bking_Mcp {
 		return new WP_Error( 'b2bking_mcp_invalid_audience', __( 'audience must be group, b2c or guests.', 'b2bking' ) );
 	}
 
-	private static function method_storage_key( $audience, $kind, $suffix ) {
+	private static function codematrix_b2b_mcp_method_storage_key( $audience, $kind, $suffix ) {
 		if ( 'group' === $audience['type'] ) {
 			return 'b2bking_group_' . $kind . '_method_' . $suffix;
 		}
@@ -2091,8 +2091,8 @@ class B2bking_Mcp {
 		return ( 'b2c' === $audience['type'] ? 'b2bking_b2c_users_' : 'b2bking_logged_out_users_' ) . $kind . '_method_' . $suffix;
 	}
 
-	private static function method_allowed( $audience, $kind, $suffix ) {
-		$name = self::method_storage_key( $audience, $kind, $suffix );
+	private static function codematrix_b2b_mcp_method_allowed( $audience, $kind, $suffix ) {
+		$name = self::codematrix_b2b_mcp_method_storage_key( $audience, $kind, $suffix );
 		if ( 'group' === $audience['type'] ) {
 			if ( ! metadata_exists( 'post', $audience['group_id'], $name ) ) {
 				return (bool) apply_filters( 'b2bking_payment_shipping_methods_enabled_default', true );
@@ -2103,7 +2103,7 @@ class B2bking_Mcp {
 		return 1 === intval( get_option( $name, 1 ) );
 	}
 
-	private static function payment_gateways() {
+	private static function codematrix_b2b_mcp_payment_gateways() {
 		$gateways = array();
 		foreach ( WC()->payment_gateways()->payment_gateways() as $gateway ) {
 			$title                    = $gateway->get_method_title();
@@ -2119,7 +2119,7 @@ class B2bking_Mcp {
 	/**
 	 * Shipping methods keyed as shown to the AI, with the suffix B2BKing uses in meta/option names.
 	 */
-	private static function shipping_methods() {
+	private static function codematrix_b2b_mcp_shipping_methods() {
 		$methods = array();
 
 		if ( apply_filters( 'b2bking_use_zone_shipping_control', true ) ) {
@@ -2172,7 +2172,7 @@ class B2bking_Mcp {
 
 	public static function get_registration_setup( $input = array() ) {
 		self::ensure_post_types();
-		$groups   = self::group_names();
+		$groups   = self::codematrix_b2b_mcp_group_names();
 		$settings = self::codematrix_b2b_mcp_settings_values();
 		$roles    = array();
 		$fields   = array();
@@ -2281,8 +2281,8 @@ class B2bking_Mcp {
 			return new WP_Error( 'b2bking_mcp_role_publish_failed', __( 'The registration role settings were saved, but the role remains a draft because publishing could not be verified.', 'b2bking' ), array( 'role_id' => intval( $role_id ), 'status' => get_post_status( $role_id ) ) );
 		}
 
-		$role          = self::format_role( get_post( $role_id ), self::group_names() );
-		$role['notes'] = self::role_notes( $role );
+		$role          = self::format_role( get_post( $role_id ), self::codematrix_b2b_mcp_group_names() );
+		$role['notes'] = self::codematrix_b2b_mcp_role_notes( $role );
 
 		return $role;
 	}
@@ -2452,13 +2452,13 @@ class B2bking_Mcp {
 
 		clean_post_cache( $role_id );
 		$updated_role = get_post( $role_id );
-		$role         = self::format_role( $updated_role, self::group_names() );
-		$role['notes'] = self::role_notes( $role );
+		$role         = self::format_role( $updated_role, self::codematrix_b2b_mcp_group_names() );
+		$role['notes'] = self::codematrix_b2b_mcp_role_notes( $role );
 
 		return $role;
 	}
 
-	private static function role_notes( $role ) {
+	private static function codematrix_b2b_mcp_role_notes( $role ) {
 		$notes = array();
 		if ( 'automatic' === $role['approval'] && $role['group_id'] ) {
 			/* translators: %s: group name */
@@ -3221,7 +3221,7 @@ class B2bking_Mcp {
 
 		$b2c_role = apply_filters( 'b2bking_b2c_role_name', 'b2bking_role_b2cuser' );
 		$user->remove_role( $b2c_role );
-		foreach ( array_keys( self::group_names() ) as $group ) {
+		foreach ( array_keys( self::codematrix_b2b_mcp_group_names() ) as $group ) {
 			$user->remove_role( 'b2bking_role_' . $group );
 		}
 
@@ -3335,7 +3335,7 @@ class B2bking_Mcp {
 
 	public static function get_product_pricing( $input = array() ) {
 		$input  = wp_parse_args( is_array( $input ) ? $input : array(), array( 'page' => 1, 'per_page' => 10 ) );
-		$groups = self::group_names();
+		$groups = self::codematrix_b2b_mcp_group_names();
 
 		if ( ! empty( $input['product_ids'] ) ) {
 			$ids = self::positive_ids( $input['product_ids'] );
@@ -3381,7 +3381,7 @@ class B2bking_Mcp {
 	}
 
 	public static function set_group_prices( $input ) {
-		$groups   = self::group_names();
+		$groups   = self::codematrix_b2b_mcp_group_names();
 		$prepared = array();
 		$errors     = array();
 		$targets    = array();
@@ -4037,7 +4037,7 @@ class B2bking_Mcp {
 
 	public static function get_visibility( $input = array() ) {
 		$input    = wp_parse_args( is_array( $input ) ? $input : array(), array( 'object_type' => 'category', 'page' => 1, 'per_page' => 50 ) );
-		$groups   = self::group_names();
+		$groups   = self::codematrix_b2b_mcp_group_names();
 		$taxonomy = self::visibility_taxonomy();
 		$items    = array();
 
@@ -4113,7 +4113,7 @@ class B2bking_Mcp {
 	}
 
 	public static function set_visibility( $input ) {
-		$groups   = self::group_names();
+		$groups   = self::codematrix_b2b_mcp_group_names();
 		$taxonomy = self::visibility_taxonomy();
 		$type = 'product' === $input['object_type'] ? 'product' : 'category';
 		$ids  = self::positive_ids( $input['ids'] );
@@ -4516,7 +4516,7 @@ class B2bking_Mcp {
 		}
 
 		$query  = new WP_Query( $args );
-		$groups = self::group_names();
+		$groups = self::codematrix_b2b_mcp_group_names();
 		$rules  = array();
 
 		self::prime_rule_item_caches( $query->posts );
@@ -4782,7 +4782,7 @@ class B2bking_Mcp {
 		b2bking()->clear_caches_transients();
 		B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
 
-		$rule  = self::format_rule( get_post( $rule_id ), self::group_names() );
+		$rule  = self::format_rule( get_post( $rule_id ), self::codematrix_b2b_mcp_group_names() );
 		$notes = array();
 		if ( ! empty( $duplicates ) ) {
 			/* translators: %s: rule IDs */
@@ -4840,11 +4840,11 @@ class B2bking_Mcp {
 			return array( 'id' => $rule_id, 'status' => 'trash' );
 		}
 
-		return self::format_rule( get_post( $rule_id ), self::group_names() );
+		return self::format_rule( get_post( $rule_id ), self::codematrix_b2b_mcp_group_names() );
 	}
 
 	private static function format_rule( $rule, $groups = null ) {
-		$groups  = is_array( $groups ) ? $groups : self::group_names();
+		$groups  = is_array( $groups ) ? $groups : self::codematrix_b2b_mcp_group_names();
 		$type    = get_post_meta( $rule->ID, 'b2bking_rule_what', true );
 		$who     = get_post_meta( $rule->ID, 'b2bking_rule_who', true );
 		$applies = get_post_meta( $rule->ID, 'b2bking_rule_applies', true );
