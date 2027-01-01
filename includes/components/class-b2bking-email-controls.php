@@ -222,7 +222,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 			if ( ! function_exists( 'WC' ) || ! WC()->mailer() ) {
 				return null;
 			}
-			foreach ( WC()->mailer()->codematrix_b2b_email_controls_get_emails() as $e ) {
+			foreach ( WC()->mailer()->get_emails() as $e ) {
 				if ( isset( $e->id ) && $e->id === $email_id ) {
 					return $e;
 				}
