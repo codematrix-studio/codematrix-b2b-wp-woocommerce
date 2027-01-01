@@ -379,7 +379,7 @@ class B2BKing_Group_Rules_Pro {
      * @param array $snapshot Original post title and status.
      * @return bool Whether the original post fields were restored.
      */
-    private function restore_rule_post_snapshot($rule_id, $snapshot) {
+    private function codematrix_b2b_group_rule_restore_rule_post_snapshot($rule_id, $snapshot) {
         if ((int) $rule_id <= 0 || !is_array($snapshot) ||
             !isset($snapshot['post_title'], $snapshot['post_status'])) {
             return false;
@@ -840,7 +840,7 @@ class B2BKing_Group_Rules_Pro {
             wp_die();
         }
         $enabled = $raw_enabled === '1';
-        $rule_id = $this->get_valid_group_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
+        $rule_id = $this->codematrix_b2b_group_rule_get_valid_group_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
 
         // Verify the post exists and is a group rule
         $post = $rule_id > 0 ? get_post($rule_id) : null;
@@ -883,7 +883,7 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_id = $this->get_valid_group_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
+        $rule_id = $this->codematrix_b2b_group_rule_get_valid_group_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
         
         if ($rule_id <= 0) {
             wp_send_json_error('Invalid rule ID');
@@ -944,7 +944,7 @@ class B2BKing_Group_Rules_Pro {
                 wp_die();
             }
 
-            $rule_id = $this->get_valid_group_rule_id($item['rule_id']);
+            $rule_id = $this->codematrix_b2b_group_rule_get_valid_group_rule_id($item['rule_id']);
             if ($rule_id <= 0 || isset($seen_rule_ids[$rule_id])) {
                 wp_send_json_error('Invalid or duplicate rule ID.');
                 wp_die();
@@ -1008,7 +1008,7 @@ class B2BKing_Group_Rules_Pro {
         }
         
         $raw_rule_id = wp_unslash($_POST['rule_id'] ?? '0');
-        $rule_id = $raw_rule_id === '0' || $raw_rule_id === 0 ? 0 : $this->get_valid_group_rule_id($raw_rule_id);
+        $rule_id = $raw_rule_id === '0' || $raw_rule_id === 0 ? 0 : $this->codematrix_b2b_group_rule_get_valid_group_rule_id($raw_rule_id);
         if ($rule_id === 0 && $raw_rule_id !== '0' && $raw_rule_id !== 0) {
             wp_send_json_error('Invalid rule ID.');
             wp_die();
@@ -1293,7 +1293,7 @@ class B2BKing_Group_Rules_Pro {
             if (!$is_update) {
                 // A failed new rule must not remain published without complete metadata.
                 wp_delete_post($rule_id, true);
-            } elseif (!$this->restore_rule_post_snapshot($rule_id, $existing_rule_snapshot)) {
+            } elseif (!$this->codematrix_b2b_group_rule_restore_rule_post_snapshot($rule_id, $existing_rule_snapshot)) {
                 wp_send_json_error('Failed to save rule metadata and restore the original rule record.');
                 wp_die();
             }
@@ -1317,7 +1317,7 @@ class B2BKing_Group_Rules_Pro {
      * @param mixed $raw_rule_id Untrusted request value.
      * @return int Valid positive ID, or 0 when invalid.
      */
-    private function get_valid_group_rule_id($raw_rule_id) {
+    private function codematrix_b2b_group_rule_get_valid_group_rule_id($raw_rule_id) {
         if (is_int($raw_rule_id)) {
             return $raw_rule_id > 0 ? $raw_rule_id : 0;
         }
@@ -1339,14 +1339,14 @@ class B2BKing_Group_Rules_Pro {
      * @param mixed $raw_rule_ids Untrusted request value.
      * @return array
      */
-    private function get_valid_bulk_group_rule_ids($raw_rule_ids) {
+    private function codematrix_b2b_group_rule_get_valid_bulk_group_rule_ids($raw_rule_ids) {
         if (!is_array($raw_rule_ids)) {
             return array();
         }
 
         $valid_rule_ids = array();
         foreach ($raw_rule_ids as $raw_rule_id) {
-            $rule_id = $this->get_valid_group_rule_id($raw_rule_id);
+            $rule_id = $this->codematrix_b2b_group_rule_get_valid_group_rule_id($raw_rule_id);
             if ($rule_id <= 0 || isset($valid_rule_ids[$rule_id])) {
                 continue;
             }
@@ -1374,7 +1374,7 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_ids = $this->get_valid_bulk_group_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
+        $rule_ids = $this->codematrix_b2b_group_rule_get_valid_bulk_group_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
 
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
@@ -1411,7 +1411,7 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_ids = $this->get_valid_bulk_group_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
+        $rule_ids = $this->codematrix_b2b_group_rule_get_valid_bulk_group_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
 
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
@@ -1441,7 +1441,7 @@ class B2BKing_Group_Rules_Pro {
      * @param array $rule_ids Group Rule post IDs.
      * @return array{success:bool,deleted_ids:array,failed_ids:array}
      */
-    private function delete_group_rules($rule_ids) {
+    private function codematrix_b2b_group_rule_delete_group_rules($rule_ids) {
         if (!is_array($rule_ids) || empty($rule_ids)) {
             return array('success' => false, 'deleted_ids' => array(), 'failed_ids' => array());
         }
@@ -1449,7 +1449,7 @@ class B2BKing_Group_Rules_Pro {
         $deleted_ids = array();
         $failed_ids = array();
         foreach ($rule_ids as $raw_rule_id) {
-            $rule_id = $this->get_valid_group_rule_id($raw_rule_id);
+            $rule_id = $this->codematrix_b2b_group_rule_get_valid_group_rule_id($raw_rule_id);
             if ($rule_id <= 0) {
                 $failed_ids[] = 0;
                 continue;
@@ -1494,13 +1494,13 @@ class B2BKing_Group_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
 
-        $rule_ids = $this->get_valid_bulk_group_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
+        $rule_ids = $this->codematrix_b2b_group_rule_get_valid_bulk_group_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
             wp_die();
         }
 
-        $delete_result = $this->delete_group_rules($rule_ids);
+        $delete_result = $this->codematrix_b2b_group_rule_delete_group_rules($rule_ids);
         if (!$delete_result['success']) {
             $message = sprintf(
                 esc_html__('Could not delete %1$d of %2$d selected rules. Some rules may already have been deleted.', 'b2bking'),
