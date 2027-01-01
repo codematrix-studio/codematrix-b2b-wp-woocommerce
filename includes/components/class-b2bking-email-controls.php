@@ -231,13 +231,13 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 		}
 
 		public function codematrix_b2b_email_controls_new_message_recipient( $recipient, $conversation_id ) {
-			$settings = get_option( 'codematrix_b2b_email_controls_settings', array() );
+			$settings = get_option( 'b2bking_email_controls_settings', array() );
 			$setting  = isset( $settings['virtual_recipients']['new_message'] ) ? sanitize_text_field( $settings['virtual_recipients']['new_message'] ) : '';
 			return '' !== $setting ? $setting : $recipient;
 		}
 
 		public function codematrix_b2b_email_controls_new_message_quote_recipient( $recipient, $conversation_id ) {
-			$settings = get_option( 'codematrix_b2b_email_controls_settings', array() );
+			$settings = get_option( 'b2bking_email_controls_settings', array() );
 			$setting  = isset( $settings['virtual_recipients']['quote'] ) ? sanitize_text_field( $settings['virtual_recipients']['quote'] ) : '';
 			return '' !== $setting ? $setting : $recipient;
 		}
@@ -247,7 +247,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 				return $template;
 			}
 
-			$settings = get_option( 'codematrix_b2b_email_controls_settings', array() );
+			$settings = get_option( 'b2bking_email_controls_settings', array() );
 			foreach ( $this->codematrix_b2b_email_controls_get_emails() as $email_id => $email ) {
 				if ( ! isset( $settings[ $email_id ]['custom_enabled'] ) || 'yes' !== $settings[ $email_id ]['custom_enabled'] ) {
 					continue;
@@ -267,7 +267,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 
 		public function codematrix_b2b_email_controls_render_custom_content( $email_id, $context, $plain_text = false ) {
 			$emails   = $this->codematrix_b2b_email_controls_get_emails();
-			$settings = get_option( 'codematrix_b2b_email_controls_settings', array() );
+			$settings = get_option( 'b2bking_email_controls_settings', array() );
 			$content  = isset( $settings[ $email_id ]['custom_content'] ) && '' !== trim( $settings[ $email_id ]['custom_content'] ) ? $settings[ $email_id ]['custom_content'] : $emails[ $email_id ]['default_content'];
 
 			if ( ! $plain_text ) {
@@ -606,7 +606,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 
 		private function codematrix_b2b_email_controls_render_email_panel( $email_id, $email ) {
 			$wc_settings  = get_option( $this->codematrix_b2b_email_controls_get_wc_option_name( $email_id ), array() );
-			$all_controls = get_option( 'codematrix_b2b_email_controls_settings', array() );
+			$all_controls = get_option( 'b2bking_email_controls_settings', array() );
 			$wc_settings  = is_array( $wc_settings ) ? $wc_settings : array();
 			$controls     = isset( $all_controls[ $email_id ] ) && is_array( $all_controls[ $email_id ] ) ? $all_controls[ $email_id ] : array();
 			$option_name = $this->codematrix_b2b_email_controls_get_wc_option_name( $email_id );
@@ -679,7 +679,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 									<?php echo esc_html( $label ); ?>
 									<?php echo wc_help_tip( $recipient_tip, false ); ?>
 								</label>
-								<input type="text" name="codematrix_b2b_email_controls_settings[virtual_recipients][<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $virtual_recipient ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>">
+								<input type="text" name="b2bking_email_controls_settings[virtual_recipients][<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( $virtual_recipient ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>">
 							<?php endforeach; ?>
 						<?php endif; ?>
 
@@ -708,8 +708,8 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 									</p>
 							</div>
 							<div class="ui toggle checkbox">
-								<input type="hidden" name="codematrix_b2b_email_controls_settings[<?php echo esc_attr( $email_id ); ?>][custom_enabled]" value="no">
-								<input class="b2bking_email_custom_toggle" type="checkbox" name="codematrix_b2b_email_controls_settings[<?php echo esc_attr( $email_id ); ?>][custom_enabled]" value="yes" <?php checked( $is_custom ); ?>>
+								<input type="hidden" name="b2bking_email_controls_settings[<?php echo esc_attr( $email_id ); ?>][custom_enabled]" value="no">
+								<input class="b2bking_email_custom_toggle" type="checkbox" name="b2bking_email_controls_settings[<?php echo esc_attr( $email_id ); ?>][custom_enabled]" value="yes" <?php checked( $is_custom ); ?>>
 								<label><?php esc_html_e( 'Custom content', 'b2bking' ); ?></label>
 							</div>
 							</div>
@@ -719,7 +719,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 								<p class="b2bking_email_default_preview_note"><?php esc_html_e( 'Template overrides may change the final email. Send a test email to confirm.', 'b2bking' ); ?></p>
 							</div>
 
-							<textarea class="b2bking_email_custom_content" name="codematrix_b2b_email_controls_settings[<?php echo esc_attr( $email_id ); ?>][custom_content]" rows="8" data-default-content="<?php echo esc_attr( $email['default_content'] ); ?>" <?php echo $is_custom ? '' : 'readonly="readonly"'; ?>><?php echo esc_textarea( $content ); ?></textarea>
+							<textarea class="b2bking_email_custom_content" name="b2bking_email_controls_settings[<?php echo esc_attr( $email_id ); ?>][custom_content]" rows="8" data-default-content="<?php echo esc_attr( $email['default_content'] ); ?>" <?php echo $is_custom ? '' : 'readonly="readonly"'; ?>><?php echo esc_textarea( $content ); ?></textarea>
 
 						<div class="b2bking_email_custom_tools">
 							<div class="b2bking_email_placeholders_intro">
