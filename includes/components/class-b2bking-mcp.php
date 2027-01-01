@@ -1570,7 +1570,7 @@ class B2bking_Mcp {
 			if ( 1 === intval( get_option( 'b2bking_disable_visibility_setting', 0 ) ) ) {
 				$checks[] = self::codematrix_b2b_mcp_check( 'warning', 'visibility_component_disabled', __( 'Visibility control is on but the visibility component is disabled in B2BKing > Settings > Other > Components, so it is not enforced.', 'b2bking' ) );
 			}
-			$counts = self::visible_category_counts();
+			$counts = self::codematrix_b2b_mcp_visible_category_counts();
 			if ( $counts['total'] > 0 ) {
 				foreach ( $groups as $group_id => $group_name ) {
 					if ( empty( $counts[ 'b2bking_group_' . $group_id ] ) ) {
@@ -1738,7 +1738,7 @@ class B2bking_Mcp {
 
 		$notes = array();
 		if ( $visibility_control && 'all' === $category_access ) {
-			$visibility_result = self::grant_category_visibility( 'b2bking_group_' . $group_id );
+			$visibility_result = self::codematrix_b2b_mcp_grant_category_visibility( 'b2bking_group_' . $group_id );
 			b2bking()->clear_caches_transients();
 			if ( ! empty( $visibility_result['errors'] ) ) {
 				return new WP_Error(
@@ -4059,9 +4059,9 @@ class B2bking_Mcp {
 					'id'           => $product_id,
 					'name'         => wp_strip_all_tags( get_post_field( 'post_title', $product_id ) ),
 					'mode'         => $manual ? 'manual_override' : 'inherit_from_categories',
-					'category_ids' => self::product_category_ids( $product_id ),
+					'category_ids' => self::codematrix_b2b_mcp_product_category_ids( $product_id ),
 				);
-				$item  += $manual ? self::codematrix_b2b_mcp_stored_visibility( 'post', $product_id, $groups ) : self::visibility_flags( self::effective_product_visibility( $product_id, $groups ), $groups );
+				$item  += $manual ? self::codematrix_b2b_mcp_stored_visibility( 'post', $product_id, $groups ) : self::codematrix_b2b_mcp_visibility_flags( self::codematrix_b2b_mcp_effective_product_visibility( $product_id, $groups ), $groups );
 				$items[] = $item;
 				$total++;
 			}
@@ -4197,7 +4197,7 @@ class B2bking_Mcp {
 						$write_errors[] = sprintf( __( 'Category %1$d: visibility value %2$s could not be verified after saving.', 'b2bking' ), $id, $key );
 					}
 				}
-				$write_errors = array_merge( $write_errors, self::sync_wpml_term_visibility( $id, $changes ) );
+				$write_errors = array_merge( $write_errors, self::codematrix_b2b_mcp_sync_wpml_term_visibility( $id, $changes ) );
 				continue;
 			}
 
@@ -4206,14 +4206,14 @@ class B2bking_Mcp {
 				if ( 'default' !== get_post_meta( $id, 'b2bking_product_visibility_override', true ) ) {
 					$write_errors[] = sprintf( __( 'Product %d: category inheritance could not be verified after saving.', 'b2bking' ), $id );
 				}
-				$write_errors = array_merge( $write_errors, self::sync_wpml_product_visibility( $id, array( 'b2bking_product_visibility_override' => 'default' ) ) );
+				$write_errors = array_merge( $write_errors, self::codematrix_b2b_mcp_sync_wpml_product_visibility( $id, array( 'b2bking_product_visibility_override' => 'default' ) ) );
 				continue;
 			}
 
 			$meta = $changes;
 			if ( 'manual' !== get_post_meta( $id, 'b2bking_product_visibility_override', true ) ) {
 				// First manual override: keep audiences that are not mentioned as they were through the categories.
-				$effective = self::effective_product_visibility( $id, $groups );
+				$effective = self::codematrix_b2b_mcp_effective_product_visibility( $id, $groups );
 				foreach ( $effective as $key => $visible ) {
 					if ( ! array_key_exists( $key, $meta ) ) {
 						$meta[ $key ] = $visible ? 1 : 0;
@@ -4229,7 +4229,7 @@ class B2bking_Mcp {
 					$write_errors[] = sprintf( __( 'Product %1$d: visibility value %2$s could not be verified after saving.', 'b2bking' ), $id, $key );
 				}
 			}
-			$write_errors = array_merge( $write_errors, self::sync_wpml_product_visibility( $id, $meta ) );
+			$write_errors = array_merge( $write_errors, self::codematrix_b2b_mcp_sync_wpml_product_visibility( $id, $meta ) );
 		}
 
 		b2bking()->clear_caches_transients();
@@ -4260,10 +4260,10 @@ class B2bking_Mcp {
 			$flags[ 'b2bking_group_' . $group_id ] = 1 === intval( get_metadata( $object, $id, 'b2bking_group_' . $group_id, true ) );
 		}
 
-		return self::visibility_flags( $flags, $groups );
+		return self::codematrix_b2b_mcp_visibility_flags( $flags, $groups );
 	}
 
-	private static function visibility_flags( $flags, $groups ) {
+	private static function codematrix_b2b_mcp_visibility_flags( $flags, $groups ) {
 		$visible = array();
 		$hidden  = array();
 		foreach ( array_keys( $groups ) as $group_id ) {
@@ -4286,11 +4286,11 @@ class B2bking_Mcp {
 	 * Visibility a product currently has through its categories (including parent
 	 * categories), following the same logic as the storefront visibility query.
 	 */
-	private static function effective_product_visibility( $product_id, $groups ) {
+	private static function codematrix_b2b_mcp_effective_product_visibility( $product_id, $groups ) {
 		$taxonomy = self::codematrix_b2b_mcp_visibility_taxonomy();
 		$parents  = ! apply_filters( 'b2bking_category_visibility_direct_categories_only', false );
 		$terms    = array();
-		foreach ( self::product_category_ids( $product_id ) as $term_id ) {
+		foreach ( self::codematrix_b2b_mcp_product_category_ids( $product_id ) as $term_id ) {
 			$terms[] = $term_id;
 			if ( $parents ) {
 				$terms = array_merge( $terms, get_ancestors( $term_id, $taxonomy, 'taxonomy' ) );
@@ -4320,7 +4320,7 @@ class B2bking_Mcp {
 		return $flags;
 	}
 
-	private static function product_category_ids( $product_id ) {
+	private static function codematrix_b2b_mcp_product_category_ids( $product_id ) {
 		global $wpdb;
 
 		return array_map(
@@ -4338,7 +4338,7 @@ class B2bking_Mcp {
 	/**
 	 * Number of categories visible per audience meta key, plus the total number of categories.
 	 */
-	private static function visible_category_counts() {
+	private static function codematrix_b2b_mcp_visible_category_counts() {
 		global $wpdb;
 
 		$taxonomy = self::codematrix_b2b_mcp_visibility_taxonomy();
@@ -4361,7 +4361,7 @@ class B2bking_Mcp {
 	/**
 	 * Gives a new audience (meta key) access to every category that has no value for it yet.
 	 */
-	private static function grant_category_visibility( $meta_key ) {
+	private static function codematrix_b2b_mcp_grant_category_visibility( $meta_key ) {
 		global $wpdb;
 
 		$taxonomy = self::codematrix_b2b_mcp_visibility_taxonomy();
@@ -4393,7 +4393,7 @@ class B2bking_Mcp {
 	/**
 	 * Copies changed category visibility to WPML translations, as the category edit screen does.
 	 */
-	private static function sync_wpml_term_visibility( $term_id, $changes ) {
+	private static function codematrix_b2b_mcp_sync_wpml_term_visibility( $term_id, $changes ) {
 		$errors = array();
 		if ( ! self::wpml_active() || 'product_cat' !== self::codematrix_b2b_mcp_visibility_taxonomy() ) {
 			return $errors;
@@ -4427,7 +4427,7 @@ class B2bking_Mcp {
 	/**
 	 * Copies changed product visibility to WPML translations, as the product edit screen does.
 	 */
-	private static function sync_wpml_product_visibility( $product_id, $meta ) {
+	private static function codematrix_b2b_mcp_sync_wpml_product_visibility( $product_id, $meta ) {
 		$errors = array();
 		if ( ! self::wpml_active() ) {
 			return $errors;
@@ -4474,7 +4474,7 @@ class B2bking_Mcp {
 		$meta_query = array( 'relation' => 'AND' );
 		if ( ! empty( $input['type'] ) ) {
 			$type   = sanitize_key( $input['type'] );
-			$stored = array_search( $type, self::rule_type_names(), true );
+			$stored = array_search( $type, self::codematrix_b2b_mcp_rule_type_names(), true );
 			$stored = false === $stored ? $type : $stored;
 			if ( 'raise_price' === $type ) {
 				$meta_query[] = array( 'key' => 'b2bking_rule_what', 'value' => 'discount_percentage' );
@@ -4519,9 +4519,9 @@ class B2bking_Mcp {
 		$groups = self::codematrix_b2b_mcp_group_names();
 		$rules  = array();
 
-		self::prime_rule_item_caches( $query->posts );
+		self::codematrix_b2b_mcp_prime_rule_item_caches( $query->posts );
 		foreach ( $query->posts as $rule ) {
-			$rules[] = self::format_rule( $rule, $groups );
+			$rules[] = self::codematrix_b2b_mcp_format_rule( $rule, $groups );
 		}
 
 		return array( 'rules' => $rules, 'total' => intval( $query->found_posts ) );
@@ -4530,7 +4530,7 @@ class B2bking_Mcp {
 	/**
 	 * Loads the products and categories named in rule scopes with two queries instead of one per item.
 	 */
-	private static function prime_rule_item_caches( $rules ) {
+	private static function codematrix_b2b_mcp_prime_rule_item_caches( $rules ) {
 		$posts = array();
 		$terms = array();
 		foreach ( $rules as $rule ) {
@@ -4782,7 +4782,7 @@ class B2bking_Mcp {
 		b2bking()->clear_caches_transients();
 		B2bking_Admin::codematrix_b2b_calculate_rule_numbers_database();
 
-		$rule  = self::format_rule( get_post( $rule_id ), self::codematrix_b2b_mcp_group_names() );
+		$rule  = self::codematrix_b2b_mcp_format_rule( get_post( $rule_id ), self::codematrix_b2b_mcp_group_names() );
 		$notes = array();
 		if ( ! empty( $duplicates ) ) {
 			/* translators: %s: rule IDs */
@@ -4840,15 +4840,15 @@ class B2bking_Mcp {
 			return array( 'id' => $rule_id, 'status' => 'trash' );
 		}
 
-		return self::format_rule( get_post( $rule_id ), self::codematrix_b2b_mcp_group_names() );
+		return self::codematrix_b2b_mcp_format_rule( get_post( $rule_id ), self::codematrix_b2b_mcp_group_names() );
 	}
 
-	private static function format_rule( $rule, $groups = null ) {
+	private static function codematrix_b2b_mcp_format_rule( $rule, $groups = null ) {
 		$groups  = is_array( $groups ) ? $groups : self::codematrix_b2b_mcp_group_names();
 		$type    = get_post_meta( $rule->ID, 'b2bking_rule_what', true );
 		$who     = get_post_meta( $rule->ID, 'b2bking_rule_who', true );
 		$applies = get_post_meta( $rule->ID, 'b2bking_rule_applies', true );
-		$names   = self::rule_type_names();
+		$names   = self::codematrix_b2b_mcp_rule_type_names();
 		$public  = isset( $names[ $type ] ) ? $names[ $type ] : $type;
 		if ( 'discount_percentage' === $type && 'yes' === get_post_meta( $rule->ID, 'b2bking_rule_raise_price', true ) ) {
 			$public = 'raise_price';
@@ -4896,7 +4896,7 @@ class B2bking_Mcp {
 	 * customer tax exemption here, while B2BKing stores it as tax_exemption_user and uses
 	 * "tax_exemption" for the Zero Tax Product rule.
 	 */
-	private static function rule_type_names() {
+	private static function codematrix_b2b_mcp_rule_type_names() {
 		return array(
 			'tax_exemption_user' => 'tax_exemption',
 			'tax_exemption'      => 'zero_tax_product',
