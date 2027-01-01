@@ -322,7 +322,7 @@ class B2BKing_Dynamic_Rules_Pro {
             
             // Get how much display
             $how_much_display = $this->codematrix_b2b_dynamic_rule_get_how_much_display($rule_type, $how_much, $rule->ID);
-            $how_much_label = $this->get_how_much_label($rule_type, $rule->ID);
+            $how_much_label = $this->codematrix_b2b_dynamic_rule_get_how_much_label($rule_type, $rule->ID);
 
             // Apply filters
             if (!empty($rule_type_filter) && $rule_type !== $rule_type_filter) {
@@ -1035,7 +1035,7 @@ class B2BKing_Dynamic_Rules_Pro {
                             if ($multiple_appliestemp[0] === 'category' || $multiple_appliestemp[0] === 'tag') {
                                 // Expand only the selected taxonomy term, not an unrelated
                                 // category/tag that happens to have the same numeric term ID.
-                                $products_list = $this->get_products_for_scope_term($multiple_appliestemp[0], (int) $multiple_appliestemp[1]);
+                                $products_list = $this->codematrix_b2b_dynamic_rule_get_products_for_scope_term($multiple_appliestemp[0], (int) $multiple_appliestemp[1]);
                                 foreach ($products_list as $prod_id) {
                                     $rule_per_product_string .= 'product_' . $prod_id . ',';
                                 }
@@ -1053,7 +1053,7 @@ class B2BKing_Dynamic_Rules_Pro {
                     if ($appliestemp[0] === 'category' || $appliestemp[0] === 'tag') {
                         // Expand only the selected taxonomy term, not an unrelated
                         // category/tag that happens to have the same numeric term ID.
-                        $products_list = $this->get_products_for_scope_term($appliestemp[0], (int) $appliestemp[1]);
+                        $products_list = $this->codematrix_b2b_dynamic_rule_get_products_for_scope_term($appliestemp[0], (int) $appliestemp[1]);
                         foreach ($products_list as $prod_id) {
                             $rule_per_product_string .= 'product_' . $prod_id . ',';
                         }
@@ -1094,7 +1094,7 @@ class B2BKing_Dynamic_Rules_Pro {
         $rule_meta_updates['b2bking_rule_applies'] = $rule_applies;
         // Expand product/category/tag IDs to include WPML translations so rules
         // apply on translated versions of the site, matching legacy save behavior.
-        $rule_applies_options = $this->expand_wpml_translations($rule_applies_options);
+        $rule_applies_options = $this->codematrix_b2b_dynamic_rule_expand_wpml_translations($rule_applies_options);
         $rule_meta_updates['b2bking_rule_applies_multiple_options'] = $rule_applies_options;
 
         $rule_meta_updates['b2bking_rule_who_original'] = $rule_who;
@@ -1923,7 +1923,7 @@ class B2BKing_Dynamic_Rules_Pro {
         return $how_much;
     }
 
-    private function get_how_much_label($rule_type, $rule_id = null) {
+    private function codematrix_b2b_dynamic_rule_get_how_much_label($rule_type, $rule_id = null) {
         if (in_array($rule_type, ['minimum_order', 'maximum_order']) && $rule_id) {
             $quantity_value = get_post_meta($rule_id, 'b2bking_rule_quantity_value', true);
 
@@ -1941,7 +1941,7 @@ class B2BKing_Dynamic_Rules_Pro {
      * Keep the taxonomy type attached to the term ID: product categories and
      * product tags can share numeric IDs and must not expand into each other.
      */
-    private function get_products_for_scope_term($term_type, $term_id) {
+    private function codematrix_b2b_dynamic_rule_get_products_for_scope_term($term_type, $term_id) {
         if (!in_array($term_type, array('category', 'tag'), true) || $term_id <= 0) {
             return array();
         }
@@ -1982,7 +1982,7 @@ class B2BKing_Dynamic_Rules_Pro {
      * sites. Matches the behavior of the legacy save_post handler so rules
      * created in this UI apply on translated versions of the site.
      */
-    private function expand_wpml_translations($options_string) {
+    private function codematrix_b2b_dynamic_rule_expand_wpml_translations($options_string) {
         if (!defined('WPML_PLUGIN_FILE') || empty($options_string)) {
             return $options_string;
         }
