@@ -356,7 +356,7 @@ class B2bking_Price_Storage_Job {
 			'progress'     => round( $progress, 1 ),
 			'table_exists' => B2bking_Price_Storage::table_exists( true ),
 			'table_rows'   => self::table_row_count(),
-			'background'   => self::background_available( $job, $state ),
+			'background'   => self::codematrix_b2b_price_storage_job_background_available( $job, $state ),
 			'lock'         => self::lock_status(),
 		);
 	}
@@ -376,7 +376,7 @@ class B2bking_Price_Storage_Job {
 		if ( ! self::codematrix_b2b_price_storage_job_can_run( $job, $state ) ) {
 			return self::status();
 		}
-		$token = self::acquire_lock();
+		$token = self::codematrix_b2b_price_storage_job_acquire_lock();
 		if ( ! $token ) {
 			return self::status();
 		}
@@ -408,7 +408,7 @@ class B2bking_Price_Storage_Job {
 				} else {
 					$more = false;
 				}
-				self::heartbeat_lock( $token );
+				self::codematrix_b2b_price_storage_job_heartbeat_lock( $token );
 			} while ( $more && microtime( true ) - $started < max( 1.0, $seconds ) );
 			$job   = self::get_job( true );
 			$state = B2bking_Price_Storage::get_state( true );
@@ -416,7 +416,7 @@ class B2bking_Price_Storage_Job {
 				self::schedule_tick( true );
 			}
 		} catch ( Throwable $error ) {
-			self::record_failure( $error );
+			self::codematrix_b2b_price_storage_job_record_failure( $error );
 		} finally {
 			self::release_lock( $token );
 		}
@@ -581,7 +581,7 @@ class B2bking_Price_Storage_Job {
 				$result['moved'] += self::codematrix_b2b_price_storage_job_bulk_copy_delete( $column, $nonempty );
 			}
 			if ( $empty ) {
-				$result['moved'] += self::bulk_clear_empty( $column, $empty );
+				$result['moved'] += self::codematrix_b2b_price_storage_job_bulk_clear_empty( $column, $empty );
 			}
 		}
 
@@ -616,7 +616,7 @@ class B2bking_Price_Storage_Job {
 		return max( 0, (int) $count );
 	}
 
-	private static function bulk_clear_empty( $column, $items ) {
+	private static function codematrix_b2b_price_storage_job_bulk_clear_empty( $column, $items ) {
 		global $wpdb;
 		$table   = B2bking_Price_Storage::table_name();
 		$derived = self::codematrix_b2b_price_storage_job_derived_rows( $items );
@@ -766,7 +766,7 @@ class B2bking_Price_Storage_Job {
 			}
 			$current = self::get_job( true );
 			if ( 'finalizing' === $current['status'] ) {
-				self::record_failure( $error, $current['revision'] );
+				self::codematrix_b2b_price_storage_job_record_failure( $error, $current['revision'] );
 				return false;
 			}
 			throw $error;
@@ -798,7 +798,7 @@ class B2bking_Price_Storage_Job {
 			try {
 				$bounds = self::forward_bounds();
 			} catch ( Throwable $error ) {
-				self::record_failure( $error, $job['revision'] );
+				self::codematrix_b2b_price_storage_job_record_failure( $error, $job['revision'] );
 				return;
 			}
 			if ( (int) $bounds['max'] > (int) $job['cursor'] || $job['pending'] ) {
@@ -847,7 +847,7 @@ class B2bking_Price_Storage_Job {
 		}
 	}
 
-	private static function background_available( $job, $state ) {
+	private static function codematrix_b2b_price_storage_job_background_available( $job, $state ) {
 		if ( ! apply_filters( 'b2bking_price_storage_use_action_scheduler', true ) || ! self::action_scheduler_available() || ! function_exists( 'as_has_scheduled_action' ) ) {
 			return false;
 		}
@@ -884,7 +884,7 @@ class B2bking_Price_Storage_Job {
 		self::save_job( $job, $revision );
 	}
 
-	private static function record_failure( $error, $expected_revision = null ) {
+	private static function codematrix_b2b_price_storage_job_record_failure( $error, $expected_revision = null ) {
 		for ( $attempt = 0; $attempt < 5; $attempt++ ) {
 			$job = self::get_job( true );
 			if ( null !== $expected_revision && (int) $job['revision'] !== (int) $expected_revision ) {
@@ -911,7 +911,7 @@ class B2bking_Price_Storage_Job {
 		}
 	}
 
-	private static function acquire_lock() {
+	private static function codematrix_b2b_price_storage_job_acquire_lock() {
 		global $wpdb;
 		$token  = wp_generate_uuid4();
 		$expiry = time() + 90;
@@ -940,7 +940,7 @@ class B2bking_Price_Storage_Job {
 		return false;
 	}
 
-	private static function heartbeat_lock( $token ) {
+	private static function codematrix_b2b_price_storage_job_heartbeat_lock( $token ) {
 		global $wpdb;
 		$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value LIKE %s", $token . '|' . ( time() + 90 ), B2bking_Price_Storage::LOCK_OPTION, $wpdb->esc_like( $token . '|' ) . '%' ) );
 		if ( false === $updated ) {
