@@ -20,22 +20,22 @@ class B2bking_Settings {
 		register_setting( 'b2bking', 'b2bking_current_tab_setting');
 		add_settings_field('b2bking_current_tab_setting', '', array($this, 'codematrix_b2b_render_current_tab_setting_content'), 'b2bking', 'b2bking_hiddensettings');
 
-		if ( function_exists( 'b2bking_email_controls' ) ) {
+		if ( function_exists( 'codematrix_b2b_email_controls' ) ) {
 			register_setting(
 				'b2bking',
-				'b2bking_email_controls_settings',
+				'codematrix_b2b_email_controls_settings',
 				array(
-					'sanitize_callback' => array( b2bking_email_controls(), 'codematrix_b2b_email_controls_sanitize_controls' ),
+					'sanitize_callback' => array( codematrix_b2b_email_controls(), 'codematrix_b2b_email_controls_sanitize_controls' ),
 				)
 			);
 
-			foreach ( b2bking_email_controls()->codematrix_b2b_email_controls_get_emails() as $b2bking_email_id => $b2bking_email ) {
+			foreach ( codematrix_b2b_email_controls()->codematrix_b2b_email_controls_get_emails() as $b2bking_email_id => $b2bking_email ) {
 				register_setting(
 					'b2bking',
-					b2bking_email_controls()->codematrix_b2b_email_controls_get_wc_option_name( $b2bking_email_id ),
+					codematrix_b2b_email_controls()->codematrix_b2b_email_controls_get_wc_option_name( $b2bking_email_id ),
 					array(
 						'sanitize_callback' => function ( $input ) use ( $b2bking_email_id ) {
-							return b2bking_email_controls()->codematrix_b2b_email_controls_sanitize_wc_settings( $input, $b2bking_email_id );
+							return codematrix_b2b_email_controls()->codematrix_b2b_email_controls_sanitize_wc_settings( $input, $b2bking_email_id );
 						},
 					)
 				);
@@ -2813,8 +2813,8 @@ class B2bking_Settings {
 					</div>
 
 					<?php
-					if ( function_exists( 'b2bking_email_controls' ) ) {
-						b2bking_email_controls()->codematrix_b2b_email_controls_render_settings_tab( $this->codematrix_b2b_is_active_tab( 'emails' ) );
+					if ( function_exists( 'codematrix_b2b_email_controls' ) ) {
+						codematrix_b2b_email_controls()->codematrix_b2b_email_controls_render_settings_tab( $this->codematrix_b2b_is_active_tab( 'emails' ) );
 					}
 					?>
 
