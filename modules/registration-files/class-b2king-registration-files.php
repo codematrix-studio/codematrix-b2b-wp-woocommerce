@@ -1287,7 +1287,7 @@ class B2bking_Registration_Files {
 		}
 	}
 
-	private static function job() {
+	private static function codematrix_b2b_registration_file_job() {
 		$job = get_option( self::JOB_OPTION, array() );
 		return wp_parse_args(
 			is_array( $job ) ? $job : array(),
@@ -1308,12 +1308,12 @@ class B2bking_Registration_Files {
 		);
 	}
 
-	private static function save_job( $job ) {
+	private static function codematrix_b2b_registration_file_save_job( $job ) {
 		update_option( self::JOB_OPTION, $job, false );
 	}
 
 	public static function status() {
-		$job = self::job();
+		$job = self::codematrix_b2b_registration_file_job();
 		return array(
 			'status'     => $job['status'],
 			'total'      => max( (int) $job['total'], (int) $job['done'] ),
@@ -1327,9 +1327,9 @@ class B2bking_Registration_Files {
 		);
 	}
 
-	private static function start( $retry = false ) {
+	private static function codematrix_b2b_registration_file_start( $retry = false ) {
 		global $wpdb;
-		$job = self::job();
+		$job = self::codematrix_b2b_registration_file_job();
 		if ( 'running' === $job['status'] ) {
 			return self::status();
 		}
@@ -1343,7 +1343,7 @@ class B2bking_Registration_Files {
 		}
 		$total = self::legacy_count( true );
 		$now   = time();
-		self::save_job(
+		self::codematrix_b2b_registration_file_save_job(
 			array(
 				'status'    => $total ? 'running' : 'done',
 				'run'       => wp_generate_uuid4(),
@@ -1368,11 +1368,11 @@ class B2bking_Registration_Files {
 	}
 
 	public static function tick() {
-		self::run( 18.0, true );
+		self::codematrix_b2b_registration_file_run( 18.0, true );
 	}
 
 	public static function watchdog() {
-		$job = self::job();
+		$job = self::codematrix_b2b_registration_file_job();
 		if ( 'running' !== $job['status'] ) {
 			self::unschedule();
 		} elseif ( time() - (int) $job['heartbeat'] > 90 ) {
@@ -1380,8 +1380,8 @@ class B2bking_Registration_Files {
 		}
 	}
 
-	private static function run( $seconds, $background ) {
-		$job = self::job();
+	private static function codematrix_b2b_registration_file_run( $seconds, $background ) {
+		$job = self::codematrix_b2b_registration_file_job();
 		if ( 'running' !== $job['status'] ) {
 			return;
 		}
@@ -1397,7 +1397,7 @@ class B2bking_Registration_Files {
 			self::beat( $token, true );
 			$more = true;
 			while ( $more && microtime( true ) - $started < $seconds && self::owns_lock( $token ) ) {
-				$more = self::step( $token );
+				$more = self::codematrix_b2b_registration_file_step( $token );
 				self::beat( $token );
 			}
 			if ( ! $more ) {
@@ -1411,7 +1411,7 @@ class B2bking_Registration_Files {
 		self::unlock( $token );
 	}
 
-	private static function step( $token ) {
+	private static function codematrix_b2b_registration_file_step( $token ) {
 		$pending = self::codematrix_b2b_registration_file_query_int( self::codematrix_b2b_registration_file_pending_sql( 'c.post_id', 'ORDER BY c.post_id ASC LIMIT 1' ) );
 		if ( $pending ) {
 			// A file switched by an interrupted run: finish removing its unencrypted copies.
@@ -1449,7 +1449,7 @@ class B2bking_Registration_Files {
 		self::discard_staged( $id );
 
 		// A file that keeps stopping the job (for example by running out of time or memory) is left as it is.
-		$run      = self::job()['run'];
+		$run      = self::codematrix_b2b_registration_file_job()['run'];
 		$tries    = explode( ':', (string) get_post_meta( $id, '_b2bking_rf_try', true ) );
 		$attempts = ( 2 === count( $tries ) && $tries[0] === $run ) ? (int) $tries[1] + 1 : 1;
 		if ( $attempts > 3 ) {
@@ -1624,19 +1624,19 @@ class B2bking_Registration_Files {
 	}
 
 	private static function bump( $outcome ) {
-		$job = self::job();
+		$job = self::codematrix_b2b_registration_file_job();
 		$key = in_array( $outcome, array( 'protected', 'missing', 'remote' ), true ) ? $outcome : 'other';
 		$job['done']++;
 		$job[ $key ]++;
 		$job['heartbeat'] = time();
-		self::save_job( $job );
+		self::codematrix_b2b_registration_file_save_job( $job );
 	}
 
 	private static function complete() {
-		$job             = self::job();
+		$job             = self::codematrix_b2b_registration_file_job();
 		$job['status']   = 'done';
 		$job['finished'] = time();
-		self::save_job( $job );
+		self::codematrix_b2b_registration_file_save_job( $job );
 		delete_transient( self::COUNT_CACHE );
 		self::unschedule();
 	}
@@ -1687,9 +1687,9 @@ class B2bking_Registration_Files {
 		}
 		self::$beat = time();
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value LIKE %s", $token . '|' . ( time() + 300 ), self::LOCK_OPTION, $wpdb->esc_like( $token . '|' ) . '%' ) );
-		$job              = self::job();
+		$job              = self::codematrix_b2b_registration_file_job();
 		$job['heartbeat'] = time();
-		self::save_job( $job );
+		self::codematrix_b2b_registration_file_save_job( $job );
 	}
 
 	private static function unlock( $token ) {
@@ -1741,7 +1741,7 @@ class B2bking_Registration_Files {
 			$screen        = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 			$screens       = array( 'b2bking_page_b2bking_tools', strtolower( esc_html__( 'b2bking', 'b2bking' ) ) . '_page_b2bking_tools' );
 			if ( $screen && in_array( $screen->id, $screens, true ) && self::enabled() && current_user_can( 'manage_options' ) ) {
-				$job           = self::job();
+				$job           = self::codematrix_b2b_registration_file_job();
 				self::$visible = 'running' === $job['status'] || self::legacy_count() > 0 || ( ! $job['retried'] && self::codematrix_b2b_registration_file_retryable_count() > 0 );
 			}
 		}
@@ -1762,7 +1762,7 @@ class B2bking_Registration_Files {
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'b2bking_registration_files' ),
 				'status'  => self::status(),
-				'retry'   => ! self::legacy_count() && 'running' !== self::job()['status'],
+				'retry'   => ! self::legacy_count() && 'running' !== self::codematrix_b2b_registration_file_job()['status'],
 				'strings' => array(
 					/* translators: 1: files processed so far, 2: total number of files */
 					'progress'      => __( '%1$s of %2$s', 'b2bking' ),
@@ -1791,7 +1791,7 @@ class B2bking_Registration_Files {
 			return;
 		}
 		$count = self::legacy_count();
-		$retry = ! $count && 'running' !== self::job()['status'];
+		$retry = ! $count && 'running' !== self::codematrix_b2b_registration_file_job()['status'];
 		$count = $retry ? self::codematrix_b2b_registration_file_retryable_count() : $count;
 		?>
 		<div id="b2brf">
@@ -1856,7 +1856,7 @@ class B2bking_Registration_Files {
 
 	public static function ajax_start() {
 		self::authorize();
-		$result = self::start( ! empty( $_POST['retry'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in authorize().
+		$result = self::codematrix_b2b_registration_file_start( ! empty( $_POST['retry'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked in authorize().
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
 		}
@@ -1865,7 +1865,7 @@ class B2bking_Registration_Files {
 
 	public static function ajax_run_step() {
 		self::authorize();
-		self::run( 8.0, false );
+		self::codematrix_b2b_registration_file_run( 8.0, false );
 		wp_send_json_success( self::status() );
 	}
 }
