@@ -312,16 +312,16 @@ class B2BKing_Dynamic_Rules_Pro {
             $is_enabled = ($rule->post_status === 'publish');
 
             // Get rule type display name
-            $rule_type_display = $this->get_rule_type_display($rule_type);
+            $rule_type_display = $this->codematrix_b2b_dynamic_rule_get_rule_type_display($rule_type);
             
             // Get applies to display name - pass original multiple options if available
-            $applies_to_display = $this->get_applies_to_display($applies_to, $rule->ID, $applies_to_multiple_options_original, $rule_type);
+            $applies_to_display = $this->codematrix_b2b_dynamic_rule_get_applies_to_display($applies_to, $rule->ID, $applies_to_multiple_options_original, $rule_type);
             
             // Get customer group display name
-            $customer_group_display = $this->get_customer_group_display($customer_group, $group_names, $rule->ID);
+            $customer_group_display = $this->codematrix_b2b_dynamic_rule_get_customer_group_display($customer_group, $group_names, $rule->ID);
             
             // Get how much display
-            $how_much_display = $this->get_how_much_display($rule_type, $how_much, $rule->ID);
+            $how_much_display = $this->codematrix_b2b_dynamic_rule_get_how_much_display($rule_type, $how_much, $rule->ID);
             $how_much_label = $this->get_how_much_label($rule_type, $rule->ID);
 
             // Apply filters
@@ -1460,7 +1460,7 @@ class B2BKing_Dynamic_Rules_Pro {
     /**
      * Get the operator symbol for a condition
      */
-    private function get_operator_symbol($condition, $operator) {
+    private function codematrix_b2b_dynamic_rule_get_operator_symbol($condition, $operator) {
         // ALWAYS use the explicit operator from the database if it exists
         // This ensures that database operators take priority over embedded condition operators
         if (!empty($operator)) {
@@ -1491,7 +1491,7 @@ class B2BKing_Dynamic_Rules_Pro {
     /**
      * Get rule type display name
      */
-    private function get_rule_type_display($rule_type) {
+    private function codematrix_b2b_dynamic_rule_get_rule_type_display($rule_type) {
         $rule_types = array(
             'discount_percentage' => esc_html__('Discount (Percentage)', 'b2bking'),
             'discount_amount' => esc_html__('Discount (Amount)', 'b2bking'),
@@ -1530,7 +1530,7 @@ class B2BKing_Dynamic_Rules_Pro {
      * @param string|null $original_multiple_options The original multiple options string (used when rule_per_product is enabled)
      * @param string|null $rule_type The rule type (optional)
      */
-    private function get_applies_to_display($applies_to, $rule_id = null, $original_multiple_options = null, $rule_type = null) {
+    private function codematrix_b2b_dynamic_rule_get_applies_to_display($applies_to, $rule_id = null, $original_multiple_options = null, $rule_type = null) {
         // For tax exemption rules, show em dash as they don't apply to specific products
         if ($rule_type === 'tax_exemption_user') {
             return '—';
@@ -1675,7 +1675,7 @@ class B2BKing_Dynamic_Rules_Pro {
     /**
      * Get customer group display name
      */
-    private function get_customer_group_display($customer_group, $group_names, $rule_id = null) {
+    private function codematrix_b2b_dynamic_rule_get_customer_group_display($customer_group, $group_names, $rule_id = null) {
 
         if ($customer_group === 'multiple_options'){
             $rule_who_original = get_post_meta($rule_id, 'b2bking_rule_who_original', true);
@@ -1782,7 +1782,7 @@ class B2BKing_Dynamic_Rules_Pro {
     /**
      * Get how much display
      */
-    private function get_how_much_display($rule_type, $how_much, $rule_id = null) {
+    private function codematrix_b2b_dynamic_rule_get_how_much_display($rule_type, $how_much, $rule_id = null) {
         // For tiered_price rule, calculate min/max from price tiers
         if ($rule_type === 'tiered_price' && $rule_id) {
             $price_tiers = get_post_meta($rule_id, 'b2bking_product_pricetiers_group_b2c', true);
@@ -1875,7 +1875,7 @@ class B2BKing_Dynamic_Rules_Pro {
                 if (count($valid_conditions) === 1) {
                     $condition = $valid_conditions[0];
                     $base_text = $this->codematrix_b2b_dynamic_rule_get_condition_base_text($condition['name']);
-                    $operator_symbol = $this->get_operator_symbol($condition['name'], $condition['operator']);
+                    $operator_symbol = $this->codematrix_b2b_dynamic_rule_get_operator_symbol($condition['name'], $condition['operator']);
                     return $base_text . $operator_symbol . $condition['number'];
                 }
             }
