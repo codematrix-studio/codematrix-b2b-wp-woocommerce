@@ -141,10 +141,10 @@ class B2bking_Registration_Files {
 	 * @return int|WP_Error
 	 */
 	public static function handle_upload( $file_id, $post_id = 0, $overrides = array( 'test_form' => false ), $context = 'registration' ) {
-		$id = self::store_upload( $file_id, $post_id, $overrides, $context );
+		$id = self::codematrix_b2b_store_upload( $file_id, $post_id, $overrides, $context );
 		// An anonymous checkout upload is tied to this browser, so only it can use the file ID it gets back (see claim()).
 		if ( is_int( $id ) && $id && ! get_current_user_id() && 'quote' !== $context ) {
-			$uploader = self::uploader_hash( true );
+			$uploader = self::codematrix_b2b_uploader_hash( true );
 			if ( '' === $uploader ) {
 				// Without a browser token, the guest cannot claim this file on the next request.
 				wp_delete_post( $id, true );
@@ -152,17 +152,17 @@ class B2bking_Registration_Files {
 				return new WP_Error( 'b2bking_protected_upload_session', __( 'The secure upload session could not be started. Please reload the page and try again.', 'b2bking' ) );
 			}
 			update_post_meta( $id, '_b2bking_rf_uploader', $uploader );
-			if ( self::record( $id ) ) {
-				self::schedule_cleanup();
+			if ( self::codematrix_b2b_registration_file_record( $id ) ) {
+				self::codematrix_b2b_schedule_cleanup();
 			}
 		}
-		if ( is_int( $id ) && $id && 'quote' === $context && ( self::record( $id ) || 'attachment' === get_post_type( $id ) ) ) {
-			self::schedule_cleanup();
+		if ( is_int( $id ) && $id && 'quote' === $context && ( self::codematrix_b2b_registration_file_record( $id ) || 'attachment' === get_post_type( $id ) ) ) {
+			self::codematrix_b2b_schedule_cleanup();
 		}
 		return $id;
 	}
 
-	private static function store_upload( $file_id, $post_id, $overrides, $context ) {
+	private static function codematrix_b2b_store_upload( $file_id, $post_id, $overrides, $context ) {
 		$given  = $overrides;
 		$file   = ( isset( $_FILES[ $file_id ] ) && is_array( $_FILES[ $file_id ] ) ) ? $_FILES[ $file_id ] : null; // phpcs:ignore WordPress.Security
 		$simple = is_array( $overrides ) && ! array_diff( array_keys( $overrides ), array( 'test_form', 'mimes' ) ) && empty( $overrides['test_form'] );
@@ -234,7 +234,7 @@ class B2bking_Registration_Files {
 	 * Returns false for every other ID, so the existing code continues unchanged.
 	 */
 	public static function maybe_serve( $id ) {
-		if ( ! self::record( $id ) ) {
+		if ( ! self::codematrix_b2b_registration_file_record( $id ) ) {
 			return false;
 		}
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
@@ -251,7 +251,7 @@ class B2bking_Registration_Files {
 	 * URL and file name for a registration file ID. Older attachments behave exactly as before.
 	 */
 	public static function file_link( $id, $empty_name = '' ) {
-		if ( self::record( $id ) ) {
+		if ( self::codematrix_b2b_registration_file_record( $id ) ) {
 			return array( self::download_url( $id, true ), self::file_name( $id ) );
 		}
 		$url = wp_get_attachment_url( $id );
@@ -263,7 +263,7 @@ class B2bking_Registration_Files {
 	 * files get a signed link; other protected files only a download link for shop managers; older attachments as before.
 	 */
 	public static function file_url( $id ) {
-		if ( ! self::record( $id ) ) {
+		if ( ! self::codematrix_b2b_registration_file_record( $id ) ) {
 			return wp_get_attachment_url( $id );
 		}
 		$key = get_post_meta( $id, '_b2bking_rf_shared', true ) ? self::share_key( $id ) : '';
@@ -283,14 +283,14 @@ class B2bking_Registration_Files {
 		$id      = absint( $value );
 		$post    = $id ? get_post( $id ) : null;
 		$user_id = (int) $user_id;
-		$record  = self::record( $id );
-		if ( ! $post || ( ! $record && ( 'attachment' !== $post->post_type || $post->post_parent ) ) ) {
+		$codematrix_b2b_registration_file_record  = self::codematrix_b2b_registration_file_record( $id );
+		if ( ! $post || ( ! $codematrix_b2b_registration_file_record && ( 'attachment' !== $post->post_type || $post->post_parent ) ) ) {
 			return 0;
 		}
 		// A legacy file shared by registration and a PO keeps both existing references valid.
-		$stored_context = $record ? ( get_post_meta( $id, '_b2bking_rf_context', true ) ?: 'registration' ) : '';
+		$stored_context = $codematrix_b2b_registration_file_record ? ( get_post_meta( $id, '_b2bking_rf_context', true ) ?: 'registration' ) : '';
 		$shared_context_allowed = 'shared' === $stored_context && in_array( $context, array( 'registration', 'po' ), true );
-		if ( $record && $stored_context !== $context && ! $shared_context_allowed ) {
+		if ( $codematrix_b2b_registration_file_record && $stored_context !== $context && ! $shared_context_allowed ) {
 			return 0;
 		}
 		if ( $user_id && (int) $post->post_author === $user_id ) {
@@ -301,10 +301,10 @@ class B2bking_Registration_Files {
 		}
 		$uploader = (string) get_post_meta( $id, '_b2bking_rf_uploader', true );
 		if ( '' !== $uploader ) {
-			$mine = hash_equals( $uploader, self::uploader_hash() );
+			$mine = hash_equals( $uploader, self::codematrix_b2b_uploader_hash() );
 		} else {
 			// Uploaded before uploads were tied to the browser (always a public B2BKing attachment then): the earlier rule.
-			$mine = ! $record && self::prefixed_attachment( $id ) && ! self::in_use( $id );
+			$mine = ! $codematrix_b2b_registration_file_record && self::codematrix_b2b_registration_file_prefixed_attachment( $id ) && ! self::in_use( $id );
 		}
 		if ( ! $mine ) {
 			return 0;
@@ -323,7 +323,7 @@ class B2bking_Registration_Files {
 	 * Name and size of a protected file, or null for any other ID.
 	 */
 	public static function file_info( $id ) {
-		if ( ! self::record( $id ) ) {
+		if ( ! self::codematrix_b2b_registration_file_record( $id ) ) {
 			return null;
 		}
 		return array(
@@ -366,7 +366,7 @@ class B2bking_Registration_Files {
 	public static function serve_shared() {
 		$id  = isset( $_GET['file'] ) ? absint( $_GET['file'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$key = isset( $_GET['key'] ) ? sanitize_key( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$ok  = self::record( $id ) && get_post_meta( $id, '_b2bking_rf_shared', true ) && '' !== $key;
+		$ok  = self::codematrix_b2b_registration_file_record( $id ) && get_post_meta( $id, '_b2bking_rf_shared', true ) && '' !== $key;
 		if ( ! $ok || ! hash_equals( self::share_key( $id ), $key ) ) {
 			wp_die( esc_html__( 'This file could not be opened.', 'b2bking' ), '', array( 'response' => 404 ) );
 		}
@@ -401,7 +401,7 @@ class B2bking_Registration_Files {
 	/**
 	 * Hash of this browser's anonymous-upload token (a random cookie), or '' when there is none. With $create, sets one.
 	 */
-	private static function uploader_hash( $create = false ) {
+	private static function codematrix_b2b_uploader_hash( $create = false ) {
 		$name  = 'b2bking_rf_uploader';
 		$token = isset( $_COOKIE[ $name ] ) ? sanitize_key( wp_unslash( $_COOKIE[ $name ] ) ) : '';
 		if ( ! preg_match( '/^[a-f0-9]{32}$/', $token ) ) {
@@ -417,7 +417,7 @@ class B2bking_Registration_Files {
 		return hash( 'sha256', 'b2bking-uploader|' . $token );
 	}
 
-	private static function schedule_cleanup() {
+	private static function codematrix_b2b_schedule_cleanup() {
 		if ( self::background() ) {
 			if ( false === as_next_scheduled_action( self::CLEANUP_HOOK, array(), self::GROUP ) ) {
 				as_schedule_recurring_action( time() + DAY_IN_SECONDS, DAY_IN_SECONDS, self::CLEANUP_HOOK, array(), self::GROUP, true );
@@ -432,7 +432,7 @@ class B2bking_Registration_Files {
 	 */
 
 	private static function guarded( $id ) {
-		return $id && self::prefixed_attachment( $id ) && ! current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) );
+		return $id && self::codematrix_b2b_registration_file_prefixed_attachment( $id ) && ! current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) );
 	}
 
 	public static function guard_attachment_page() {
@@ -507,7 +507,7 @@ class B2bking_Registration_Files {
 			wp_send_json_error(); // Not one of this customer's registration files: nothing was deleted.
 		}
 		// A file ID may be shared by more than one customer or referenced by an order.
-		// Delete the physical record only after the current user's reference has been removed
+		// Delete the physical codematrix_b2b_registration_file_record only after the current user's reference has been removed
 		// and no remaining registration-field or Purchase Order reference uses this ID.
 		try {
 			$in_use = self::in_use( $id );
@@ -516,7 +516,7 @@ class B2bking_Registration_Files {
 			wp_send_json_error();
 		}
 		if ( ! $in_use ) {
-			if ( self::record( $id ) ) {
+			if ( self::codematrix_b2b_registration_file_record( $id ) ) {
 				wp_delete_post( $id, true );
 			} elseif ( 'attachment' === get_post_type( $id ) && ! wp_get_post_parent_id( $id ) ) {
 				wp_delete_attachment( $id, true );
@@ -529,7 +529,7 @@ class B2bking_Registration_Files {
 	 * Storage
 	 */
 
-	private static function record( $id ) {
+	private static function codematrix_b2b_registration_file_record( $id ) {
 		$id   = absint( $id );
 		$post = $id ? get_post( $id ) : null;
 		return ( $post && self::POST_TYPE === $post->post_type ) ? $post : null;
@@ -538,7 +538,7 @@ class B2bking_Registration_Files {
 	/**
 	 * An unattached media file named with the B2BKing upload prefix (an older or standard B2BKing upload).
 	 */
-	private static function prefixed_attachment( $id ) {
+	private static function codematrix_b2b_registration_file_prefixed_attachment( $id ) {
 		$prefix = (string) apply_filters( 'b2bking_uploaded_file_prefix', 'b2bking-' );
 		$post   = get_post( $id );
 		if ( '' === $prefix || ! $post || 'attachment' !== $post->post_type || $post->post_parent ) {
@@ -1534,7 +1534,7 @@ class B2bking_Registration_Files {
 
 	private static function finish( $id ) {
 		$cleanup = get_post_meta( $id, '_b2bking_rf_cleanup', true );
-		if ( ! self::record( $id ) || ! is_array( $cleanup ) || empty( $cleanup['file'] ) ) {
+		if ( ! self::codematrix_b2b_registration_file_record( $id ) || ! is_array( $cleanup ) || empty( $cleanup['file'] ) ) {
 			return false;
 		}
 		delete_post_meta( $id, '_wp_attached_file' );
