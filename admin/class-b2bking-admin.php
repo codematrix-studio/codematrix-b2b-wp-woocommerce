@@ -6135,7 +6135,7 @@ class B2bking_Admin{
 				<div id="b2bking_condition_number_1" class="b2bking_rule_condition_container">
 					<select class="b2bking_dynamic_rule_condition_name b2bking_condition_identifier_1">
 						<option value="cart_total_quantity"><?php esc_html_e('Cart Total Quantity','b2bking'); ?></option>
-						<option value="selected_products_total_quantity"><?php echo B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity_label(); ?></option>
+						<option value="selected_products_total_quantity"><?php echo B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity_label(); ?></option>
 						<option value="cart_total_value"><?php esc_html_e('Cart Total Value','b2bking'); ?></option>
 						<option value="category_product_quantity"><?php esc_html_e('Category / Tag Product Quantity','b2bking'); ?></option>
 						<option value="category_product_value"><?php esc_html_e('Category / Tag Product Value','b2bking'); ?></option>
@@ -16287,7 +16287,7 @@ class B2bking_Admin{
 			    'transfer_subaccounts_from_placeholder' => esc_html__('Source account (transfer from)...', 'b2bking'),
 			    'transfer_subaccounts_to_placeholder' => esc_html__('Target account (transfer to)...', 'b2bking'),
 			    'cart_total_quantity' => esc_html__('Cart Total Quantity', 'b2bking'),
-			    'applicable_products_total_quantity' => B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity_label(),
+			    'applicable_products_total_quantity' => B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity_label(),
 			    'cart_total_value' => esc_html__('Cart Total Value', 'b2bking'),
 			    'category_product_quantity' => esc_html__('Category / Tag Product Quantity', 'b2bking'),
 			    'category_product_value' => esc_html__('Category / Tag Product Value', 'b2bking'),
