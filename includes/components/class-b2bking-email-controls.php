@@ -18,9 +18,9 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 		}
 
 		private function __construct() {
-			add_filter( 'woocommerce_locate_template', array( $this, 'maybe_use_custom_template' ), 1, 3 );
-			add_filter( 'b2bking_recipient_new_message', array( $this, 'new_message_recipient' ), 5, 2 );
-			add_filter( 'b2bking_recipient_new_message_quote', array( $this, 'new_message_quote_recipient' ), 5, 2 );
+			add_filter( 'woocommerce_locate_template', array( $this, 'codematrix_b2b_email_controls_maybe_use_custom_template' ), 1, 3 );
+			add_filter( 'b2bking_recipient_new_message', array( $this, 'codematrix_b2b_email_controls_new_message_recipient' ), 5, 2 );
+			add_filter( 'b2bking_recipient_new_message_quote', array( $this, 'codematrix_b2b_email_controls_new_message_quote_recipient' ), 5, 2 );
 			foreach ( array(
 				'b2bking_new_customer_email',
 				'b2bking_new_customer_requires_approval_email',
@@ -44,7 +44,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 
 			$email_id  = isset( $_POST['email_id'] ) ? sanitize_text_field( wp_unslash( $_POST['email_id'] ) ) : '';
 			$recipient = isset( $_POST['recipient'] ) ? sanitize_email( wp_unslash( $_POST['recipient'] ) ) : '';
-			$emails    = $this->get_emails();
+			$emails    = $this->codematrix_b2b_email_controls_get_emails();
 			if ( ! isset( $emails[ $email_id ] ) || ! is_email( $recipient ) ) {
 				wp_send_json_error( array( 'message' => esc_html__( 'Invalid email type or recipient address.', 'b2bking' ) ) );
 			}
@@ -86,7 +86,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'Failed to send test email. Check your site\'s mail configuration.', 'b2bking' ) ) );
 		}
 
-		public function get_emails() {
+		public function codematrix_b2b_email_controls_get_emails() {
 			return array(
 				'b2bking_new_customer_email'                   => array(
 					'title'              => esc_html__( 'New Customer', 'b2bking' ),
@@ -214,7 +214,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 			);
 		}
 
-		public function get_wc_option_name( $email_id ) {
+		public function codematrix_b2b_email_controls_get_wc_option_name( $email_id ) {
 			return 'woocommerce_' . $email_id . '_settings';
 		}
 
@@ -222,7 +222,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 			if ( ! function_exists( 'WC' ) || ! WC()->mailer() ) {
 				return null;
 			}
-			foreach ( WC()->mailer()->get_emails() as $e ) {
+			foreach ( WC()->mailer()->codematrix_b2b_email_controls_get_emails() as $e ) {
 				if ( isset( $e->id ) && $e->id === $email_id ) {
 					return $e;
 				}
@@ -230,25 +230,25 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 			return null;
 		}
 
-		public function new_message_recipient( $recipient, $conversation_id ) {
+		public function codematrix_b2b_email_controls_new_message_recipient( $recipient, $conversation_id ) {
 			$settings = get_option( 'b2bking_email_controls_settings', array() );
 			$setting  = isset( $settings['virtual_recipients']['new_message'] ) ? sanitize_text_field( $settings['virtual_recipients']['new_message'] ) : '';
 			return '' !== $setting ? $setting : $recipient;
 		}
 
-		public function new_message_quote_recipient( $recipient, $conversation_id ) {
+		public function codematrix_b2b_email_controls_new_message_quote_recipient( $recipient, $conversation_id ) {
 			$settings = get_option( 'b2bking_email_controls_settings', array() );
 			$setting  = isset( $settings['virtual_recipients']['quote'] ) ? sanitize_text_field( $settings['virtual_recipients']['quote'] ) : '';
 			return '' !== $setting ? $setting : $recipient;
 		}
 
-		public function maybe_use_custom_template( $template, $template_name, $template_path ) {
+		public function codematrix_b2b_email_controls_maybe_use_custom_template( $template, $template_name, $template_path ) {
 			if ( strpos( $template_path, B2BKING_DIR ) === false ) {
 				return $template;
 			}
 
 			$settings = get_option( 'b2bking_email_controls_settings', array() );
-			foreach ( $this->get_emails() as $email_id => $email ) {
+			foreach ( $this->codematrix_b2b_email_controls_get_emails() as $email_id => $email ) {
 				if ( ! isset( $settings[ $email_id ]['custom_enabled'] ) || 'yes' !== $settings[ $email_id ]['custom_enabled'] ) {
 					continue;
 				}
@@ -266,7 +266,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 		}
 
 		public function render_custom_content( $email_id, $context, $plain_text = false ) {
-			$emails   = $this->get_emails();
+			$emails   = $this->codematrix_b2b_email_controls_get_emails();
 			$settings = get_option( 'b2bking_email_controls_settings', array() );
 			$content  = isset( $settings[ $email_id ]['custom_content'] ) && '' !== trim( $settings[ $email_id ]['custom_content'] ) ? $settings[ $email_id ]['custom_content'] : $emails[ $email_id ]['default_content'];
 
@@ -305,7 +305,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 		}
 
 		public function replace_subject_placeholders( $text, $object = false, $email = false ) {
-			$emails = $this->get_emails();
+			$emails = $this->codematrix_b2b_email_controls_get_emails();
 			if ( ! is_object( $email ) || empty( $email->id ) || ! isset( $emails[ $email->id ] ) ) {
 				return $text;
 			}
@@ -487,7 +487,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 				}
 			}
 
-			foreach ( $this->get_emails() as $email_id => $email ) {
+			foreach ( $this->codematrix_b2b_email_controls_get_emails() as $email_id => $email ) {
 				$output[ $email_id ] = array(
 					'custom_enabled' => 'no',
 					'custom_content' => '',
@@ -503,7 +503,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 		}
 
 		public function sanitize_wc_settings( $input, $email_id ) {
-			$existing = get_option( $this->get_wc_option_name( $email_id ), array() );
+			$existing = get_option( $this->codematrix_b2b_email_controls_get_wc_option_name( $email_id ), array() );
 			$output   = is_array( $existing ) ? $existing : array();
 
 			if ( ! is_array( $input ) ) {
@@ -523,7 +523,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 				$output['heading'] = sanitize_text_field( $input['subject_heading'] );
 			}
 
-			$emails = $this->get_emails();
+			$emails = $this->codematrix_b2b_email_controls_get_emails();
 			if ( isset( $input['audience'], $emails[ $email_id ]['audience_options'][ $input['audience'] ] ) ) {
 				$output['audience'] = $input['audience'];
 			}
@@ -595,7 +595,7 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 					<?php endif; ?>
 
 					<div class="ui styled accordion b2bking_accordion b2bking_settings_accordion b2bking_email_settings_accordion">
-						<?php foreach ( $this->get_emails() as $email_id => $email ) : ?>
+						<?php foreach ( $this->codematrix_b2b_email_controls_get_emails() as $email_id => $email ) : ?>
 							<?php $this->codematrix_b2b_email_controls_render_email_panel( $email_id, $email ); ?>
 						<?php endforeach; ?>
 					</div>
@@ -605,11 +605,11 @@ if ( ! class_exists( 'B2bking_Email_Controls' ) ) {
 		}
 
 		private function codematrix_b2b_email_controls_render_email_panel( $email_id, $email ) {
-			$wc_settings  = get_option( $this->get_wc_option_name( $email_id ), array() );
+			$wc_settings  = get_option( $this->codematrix_b2b_email_controls_get_wc_option_name( $email_id ), array() );
 			$all_controls = get_option( 'b2bking_email_controls_settings', array() );
 			$wc_settings  = is_array( $wc_settings ) ? $wc_settings : array();
 			$controls     = isset( $all_controls[ $email_id ] ) && is_array( $all_controls[ $email_id ] ) ? $all_controls[ $email_id ] : array();
-			$option_name = $this->get_wc_option_name( $email_id );
+			$option_name = $this->codematrix_b2b_email_controls_get_wc_option_name( $email_id );
 			if ( isset( $wc_settings['enabled'] ) ) {
 				$enabled = $wc_settings['enabled'];
 			} else {
