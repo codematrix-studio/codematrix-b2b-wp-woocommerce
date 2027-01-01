@@ -1291,3 +1291,36 @@ Audited `get_offer_quantity_total()`, `get_substitute_user_id()`, `is_manual_bac
 - `get_product_meta_applies_variations()` currently returns `true` unconditionally. The previous metadata-based branch below that return is unreachable. Multiple Dynamic Rules call sites depend on the current unconditional behavior. Do not remove the early return or reactivate the old setting logic as part of a naming-only task.
 
 **No methods were renamed.** These methods have active consumers in Core, Admin, Public and MCP. The product quantity methods have a broad Dynamic Rules call graph, and the variation helper is intentionally forced to `true` in the current implementation. Preserve all existing names, argument order, metadata keys and filters pending a separate compatibility decision. Call counts are limited to the inspected active PHP subset.
+
+
+## 55. Global Helper: locale, product access, visibility and tier formatting
+
+Audited methods: `switch_to_user_locale()`, `restore_locale()`, `wc_get_product_bk()`, `group_has_product()`, `get_rules_apply_priority()`, `apply_tax_to_tiers()`, `convert_price_tiers()`, `price_is_already_formatted()`, `has_b2b_application_pending()`.
+
+### Call-site findings
+
+The following counts are direct textual invocations in the 12 inspected active PHP files (not a claim of whole-repository coverage):
+
+- `wc_get_product_bk()`: 10 calls in Core.
+- `group_has_product()`: 2 calls in Admin.
+- `get_rules_apply_priority()`: 20 calls in Public Dynamic Rules.
+- `apply_tax_to_tiers()`: 3 calls in Core.
+- `convert_price_tiers()`: 25 calls: 8 Core and 17 Public.
+- `price_is_already_formatted()`: 2 calls in Public.
+- `has_b2b_application_pending()`: 6 calls in Public.
+- No direct calls to `switch_to_user_locale()` or `restore_locale()` found in those 12 files. This does not exclude calls from templates or other repository files.
+
+### Contracts and behavior
+
+- `switch_to_user_locale($email_address)` resolves a WordPress user by email, switches to that user's locale and reloads the `b2bking` text domain. `restore_locale()` restores the previous locale and reloads the plugin text domain. Keep these methods paired; they manipulate WordPress locale state and the `plugin_locale` filter. The `b2bking` text domain and language path are integration contracts.
+- `wc_get_product_bk($product_id)` returns an object argument unchanged, returns empty/zero input unchanged, otherwise caches the result of `wc_get_product()` in the global `$b2bking_product_objects` array. Do not confuse it with WooCommerce's `wc_get_product()`.
+- `group_has_product($group_id, $product_id)` evaluates category-based visibility when the global all-products-visible option is disabled. It normalizes variations to their parent, respects manual visibility override, and checks category user/group term metadata. Relevant option, taxonomy filter and metadata names beginning `b2bking_` are persisted/plugin integration contracts.
+- `get_rules_apply_priority($rules)` first applies `b2bking_applied_rules`; if any rule has a nonzero `b2bking_standard_rule_priority`, it retains only rules with the highest such priority. Otherwise it returns the filtered input list. The filter and metadata key are external contracts.
+- `apply_tax_to_tiers($tieredpricing, $product)` parses semicolon-separated tiers, converts each tier's price component through `tofloat()` and the plugin's WooCommerce display-price wrapper, then rebuilds the tier string. Preserve the serialized delimiter/field structure.
+- `convert_price_tiers($price_tiers_original, $product)` normalizes tier strings, supports product types through `b2bking_tiered_pricing_supported_product_types`, applies customer-specific tiers and dynamic tiered-price rules, and handles percentage mode and flat-value subtraction through filters. It also uses stored product/customer pricing metadata. This is a high-fan-out method; no rename should be attempted without tracing all 25 inspected calls and the full tier-table data flow.
+- `price_is_already_formatted($price)` returns true when the input contains the WooCommerce currency symbol, comma or period. Its heuristic is intentionally broader than numeric validation; callers should not assume it proves a value is valid currency.
+- `has_b2b_application_pending($user_id)` checks `b2bking_b2b_application_pending`; an already-B2B user normally returns false unless `b2bking_allow_b2b_user_application` permits another application. Preserve the filter and user-meta key.
+
+### Naming decision
+
+No methods were renamed in this pass. Several methods have multiple consumers or manipulate locale state, cached product objects, visibility metadata, or serialized tier data. The absence of calls in the inspected subset is not proof that locale methods are unused elsewhere. Their current names remain unchanged pending a complete repository-wide reference check.
