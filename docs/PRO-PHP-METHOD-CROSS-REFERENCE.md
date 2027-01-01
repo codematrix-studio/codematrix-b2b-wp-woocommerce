@@ -1688,3 +1688,16 @@ No hooks, AJAX action names, metadata keys, option/transient names, file format 
 Исправлено: все 70 приватных static-методов именно активного, подключаемого bootstrap файла получили префикс `codematrix_b2b_registration_file_`; соответствующие внутренние вызовы `self::` обновлены. Для каждого метода проверено новое объявление, отсутствие старого приватного объявления и отсутствие старых вызовов `self::` в этом файле. Публичные методы, AJAX actions, nonce actions, option/meta keys, hooks и формат хранения не менялись.
 
 Файл с альтернативным путём из раздела 62 не подключается через найденный bootstrap include; его прежняя миграция не заменяла необходимость изменить активный файл. Коммит активного файла: `bb680bf58a019b8d567245c1fc67449f382747c4`. Тесты и CI не запускались.
+
+
+## 76. Reflection tests — synchronized private method names
+
+После сверки CI обновлены тестовые обращения к приватным методам, переименованным в Dynamic Rules Pro, Group Rules Pro, MCP и активном Registration Files. Исправлены как прямые `ReflectionMethod`, так и вызовы через тестовый helper `invoke_private_static()`. Обновлены только строки с именами приватных методов; публичные API и runtime identifiers не менялись.
+
+Проверка GitHub Actions на коммите `a3d6412b8fe18c4f3cd05b056a3393bd16cdf55e`:
+- PHP syntax check всех отслеживаемых PHP-файлов: успешно на PHP 8.2, 8.3, 8.4 и 8.5.
+- `tests/php/validation-tests.php`: успешно на всех четырёх версиях PHP.
+- JavaScript regression tests: падает существующий тест №980 `abandoned verified quote uploads are scheduled for cleanup and submitted files are preserved`; к PHP-переименованиям он не относится по месту выполнения, но причина пока отдельно не исследована.
+- WordPress runtime smoke на коммите `0511dafd4041a328ed17b5f346473e3312784f55` прошёл проверки Reflection и Registration Files, но завершился на проверке Customer Pricing: `removes an individual sale price from optimized Price Storage while preserving the regular price`. Причина этого отдельного функционального сбоя пока не установлена.
+
+Итого: PHP-синтаксис и standalone PHP validation подтверждены CI; полный CI пока не зелёный. Не заявлять общий успех CI до устранения двух независимых тестовых сбоев.
