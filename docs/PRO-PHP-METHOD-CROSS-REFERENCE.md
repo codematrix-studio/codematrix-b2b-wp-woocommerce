@@ -1539,3 +1539,16 @@ The migration covered:
 Public methods were intentionally left unchanged because they are called by other plugin components or registered as WordPress/WooCommerce callbacks: `init`, `enabled`, `can_accept_upload`, `register_post_type`, `handle_upload`, `maybe_serve`, `file_link`, `file_url`, `claim`, `file_info`, `download_mode`, `before_delete_post`, `serve_shared`, `cleanup`, `guard_attachment_page`, `guard_redirect`, `guard_oembed`, `crm_remove`, `key_notice`, `new_key`, `legacy_count`, `status`, `tick`, `watchdog`, `enqueue`, `render_section`, `ajax_status`, `ajax_start`, and `ajax_run_step`.
 
 No hooks, AJAX action names, metadata keys, option/transient names, file format fields, storage paths or serialized values were renamed. Verification confirmed that reversing only the new method declarations and `self::` calls reproduces the pre-migration file byte-for-byte. This confirms the change did not alter comments, strings, variable names or other runtime identifiers. The repository workflow API returned no workflow runs for the latest push; CI is therefore not reported as passed.
+
+
+## 63. Group Rules Pro — private persistence methods
+
+В `modules/group-rules/class-group-rules-pro.php` переименованы пять внутренних методов сохранения и отката данных. Обновлены только объявления `private function` и соответствующие вызовы `$this->...`:
+
+- `persist_rule_meta` → `codematrix_b2b_group_rule_persist_rule_meta`
+- `restore_rule_meta_snapshot` → `codematrix_b2b_group_rule_restore_rule_meta_snapshot`
+- `invalidate_account_parent_order_data` → `codematrix_b2b_group_rule_invalidate_account_parent_order_data`
+- `persist_bulk_rule_status` → `codematrix_b2b_group_rule_persist_bulk_rule_status`
+- `persist_rule_order` → `codematrix_b2b_group_rule_persist_rule_order`
+
+Это приватные методы класса, используемые внутренними вызовами. Публичные методы, WordPress/WooCommerce hooks, meta-ключи и сохраняемые значения не переименовывались. Проверка текущего файла: старые имена отсутствуют в коде; тесты и CI в рамках этого прохода не запускались.
