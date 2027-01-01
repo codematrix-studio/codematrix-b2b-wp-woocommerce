@@ -1385,7 +1385,7 @@ class B2bking_Registration_Files {
 		if ( 'running' !== $job['status'] ) {
 			return;
 		}
-		$token = self::lock();
+		$token = self::codematrix_b2b_registration_file_lock();
 		if ( ! $token ) {
 			return;
 		}
@@ -1401,7 +1401,7 @@ class B2bking_Registration_Files {
 				self::beat( $token );
 			}
 			if ( ! $more ) {
-				self::complete();
+				self::codematrix_b2b_registration_file_complete();
 			} elseif ( $background ) {
 				self::schedule_tick( true );
 			}
@@ -1415,7 +1415,7 @@ class B2bking_Registration_Files {
 		$pending = self::codematrix_b2b_registration_file_query_int( self::codematrix_b2b_registration_file_pending_sql( 'c.post_id', 'ORDER BY c.post_id ASC LIMIT 1' ) );
 		if ( $pending ) {
 			// A file switched by an interrupted run: finish removing its unencrypted copies.
-			self::bump( self::codematrix_b2b_registration_file_finish( $pending ) ? 'protected' : self::skip( $pending, 'other' ) );
+			self::codematrix_b2b_registration_file_bump( self::codematrix_b2b_registration_file_finish( $pending ) ? 'protected' : self::codematrix_b2b_registration_file_skip( $pending, 'other' ) );
 			return true;
 		}
 		$id      = self::codematrix_b2b_registration_file_query_int( self::codematrix_b2b_registration_file_candidate_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
@@ -1433,7 +1433,7 @@ class B2bking_Registration_Files {
 		}
 		$outcome = self::codematrix_b2b_registration_file_process( $id, $token, $context );
 		if ( '' !== $outcome ) {
-			self::bump( $outcome );
+			self::codematrix_b2b_registration_file_bump( $outcome );
 		}
 		return true;
 	}
@@ -1453,7 +1453,7 @@ class B2bking_Registration_Files {
 		$tries    = explode( ':', (string) get_post_meta( $id, '_b2bking_rf_try', true ) );
 		$attempts = ( 2 === count( $tries ) && $tries[0] === $run ) ? (int) $tries[1] + 1 : 1;
 		if ( $attempts > 3 ) {
-			return self::skip( $id, 'other' );
+			return self::codematrix_b2b_registration_file_skip( $id, 'other' );
 		}
 		update_post_meta( $id, '_b2bking_rf_try', $run . ':' . $attempts );
 
@@ -1463,11 +1463,11 @@ class B2bking_Registration_Files {
 		if ( ! $source || ! @is_file( $source ) ) { // phpcs:ignore
 			$source = $attached;
 		}
-		if ( self::is_remote( $id ) ) {
-			return self::skip( $id, 'remote' );
+		if ( self::codematrix_b2b_registration_file_is_remote( $id ) ) {
+			return self::codematrix_b2b_registration_file_skip( $id, 'remote' );
 		}
 		if ( ! $attached || ! $source || ! @is_file( $source ) ) { // phpcs:ignore
-			return self::skip( $id, 'missing' );
+			return self::codematrix_b2b_registration_file_skip( $id, 'missing' );
 		}
 		// Another attachment (for example a WPML duplicate or a product image) uses the same file: leave both untouched.
 		$shared_file = $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_wp_attached_file' AND meta_value = %s AND post_id <> %d LIMIT 1", get_post_meta( $id, '_wp_attached_file', true ), $id ) );
@@ -1475,19 +1475,19 @@ class B2bking_Registration_Files {
 			throw new RuntimeException( __( 'Shared attachment references could not be checked before migration.', 'b2bking' ) );
 		}
 		if ( $shared_file ) {
-			return self::skip( $id, 'other' );
+			return self::codematrix_b2b_registration_file_skip( $id, 'other' );
 		}
 		clearstatcache( true, $source );
 		$size   = @filesize( $source ); // phpcs:ignore
 		$mtime  = @filemtime( $source ); // phpcs:ignore
 		$inside = 0 === strpos( wp_normalize_path( $attached ), wp_normalize_path( trailingslashit( $uploads['basedir'] ) ) );
 		if ( false === $size || ! $inside || ! @is_readable( $source ) || ! wp_is_writable( dirname( $attached ) ) || ! self::codematrix_b2b_registration_file_ready( $size ) ) { // phpcs:ignore
-			return self::skip( $id, 'other' );
+			return self::codematrix_b2b_registration_file_skip( $id, 'other' );
 		}
 
 		$file_token = self::codematrix_b2b_registration_file_token();
 		if ( '' === $file_token ) {
-			return self::skip( $id, 'other' );
+			return self::codematrix_b2b_registration_file_skip( $id, 'other' );
 		}
 		// Copy and verify first. The staged path lets an interrupted run remove a half-written copy.
 		$relative = self::codematrix_b2b_registration_file_relative_path( $file_token );
@@ -1502,7 +1502,7 @@ class B2bking_Registration_Files {
 		clearstatcache( true, $source );
 		if ( false === $stored || @filesize( $source ) !== $size || @filemtime( $source ) !== $mtime ) { // phpcs:ignore
 			self::codematrix_b2b_registration_file_discard_staged( $id );
-			return self::skip( $id, 'other' );
+			return self::codematrix_b2b_registration_file_skip( $id, 'other' );
 		}
 		if ( ! self::owns_lock( $token ) ) {
 			// Another runner took over after a long pause: drop only this copy and let it continue.
@@ -1529,7 +1529,7 @@ class B2bking_Registration_Files {
 			self::codematrix_b2b_registration_file_discard_staged( $id );
 			return '';
 		}
-		return self::codematrix_b2b_registration_file_finish( $id ) ? 'protected' : self::skip( $id, 'other' );
+		return self::codematrix_b2b_registration_file_finish( $id ) ? 'protected' : self::codematrix_b2b_registration_file_skip( $id, 'other' );
 	}
 
 	private static function codematrix_b2b_registration_file_finish( $id ) {
@@ -1617,13 +1617,13 @@ class B2bking_Registration_Files {
 		}
 	}
 
-	private static function skip( $id, $reason ) {
+	private static function codematrix_b2b_registration_file_skip( $id, $reason ) {
 		update_post_meta( $id, '_b2bking_rf_skip', $reason );
 		delete_post_meta( $id, '_b2bking_rf_try' );
 		return $reason;
 	}
 
-	private static function bump( $outcome ) {
+	private static function codematrix_b2b_registration_file_bump( $outcome ) {
 		$job = self::codematrix_b2b_registration_file_job();
 		$key = in_array( $outcome, array( 'protected', 'missing', 'remote' ), true ) ? $outcome : 'other';
 		$job['done']++;
@@ -1632,7 +1632,7 @@ class B2bking_Registration_Files {
 		self::codematrix_b2b_registration_file_save_job( $job );
 	}
 
-	private static function complete() {
+	private static function codematrix_b2b_registration_file_complete() {
 		$job             = self::codematrix_b2b_registration_file_job();
 		$job['status']   = 'done';
 		$job['finished'] = time();
@@ -1645,7 +1645,7 @@ class B2bking_Registration_Files {
 	 * True when the attachment is served from somewhere other than this site's uploads folder (for example a
 	 * media offload service). B2BKing can't remove that copy, so such files are left as they are.
 	 */
-	private static function is_remote( $id ) {
+	private static function codematrix_b2b_registration_file_is_remote( $id ) {
 		$url     = wp_get_attachment_url( $id );
 		$uploads = wp_get_upload_dir();
 		if ( ! $url || empty( $uploads['baseurl'] ) ) {
@@ -1659,7 +1659,7 @@ class B2bking_Registration_Files {
 	 * Single runner lock and background scheduling (same approach as the price storage job)
 	 */
 
-	private static function lock() {
+	private static function codematrix_b2b_registration_file_lock() {
 		global $wpdb;
 		$token = wp_generate_uuid4();
 		$value = $token . '|' . ( time() + 300 );
