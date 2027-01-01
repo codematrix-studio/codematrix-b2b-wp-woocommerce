@@ -1272,7 +1272,7 @@ Audited `get_offer_quantity_total()`, `get_substitute_user_id()`, `is_manual_bac
 
 - `get_offer_quantity_total()`: 1 call in Public Dynamic Rules.
 - `get_substitute_user_id()`: 2 calls, in Core and Public bootstrap paths.
-- `is_manual_backend_order_price()`: 4 calls outside Global Helper (3 in Core and 1 additional call in the inspected Core flow); it is also called twice internally by `get_top_parent_account()` and `get_substitute_user_id()`. The direct scan surfaced 3 Core call sites plus the two helper-internal calls; the method's filter can extend behavior externally.
+- `is_manual_backend_order_price()`: 3 direct calls in Core, plus 2 calls internally from `get_top_parent_account()` and `get_substitute_user_id()`. One additional Core occurrence is a comment, not an invocation. The method's filter can extend behavior externally.
 - `update_sort_order()`: 1 call in Admin and 1 internal call from `duplicate_post()`.
 - `update_title()`: 1 call in Core, for custom-field title updates.
 - `update_status()`: 1 call in Core, 1 in MCP and 4 in Dynamic Rules; other search hits named `$order->update_status()` are WooCommerce order methods, not this helper.
