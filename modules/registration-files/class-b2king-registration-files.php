@@ -266,7 +266,7 @@ class B2bking_Registration_Files {
 		if ( ! self::codematrix_b2b_registration_file_record( $id ) ) {
 			return wp_get_attachment_url( $id );
 		}
-		$key = get_post_meta( $id, '_b2bking_rf_shared', true ) ? self::share_key( $id ) : '';
+		$key = get_post_meta( $id, '_b2bking_rf_shared', true ) ? self::codematrix_b2b_registration_file_share_key( $id ) : '';
 		if ( '' !== $key ) {
 			return add_query_arg( array( 'action' => 'b2bking_file', 'file' => absint( $id ), 'key' => $key ), admin_url( 'admin-ajax.php' ) );
 		}
@@ -304,7 +304,7 @@ class B2bking_Registration_Files {
 			$mine = hash_equals( $uploader, self::codematrix_b2b_uploader_hash() );
 		} else {
 			// Uploaded before uploads were tied to the browser (always a public B2BKing attachment then): the earlier rule.
-			$mine = ! $codematrix_b2b_registration_file_record && self::codematrix_b2b_registration_file_prefixed_attachment( $id ) && ! self::in_use( $id );
+			$mine = ! $codematrix_b2b_registration_file_record && self::codematrix_b2b_registration_file_prefixed_attachment( $id ) && ! self::codematrix_b2b_registration_file_in_use( $id );
 		}
 		if ( ! $mine ) {
 			return 0;
@@ -367,7 +367,7 @@ class B2bking_Registration_Files {
 		$id  = isset( $_GET['file'] ) ? absint( $_GET['file'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$key = isset( $_GET['key'] ) ? sanitize_key( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$ok  = self::codematrix_b2b_registration_file_record( $id ) && get_post_meta( $id, '_b2bking_rf_shared', true ) && '' !== $key;
-		if ( ! $ok || ! hash_equals( self::share_key( $id ), $key ) ) {
+		if ( ! $ok || ! hash_equals( self::codematrix_b2b_registration_file_share_key( $id ), $key ) ) {
 			wp_die( esc_html__( 'This file could not be opened.', 'b2bking' ), '', array( 'response' => 404 ) );
 		}
 		self::serve( $id, true );
@@ -390,7 +390,7 @@ class B2bking_Registration_Files {
 			}
 		}
 		foreach ( $ids as $id ) {
-			if ( self::in_use( $id ) ) {
+			if ( self::codematrix_b2b_registration_file_in_use( $id ) ) {
 				update_post_meta( $id, '_b2bking_rf_claimed', 1 ); // Used without a claim: leave it out of later runs.
 			} else {
 				wp_delete_post( $id, true );
@@ -431,13 +431,13 @@ class B2bking_Registration_Files {
 	 * Older uploads that are still regular media
 	 */
 
-	private static function guarded( $id ) {
+	private static function codematrix_b2b_registration_file_guarded( $id ) {
 		return $id && self::codematrix_b2b_registration_file_prefixed_attachment( $id ) && ! current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) );
 	}
 
 	public static function guard_attachment_page() {
 		global $wp_query;
-		if ( is_attachment() && self::guarded( get_queried_object_id() ) ) {
+		if ( is_attachment() && self::codematrix_b2b_registration_file_guarded( get_queried_object_id() ) ) {
 			$wp_query->set_404();
 			status_header( 404 );
 			nocache_headers();
@@ -449,11 +449,11 @@ class B2bking_Registration_Files {
 	 */
 	public static function guard_redirect( $redirect_url ) {
 		$id = max( absint( get_query_var( 'p' ) ), absint( get_query_var( 'page_id' ) ), absint( get_query_var( 'attachment_id' ) ) );
-		return self::guarded( $id ) ? false : $redirect_url;
+		return self::codematrix_b2b_registration_file_guarded( $id ) ? false : $redirect_url;
 	}
 
 	public static function guard_oembed( $post_id ) {
-		return self::guarded( $post_id ) ? 0 : $post_id;
+		return self::codematrix_b2b_registration_file_guarded( $post_id ) ? 0 : $post_id;
 	}
 
 	/**
@@ -510,12 +510,12 @@ class B2bking_Registration_Files {
 		// Delete the physical codematrix_b2b_registration_file_record only after the current user's reference has been removed
 		// and no remaining registration-field or Purchase Order reference uses this ID.
 		try {
-			$in_use = self::in_use( $id );
+			$codematrix_b2b_registration_file_in_use = self::codematrix_b2b_registration_file_in_use( $id );
 		} catch ( Throwable $error ) {
 			self::log( 'A registration file was retained because its remaining references could not be checked.' );
 			wp_send_json_error();
 		}
-		if ( ! $in_use ) {
+		if ( ! $codematrix_b2b_registration_file_in_use ) {
 			if ( self::codematrix_b2b_registration_file_record( $id ) ) {
 				wp_delete_post( $id, true );
 			} elseif ( 'attachment' === get_post_type( $id ) && ! wp_get_post_parent_id( $id ) ) {
@@ -550,7 +550,7 @@ class B2bking_Registration_Files {
 	/**
 	 * Whether an account or order refers to this file ID.
 	 */
-	private static function in_use( $id ) {
+	private static function codematrix_b2b_registration_file_in_use( $id ) {
 		global $wpdb;
 		$id   = (string) absint( $id );
 		$keys = self::field_keys(); // Only file fields: other fields can hold any number (postcodes, phone numbers).
@@ -563,9 +563,9 @@ class B2bking_Registration_Files {
 				return true;
 			}
 		}
-		return self::is_po_reference( $id );
+		return self::codematrix_b2b_registration_file_is_po_reference( $id );
 	}
-	private static function is_po_reference( $id ) {
+	private static function codematrix_b2b_registration_file_is_po_reference( $id ) {
 		global $wpdb;
 		$id = (string) absint( $id );
 		if ( '' === $id || '0' === $id ) {
@@ -578,7 +578,7 @@ class B2bking_Registration_Files {
 		if ( $classic_reference ) {
 			return true;
 		}
-		$orders = self::orders_meta_table();
+		$orders = self::codematrix_b2b_registration_file_orders_meta_table();
 		if ( ! $orders ) {
 			return false;
 		}
@@ -588,7 +588,7 @@ class B2bking_Registration_Files {
 		}
 		return (bool) $hpos_reference;
 	}
-	private static function orders_meta_table() {
+	private static function codematrix_b2b_registration_file_orders_meta_table() {
 		global $wpdb;
 		static $table = null;
 		if ( null === $table ) {
@@ -601,7 +601,7 @@ class B2bking_Registration_Files {
 		}
 		return $table;
 	}
-	private static function share_key( $id ) {
+	private static function codematrix_b2b_registration_file_share_key( $id ) {
 		$key = self::site_key();
 		return $key ? substr( hash_hmac( 'sha256', 'b2bking-shared-file|' . absint( $id ) . '|' . get_post_meta( $id, '_b2bking_rf_path', true ), $key ), 0, 32 ) : '';
 	}
@@ -1200,7 +1200,7 @@ class B2bking_Registration_Files {
 		}
 		$named = $wpdb->prepare( '(f.meta_value LIKE %s OR f.meta_value LIKE %s)', $wpdb->esc_like( $prefix ) . '%', '%/' . $wpdb->esc_like( $prefix ) . '%' );
 		$sql   = array();
-		foreach ( array_filter( array( $wpdb->postmeta, self::orders_meta_table() ) ) as $table ) {
+		foreach ( array_filter( array( $wpdb->postmeta, self::codematrix_b2b_registration_file_orders_meta_table() ) ) as $table ) {
 			$sql[] = "SELECT p.ID
 				FROM {$table} o
 				INNER JOIN {$wpdb->posts} p ON p.ID = CAST(o.meta_value AS UNSIGNED)
@@ -1420,7 +1420,7 @@ class B2bking_Registration_Files {
 		}
 		$id      = self::query_int( self::candidate_sql( 'DISTINCT p.ID', 'ORDER BY p.ID ASC LIMIT 1' ) );
 		$context = 'registration';
-		if ( $id && self::is_po_reference( $id ) ) {
+		if ( $id && self::codematrix_b2b_registration_file_is_po_reference( $id ) ) {
 			// One legacy attachment can serve both a private registration field and a shared PO link.
 			$context = 'shared';
 		}
