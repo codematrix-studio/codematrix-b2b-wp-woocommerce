@@ -1373,3 +1373,28 @@ Audited 21 methods. Call counts below are direct textual invocations in the 14 i
 ### Naming decision
 
 No method was renamed in this pass. The 159 currency-conversion calls, 56 category-resolution calls, 50 taxonomy-membership calls and 20 group-update calls make mechanical renaming especially risky. Methods with no calls in the inspected subset remain candidates for a broader repository/template search; zero here is not proof of dead code. Existing `b2bking_*` user-meta keys, filters, actions, transient names and third-party integration identifiers are data/API contracts, not method names to migrate.
+
+
+## 57. Global Helper: order stock validation, formatted-price parsing and rounding helpers
+
+Audited methods: `order_has_enough_stock()`, `reverse_wc_price()`, `price_difference_may_be_rounding_error()` and the already-prefixed `codematrix_b2b_wc_get_price_to_display()`.
+
+### Call-site findings
+
+Counts below cover direct textual invocations in eight inspected active PHP files: Core, Admin, Settings, Public, Public Dynamic Rules, Dynamic Rules Pro, MCP and Global Helper. They are not repository-wide totals and do not include third-party extensions.
+
+- `order_has_enough_stock()`: 2 calls, both in Core order-processing logic.
+- `reverse_wc_price()`: 1 call in Core, plus 2 internal calls from `price_difference_may_be_rounding_error()`.
+- `price_difference_may_be_rounding_error()`: 2 calls in Public price-comparison logic.
+- `codematrix_b2b_wc_get_price_to_display()`: 61 calls outside its declaration: 13 in Core, 46 in Public, 1 in Public Dynamic Rules and 1 in Global Helper (`apply_tax_to_tiers()`).
+
+### Contracts and behavior
+
+- `order_has_enough_stock($order_id)` loads the WooCommerce order, iterates line items, obtains the ordered quantity through `woocommerce_order_item_quantity`, and checks each resolved product with `has_enough_stock()`. It returns true when no checked item fails the stock check, and also returns true when the order cannot be loaded. Preserve the filter, order-item iteration and boolean return semantics. The method currently resolves the product using the line item's product ID; this audit did not change variation handling or stock behavior.
+- `reverse_wc_price($price)` strips HTML and non-breaking spaces, reads the configured WooCommerce currency symbol and separators, removes recognized currency symbols and thousands separators, and converts the remaining formatted amount to a float. It is a parser for WooCommerce-formatted display strings, not a general locale-aware money parser. Its current separator fallback and decimal parsing behavior are preserved.
+- `price_difference_may_be_rounding_error($wholesale_price, $retail_price)` converts nonnumeric formatted values through `reverse_wc_price()`, then returns true when two numeric values differ by less than 0.2% of the larger value. This tolerance is broader than a strict decimal-place comparison. Public consumers use it to avoid treating near-equal formatted prices as meaningful differences. Preserve the threshold and boolean semantics.
+- `codematrix_b2b_wc_get_price_to_display($product, $args)` is already named with the agreed `codematrix_b2b_` prefix. It accepts a WooCommerce product object and optional `qty` / `price` arguments, then chooses inclusive or exclusive tax calculation according to cart/checkout or shop display settings and the current customer's VAT-exempt status. Invalid product input returns zero. It deliberately wraps WooCommerce tax helpers rather than simply calling `wc_get_price_to_display()`; its 61 call sites span price tables, variations, cart pricing and rule calculations. Preserve argument defaults, VAT-exemption behavior and the distinction between shop and cart tax display.
+
+### Naming decision
+
+No methods were renamed in this pass. `codematrix_b2b_wc_get_price_to_display()` already follows the target naming convention. The other three methods have active price/order consumers, and their behavior includes stock validation or parsing of formatted currency values. Keep their current names and behavior until any proposed migration is separately checked against all repository files and external integrations. The counts above are limited to the eight inspected files.
