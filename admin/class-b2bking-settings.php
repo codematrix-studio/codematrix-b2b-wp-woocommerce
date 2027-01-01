@@ -29,10 +29,10 @@ class B2bking_Settings {
 				)
 			);
 
-			foreach ( b2bking_email_controls()->get_emails() as $b2bking_email_id => $b2bking_email ) {
+			foreach ( b2bking_email_controls()->codematrix_b2b_email_controls_get_emails() as $b2bking_email_id => $b2bking_email ) {
 				register_setting(
 					'b2bking',
-					b2bking_email_controls()->get_wc_option_name( $b2bking_email_id ),
+					b2bking_email_controls()->codematrix_b2b_email_controls_get_wc_option_name( $b2bking_email_id ),
 					array(
 						'sanitize_callback' => function ( $input ) use ( $b2bking_email_id ) {
 							return b2bking_email_controls()->sanitize_wc_settings( $input, $b2bking_email_id );
