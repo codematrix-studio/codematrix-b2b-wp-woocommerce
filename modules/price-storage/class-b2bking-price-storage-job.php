@@ -172,7 +172,7 @@ class B2bking_Price_Storage_Job {
 			array( 'recommend' => 100000, 'cli' => 5000000 )
 		);
 
-		$collation = self::postmeta_key_collation();
+		$collation = self::codematrix_b2b_price_storage_job_postmeta_key_collation();
 		$engine_ok = false;
 		$engines   = $wpdb->get_results( 'SHOW ENGINES', ARRAY_A );
 		foreach ( (array) $engines as $engine ) {
@@ -193,7 +193,7 @@ class B2bking_Price_Storage_Job {
 			'recommended'    => $bounded || $count >= (int) $thresholds['recommend'],
 			'cli_recommended'=> $bounded || $count >= (int) $thresholds['cli'],
 			'collation'      => $collation,
-			'collation_ok'   => self::supported_collation( $collation ),
+			'collation_ok'   => self::codematrix_b2b_price_storage_job_supported_collation( $collation ),
 			'innodb_ok'      => $engine_ok,
 			'postmeta_engine'=> $postmeta_engine,
 			'postmeta_innodb'=> 'innodb' === $postmeta_engine,
@@ -226,7 +226,7 @@ class B2bking_Price_Storage_Job {
 			}
 		}
 
-		$created = self::create_and_test_table( $analysis['collation'] );
+		$created = self::codematrix_b2b_price_storage_job_create_and_test_table( $analysis['collation'] );
 		if ( is_wp_error( $created ) ) {
 			return $created;
 		}
@@ -357,7 +357,7 @@ class B2bking_Price_Storage_Job {
 			'table_exists' => B2bking_Price_Storage::table_exists( true ),
 			'table_rows'   => self::table_row_count(),
 			'background'   => self::codematrix_b2b_price_storage_job_background_available( $job, $state ),
-			'lock'         => self::lock_status(),
+			'lock'         => self::codematrix_b2b_price_storage_job_lock_status(),
 		);
 	}
 
@@ -418,7 +418,7 @@ class B2bking_Price_Storage_Job {
 		} catch ( Throwable $error ) {
 			self::codematrix_b2b_price_storage_job_record_failure( $error );
 		} finally {
-			self::release_lock( $token );
+			self::codematrix_b2b_price_storage_job_release_lock( $token );
 		}
 		return self::status();
 	}
@@ -958,12 +958,12 @@ class B2bking_Price_Storage_Job {
 		}
 	}
 
-	private static function release_lock( $token ) {
+	private static function codematrix_b2b_price_storage_job_release_lock( $token ) {
 		global $wpdb;
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value LIKE %s", B2bking_Price_Storage::LOCK_OPTION, $wpdb->esc_like( $token . '|' ) . '%' ) );
 	}
 
-	private static function lock_status() {
+	private static function codematrix_b2b_price_storage_job_lock_status() {
 		global $wpdb;
 		$value = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", B2bking_Price_Storage::LOCK_OPTION ) );
 		if ( ! $value ) {
@@ -973,7 +973,7 @@ class B2bking_Price_Storage_Job {
 		return array( 'locked' => true, 'expires' => isset( $parts[1] ) ? (int) $parts[1] : 0 );
 	}
 
-	private static function create_and_test_table( $postmeta_collation ) {
+	private static function codematrix_b2b_price_storage_job_create_and_test_table( $postmeta_collation ) {
 		global $wpdb;
 		$table     = B2bking_Price_Storage::table_name();
 		$key_collation = self::table_key_collation( $postmeta_collation );
@@ -1065,13 +1065,13 @@ class B2bking_Price_Storage_Job {
 		return true;
 	}
 
-	private static function postmeta_key_collation() {
+	private static function codematrix_b2b_price_storage_job_postmeta_key_collation() {
 		global $wpdb;
 		$row = $wpdb->get_row( "SHOW FULL COLUMNS FROM {$wpdb->postmeta} LIKE 'meta_key'", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return isset( $row['Collation'] ) ? strtolower( $row['Collation'] ) : '';
 	}
 
-	private static function supported_collation( $collation ) {
+	private static function codematrix_b2b_price_storage_job_supported_collation( $collation ) {
 		return (bool) preg_match( '/_(?:ci|bin|cs)$/', (string) $collation );
 	}
 
