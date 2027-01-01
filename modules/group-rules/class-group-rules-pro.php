@@ -224,12 +224,12 @@ class B2BKing_Group_Rules_Pro {
      * Clear the subaccount's current aggregate and both affected parent aggregates.
      */
     private function codematrix_b2b_group_rule_invalidate_account_parent_order_data($user_id, $old_parent_id, $new_parent_id) {
-        $this->invalidate_order_data_for_customer($user_id);
+        $this->codematrix_b2b_group_rule_invalidate_order_data_for_customer($user_id);
         if ($old_parent_id > 0) {
-            $this->invalidate_order_data_for_customer($old_parent_id);
+            $this->codematrix_b2b_group_rule_invalidate_order_data_for_customer($old_parent_id);
         }
         if ($new_parent_id > 0 && $new_parent_id !== $old_parent_id) {
-            $this->invalidate_order_data_for_customer($new_parent_id);
+            $this->codematrix_b2b_group_rule_invalidate_order_data_for_customer($new_parent_id);
         }
     }
 
@@ -1941,7 +1941,7 @@ class B2BKing_Group_Rules_Pro {
 	 * Invalidate both the recent-day index and all tracked Group Rules totals
 	 * for a customer account (including its normalized parent account).
 	 */
-	private function invalidate_order_data_for_customer($customer_id){
+	private function codematrix_b2b_group_rule_invalidate_order_data_for_customer($customer_id){
 		$customer_id = absint($customer_id);
 		if (!$customer_id){
 			return;
@@ -1953,7 +1953,7 @@ class B2BKing_Group_Rules_Pro {
 		}
 
 		delete_user_meta($account_id, 'b2bking_user_order_info');
-		self::invalidate_user_totals_cache($account_id);
+		self::codematrix_b2b_group_rule_invalidate_user_totals_cache($account_id);
 	}
 
 	/**
@@ -1971,7 +1971,7 @@ class B2BKing_Group_Rules_Pro {
 			return;
 		}
 
-		$this->invalidate_order_data_for_customer($order->get_customer_id());
+		$this->codematrix_b2b_group_rule_invalidate_order_data_for_customer($order->get_customer_id());
 	}
 
 	/**
@@ -1986,7 +1986,7 @@ class B2BKing_Group_Rules_Pro {
 		unset(self::$order_customer_ids_before_save[$order_id]);
 
 		if ($previous_customer_id > 0){
-			$this->invalidate_order_data_for_customer($previous_customer_id);
+			$this->codematrix_b2b_group_rule_invalidate_order_data_for_customer($previous_customer_id);
 		}
 
 		if (!is_object($order) && function_exists('wc_get_order')){
@@ -1999,7 +1999,7 @@ class B2BKing_Group_Rules_Pro {
 			return;
 		}
 
-		$this->invalidate_order_data_for_customer($order->get_customer_id());
+		$this->codematrix_b2b_group_rule_invalidate_order_data_for_customer($order->get_customer_id());
 	}
 
 	/**
@@ -2035,7 +2035,7 @@ class B2BKing_Group_Rules_Pro {
 			return;
 		}
 
-		$this->invalidate_order_data_for_customer($order->get_customer_id());
+		$this->codematrix_b2b_group_rule_invalidate_order_data_for_customer($order->get_customer_id());
 	}
 
 	/**
@@ -2051,7 +2051,7 @@ class B2BKing_Group_Rules_Pro {
 			return;
 		}
 
-		$this->invalidate_order_data_for_customer($order->get_customer_id());
+		$this->codematrix_b2b_group_rule_invalidate_order_data_for_customer($order->get_customer_id());
 	}
 
 	public function on_order_status_changed($order_id, $old_status, $new_status, $order){
@@ -2080,15 +2080,15 @@ class B2BKing_Group_Rules_Pro {
 			$data = self::load_order_index($user_id);
 			if (empty($data) || empty($data['init'])){
 				self::ensure_order_index_recent_days($user_id);
-				self::invalidate_user_totals_cache($user_id);
+				self::codematrix_b2b_group_rule_invalidate_user_totals_cache($user_id);
 			} else {
 				// Apply delta only if already initialized
-				self::apply_order_delta_to_index($user_id, $order, $sign);
+				self::codematrix_b2b_group_rule_apply_order_delta_to_index($user_id, $order, $sign);
 			}
 		} else {
 			// The order became paid/unpaid but did not change Group Rules period
 			// membership. Invalidate lifetime-spend totals without changing index counts.
-			self::invalidate_user_totals_cache($user_id);
+			self::codematrix_b2b_group_rule_invalidate_user_totals_cache($user_id);
 		}
 
 		// Immediately evaluate rules for this user (bypass daily throttle)
@@ -2105,7 +2105,7 @@ class B2BKing_Group_Rules_Pro {
 	 * We must normalize them before summing, otherwise e.g. 50 USD + 20000 PLN
 	 * would be summed as raw numbers, making thresholds meaningless.
 	 */
-	private static function order_total_in_base_currency($order, $include_tax = true){
+	private static function codematrix_b2b_group_rule_order_total_in_base_currency($order, $include_tax = true){
 		$amount = (float) $order->get_total();
 		if (!$include_tax){
 			$amount -= (float) $order->get_total_tax();
@@ -2126,12 +2126,12 @@ class B2BKing_Group_Rules_Pro {
 		return $amount;
 	}
 
-	private static function apply_order_delta_to_index($user_id, $order, $sign){
+	private static function codematrix_b2b_group_rule_apply_order_delta_to_index($user_id, $order, $sign){
 		$data = self::load_order_index($user_id);
 		$created = $order->get_date_created();
 		if (!$created){ return; }
 		$day = $created->date('Ymd');
-		$amount = self::order_total_in_base_currency($order);
+		$amount = self::codematrix_b2b_group_rule_order_total_in_base_currency($order);
 		$data += array('v'=>self::ORDER_INDEX_VERSION,'scope'=>self::get_order_index_scope_key(),'all'=>array('c'=>0,'a'=>0.0),'days'=>array());
 		$data['v'] = self::ORDER_INDEX_VERSION;
 		$data['scope'] = self::get_order_index_scope_key();
@@ -2148,7 +2148,7 @@ class B2BKing_Group_Rules_Pro {
 
 		// Invalidate this user's cached spent/count totals so the next rule
 		// evaluation sees the updated index instead of stale transient values.
-		self::invalidate_user_totals_cache($user_id);
+		self::codematrix_b2b_group_rule_invalidate_user_totals_cache($user_id);
 	}
 
 	/**
@@ -2158,7 +2158,7 @@ class B2BKing_Group_Rules_Pro {
 	/**
 	 * Store a per-user Group Rules cache key so invalidation also clears persistent object caches.
 	 */
-	private static function set_user_totals_transient($user_id, $cache_key, $value, $expiration){
+	private static function codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $value, $expiration){
 		set_transient($cache_key, $value, $expiration);
 
 		$keys = get_user_meta($user_id, 'b2bking_grpro_transient_keys', true);
@@ -2174,7 +2174,7 @@ class B2BKing_Group_Rules_Pro {
 		update_user_meta($user_id, 'b2bking_grpro_transient_keys', $keys);
 	}
 
-	private static function invalidate_user_totals_cache($user_id){
+	private static function codematrix_b2b_group_rule_invalidate_user_totals_cache($user_id){
 		global $wpdb;
 		$user_id = (int) $user_id;
 
@@ -2333,7 +2333,7 @@ class B2BKing_Group_Rules_Pro {
                     $created = $order->get_date_created();
                     if (!$created){ continue; }
                     $day    = $created->date('Ymd');
-                    $amount = self::order_total_in_base_currency($order);
+                    $amount = self::codematrix_b2b_group_rule_order_total_in_base_currency($order);
                     if (!isset($rebuilt['days'][$day])){ $rebuilt['days'][$day] = array('c'=>0,'a'=>0.0); }
                     $rebuilt['days'][$day]['c'] += 1;
                     $rebuilt['days'][$day]['a'] += $amount;
@@ -2446,7 +2446,7 @@ class B2BKing_Group_Rules_Pro {
                 ));
                 foreach ($orders as $order) {
                     $total_count++;
-                    $total_amount += self::order_total_in_base_currency($order);
+                    $total_amount += self::codematrix_b2b_group_rule_order_total_in_base_currency($order);
                 }
                 $page++;
             } while (count($orders) === $batch_size);
@@ -2601,7 +2601,7 @@ class B2BKing_Group_Rules_Pro {
 		list($start, $end) = self::date_range_for_type($type, $rolling_days);
 		$data = self::ensure_order_index_recent_days($user_id);
 		$total = self::sum_days_between($data['days'], $start, $end, 'a');
-		self::set_user_totals_transient($user_id, $cache_key, $total, HOUR_IN_SECONDS);
+		self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $total, HOUR_IN_SECONDS);
 		return $total;
 	}
 
@@ -2630,7 +2630,7 @@ class B2BKing_Group_Rules_Pro {
 		$totals = get_transient($cache_key);
 		if (!is_array($totals) || !isset($totals['incl_tax'], $totals['excl_tax'])){
 			$totals = self::compute_all_time_spend_totals($user_id, $exclude_order_id);
-			self::set_user_totals_transient($user_id, $cache_key, $totals, self::SPENT_TTL);
+			self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $totals, self::SPENT_TTL);
 		}
 
 		$include_tax = (bool) apply_filters('b2bking_group_rules_total_spent_incl_tax', true);
@@ -2638,7 +2638,7 @@ class B2BKing_Group_Rules_Pro {
 		$amount = apply_filters('b2bking_total_order_amount_used_group_rules', $amount, $user_id);
 
 		if ($include_current_order){
-			$amount += self::order_total_in_base_currency($order, $include_tax);
+			$amount += self::codematrix_b2b_group_rule_order_total_in_base_currency($order, $include_tax);
 		}
 
 		return (float) $amount;
@@ -2699,8 +2699,8 @@ class B2BKing_Group_Rules_Pro {
 						if ($exclude_order_id > 0 && (int) $order->get_id() === (int) $exclude_order_id){
 							continue;
 						}
-						$totals['incl_tax'] += self::order_total_in_base_currency($order, true);
-						$totals['excl_tax'] += self::order_total_in_base_currency($order, false);
+						$totals['incl_tax'] += self::codematrix_b2b_group_rule_order_total_in_base_currency($order, true);
+						$totals['excl_tax'] += self::codematrix_b2b_group_rule_order_total_in_base_currency($order, false);
 					}
 					$page++;
 				} while (count($orders) === $batch_size);
@@ -2772,11 +2772,11 @@ class B2BKing_Group_Rules_Pro {
 		$data = self::ensure_order_index_recent_days($user_id);
 		if ($type === 'order_count_total'){
 			$count = isset($data['all']['c']) ? (int)$data['all']['c'] : 0;
-			self::set_user_totals_transient($user_id, $cache_key, $count, self::COUNT_TTL);
+			self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $count, self::COUNT_TTL);
 			return $count;
 		}
 		$count = (int) self::sum_days_between($data['days'], $start, $end, 'c');
-		self::set_user_totals_transient($user_id, $cache_key, $count, HOUR_IN_SECONDS);
+		self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $count, HOUR_IN_SECONDS);
 		return $count;
 	}
 
@@ -2803,7 +2803,7 @@ class B2BKing_Group_Rules_Pro {
 
 		$statuses = apply_filters('b2bking_group_rules_statuses', array('wc-completed'));
 		if (empty($statuses)){
-			self::set_user_totals_transient($user_id, $cache_key, null, HOUR_IN_SECONDS);
+			self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, null, HOUR_IN_SECONDS);
 			return null;
 		}
 
@@ -2837,11 +2837,11 @@ class B2BKing_Group_Rules_Pro {
 		}
 
 		if (null !== $selected_date){
-			self::set_user_totals_transient($user_id, $cache_key, $selected_date, DAY_IN_SECONDS);
+			self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, $selected_date, DAY_IN_SECONDS);
 			return $selected_date;
 		}
 
-		self::set_user_totals_transient($user_id, $cache_key, null, HOUR_IN_SECONDS);
+		self::codematrix_b2b_group_rule_set_user_totals_transient($user_id, $cache_key, null, HOUR_IN_SECONDS);
 		return null;
 	}
 
