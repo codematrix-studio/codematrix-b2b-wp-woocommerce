@@ -39,7 +39,7 @@ class B2BKing_Dynamic_Rules_Pro {
      * WordPress metadata writes are not transactional. Restore the previous
      * values if a write cannot be verified.
      */
-    private function persist_rule_meta($rule_id, $updates) {
+    private function codematrix_b2b_dynamic_rule_persist_rule_meta($rule_id, $updates) {
         $snapshot = array();
 
         foreach (array_keys($updates) as $key) {
@@ -59,7 +59,7 @@ class B2BKing_Dynamic_Rules_Pro {
                 : serialize($stored) === serialize($value);
 
             if (!metadata_exists('post', $rule_id, $key) || !$values_match) {
-                $this->restore_rule_meta_snapshot($rule_id, $snapshot);
+                $this->codematrix_b2b_dynamic_rule_restore_rule_meta_snapshot($rule_id, $snapshot);
                 return false;
             }
         }
@@ -70,7 +70,7 @@ class B2BKing_Dynamic_Rules_Pro {
     /**
      * Best-effort restoration of metadata captured before a failed save.
      */
-    private function restore_rule_meta_snapshot($rule_id, $snapshot) {
+    private function codematrix_b2b_dynamic_rule_restore_rule_meta_snapshot($rule_id, $snapshot) {
         foreach ($snapshot as $key => $previous) {
             if ($previous['exists']) {
                 update_post_meta($rule_id, $key, $previous['value']);
@@ -408,7 +408,7 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_die();
         }
         $enabled = $raw_enabled;
-        $rule_id = $this->get_valid_dynamic_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
+        $rule_id = $this->codematrix_b2b_dynamic_rule_get_valid_dynamic_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
 
         // Verify the post exists and is a dynamic rule
         $post = $rule_id > 0 ? get_post($rule_id) : null;
@@ -450,7 +450,7 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_id = $this->get_valid_dynamic_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
+        $rule_id = $this->codematrix_b2b_dynamic_rule_get_valid_dynamic_rule_id(wp_unslash($_POST['rule_id'] ?? ''));
 
         if ($rule_id <= 0) {
             wp_send_json_error('Invalid rule ID');
@@ -1213,7 +1213,7 @@ class B2BKing_Dynamic_Rules_Pro {
         
         $rule_meta_updates['b2bking_post_status_enabled'] = 1;
         
-        if (!$this->persist_rule_meta($rule_id, $rule_meta_updates)) {
+        if (!$this->codematrix_b2b_dynamic_rule_persist_rule_meta($rule_id, $rule_meta_updates)) {
             if ($is_update && $existing_rule) {
                 // Restore the post fields changed before metadata persistence.
                 wp_update_post(array(
@@ -1245,7 +1245,7 @@ class B2BKing_Dynamic_Rules_Pro {
      * @param mixed $raw_rule_id Untrusted request value.
      * @return int Valid positive ID, or 0 when invalid.
      */
-    private function get_valid_dynamic_rule_id($raw_rule_id) {
+    private function codematrix_b2b_dynamic_rule_get_valid_dynamic_rule_id($raw_rule_id) {
         if (is_int($raw_rule_id)) {
             return $raw_rule_id > 0 ? $raw_rule_id : 0;
         }
@@ -1265,7 +1265,7 @@ class B2BKing_Dynamic_Rules_Pro {
      * Return unique IDs that belong to Dynamic Rules posts only.
      * Bulk AJAX requests must never mutate unrelated WordPress content.
      */
-    private function get_valid_bulk_rule_ids($raw_rule_ids) {
+    private function codematrix_b2b_dynamic_rule_get_valid_bulk_rule_ids($raw_rule_ids) {
         if (!is_array($raw_rule_ids)) {
             return array();
         }
@@ -1313,7 +1313,7 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_ids = $this->get_valid_bulk_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
+        $rule_ids = $this->codematrix_b2b_dynamic_rule_get_valid_bulk_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
         
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
@@ -1347,7 +1347,7 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_ids = $this->get_valid_bulk_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
+        $rule_ids = $this->codematrix_b2b_dynamic_rule_get_valid_bulk_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
         
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
@@ -1382,7 +1382,7 @@ class B2BKing_Dynamic_Rules_Pro {
             wp_send_json_error('Insufficient permissions');
         }
         
-        $rule_ids = $this->get_valid_bulk_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
+        $rule_ids = $this->codematrix_b2b_dynamic_rule_get_valid_bulk_rule_ids(wp_unslash($_POST['rule_ids'] ?? array()));
         
         if (empty($rule_ids)) {
             wp_send_json_error('No rules selected');
@@ -1405,7 +1405,7 @@ class B2BKing_Dynamic_Rules_Pro {
     /**
      * Get the base text for a condition (without operators)
      */
-    private function get_condition_base_text($condition) {
+    private function codematrix_b2b_dynamic_rule_get_condition_base_text($condition) {
         $condition_map = array(
             // Old format conditions
             'order_value_total' => esc_html__('Total Spent (All-Time)', 'b2bking'),
@@ -1874,7 +1874,7 @@ class B2BKing_Dynamic_Rules_Pro {
                 // If exactly 1 condition, format and return it
                 if (count($valid_conditions) === 1) {
                     $condition = $valid_conditions[0];
-                    $base_text = $this->get_condition_base_text($condition['name']);
+                    $base_text = $this->codematrix_b2b_dynamic_rule_get_condition_base_text($condition['name']);
                     $operator_symbol = $this->get_operator_symbol($condition['name'], $condition['operator']);
                     return $base_text . $operator_symbol . $condition['number'];
                 }
