@@ -36,7 +36,7 @@ class B2bking {
 				});
 			}
 		});
-		add_filter('woocommerce_account_endpoint_page_not_found', array($this, 'b2bking_prevent_dokan_messaging_404'));
+		add_filter('woocommerce_account_endpoint_page_not_found', array($this, 'codematrix_b2b_prevent_dokan_messaging_404'));
 
 		// Blocks checkout – additional field registration (separate file, see inline docs).
 		require_once ( B2BKING_DIR . 'includes/blocks/class-b2bking-blocks-checkout-fields-registration.php' );
@@ -859,8 +859,8 @@ class B2bking {
 	    		add_action( 'wp_ajax_nopriv_b2bking_update_fees', array($this, 'b2bking_update_checkout_fees_ajax') );
 
 	    		// update session payment method during checkout blocks payment method change (for PMD discounts / surcharges)
-	    		add_action('wp_ajax_b2bking_update_payment_method', [$this, 'b2bking_update_payment_method_callback']);
-	    		add_action('wp_ajax_nopriv_b2bking_update_payment_method', [$this, 'b2bking_update_payment_method_callback']);
+	    		add_action('wp_ajax_b2bking_update_payment_method', [$this, 'codematrix_b2b_update_payment_method_callback']);
+	    		add_action('wp_ajax_nopriv_b2bking_update_payment_method', [$this, 'codematrix_b2b_update_payment_method_callback']);
 
 			}			
 		}
@@ -1353,7 +1353,7 @@ class B2bking {
 		add_filter( 'woocommerce_get_stock_html', array($this, 'codematrix_b2b_make_quote_product_in_stock_html'), 10, 2);
 
 		// Remove VAT on order placed (optional, default disabled)
-		add_action('woocommerce_checkout_order_processed', array($this, 'b2bking_remove_vat_on_order_placed'), 1000000, 1);
+		add_action('woocommerce_checkout_order_processed', array($this, 'codematrix_b2b_remove_vat_on_order_placed'), 1000000, 1);
 
 		// Send order emails based on saved user tax settings (VAT separated or not)
 		add_action('woocommerce_email_order_details', function($order, $sent_to_admin, $plain, $email) {
@@ -1373,15 +1373,15 @@ class B2bking {
 		add_action('pre_get_posts', array($this, 'sort_b2bking_conversations_by_last_reply'));
 
 		// Tax toggle shortcode
-		add_shortcode('b2bking_tax_toggle', array($this,'b2bking_tax_toggle_shortcode_content'));
-		add_action('wp_ajax_b2bking_vat_toggle', array($this, 'b2bking_tax_toggle_ajax'));
-		add_action('wp_ajax_nopriv_b2bking_vat_toggle', array($this, 'b2bking_tax_toggle_ajax'));
+		add_shortcode('b2bking_tax_toggle', array($this,'codematrix_b2b_tax_toggle_shortcode_content'));
+		add_action('wp_ajax_b2bking_vat_toggle', array($this, 'codematrix_b2b_tax_toggle_ajax'));
+		add_action('wp_ajax_nopriv_b2bking_vat_toggle', array($this, 'codematrix_b2b_tax_toggle_ajax'));
 		add_filter('option_woocommerce_tax_display_shop', array($this, 'b2b_toggle_tax_display'), 999);
 		add_filter('option_woocommerce_tax_display_cart', array($this, 'b2b_toggle_tax_display'), 999);
 
 	}
 
-	function b2bking_prevent_dokan_messaging_404($should_404){
+	function codematrix_b2b_prevent_dokan_messaging_404($should_404){
 		global $wp;
 
 		if (defined('B2BKINGDOKAN_DIR') && isset($wp->query_vars['messaging'], $wp->query_vars['conversation'])){
@@ -1391,7 +1391,7 @@ class B2bking {
 		return $should_404;
 	}
 
-	function b2bking_tax_toggle_shortcode_content(){
+	function codematrix_b2b_tax_toggle_shortcode_content(){
 	    $user_setting = $this->codematrix_b2b_get_tax_display_override();
 
 	    // Determine effective display: user setting or WooCommerce default
@@ -1501,7 +1501,7 @@ class B2bking {
 	    return ob_get_clean();
 	}
 
-	function b2bking_tax_toggle_ajax() {
+	function codematrix_b2b_tax_toggle_ajax() {
 	    check_ajax_referer('b2bking_vat_toggle', 'nonce');
 
 	    if ( ! function_exists( 'WC' ) ) {
@@ -1602,8 +1602,8 @@ class B2bking {
 	}
 
 
-	function b2bking_remove_vat_on_order_placed($order_id){
-		if (apply_filters('b2bking_remove_vat_on_order_placed', false)){
+	function codematrix_b2b_remove_vat_on_order_placed($order_id){
+		if (apply_filters('codematrix_b2b_remove_vat_on_order_placed', false)){
 			// remove VAT
 			$user_id = get_current_user_id();
 			update_user_meta ($user_id, 'b2bking_user_vat_status', '');
@@ -1644,7 +1644,7 @@ class B2bking {
 
 	}
 
-	function b2bking_update_payment_method_callback() {
+	function codematrix_b2b_update_payment_method_callback() {
 	  if ( isset( $_POST['payment_method'] ) ) {
 	    WC()->session->set( 'chosen_payment_method', sanitize_text_field( wp_unslash( $_POST['payment_method'] ) ) );
 	  }
