@@ -66,8 +66,8 @@ test('PHP approval and rejection handlers return success only after processing',
     path.resolve(__dirname, '../../includes/class-b2bking.php'),
     'utf8'
   );
-  const approvalStart = php.indexOf('function b2bking_approve_order(){');
-  const rejectionStart = php.indexOf('function b2bking_reject_order(){');
+  const approvalStart = php.indexOf('function codematrix_b2b_approve_order2789(){');
+  const rejectionStart = php.indexOf('function codematrix_b2b_reject_order2875(){');
   assert.notEqual(approvalStart, -1);
   assert.notEqual(rejectionStart, -1);
   const approvalHandler = php.slice(approvalStart, rejectionStart);
