@@ -228,7 +228,7 @@ class B2bking {
 								add_action( 'template_redirect', array('B2bking_Public', 'codematrix_b2b_checkout_redirect_to_cart'), 100 );
 								// Hide proceed to checkout button
 								remove_action( 'woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20 ); 
-								add_action('wp_head', array($this,'b2bking_hide_proceed_checkout_blocks'));
+								add_action('wp_head', array($this,'codematrix_b2b_hide_proceed_checkout_blocks'));
 
 								// Hide cart totals entirely
 								remove_action( 'woocommerce_cart_collaterals', 'woocommerce_cart_totals', 10 );
@@ -983,8 +983,8 @@ class B2bking {
 		add_action( 'woocommerce_order_status_cancelled', array($this,'increase_offer_stock_quantity'), 10, 1);
 
 		// apply order total group rules when status gets moved to completed / processing
-		add_action( 'woocommerce_order_status_processing', array($this, 'b2bking_group_rules_apply_order_status'), 10, 1);
-		add_action( 'woocommerce_order_status_completed', array($this, 'b2bking_group_rules_apply_order_status'), 10, 1);
+		add_action( 'woocommerce_order_status_processing', array($this, 'codematrix_b2b_group_rules_apply_order_status'), 10, 1);
+		add_action( 'woocommerce_order_status_completed', array($this, 'codematrix_b2b_group_rules_apply_order_status'), 10, 1);
 
 		if ( 'yes' !== get_option( 'woocommerce_registration_generate_username', 'yes' )){
 			add_filter('b2bking_disable_username_subaccounts', function($val){
@@ -1324,7 +1324,7 @@ class B2bking {
 		add_action('init', array($this,'remove_vat_cookie_if_vat_changed'));
 
 		// Remove invoice and purchase order options on 'Order Pay' page
-		add_filter('woocommerce_available_payment_gateways', array($this,'b2bking_disable_invoice_po_order_pay'), 99999, 1);
+		add_filter('woocommerce_available_payment_gateways', array($this,'codematrix_b2b_disable_invoice_po_order_pay'), 99999, 1);
 
 		if (intval(get_option('b2bking_disable_payment_control_setting', 0)) === 0){
 			// Disable payment methods based on group rules
@@ -1339,11 +1339,11 @@ class B2bking {
 		// Company Order Approval
 		if (intval(get_option( 'b2bking_enable_company_approval_setting', 0 )) === 1){
 			// Show hide company approval method
-			add_filter('woocommerce_available_payment_gateways', array($this,'b2bking_show_hide_company_approval'), 99999, 1);
+			add_filter('woocommerce_available_payment_gateways', array($this,'codematrix_b2b_show_hide_company_approval'), 99999, 1);
 		}
 
 		// Payment method discounts
-		add_filter( 'woocommerce_gateway_title', array( $this, 'b2bking_payment_method_title' ), 10, 2 );
+		add_filter( 'woocommerce_gateway_title', array( $this, 'codematrix_b2b_payment_method_title' ), 10, 2 );
 
 
 		// Make quote products always purchasable (even if out of stock or etc.)
@@ -1844,7 +1844,7 @@ class B2bking {
 
 
 
-	function b2bking_payment_method_title( $title, $id ) {
+	function codematrix_b2b_payment_method_title( $title, $id ) {
 		if ( ! is_checkout() && ! ( defined( 'DOING_AJAX' ) && DOING_AJAX ) ) {
 			return $title;
 		}
@@ -2055,7 +2055,7 @@ class B2bking {
 	}
 
 
-	function b2bking_show_hide_company_approval($gateways){
+	function codematrix_b2b_show_hide_company_approval($gateways){
 
 	    global $woocommerce;
 	    $paying_for_approved_order = 'no';
@@ -2110,7 +2110,7 @@ class B2bking {
 		return $gateways;
 	}
 
-	function b2bking_hide_proceed_checkout_blocks(){
+	function codematrix_b2b_hide_proceed_checkout_blocks(){
 		?>
 		<style>
 			.wp-block-woocommerce-proceed-to-checkout-block, .wc-block-cart__submit-button{
@@ -2120,7 +2120,7 @@ class B2bking {
 		<?php
 	}
 
-	function b2bking_group_rules_apply_order_status($order_id){
+	function codematrix_b2b_group_rules_apply_order_status($order_id){
 
 		$update = false;
 
@@ -2195,8 +2195,8 @@ class B2bking {
 	}
 
 
-	function b2bking_disable_invoice_po_order_pay($gateways){
-		if (apply_filters('b2bking_disable_invoice_po_order_pay', false)){
+	function codematrix_b2b_disable_invoice_po_order_pay($gateways){
+		if (apply_filters('codematrix_b2b_disable_invoice_po_order_pay', false)){
 			if ( is_checkout() && is_wc_endpoint_url( 'order-pay' ) ) {
 			   unset( $gateways['b2bking-invoice-gateway'] ); // seems invoice should be allowed ultimately
 			   unset( $gateways['B2BKing_Purchase_Order_Gateway'] );
