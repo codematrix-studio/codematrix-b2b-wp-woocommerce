@@ -1032,9 +1032,9 @@ $cart_item_key = WC()->cart->add_to_cart( $mapped_product_id, 1 );
 codematrix_mcp_assert( false !== $cart_item_key, 'B2B test product is added to the WooCommerce cart' );
 WC()->cart->calculate_totals();
 $cart_subtotal_before_rule = (float) WC()->cart->get_subtotal();
-remove_action( 'woocommerce_cart_calculate_fees', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_cart_discount' ) );
+remove_action( 'woocommerce_cart_calculate_fees', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_cart_discount' ) );
 WC()->cart->fees_api()->remove_all_fees();
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( WC()->cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( WC()->cart );
 $dynamic_discount_fees = WC()->cart->get_fees();
 $dynamic_discount_total = array_sum( array_map( static function ( $fee ) {
 	return (float) $fee->amount;
