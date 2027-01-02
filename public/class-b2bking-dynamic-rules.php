@@ -14458,7 +14458,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 		}
 
 		// integration does not account for countries
-		public static function b2bking_avalara_tax_exemption($enabled){
+		public static function codematrix_b2b_avalara_tax_exemption($enabled){
 			$user_id = get_current_user_id();
 			$user_id = b2bking()->get_top_parent_account($user_id);
 
@@ -14661,7 +14661,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 
 		}
 
-		public static function b2bking_dynamic_rule_tax_exemption_prices_excl_tax_in_shop ($value){
+		public static function codematrix_b2b_dynamic_rule_tax_exemption_prices_excl_tax_in_shop ($value){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $value;
@@ -14888,7 +14888,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 		}
 
 
-		public static function b2bking_dynamic_rule_tax_exemption_fees_display_only( ){
+		public static function codematrix_b2b_dynamic_rule_tax_exemption_fees_display_only( ){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return;
@@ -15155,7 +15155,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 			}
 		}
 
-		public static function b2bking_dynamic_rule_currency_symbol($symbol, $currency){
+		public static function codematrix_b2b_dynamic_rule_currency_symbol($symbol, $currency){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $symbol;
@@ -15300,7 +15300,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 				}
 		}
 
-		public static function b2bking_dynamic_rule_currency($currency){
+		public static function codematrix_b2b_dynamic_rule_currency($currency){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $currency;
