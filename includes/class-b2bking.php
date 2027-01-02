@@ -423,16 +423,16 @@ class B2bking {
 										// Dynamic rule Tax Exemption (user)
 										add_action( 'init', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_tax_exemption') );
 
-										add_filter( 'option_woocommerce_tax_display_cart', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_tax_exemption_prices_excl_tax_in_shop') );
-										add_filter( 'option_woocommerce_tax_display_shop', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_tax_exemption_prices_excl_tax_in_shop') );
+										add_filter( 'option_woocommerce_tax_display_cart', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_tax_exemption_prices_excl_tax_in_shop') );
+										add_filter( 'option_woocommerce_tax_display_shop', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_tax_exemption_prices_excl_tax_in_shop') );
 										
-										add_action( 'woocommerce_cart_totals_before_shipping', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_tax_exemption_fees_display_only'));
-										add_action( 'woocommerce_review_order_before_shipping', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_tax_exemption_fees_display_only'));
+										add_action( 'woocommerce_cart_totals_before_shipping', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_tax_exemption_fees_display_only'));
+										add_action( 'woocommerce_review_order_before_shipping', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_tax_exemption_fees_display_only'));
 
 										// The Public class registers the valid cache-clear callback for checkout.
 
 										// Avalara Avatax integration
-										add_filter( 'wc_avatax_is_enabled', array('B2bking_Dynamic_Rules', 'b2bking_avalara_tax_exemption'));
+										add_filter( 'wc_avatax_is_enabled', array('B2bking_Dynamic_Rules', 'codematrix_b2b_avalara_tax_exemption'));
 
 									}
 								}
@@ -550,9 +550,9 @@ class B2bking {
 							$list = get_option('b2bking_have_currency_rules_list', 'yes');
 							if ($this->codematrix_b2b_user_is_in_list($list) === 'yes'){
 
-								add_filter('woocommerce_currency_symbol', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_currency_symbol'), 10, 2);
+								add_filter('woocommerce_currency_symbol', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_currency_symbol'), 10, 2);
 
-								add_filter( 'option_woocommerce_currency', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_currency'));
+								add_filter( 'option_woocommerce_currency', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_currency'));
 							}
 						}
 
