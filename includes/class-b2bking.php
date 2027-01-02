@@ -1196,7 +1196,7 @@ class B2bking {
 		add_filter( 'woocommerce_prevent_adjust_line_item_product_stock', array($this, 'b2b_orders_do_not_reduce_stock2'), 10000, 3 );
 
 		// add shortcode for custom info table
-		add_action( 'init', array($this, 'b2bking_product_information_shortcode'));
+		add_action( 'init', array($this, 'codematrix_b2b_product_information_shortcode'));
 
 		add_action( 'delete_user', array($this, 'clear_user_rules'), 10 );
 
@@ -1210,9 +1210,9 @@ class B2bking {
 		// Company Order approval
 		if (intval(get_option( 'b2bking_enable_company_approval_setting', 0 )) === 1){
 			// add 'Pending company approval status'
-			add_action( 'init', array($this, 'b2bking_register_status') );
+			add_action( 'init', array($this, 'codematrix_b2b_register_status') );
 			if (!is_admin()){
-				add_filter( 'wc_order_statuses', array($this, 'b2bking_add_status'), 100, 1 );
+				add_filter( 'wc_order_statuses', array($this, 'codematrix_b2b_add_status'), 100, 1 );
 			}
 		}
 
@@ -1227,7 +1227,7 @@ class B2bking {
 
 		// add cart - Quote text
 
-		add_filter('b2bking_cream_order_form_add_cart_text', array($this,'b2bking_cream_order_form_text_quote'), 10, 2);
+		add_filter('b2bking_cream_order_form_add_cart_text', array($this,'codematrix_b2b_cream_order_form_text_quote'), 10, 2);
 
 		// Remove coupons for B2B
 		if (get_option( 'b2bking_disable_coupons_b2b_setting', 'disabled' ) === 'hideb2b'){
@@ -3627,7 +3627,7 @@ class B2bking {
 		return $verification_required;
 	}	
 
-	function b2bking_cream_order_form_text_quote($text, $product){
+	function codematrix_b2b_cream_order_form_text_quote($text, $product){
 		if ($this->codematrix_b2b_dynamic_replace_prices_with_quotes() === 'yes' || (get_option('b2bking_guest_access_restriction_setting', 'hide_prices') === 'replace_prices_quote') && (!is_user_logged_in() || (intval(get_option( 'b2bking_multisite_separate_b2bb2c_setting', 0 )) === 1 && get_user_meta($currentuserid, 'b2bking_b2buser', true) !== 'yes'))){
 
 			return esc_html__('Add to quote','b2bking');
@@ -3649,7 +3649,7 @@ class B2bking {
 		}
 	}
 
-	function b2bking_register_status() {
+	function codematrix_b2b_register_status() {
 
 		register_post_status( 'wc-pcompany', array(
 			'label'		=> esc_html__( 'Pending Company Approval', 'b2bking' ),
@@ -3670,7 +3670,7 @@ class B2bking {
 		}
 		
 	}
-	function b2bking_add_status( $wc_statuses_arr ) {
+	function codematrix_b2b_add_status( $wc_statuses_arr ) {
 
 		$new_statuses_arr = array();
 
@@ -3708,12 +3708,12 @@ class B2bking {
     	}
 	}
 
-	function b2bking_product_information_shortcode(){
-		add_shortcode('b2bking_product_information_table', array($this, 'b2bking_show_custom_information_table_shortcode_content'));
+	function codematrix_b2b_product_information_shortcode(){
+		add_shortcode('b2bking_product_information_table', array($this, 'codematrix_b2b_show_custom_information_table_shortcode_content'));
 		add_shortcode('b2bking_tiered_pricing_table', array($this, 'b2bking_tiered_pricing_table_shortcode_content'));
 	}
 
-	function b2bking_show_custom_information_table_shortcode_content($atts){
+	function codematrix_b2b_show_custom_information_table_shortcode_content($atts){
 		$atts = shortcode_atts(
 	        array(
 	            'id' => "",
