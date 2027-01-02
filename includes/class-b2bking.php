@@ -661,8 +661,8 @@ class B2bking {
 	    		add_action( 'wp_ajax_nopriv_b2bkingquoteupload', array($this, 'b2bkingquoteupload') );
 
 	    		// AJAX file upload checkout
-	    		add_action( 'wp_ajax_b2bking_checkout_ajax_file_upload', array($this, 'b2bking_checkout_ajax_file_upload' ));
-	    		add_action( 'wp_ajax_nopriv_b2bking_checkout_ajax_file_upload', array($this, 'b2bking_checkout_ajax_file_upload' ));
+	    		add_action( 'wp_ajax_b2bking_checkout_ajax_file_upload', array($this, 'codematrix_b2b_checkout_ajax_file_upload' ));
+	    		add_action( 'wp_ajax_nopriv_b2bking_checkout_ajax_file_upload', array($this, 'codematrix_b2b_checkout_ajax_file_upload' ));
 	    		
 	    		// Add offer to cart
 	    		add_action( 'wp_ajax_b2bkingaddoffer', array($this, 'b2bkingaddoffer') );
@@ -962,11 +962,11 @@ class B2bking {
 		}, 10, 2);
 
 		// woocommerce importer columns names
-		add_filter( 'woocommerce_csv_product_import_mapping_options', array($this,'b2bking_woo_importer_columns_display'), 10000, 1 );
-		add_filter( 'woocommerce_csv_product_import_mapping_default_columns', array($this,'b2bking_woo_importer_columns_mapping'), 10000, 1 );
+		add_filter( 'woocommerce_csv_product_import_mapping_options', array($this,'codematrix_b2b_woo_importer_columns_display'), 10000, 1 );
+		add_filter( 'woocommerce_csv_product_import_mapping_default_columns', array($this,'codematrix_b2b_woo_importer_columns_mapping'), 10000, 1 );
 
 		// woocommerce importer process
-		add_filter('woocommerce_product_import_pre_insert_product_object', array($this,'b2bking_woo_importer_columns_process'), 10, 2);
+		add_filter('woocommerce_product_import_pre_insert_product_object', array($this,'codematrix_b2b_woo_importer_columns_process'), 10, 2);
 
 
 		// Add variation bulk edit options
@@ -3710,7 +3710,7 @@ class B2bking {
 
 	function codematrix_b2b_product_information_shortcode(){
 		add_shortcode('b2bking_product_information_table', array($this, 'codematrix_b2b_show_custom_information_table_shortcode_content'));
-		add_shortcode('b2bking_tiered_pricing_table', array($this, 'b2bking_tiered_pricing_table_shortcode_content'));
+		add_shortcode('b2bking_tiered_pricing_table', array($this, 'codematrix_b2b_tiered_pricing_table_shortcode_content'));
 	}
 
 	function codematrix_b2b_show_custom_information_table_shortcode_content($atts){
@@ -3735,7 +3735,7 @@ class B2bking {
 		return $file;
 	}
 
-	function b2bking_checkout_ajax_file_upload(){
+	function codematrix_b2b_checkout_ajax_file_upload(){
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
 			wp_send_json_error( 'Invalid security token sent.', 403 );
 			wp_die();
@@ -3858,7 +3858,7 @@ class B2bking {
 	    exit;
 	}
 
-	function b2bking_tiered_pricing_table_shortcode_content($atts){
+	function codematrix_b2b_tiered_pricing_table_shortcode_content($atts){
 		$atts = shortcode_atts(
 	        array(
 	            'id' => "",
@@ -3910,7 +3910,7 @@ class B2bking {
 	}
 
 
-	function b2bking_woo_importer_columns_mapping( $mappings ){
+	function codematrix_b2b_woo_importer_columns_mapping( $mappings ){
 		$mappings[esc_html__('B2C Tiered Price', 'b2bking')] = 'b2bking_product_pricetiers_group_b2c';
 		$groups = get_posts(array('post_type' => 'b2bking_group', 'post_status' => 'publish', 'numberposts' => -1));
 
@@ -3923,7 +3923,7 @@ class B2bking {
 		return $mappings;
 	}
 
-	function b2bking_woo_importer_columns_display( $mappings ){
+	function codematrix_b2b_woo_importer_columns_display( $mappings ){
 		$options = $mappings['price']['options'];
 		// generate price options based on group
 		$new_options = array();
@@ -3973,7 +3973,7 @@ class B2bking {
 		return $finalmappings;
 	}
 
-	function b2bking_woo_importer_columns_process($object, $data){
+	function codematrix_b2b_woo_importer_columns_process($object, $data){
 
 		$groups = get_posts([
 		  'post_type' => 'b2bking_group',
