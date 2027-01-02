@@ -526,14 +526,14 @@ class B2bking_Public{
 											add_filter( 'woocommerce_get_variation_prices_hash', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_sale_price_variation_hash'), 99, 1);
 
 											// Displayed formatted regular price + sale price
-											add_filter( 'woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price'), 9999, 2 );
+											add_filter( 'woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_display_dynamic_price'), 9999, 2 );
 											// Set sale price in Cart
-											add_action( 'woocommerce_before_calculate_totals', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price_in_cart'), 99999, 1 );
+											add_action( 'woocommerce_before_calculate_totals', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_display_dynamic_price_in_cart'), 99999, 1 );
 											// Function to make this work for MiniCart as well
-											add_filter('woocommerce_cart_item_price',array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item'),9999,3);
+											add_filter('woocommerce_cart_item_price',array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_display_dynamic_price_in_cart_item'),9999,3);
 											
 											// Change "Sale!" badge text
-											add_filter('woocommerce_sale_flash', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_sale_badge'), 999999, 3);
+											add_filter('woocommerce_sale_flash', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_display_dynamic_sale_badge'), 999999, 3);
 											// woodmart integration - sets the product sale flash for woodmart
 											add_filter('woodmart_product_label_output', array($this, 'woodmart_b2bking_product_badge'), 10, 1);
 
@@ -555,7 +555,7 @@ class B2bking_Public{
 										$list = get_option('b2bking_have_add_tax_rules_list', 'yes');
 										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Dynamic rule add tax / fee (percentage)
-											add_action('woocommerce_cart_calculate_fees' , array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_add_tax_fee'));
+											add_action('woocommerce_cart_calculate_fees' , array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_add_tax_fee'));
 										}
 									}
 								}
@@ -1959,7 +1959,7 @@ class B2bking_Public{
 	public function woodmart_b2bking_product_badge($label){
 		if (!empty($label)){
 			global $product;
-			$labelvalue = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_display_dynamic_sale_badge('Sale!', 0, $product);
+			$labelvalue = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_discount_display_dynamic_sale_badge('Sale!', 0, $product);
 			return array('<span class="onsale product-label">' . $labelvalue . '</span>');
 		}
 		return $label;
