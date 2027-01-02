@@ -165,14 +165,14 @@ if ( $runtime_dynamic_required_multiple_enabled ) {
 		'Dynamic Rules Required Multiple quantity-input callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_available_variation', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_variation' ) ),
+		false !== has_filter( 'woocommerce_available_variation', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity_variation' ) ),
 		'Dynamic Rules Required Multiple variation callback is registered during plugin bootstrap'
 	);
 }
 
 if ( $runtime_dynamic_minmax_enabled || $runtime_dynamic_required_multiple_enabled ) {
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_add_to_cart_quantity', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_number' ) ),
+		false !== has_filter( 'woocommerce_add_to_cart_quantity', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity_number' ) ),
 		'Dynamic Rules quantity normalization callback is registered during plugin bootstrap'
 	);
 }
@@ -942,14 +942,14 @@ $ajax_variable_filter_value = apply_filters( 'b2bking_ajax_qty_variable_variatio
 $ajax_variable_product_type = wc_get_product( $ajax_variable_quantity_product_id )->get_type();
 codematrix_runtime_assert( true === $ajax_variable_filter_value, 'AJAX variation-specific quantity filter is explicitly enabled for the isolated test' );
 codematrix_runtime_assert( 'variable' === $ajax_variable_product_type, 'AJAX quantity fixture resolves to a variable WooCommerce product type' );
-$ajax_variable_filter_default = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
+$ajax_variable_filter_default = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
 remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_enabled, PHP_INT_MAX );
 codematrix_runtime_assert( 1.0 === (float) $ajax_variable_filter_default, 'AJAX Required Multiple quantity leaves variable-product quantity unchanged when variation-specific handling is enabled; actual: ' . wp_json_encode( $ajax_variable_filter_default ) );
 $ajax_variable_filter_disabled = static function () {
 	return false;
 };
 add_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled, PHP_INT_MAX );
-$ajax_variable_filter_legacy = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
+$ajax_variable_filter_legacy = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
 remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled, PHP_INT_MAX );
 remove_filter( 'woocommerce_quantity_input_args', $ajax_variable_quantity_args, 9999 );
 codematrix_runtime_assert( 2.5 === (float) $ajax_variable_filter_legacy, 'AJAX Required Multiple quantity applies the variable-parent minimum when variation-specific handling is disabled' );
@@ -964,7 +964,7 @@ $ajax_variable_quantity_variation->set_stock_status( 'instock' );
 $ajax_variable_quantity_variation_id = $ajax_variable_quantity_variation->save();
 codematrix_runtime_assert( $ajax_variable_quantity_variation_id > 0, 'Variable product variation fixture for WooCommerce cart integration is created' );
 
-$ajax_variable_quantity_callback = array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_number' );
+$ajax_variable_quantity_callback = array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity_number' );
 add_filter( 'woocommerce_add_to_cart_quantity', $ajax_variable_quantity_callback, 10, 2 );
 $ajax_variable_disable_cache = static function () {
 	return false;
@@ -4836,7 +4836,7 @@ $previous_required_multiple_variation_minmax_setting = get_option( 'b2bking_disa
 update_option( 'b2bking_disable_product_level_minmaxstep_setting', 0 );
 update_post_meta( $required_multiple_variation_a_id, 'b2bking_quantity_product_step_b2c', '0.25' );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_variation_input_args = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_variation(
+$required_multiple_variation_input_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity_variation(
 	array(),
 	0,
 	$required_multiple_variation_product
@@ -4859,7 +4859,7 @@ $enable_required_multiple_parent_variation_scope = static function ( $enabled ) 
 	return true;
 };
 add_filter( 'b2bking_required_multiple_variation_use_parent', $enable_required_multiple_parent_variation_scope );
-$required_multiple_parent_variation_args = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_variation(
+$required_multiple_parent_variation_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity_variation(
 	array(),
 	0,
 	$required_multiple_variation_product
