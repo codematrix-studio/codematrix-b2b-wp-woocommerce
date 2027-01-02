@@ -855,8 +855,8 @@ class B2bking {
 	    		add_action( 'wp_ajax_b2bking_update_sort_menu_order', array($this, 'b2bking_update_sort_menu_order') );
 
 	    		// order pay ajax refresh discounts fees
-	    		add_action( 'wp_ajax_b2bking_update_fees', array( $this, 'b2bking_update_checkout_fees_ajax' ) );
-	    		add_action( 'wp_ajax_nopriv_b2bking_update_fees', array($this, 'b2bking_update_checkout_fees_ajax') );
+	    		add_action( 'wp_ajax_b2bking_update_fees', array( $this, 'codematrix_b2b_update_checkout_fees_ajax' ) );
+	    		add_action( 'wp_ajax_nopriv_b2bking_update_fees', array($this, 'codematrix_b2b_update_checkout_fees_ajax') );
 
 	    		// update session payment method during checkout blocks payment method change (for PMD discounts / surcharges)
 	    		add_action('wp_ajax_b2bking_update_payment_method', [$this, 'codematrix_b2b_update_payment_method_callback']);
@@ -1066,9 +1066,9 @@ class B2bking {
 		if (intval(get_option('b2bking_enable_subaccounts_setting', 1)) === 1){
 
 			// Give main account permission to view subaccount orders
-			add_filter( 'user_has_cap', array($this, 'b2bking_give_main_account_view_subaccount_orders_permission'), 10, 3 );
+			add_filter( 'user_has_cap', array($this, 'codematrix_b2b_give_main_account_view_subaccount_orders_permission'), 10, 3 );
 			// Give permissions to order again
-			add_filter( 'user_has_cap', array($this, 'b2bking_subaccounts_orderagain_cap'), 10, 3 );
+			add_filter( 'user_has_cap', array($this, 'codematrix_b2b_subaccounts_orderagain_cap'), 10, 3 );
 		}
 
 		// prevent parents from paying orders when orders do not have enough stock
@@ -1223,7 +1223,7 @@ class B2bking {
 		// enable wc help tips on b2bking settings
 		add_filter('woocommerce_screen_ids', [ $this, 'set_wc_screen_ids' ] );
 
-		add_shortcode( 'b2bking_login_only', array($this, 'b2bking_login_only') );
+		add_shortcode( 'codematrix_b2b_login_only', array($this, 'codematrix_b2b_login_only') );
 
 		// add cart - Quote text
 
@@ -1247,7 +1247,7 @@ class B2bking {
 
 		// Dynamic Rule Modifiers (snippets)
 		// only apply dynamic discount rules if discounted price is larger than sale price
-		add_filter('b2bking_applicable_rules_products', array($this,'b2bking_discount_rules_larger_sale_price'), 10, 5);
+		add_filter('b2bking_applicable_rules_products', array($this,'codematrix_b2b_discount_rules_larger_sale_price'), 10, 5);
 		
 		// make dynamic rule discounts start from the sale price
 		add_filter('b2bking_discount_rule_regular_price', function($price, $product){
@@ -2978,7 +2978,7 @@ class B2bking {
 	    return $is_valid;
 	}
 
-	function b2bking_discount_rules_larger_sale_price($results, $rule_type, $product_id, $user_id, $categories_array){
+	function codematrix_b2b_discount_rules_larger_sale_price($results, $rule_type, $product_id, $user_id, $categories_array){
 
 		if (!apply_filters('b2bking_discount_rules_only_larger_than_sale_price', false)){
 			return $results;
@@ -3037,7 +3037,7 @@ class B2bking {
 
 	}
 
-	function b2bking_login_only() {
+	function codematrix_b2b_login_only() {
 
 	   if ( is_admin() ) { return; }
 	   if ( is_user_logged_in() ) { return; }
@@ -3089,7 +3089,7 @@ class B2bking {
 		return $val;
 	}
 
-	function b2bking_update_checkout_fees_ajax(){
+	function codematrix_b2b_update_checkout_fees_ajax(){
 
 		global $wp;
 		// Check security nonce. 
@@ -3391,7 +3391,7 @@ class B2bking {
 
 	
 	// Give user permission to access subaccount orders
-	function b2bking_give_main_account_view_subaccount_orders_permission( $allcaps, $cap, $args ) {
+	function codematrix_b2b_give_main_account_view_subaccount_orders_permission( $allcaps, $cap, $args ) {
 
 		if (isset($cap[0])){
 		    if ( $cap[0] === 'view_order' ) {
@@ -3467,7 +3467,7 @@ class B2bking {
 	}
 
 	// Give permissions to order again
-	function b2bking_subaccounts_orderagain_cap( $allcaps, $cap, $args ) {
+	function codematrix_b2b_subaccounts_orderagain_cap( $allcaps, $cap, $args ) {
 		if (isset($cap[0])){
 		    if ( $cap[0] === 'order_again' ) {
 		    	// build list of current user and subaccounts
