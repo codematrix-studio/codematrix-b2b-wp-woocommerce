@@ -19,7 +19,7 @@ function methodBody(name, nextName) {
 }
 
 test('adding an offer validates a published B2BKing offer and available cart', () => {
-  const handler = methodBody('b2bkingaddoffer', 'b2bking_validate_credit_add_to_cart');
+  const handler = methodBody('b2bkingaddoffer', 'codematrix_b2b_validate_credit_add_to_cart');
   assert.match(handler, /is_scalar\( \$_POST\['offer'\] \)/);
   assert.match(handler, /ctype_digit\( \$offer_input \)/);
   assert.match(handler, /'b2bking_offer' !== get_post_type\( \$offer_id \)/);
@@ -29,7 +29,7 @@ test('adding an offer validates a published B2BKing offer and available cart', (
 });
 
 test('offer variation attributes accept only scalar names and values', () => {
-  const handler = methodBody('b2bkingaddoffer', 'b2bking_validate_credit_add_to_cart');
+  const handler = methodBody('b2bkingaddoffer', 'codematrix_b2b_validate_credit_add_to_cart');
   assert.match(handler, /isset\( \$_POST\['product_attributes'\] \) && is_array\( \$_POST\['product_attributes'\] \)/);
   assert.match(handler, /is_scalar\( \$attribute_name \) \|\| ! is_scalar\( \$attribute_value \)/);
   assert.match(handler, /sanitize_key\( \(string\) \$attribute_name \)/);
