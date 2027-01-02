@@ -1935,7 +1935,7 @@ class B2bking_Dynamic_Rules {
 				return;
 			}
 
-			add_filter('woocommerce_cart_totals_get_fees_from_cart_taxes', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_bogo_fee_taxes'), 10, 2);
+			add_filter('woocommerce_cart_totals_get_fees_from_cart_taxes', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_bogo_fee_taxes'), 10, 2);
 
 			$user_id = get_current_user_id();
 			$user_id = b2bking()->get_top_parent_account($user_id);
@@ -2464,7 +2464,7 @@ class B2bking_Dynamic_Rules {
 			}  // if is object cart end
 		} 
 
-		public static function b2bking_dynamic_rule_bogo_fee_taxes($taxes, $fee){
+		public static function codematrix_b2b_dynamic_rule_bogo_fee_taxes($taxes, $fee){
 			if (isset($fee->object->b2bking_bogo_line_taxes) && $fee->object->b2bking_bogo_line_total > 0){
 				$ratio = $fee->total / wc_add_number_precision($fee->object->b2bking_bogo_line_total);
 				$taxes = array();
@@ -2475,7 +2475,7 @@ class B2bking_Dynamic_Rules {
 			return $taxes;
 		}
 
-		public static function b2bking_dynamic_rule_discount_regular_price( $regular_price, $product ){
+		public static function codematrix_b2b_dynamic_rule_discount_regular_price( $regular_price, $product ){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $regular_price;
@@ -2516,7 +2516,7 @@ class B2bking_Dynamic_Rules {
 			}
 		}
 
-		public static function b2bking_dynamic_rule_get_cart_total_value($cart, $refresh = false) {
+		public static function codematrix_b2b_dynamic_rule_get_cart_total_value($cart, $refresh = false) {
 			static $cart_total_values = array();
 
 			if (!is_object($cart) || !method_exists($cart, 'get_cart')) {
@@ -2552,7 +2552,7 @@ class B2bking_Dynamic_Rules {
 			return $cart_total_values[$cart_key];
 		}
 
-		public static function b2bking_dynamic_rule_discount_sale_price( $sale_price, $product ){
+		public static function codematrix_b2b_dynamic_rule_discount_sale_price( $sale_price, $product ){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $sale_price;
@@ -2661,7 +2661,7 @@ class B2bking_Dynamic_Rules {
 				$rule_multiple_options = get_post_meta($discount_rule, 'b2bking_rule_applies_multiple_options', true);
 				$rule_multiple_options_array = explode(',',$rule_multiple_options);
 				$cart = WC()->cart;
-										$cart_total_value = self::b2bking_dynamic_rule_get_cart_total_value($cart);
+										$cart_total_value = self::codematrix_b2b_dynamic_rule_get_cart_total_value($cart);
 				// Get conditions
 				$passconditions = 'yes';
 				$conditions = get_post_meta($discount_rule, 'b2bking_rule_conditions', true);
@@ -3153,7 +3153,7 @@ class B2bking_Dynamic_Rules {
 			return $sale_price;
 		}
 
-		public static function b2bking_dynamic_rule_discount_sale_price_variation_hash( $hash ) {
+		public static function codematrix_b2b_dynamic_rule_discount_sale_price_variation_hash( $hash ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $hash;
@@ -3306,7 +3306,7 @@ class B2bking_Dynamic_Rules {
 				$rule_multiple_options = get_post_meta($discount_rule, 'b2bking_rule_applies_multiple_options', true);
 				$rule_multiple_options_array = explode(',',$rule_multiple_options);
 				$cart = WC()->cart;
-										$cart_total_value = self::b2bking_dynamic_rule_get_cart_total_value($cart);
+										$cart_total_value = self::codematrix_b2b_dynamic_rule_get_cart_total_value($cart);
 				// Get conditions
 				$passconditions = 'yes';
 				$conditions = get_post_meta($discount_rule, 'b2bking_rule_conditions', true);
@@ -3851,7 +3851,7 @@ class B2bking_Dynamic_Rules {
 			}
 
 			// Capture one pre-discount cart value after Customer Pricing has set item prices.
-			self::b2bking_dynamic_rule_get_cart_total_value($cart, true);
+			self::codematrix_b2b_dynamic_rule_get_cart_total_value($cart, true);
 
 			// Get current user
 			$user_id = get_current_user_id();
@@ -3962,7 +3962,7 @@ class B2bking_Dynamic_Rules {
 						$rule_multiple_options = get_post_meta($discount_rule, 'b2bking_rule_applies_multiple_options', true);
 						$rule_multiple_options_array = explode(',',$rule_multiple_options);
 						$cart = WC()->cart;
-										$cart_total_value = self::b2bking_dynamic_rule_get_cart_total_value($cart);
+										$cart_total_value = self::codematrix_b2b_dynamic_rule_get_cart_total_value($cart);
 						// Get conditions
 						$passconditions = 'yes';
 						$conditions = get_post_meta($discount_rule, 'b2bking_rule_conditions', true);
@@ -4563,7 +4563,7 @@ class B2bking_Dynamic_Rules {
 				$rule_multiple_options = get_post_meta($discount_rule, 'b2bking_rule_applies_multiple_options', true);
 				$rule_multiple_options_array = explode(',',$rule_multiple_options);
 				$cart = WC()->cart;
-										$cart_total_value = self::b2bking_dynamic_rule_get_cart_total_value($cart);
+										$cart_total_value = self::codematrix_b2b_dynamic_rule_get_cart_total_value($cart);
 				// Get conditions
 				$passconditions = 'yes';
 				$conditions = get_post_meta($discount_rule, 'b2bking_rule_conditions', true);
@@ -5113,7 +5113,7 @@ class B2bking_Dynamic_Rules {
 				$rule_multiple_options = get_post_meta($discount_rule, 'b2bking_rule_applies_multiple_options', true);
 				$rule_multiple_options_array = explode(',',$rule_multiple_options);
 				$cart = WC()->cart;
-										$cart_total_value = self::b2bking_dynamic_rule_get_cart_total_value($cart);
+										$cart_total_value = self::codematrix_b2b_dynamic_rule_get_cart_total_value($cart);
 
 				if (apply_filters( 'wpml_is_translated_post_type', false, 'b2bking_rule' )){
 					$discount_name = get_post_meta(apply_filters( 'wpml_object_id', $discount_rule, 'post' ), 'b2bking_rule_discountname', true);
@@ -15114,7 +15114,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 									}
 
 									// if there is a discounted price
-									$productpricedynamic = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_sale_price($productprice, $product );
+									$productpricedynamic = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_discount_sale_price($productprice, $product );
 									if ($productprice !== $productpricedynamic){
 										$productprice = wc_get_price_excluding_tax($product, array('qty' => 1, 'price' => $product->get_sale_price() ));
 									}
