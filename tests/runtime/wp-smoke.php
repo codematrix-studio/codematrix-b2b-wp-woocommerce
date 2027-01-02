@@ -3090,13 +3090,13 @@ $GLOBALS['post'] = get_post( $customer_pricing_discount_table_product_id );
 $GLOBALS['b2bking_data'] = array();
 add_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_true' );
 ob_start();
-$customer_pricing_discount_table_sale_reference_html = $customer_pricing_public->b2bking_show_tiered_pricing_table( $customer_pricing_discount_table_product_id );
+$customer_pricing_discount_table_sale_reference_html = $customer_pricing_public->codematrix_b2b_show_tiered_pricing_table( $customer_pricing_discount_table_product_id );
 $customer_pricing_discount_table_sale_reference_html = ob_get_clean();
 remove_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_true' );
 add_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_false' );
 $GLOBALS['b2bking_data'] = array();
 ob_start();
-$customer_pricing_discount_table_regular_reference_html = $customer_pricing_public->b2bking_show_tiered_pricing_table( $customer_pricing_discount_table_product_id );
+$customer_pricing_discount_table_regular_reference_html = $customer_pricing_public->codematrix_b2b_show_tiered_pricing_table( $customer_pricing_discount_table_product_id );
 $customer_pricing_discount_table_regular_reference_html = ob_get_clean();
 remove_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_false' );
 codematrix_runtime_assert(
@@ -3941,7 +3941,7 @@ update_option( 'b2bking_show_discount_in_table_setting', 1 );
 update_post_meta( $customer_pricing_percentage_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id, '70.00' );
 $GLOBALS['post'] = get_post( $customer_pricing_percentage_product_id );
 ob_start();
-B2bking_Public::b2bking_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
+B2bking_Public::codematrix_b2b_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
 $customer_pricing_group_sale_table_html = ob_get_clean();
 codematrix_runtime_assert(
 	false !== strpos( $customer_pricing_group_sale_table_html, '25%' )
@@ -3969,7 +3969,7 @@ update_post_meta( $customer_pricing_percentage_product_id, 'b2bking_product_pric
 $GLOBALS['b2bking_data'] = array();
 add_filter( 'disable_multirun_check_tables', '__return_true' );
 ob_start();
-B2bking_Public::b2bking_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
+B2bking_Public::codematrix_b2b_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
 $customer_pricing_individual_sale_table_html = ob_get_clean();
 remove_filter( 'disable_multirun_check_tables', '__return_true' );
 codematrix_runtime_assert(
@@ -3989,7 +3989,7 @@ codematrix_runtime_assert(
 delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
 $GLOBALS['b2bking_data'] = array();
 ob_start();
-B2bking_Public::b2bking_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
+B2bking_Public::codematrix_b2b_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
 $customer_pricing_sale_only_table_html = ob_get_clean();
 codematrix_runtime_assert(
 	false !== strpos( $customer_pricing_sale_only_table_html, '25%' )
