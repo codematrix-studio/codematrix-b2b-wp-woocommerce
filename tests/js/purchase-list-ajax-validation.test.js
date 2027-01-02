@@ -19,7 +19,7 @@ function methodBody(name, nextName) {
 }
 
 test('bulk purchase list creation requires scalar fields and a valid logged-in author', () => {
-  const handler = methodBody('b2bking_bulkorder_save_list', 'b2bking_purchase_list_update');
+  const handler = methodBody('codematrix_b2b_bulkorder_save_list', 'codematrix_b2b_purchase_list_update');
   assert.match(handler, /get_current_user_id\(\)/);
   assert.match(handler, /is_scalar\( \$_POST\['productstring'\] \)/);
   assert.match(handler, /is_scalar\( \$_POST\['title'\] \)/);
@@ -30,7 +30,7 @@ test('bulk purchase list creation requires scalar fields and a valid logged-in a
 });
 
 test('purchase list update validates scalar numeric ID and retains account ownership checks', () => {
-  const handler = methodBody('b2bking_purchase_list_update', 'b2bking_purchase_list_delete');
+  const handler = methodBody('codematrix_b2b_purchase_list_update', 'codematrix_b2b_purchase_list_delete');
   assert.match(handler, /is_scalar\( \$_POST\['listid'\] \)/);
   assert.match(handler, /ctype_digit\( \$list_id_input \)/);
   assert.match(handler, /\$list->post_type !== 'b2bking_list'/);
@@ -39,7 +39,7 @@ test('purchase list update validates scalar numeric ID and retains account owner
 });
 
 test('purchase list deletion validates scalar numeric ID and retains account ownership checks', () => {
-  const handler = methodBody('b2bking_purchase_list_delete', 'b2bking_save_cart_to_purchase_list');
+  const handler = methodBody('codematrix_b2b_purchase_list_delete', 'codematrix_b2b_save_cart_to_purchase_list');
   assert.match(handler, /is_scalar\( \$_POST\['listid'\] \)/);
   assert.match(handler, /ctype_digit\( \$list_id_input \)/);
   assert.match(handler, /\$list->post_type !== 'b2bking_list'/);
@@ -48,7 +48,7 @@ test('purchase list deletion validates scalar numeric ID and retains account own
 });
 
 test('purchase list download validates scalar list ID, account ownership and item data', () => {
-  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bking_bulkorder_save_list');
+  const handler = methodBody('b2bkingdownloadpurchaselist', 'codematrix_b2b_bulkorder_save_list');
   assert.match(handler, /is_scalar\( \$_GET\['list'\] \)/);
   assert.match(handler, /ctype_digit\( \$list_input \)/);
   assert.match(handler, /'b2bking_list' !== \$list->post_type/);
@@ -59,7 +59,7 @@ test('purchase list download validates scalar list ID, account ownership and ite
 });
 
 test('adding products to purchase lists validates product, quantity, variation and list ownership', () => {
-  const handler = methodBody('b2bking_add_product_to_purchase_list', 'codematrix_b2b_send_feedback');
+  const handler = methodBody('codematrix_b2b_add_product_to_purchase_list', 'codematrix_b2b_send_feedback');
   assert.match(handler, /is_scalar\( \$_POST\['product_id'\] \)/);
   assert.match(handler, /is_finite\( \(float\) \$quantity_input \)/);
   assert.match(handler, /wc_stock_amount/);
@@ -71,14 +71,14 @@ test('adding products to purchase lists validates product, quantity, variation a
 });
 
 test('purchase list download validates saved product identifiers and positive quantities', () => {
-  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bking_bulkorder_save_list');
+  const handler = methodBody('b2bkingdownloadpurchaselist', 'codematrix_b2b_bulkorder_save_list');
   assert.match(handler, /count\( \$item \) !== 2/);
   assert.match(handler, /! ctype_digit\( trim\( \$item\[0\] \) \)/);
   assert.match(handler, /\(float\) \$item\[1\] <= 0/);
 });
 
 test('saving the cart as a purchase list requires a logged-in user, WooCommerce cart and scalar title', () => {
-  const handler = methodBody('b2bking_save_cart_to_purchase_list', 'b2bking_add_product_to_purchase_list');
+  const handler = methodBody('codematrix_b2b_save_cart_to_purchase_list', 'codematrix_b2b_add_product_to_purchase_list');
   assert.match(handler, /! is_user_logged_in\(\)/);
   assert.match(handler, /! function_exists\( 'WC' \) \|\| ! WC\(\) \|\| ! WC\(\)->cart/);
   assert.match(handler, /is_scalar\( \$_POST\['title'\] \)/);
@@ -88,7 +88,7 @@ test('saving the cart as a purchase list requires a logged-in user, WooCommerce 
 });
 
 test('purchase list download streams CSV only after nonce, login and account-family authorization', () => {
-  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bking_bulkorder_save_list');
+  const handler = methodBody('b2bkingdownloadpurchaselist', 'codematrix_b2b_bulkorder_save_list');
   assert.match(handler, /check_ajax_referer\( 'b2bking_security_nonce', 'security', false \)/);
   assert.match(handler, /! is_user_logged_in\(\)/);
   assert.match(handler, /is_scalar\( \$_GET\['list'\] \)/);
@@ -100,7 +100,7 @@ test('purchase list download streams CSV only after nonce, login and account-fam
 });
 
 test('purchase list download exports only valid products and quantities to CSV', () => {
-  const handler = methodBody('b2bkingdownloadpurchaselist', 'b2bking_bulkorder_save_list');
+  const handler = methodBody('b2bkingdownloadpurchaselist', 'codematrix_b2b_bulkorder_save_list');
   assert.match(handler, /is_string\( \$list_details \)/);
   assert.match(handler, /count\( \$item \) !== 2/);
   assert.match(handler, /! ctype_digit\( trim\( \$item\[0\] \) \)/);
