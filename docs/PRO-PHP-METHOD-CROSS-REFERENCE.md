@@ -1781,4 +1781,4 @@ All 337 distinct method identifiers were renamed to `codematrix_b2b_...`. Declar
 
 The check then covered all 37 active PRO class files from the inventory in section 1. No remaining public or implicitly public method declaration beginning with `b2bking_` was found. Protected/private methods, global functions, hook/action names, AJAX action identifiers, stored keys, shortcode tags and other external identifiers are separate audit scopes and are not claimed as completed by this section.
 
-Changes are on branch `audit/public-method-prefix-pass-1`. CI verification is pending.
+Changes are on branch `audit/public-method-prefix-pass-1`. CI passed on 2027-01-02: Static checks succeeded for PHP 8.2, 8.3, 8.4 and 8.5, including the JavaScript regression suite.
