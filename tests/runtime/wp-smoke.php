@@ -142,26 +142,26 @@ if ( $runtime_dynamic_minmax_enabled ) {
 		'Dynamic Rules min/max add-to-cart validation callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_update_cart_validation', array( 'B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_cart_quantity' ) ),
+		false !== has_filter( 'woocommerce_update_cart_validation', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_validate_dynamic_minmax_cart_quantity' ) ),
 		'Dynamic Rules min/max cart-update validation callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_store_api_cart_item_quantity_validation', array( 'B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_store_api_quantity' ) ),
+		false !== has_filter( 'woocommerce_store_api_cart_item_quantity_validation', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_validate_dynamic_minmax_store_api_quantity' ) ),
 		'Dynamic Rules min/max Store API validation callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_quantity_input_args', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity' ) ),
+		false !== has_filter( 'woocommerce_quantity_input_args', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount_quantity' ) ),
 		'Dynamic Rules min/max quantity-input callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_available_variation', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity_variation' ) ),
+		false !== has_filter( 'woocommerce_available_variation', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount_quantity_variation' ) ),
 		'Dynamic Rules min/max variation callback is registered during plugin bootstrap'
 	);
 }
 
 if ( $runtime_dynamic_required_multiple_enabled ) {
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_quantity_input_args', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity' ) ),
+		false !== has_filter( 'woocommerce_quantity_input_args', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity' ) ),
 		'Dynamic Rules Required Multiple quantity-input callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
@@ -832,14 +832,14 @@ $disable_minmax_request_cache = static function ( $enabled ) {
 };
 add_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
 wp_set_current_user( $dynamic_user_id );
-$classic_max_at_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_cart_quantity(
+$classic_max_at_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_cart_quantity(
 	true,
 	'ci-max-line-a',
 	array( 'product_id' => $dynamic_product_id, 'variation_id' => 0 ),
 	3
 );
 codematrix_runtime_assert( true === $classic_max_at_limit, 'Classic cart update accepts a replacement quantity when duplicate cart lines total exactly the dynamic maximum' );
-$classic_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_cart_quantity(
+$classic_max_over_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_cart_quantity(
 	true,
 	'ci-max-line-a',
 	array( 'product_id' => $dynamic_product_id, 'variation_id' => 0 ),
@@ -847,14 +847,14 @@ $classic_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax
 );
 codematrix_runtime_assert( false === $classic_max_over_limit, 'Classic cart update rejects a replacement quantity when duplicate cart lines exceed the dynamic maximum' );
 
-$store_api_max_at_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_store_api_quantity(
+$store_api_max_at_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_store_api_quantity(
 	true,
 	3,
 	wc_get_product( $dynamic_product_id ),
 	array( 'key' => 'ci-max-line-a', 'product_id' => $dynamic_product_id, 'variation_id' => 0 )
 );
 codematrix_runtime_assert( true === $store_api_max_at_limit, 'Store API cart update accepts a replacement quantity when duplicate cart lines total exactly the dynamic maximum' );
-$store_api_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_store_api_quantity(
+$store_api_max_over_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_store_api_quantity(
 	true,
 	4,
 	wc_get_product( $dynamic_product_id ),
@@ -873,13 +873,13 @@ $empty_add_cart = new class {
 };
 WC()->cart = $empty_add_cart;
 $GLOBALS['b2bking_data'] = array();
-$full_dynamic_max_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$full_dynamic_max_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array(),
 	wc_get_product( $dynamic_product_id ),
 	true
 );
 codematrix_runtime_assert( isset( $full_dynamic_max_args['max_qty'] ) && 5.0 === (float) $full_dynamic_max_args['max_qty'], 'Dynamic Rules exposes the configured full maximum before add-to-cart validation' );
-$product_page_dynamic_max_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$product_page_dynamic_max_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array(),
 	wc_get_product( $dynamic_product_id )
 );
@@ -1068,7 +1068,7 @@ update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_' . 
 codematrix_runtime_assert( 0.5 === (float) B2bking_Globalhelper::get_product_meta_min( $quantity_meta_product_id ), 'Product-level minimum helper preserves a positive fractional minimum' );
 codematrix_runtime_assert( 3.5 === (float) B2bking_Globalhelper::get_product_meta_max( $quantity_meta_product_id ), 'Product-level maximum helper preserves a positive fractional maximum' );
 codematrix_runtime_assert( 0.25 === (float) B2bking_Globalhelper::get_product_meta_step( $quantity_meta_product_id ), 'Product-level step helper preserves a positive fractional step' );
-$quantity_meta_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$quantity_meta_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array(),
 	wc_get_product( $quantity_meta_product_id ),
 	true
@@ -1230,7 +1230,7 @@ $disable_variation_minmax_cache = static function () {
 };
 add_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_variation_minmax_cache );
 add_filter( 'b2bking_dynamic_rule_minmax_request_cache_enabled', $disable_variation_minmax_cache );
-$variation_minmax_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(
+$variation_minmax_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(
 	array( 'step' => '0.25' ),
 	wc_get_product( $minmax_variation_parent_id ),
 	wc_get_product( $minmax_variation_a_id )
@@ -1251,7 +1251,7 @@ $empty_variation_minmax_cart = new class {
 WC()->cart = $empty_variation_minmax_cart;
 update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_min_b2c', '0.30000000000000004' );
 update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_max_b2c', '0.8999999999999999' );
-$variation_minmax_decimal_boundary_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(
+$variation_minmax_decimal_boundary_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(
 	array( 'step' => '0.1' ),
 	wc_get_product( $minmax_variation_parent_id ),
 	wc_get_product( $minmax_variation_a_id )
@@ -1265,7 +1265,7 @@ codematrix_runtime_assert(
 );
 update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_min_b2c', '0.31' );
 update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_max_b2c', '0.89' );
-$variation_minmax_off_boundary_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(
+$variation_minmax_off_boundary_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(
 	array( 'step' => '0.1' ),
 	wc_get_product( $minmax_variation_parent_id ),
 	wc_get_product( $minmax_variation_a_id )
@@ -1280,7 +1280,7 @@ codematrix_runtime_assert(
 
 delete_post_meta( $minmax_variation_parent_id, 'b2bking_quantity_product_min_b2c' );
 delete_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_min_b2c' );
-$variation_max_only_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(
+$variation_max_only_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(
 	array( 'input_value' => 1, 'step' => '0.1' ),
 	wc_get_product( $minmax_variation_parent_id ),
 	wc_get_product( $minmax_variation_a_id )
@@ -1299,7 +1299,7 @@ $minmax_simple_product_id = $minmax_simple_product->save();
 codematrix_runtime_assert( $minmax_simple_product_id > 0, 'Simple product min/max step fixture is created' );
 update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_min_b2c', '0.30000000000000004' );
 update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_max_b2c', '0.8999999999999999' );
-$minmax_simple_decimal_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$minmax_simple_decimal_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array( 'input_value' => 1, 'step' => '0.1' ),
 	wc_get_product( $minmax_simple_product_id )
 );
@@ -1312,7 +1312,7 @@ codematrix_runtime_assert(
 );
 update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_min_b2c', '0.31' );
 update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_max_b2c', '0.89' );
-$minmax_simple_off_boundary_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$minmax_simple_off_boundary_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array( 'input_value' => 1, 'step' => '0.1' ),
 	wc_get_product( $minmax_simple_product_id )
 );
@@ -1324,7 +1324,7 @@ codematrix_runtime_assert(
 	'Simple-product min/max alignment rounds non-aligned limits inward and keeps the initial value at the minimum; actual: ' . wp_json_encode( $minmax_simple_off_boundary_args )
 );
 delete_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_min_b2c' );
-$minmax_simple_max_only_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$minmax_simple_max_only_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array( 'input_value' => 1, 'step' => '0.1' ),
 	wc_get_product( $minmax_simple_product_id )
 );
@@ -4522,7 +4522,7 @@ codematrix_runtime_assert(
 );
 $duplicate_required_multiple_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
-$duplicate_required_multiple_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+$duplicate_required_multiple_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 	array(),
 	wc_get_product( $duplicate_required_multiple_product_id )
 );
@@ -4536,28 +4536,28 @@ $disable_required_multiple_operator_cache = static function ( $enabled, $product
 add_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_operator_cache, 10, 2 );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;greater;5.1' );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_greater_pass = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
+$required_multiple_greater_pass = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	isset( $required_multiple_greater_pass['step'] ) && 4.0 === (float) $required_multiple_greater_pass['step'],
 	'Required Multiple greater condition passes when aggregate quantity 5.2 is above threshold 5.1'
 );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;greater;5.2' );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_greater_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
+$required_multiple_greater_boundary = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	! isset( $required_multiple_greater_boundary['step'] ),
 	'Required Multiple greater condition rejects an aggregate quantity equal to threshold 5.2'
 );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;smaller;5.3' );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_smaller_pass = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
+$required_multiple_smaller_pass = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	isset( $required_multiple_smaller_pass['step'] ) && 4.0 === (float) $required_multiple_smaller_pass['step'],
 	'Required Multiple smaller condition passes when aggregate quantity 5.2 is below threshold 5.3'
 );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;smaller;5.2' );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_smaller_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
+$required_multiple_smaller_boundary = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 remove_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_operator_cache, 10 );
 codematrix_runtime_assert(
 	! isset( $required_multiple_smaller_boundary['step'] ),
@@ -4665,7 +4665,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 			b2bking()->set_global_data( 'b2bking_required_multiple', array( $rule_id ), $product_id, get_current_user_id() );
 		};
 		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
-		$required_multiple_category_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+		$required_multiple_category_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 			array(),
 			$required_multiple_taxonomy_parent
 		);
@@ -4675,7 +4675,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 		);
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;6' );
 		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
-		$required_multiple_category_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+		$required_multiple_category_boundary = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 			array(),
 			$required_multiple_taxonomy_parent
 		);
@@ -4686,7 +4686,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_applies_multiple_options', 'tag_' . (int) $required_multiple_tag_term['term_id'] );
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;5' );
 		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
-		$required_multiple_tag_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+		$required_multiple_tag_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 			array(),
 			$required_multiple_taxonomy_parent
 		);
@@ -4696,7 +4696,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 		);
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;6' );
 		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
-		$required_multiple_tag_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+		$required_multiple_tag_boundary = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 			array(),
 			$required_multiple_taxonomy_parent
 		);
@@ -4823,7 +4823,7 @@ $disable_required_multiple_variation_request_cache = static function ( $enabled,
 	return false;
 };
 add_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_variation_request_cache, 10, 2 );
-$required_multiple_variation_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+$required_multiple_variation_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 	array(),
 	$required_multiple_variation_product
 );
@@ -4870,7 +4870,7 @@ codematrix_runtime_assert(
 	'Parent-product Required Multiple condition aggregates duplicate lines and sibling variations'
 );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_parent_simple_callback_args = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+$required_multiple_parent_simple_callback_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 	array(),
 	$required_multiple_variation_product
 );
@@ -4896,7 +4896,7 @@ $required_multiple_variation_cart_items['ci-required-variation-unrelated-extra']
 );
 $required_multiple_variation_cart->set_cart_items( $required_multiple_variation_cart_items );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_variation_negative_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+$required_multiple_variation_negative_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 	array(),
 	$required_multiple_variation_product
 );
