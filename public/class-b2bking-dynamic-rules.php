@@ -8465,9 +8465,9 @@ $item_qty = $cart_item["quantity"];// Quantity
 
 			if (!empty($variation_id)){
 				$parent_product = wc_get_product($product_to_check->get_parent_id());
-				$args = self::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product_to_check);
+				$args = self::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product_to_check);
 			} else {
-				$args = self::b2bking_dynamic_minmax_order_amount_quantity(array(), $product_to_check);
+				$args = self::codematrix_b2b_dynamic_minmax_order_amount_quantity(array(), $product_to_check);
 			}
 
 			if (!isset($args['max_qty']) || !is_numeric($args['max_qty']) || !is_finite((float) $args['max_qty'])){
@@ -8522,7 +8522,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 		/**
 		 * Enforce dynamic maximum quantities when an existing cart line is updated.
 		 */
-		public static function b2bking_validate_dynamic_minmax_cart_quantity( $passed, $cart_item_key, $cart_item, $quantity ) {
+		public static function codematrix_b2b_validate_dynamic_minmax_cart_quantity( $passed, $cart_item_key, $cart_item, $quantity ) {
 
 			if (!$passed || !is_array($cart_item) || !is_numeric($quantity) || !is_finite((float) $quantity)){
 				return $passed;
@@ -8537,9 +8537,9 @@ $item_qty = $cart_item["quantity"];// Quantity
 
 			if ($variation_id){
 				$parent_product = wc_get_product($product_to_check->get_parent_id());
-				$args = self::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product_to_check, true);
+				$args = self::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product_to_check, true);
 			} else {
-				$args = self::b2bking_dynamic_minmax_order_amount_quantity(array(), $product_to_check, true);
+				$args = self::codematrix_b2b_dynamic_minmax_order_amount_quantity(array(), $product_to_check, true);
 			}
 
 			if (!isset($args['max_qty']) || !is_numeric($args['max_qty']) || !is_finite((float) $args['max_qty'])){
@@ -8569,7 +8569,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 		 * Validate quantity changes made through the WooCommerce Store API (Cart and Checkout Blocks).
 		 * WooCommerce 11.2+ uses this filter instead of the classic cart validation hook.
 		 */
-		public static function b2bking_validate_dynamic_minmax_store_api_quantity( $valid, $quantity, $product, $cart_item ) {
+		public static function codematrix_b2b_validate_dynamic_minmax_store_api_quantity( $valid, $quantity, $product, $cart_item ) {
 
 			if (is_wp_error($valid) || !is_numeric($quantity) || !is_finite((float) $quantity) || (float) $quantity <= 0){
 				return $valid;
@@ -8582,9 +8582,9 @@ $item_qty = $cart_item["quantity"];// Quantity
 			$variation_id = isset($cart_item['variation_id']) ? absint($cart_item['variation_id']) : 0;
 			if ($variation_id){
 				$parent_product = wc_get_product($product->get_parent_id());
-				$args = self::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product, true);
+				$args = self::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product, true);
 			} else {
-				$args = self::b2bking_dynamic_minmax_order_amount_quantity(array(), $product, true);
+				$args = self::codematrix_b2b_dynamic_minmax_order_amount_quantity(array(), $product, true);
 			}
 
 			if (!isset($args['max_qty']) || !is_numeric($args['max_qty']) || !is_finite((float) $args['max_qty'])){
@@ -8609,7 +8609,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 			return $valid;
 		}
 
-		public static function b2bking_dynamic_minmax_order_amount_quantity( $args, $product, $force_full_max = false ) {
+		public static function codematrix_b2b_dynamic_minmax_order_amount_quantity( $args, $product, $force_full_max = false ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $args;
@@ -8928,7 +8928,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 			return $args;
 		}
 
-		public static function b2bking_dynamic_minmax_order_amount_quantity_variation( $args, $instance, $product, $force_full_max = false ) {
+		public static function codematrix_b2b_dynamic_minmax_order_amount_quantity_variation( $args, $instance, $product, $force_full_max = false ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $args;
@@ -9374,7 +9374,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 		}
 
 
-		public static function b2bking_dynamic_rule_required_multiple_quantity( $args, $product ) {
+		public static function codematrix_b2b_dynamic_rule_required_multiple_quantity( $args, $product ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $args;
