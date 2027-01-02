@@ -1350,7 +1350,7 @@ $b2bking_tag_label_text = $b2bking_use_brands ? esc_html__('Brand', 'b2bking') :
 							<div id="b2bking_condition_number_1_pro" class="b2bking_rule_condition_container">
 								<select class="b2bking_pro_rule_condition_name b2bking_condition_identifier_1" style="width: 200px; margin-right: 10px;">
 									<option value="cart_total_quantity"><?php esc_html_e('Cart Total Quantity', 'b2bking'); ?></option>
-									<option value="selected_products_total_quantity"><?php echo B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity_label(); ?></option>
+									<option value="selected_products_total_quantity"><?php echo B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity_label(); ?></option>
 									<option value="cart_total_value"><?php esc_html_e('Cart Total Value', 'b2bking'); ?></option>
 									<option value="category_product_quantity"><?php esc_html_e('Category / Tag Product Quantity', 'b2bking'); ?></option>
 									<option value="category_product_value"><?php esc_html_e('Category / Tag Product Value', 'b2bking'); ?></option>
