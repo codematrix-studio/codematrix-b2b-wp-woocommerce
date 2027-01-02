@@ -2817,7 +2817,7 @@ $customer_pricing_quantity_args_filter = static function ( $args, $quantity_prod
 add_filter( 'woocommerce_quantity_input_args', $customer_pricing_quantity_args_filter, PHP_INT_MAX, 2 );
 add_filter( 'woocommerce_get_price_excluding_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX, 3 );
 add_filter( 'woocommerce_get_price_including_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX, 3 );
-$customer_pricing_variation_table_result = $customer_pricing_public->b2bking_show_tiered_pricing_table_variation(
+$customer_pricing_variation_table_result = $customer_pricing_public->codematrix_b2b_show_tiered_pricing_table_variation(
 	array(
 		'display_price'     => 100,
 		'availability_html' => '<p class="stock in-stock">In stock</p>',
@@ -4030,7 +4030,7 @@ update_option( 'b2bking_show_discount_in_table_setting', 1 );
 $GLOBALS['post'] = get_post( $customer_pricing_parent_id );
 $GLOBALS['wp_query'] = new WP_Query( array( 'post_type' => 'product', 'p' => $customer_pricing_parent_id ) );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_variation_table_result = B2bking_Public::b2bking_show_tiered_pricing_table_variation(
+$customer_pricing_variation_table_result = B2bking_Public::codematrix_b2b_show_tiered_pricing_table_variation(
 	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
 	wc_get_product( $customer_pricing_parent_id ),
 	wc_get_product( $customer_pricing_percentage_variation_id )
@@ -4078,7 +4078,7 @@ update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_regular_pr
 update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_sale_price_user_' . $dynamic_user_id, '70.00' );
 update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id, '5:25;' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_individual_variation_table_result = B2bking_Public::b2bking_show_tiered_pricing_table_variation(
+$customer_pricing_individual_variation_table_result = B2bking_Public::codematrix_b2b_show_tiered_pricing_table_variation(
 	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
 	wc_get_product( $customer_pricing_parent_id ),
 	wc_get_product( $customer_pricing_percentage_variation_id )
@@ -4100,7 +4100,7 @@ codematrix_runtime_assert(
 );
 delete_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_individual_sale_only_variation_result = B2bking_Public::b2bking_show_tiered_pricing_table_variation(
+$customer_pricing_individual_sale_only_variation_result = B2bking_Public::codematrix_b2b_show_tiered_pricing_table_variation(
 	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
 	wc_get_product( $customer_pricing_parent_id ),
 	wc_get_product( $customer_pricing_percentage_variation_id )
