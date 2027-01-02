@@ -395,7 +395,7 @@ class B2bking_Dynamic_Rules {
 			}
 
 			$discount_rules_excluding = b2bking()->filter_check_rules_apply_current_user($discount_rules_excluding);
-			$discount_rules_excluding = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules( $discount_rules_excluding );
+			$discount_rules_excluding = B2bking_Dynamic_Rule_Conditions::filter_rules( $discount_rules_excluding );
 
 
 			// foreach item in cart, check if any rule applies
@@ -768,7 +768,7 @@ class B2bking_Dynamic_Rules {
 			}
 
 			// Evaluate cart-dependent conditions on every request; the cached list contains user-eligible rules only.
-			$total_cart_rules = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules( $total_cart_rules );
+			$total_cart_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $total_cart_rules );
 
 			// If multiply discounts apply, give only the bigger discount (rather than cumulated)
 			$current_total_cart_discount = 0;
@@ -965,7 +965,7 @@ class B2bking_Dynamic_Rules {
 			}
 
 			// Conditions depend on the current cart and must not be persisted in the user rule cache.
-			$category_discount_rules = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules( $category_discount_rules );
+			$category_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $category_discount_rules );
 			$category_discount_rules = b2bking()->get_rules_apply_priority($category_discount_rules);
 
 			foreach ($category_discount_rules as $category_discount_rule){
@@ -1206,7 +1206,7 @@ class B2bking_Dynamic_Rules {
 			}
 
 			// Conditions depend on the current cart and must not be persisted in the user rule cache.
-			$product_discount_rules = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules( $product_discount_rules );
+			$product_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $product_discount_rules );
 			$product_discount_rules = b2bking()->get_rules_apply_priority($product_discount_rules);
 
 			foreach ($product_discount_rules as $product_discount_rule){
@@ -1440,7 +1440,7 @@ class B2bking_Dynamic_Rules {
 			}
 
 			// Conditions depend on the current cart and must not be persisted in the user rule cache.
-			$multiselect_discount_rules = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules( $multiselect_discount_rules );
+			$multiselect_discount_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $multiselect_discount_rules );
 
 			// Apply priority only between rules applicable to the same cart item.
 			$multiselect_priority_rules = array();
@@ -7054,7 +7054,7 @@ class B2bking_Dynamic_Rules {
 
 				b2bking()->set_global_data('b2bking_free_shipping',$free_shipping_rules, false, get_current_user_id());
 			}
-			$free_shipping_rules = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules( $free_shipping_rules );
+			$free_shipping_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $free_shipping_rules );
 
 			foreach ($free_shipping_rules as $free_shipping_rule){
 				// Get rule details
@@ -9573,7 +9573,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 						if (empty($required_multiple_rules)){
 							$required_multiple_rules = array();
 						}
-						$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules( $required_multiple_rules );
+						$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $required_multiple_rules );
 
 						// if multiple fapply, give the smallest to the user
 						$have_required_multiple = NULL;
@@ -10167,7 +10167,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 			$required_multiple_rules = b2bking()->get_rules_apply_priority($required_multiple_rules); // apply rule priority
 
 			// Apply complete-scope conditions before the legacy per-product checks.
-			$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules($required_multiple_rules);
+			$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::filter_rules($required_multiple_rules);
 
 			foreach ($required_multiple_rules as $required_multiple_rule){
 				// Get rule details
@@ -10686,7 +10686,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 						if (empty($required_multiple_rules)){
 							$required_multiple_rules = array();
 						}
-						$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules( $required_multiple_rules );
+						$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $required_multiple_rules );
 
 						// if multiple fapply, give the smallest to the user
 						$have_required_multiple = NULL;
@@ -11298,7 +11298,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 			$required_multiple_rules = b2bking()->get_rules_apply_priority($required_multiple_rules); // apply rule priority
 
 			// Apply complete-scope conditions before the legacy per-product checks.
-			$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules($required_multiple_rules);
+			$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::filter_rules($required_multiple_rules);
 
 			foreach ($required_multiple_rules as $required_multiple_rule){
 				// Get rule details
@@ -11820,7 +11820,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 						if (empty($required_multiple_rules)){
 							$required_multiple_rules = array();
 						}
-						$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules( $required_multiple_rules );
+						$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::filter_rules( $required_multiple_rules );
 
 						// if multiple fapply, give the smallest to the user
 						$have_required_multiple = NULL;
@@ -12820,7 +12820,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 			$required_multiple_rules = b2bking()->get_rules_apply_priority($required_multiple_rules); // apply rule priority
 
 			// Apply complete-scope conditions before the legacy per-product checks.
-			$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::codematrix_b2b_dynamic_rule_conditions_filter_rules($required_multiple_rules);
+			$required_multiple_rules = B2bking_Dynamic_Rule_Conditions::filter_rules($required_multiple_rules);
 
 			foreach ($required_multiple_rules as $required_multiple_rule){
 
