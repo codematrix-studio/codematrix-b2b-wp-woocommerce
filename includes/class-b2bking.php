@@ -831,8 +831,8 @@ class B2bking {
 	    		add_action( 'wp_ajax_b2bking_save_posts_per_page', array($this, 'b2bking_save_posts_per_page') );
 
 
-	    		add_action( 'wp_ajax_nopriv_b2bking_refresh_dashboard_data', array($this, 'b2bking_refresh_dashboard_data') );
-	    		add_action( 'wp_ajax_b2bking_refresh_dashboard_data', array($this, 'b2bking_refresh_dashboard_data') );
+	    		add_action( 'wp_ajax_nopriv_b2bking_refresh_dashboard_data', array($this, 'codematrix_b2b_refresh_dashboard_data') );
+	    		add_action( 'wp_ajax_b2bking_refresh_dashboard_data', array($this, 'codematrix_b2b_refresh_dashboard_data') );
 
 	    		// Reports get data
 	    		add_action( 'wp_ajax_nopriv_b2bking_reports_get_data', array($this, 'b2bking_reports_get_data') );
@@ -1347,10 +1347,10 @@ class B2bking {
 
 
 		// Make quote products always purchasable (even if out of stock or etc.)
-		add_filter( 'woocommerce_is_purchasable', array($this, 'b2bking_make_quote_product_purchasable'), 10, 2);
-		add_filter( 'woocommerce_variation_is_purchasable', array($this, 'b2bking_make_quote_product_purchasable'), 10, 2);
-		add_filter( 'woocommerce_product_is_in_stock', array($this, 'b2bking_make_quote_product_in_stock'), 10, 2);
-		add_filter( 'woocommerce_get_stock_html', array($this, 'b2bking_make_quote_product_in_stock_html'), 10, 2);
+		add_filter( 'woocommerce_is_purchasable', array($this, 'codematrix_b2b_make_quote_product_purchasable'), 10, 2);
+		add_filter( 'woocommerce_variation_is_purchasable', array($this, 'codematrix_b2b_make_quote_product_purchasable'), 10, 2);
+		add_filter( 'woocommerce_product_is_in_stock', array($this, 'codematrix_b2b_make_quote_product_in_stock'), 10, 2);
+		add_filter( 'woocommerce_get_stock_html', array($this, 'codematrix_b2b_make_quote_product_in_stock_html'), 10, 2);
 
 		// Remove VAT on order placed (optional, default disabled)
 		add_action('woocommerce_checkout_order_processed', array($this, 'b2bking_remove_vat_on_order_placed'), 1000000, 1);
@@ -1651,7 +1651,7 @@ class B2bking {
 	  wp_die();
 	}
 	
-	public function b2bking_make_quote_product_in_stock($instock, $product){
+	public function codematrix_b2b_make_quote_product_in_stock($instock, $product){
 		$product_id = $product->get_id();
 		$response = b2bking()->get_applicable_rules('quotes_products', $product_id);
 		$haverules = 'no';
@@ -1669,7 +1669,7 @@ class B2bking {
 		return $instock;
 	}
 
-	public function b2bking_make_quote_product_in_stock_html($html, $product){
+	public function codematrix_b2b_make_quote_product_in_stock_html($html, $product){
 		$product_id = $product->get_id();
 		$response = b2bking()->get_applicable_rules('quotes_products', $product_id);
 		$haverules = 'no';
@@ -1687,7 +1687,7 @@ class B2bking {
 		return $html;
 	}
 
-	public function b2bking_make_quote_product_purchasable($purchasable, $product){
+	public function codematrix_b2b_make_quote_product_purchasable($purchasable, $product){
 
 		//  do not apply this if there's a cart only product in cart already, to prevent affecting other logic
 		if (b2bking()->user_has_p_in_cart('cart') === 'yes'){
@@ -3730,7 +3730,7 @@ class B2bking {
 
 
 	// Prefixes B2BKing uploads (registration, quotes, checkout) with a random hash so URLs aren't guessable, and can be excluded from crawlers.
-	public static function b2bking_prefix_upload_filename($file){
+	public static function codematrix_b2b_prefix_upload_filename($file){
 		if ($p = apply_filters('b2bking_uploaded_file_prefix', 'b2bking-')) $file['name'] = $p.wp_generate_password(8, false).'-'.$file['name'];
 		return $file;
 	}
@@ -3794,7 +3794,7 @@ class B2bking {
 			'test_form' => false,
 			'mimes' => $allowed_file_types,
 		);
-		add_filter( 'wp_handle_upload_prefilter', array( 'B2bking', 'b2bking_prefix_upload_filename' ) );
+		add_filter( 'wp_handle_upload_prefilter', array( 'B2bking', 'codematrix_b2b_prefix_upload_filename' ) );
 		$attachment_id = B2bking_Registration_Files::handle_upload( 'file', 0, $overrides, $upload_context_input );
 		if ( is_wp_error( $attachment_id ) || ! is_int( $attachment_id ) || $attachment_id < 1 || ! in_array( get_post_type( $attachment_id ), array( 'attachment', B2bking_Registration_Files::POST_TYPE ), true ) ) {
 			$error_message = is_wp_error( $attachment_id ) ? $attachment_id->get_error_message() : __( 'The uploaded file could not be saved securely.', 'b2bking' );
@@ -5394,7 +5394,7 @@ class B2bking {
 		echo 'success';
 		exit();
 	}
-	public function b2bking_refresh_dashboard_data(){
+	public function codematrix_b2b_refresh_dashboard_data(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -7756,7 +7756,7 @@ class B2bking {
 		require_once( ABSPATH . 'wp-admin/includes/media.php' );
 
 		if ( apply_filters( 'b2bking_quote_upload_default_process', true ) ) {
-			add_filter( 'wp_handle_upload_prefilter', array( 'B2bking', 'b2bking_prefix_upload_filename' ) );
+			add_filter( 'wp_handle_upload_prefilter', array( 'B2bking', 'codematrix_b2b_prefix_upload_filename' ) );
 			$attachment_id = B2bking_Registration_Files::handle_upload( 'file', 0, array( 'test_form' => false ), 'quote' );
 			if ( is_wp_error( $attachment_id ) || ! is_int( $attachment_id ) || $attachment_id < 1 || ! in_array( get_post_type( $attachment_id ), array( 'attachment', B2bking_Registration_Files::POST_TYPE ), true ) ) {
 				$error_message = is_wp_error( $attachment_id ) ? $attachment_id->get_error_message() : __( 'The uploaded file could not be saved securely.', 'b2bking' );
