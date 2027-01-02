@@ -215,29 +215,29 @@ check_result( 'Dynamic Rules metadata rollback preserves the failed key', 'befor
 check_result( 'Dynamic Rules metadata rollback removes newly introduced keys', false, metadata_exists( 'post', 902, 'new_value' ) );
 
 // Shopify REST input validation.
-check_result( 'Shopify accepts a normal shop key', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( 'example-shop' ) );
-check_result( 'Shopify rejects an empty shop key', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( '' ) );
-check_result( 'Shopify rejects surrounding whitespace', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( ' example-shop ' ) );
-check_result( 'Shopify rejects a non-string shop key', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( array( 'example-shop' ) ) );
-check_result( 'Shopify rejects markup in shop key', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( '<script>' ) );
-check_result( 'Shopify rejects a shop key over 255 bytes', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_shop( str_repeat( 'a', 256 ) ) );
+check_result( 'Shopify accepts a normal shop key', true, B2bking_Shopify_Rest::validate_shop( 'example-shop' ) );
+check_result( 'Shopify rejects an empty shop key', false, B2bking_Shopify_Rest::validate_shop( '' ) );
+check_result( 'Shopify rejects surrounding whitespace', false, B2bking_Shopify_Rest::validate_shop( ' example-shop ' ) );
+check_result( 'Shopify rejects a non-string shop key', false, B2bking_Shopify_Rest::validate_shop( array( 'example-shop' ) ) );
+check_result( 'Shopify rejects markup in shop key', false, B2bking_Shopify_Rest::validate_shop( '<script>' ) );
+check_result( 'Shopify rejects a shop key over 255 bytes', false, B2bking_Shopify_Rest::validate_shop( str_repeat( 'a', 256 ) ) );
 
-check_result( 'Shopify accepts numeric product ID', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( '12345' ) );
-check_result( 'Shopify accepts opaque GraphQL product ID', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( 'gid://shopify/Product/12345' ) );
-check_result( 'Shopify accepts omitted product ID', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( '' ) );
-check_result( 'Shopify rejects whitespace-padded product ID', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( ' 12345 ' ) );
-check_result( 'Shopify rejects non-string product ID', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( 12345 ) );
-check_result( 'Shopify rejects product ID over 255 bytes', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_product_id( str_repeat( 'x', 256 ) ) );
+check_result( 'Shopify accepts numeric product ID', true, B2bking_Shopify_Rest::validate_product_id( '12345' ) );
+check_result( 'Shopify accepts opaque GraphQL product ID', true, B2bking_Shopify_Rest::validate_product_id( 'gid://shopify/Product/12345' ) );
+check_result( 'Shopify accepts omitted product ID', true, B2bking_Shopify_Rest::validate_product_id( '' ) );
+check_result( 'Shopify rejects whitespace-padded product ID', false, B2bking_Shopify_Rest::validate_product_id( ' 12345 ' ) );
+check_result( 'Shopify rejects non-string product ID', false, B2bking_Shopify_Rest::validate_product_id( 12345 ) );
+check_result( 'Shopify rejects product ID over 255 bytes', false, B2bking_Shopify_Rest::validate_product_id( str_repeat( 'x', 256 ) ) );
 
-check_result( 'Shopify accepts first page', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( 1 ) );
-check_result( 'Shopify accepts maximum page', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( 10000 ) );
-check_result( 'Shopify accepts digit-only page string', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( '25' ) );
-check_result( 'Shopify rejects page zero', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( 0 ) );
-check_result( 'Shopify rejects page above maximum', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( 10001 ) );
-check_result( 'Shopify rejects partially numeric page', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( '2abc' ) );
-check_result( 'Shopify rejects negative page', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( '-1' ) );
-check_result( 'Shopify rejects floating-point page', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( 1.5 ) );
-check_result( 'Shopify rejects boolean page', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_validate_page( true ) );
+check_result( 'Shopify accepts first page', true, B2bking_Shopify_Rest::validate_page( 1 ) );
+check_result( 'Shopify accepts maximum page', true, B2bking_Shopify_Rest::validate_page( 10000 ) );
+check_result( 'Shopify accepts digit-only page string', true, B2bking_Shopify_Rest::validate_page( '25' ) );
+check_result( 'Shopify rejects page zero', false, B2bking_Shopify_Rest::validate_page( 0 ) );
+check_result( 'Shopify rejects page above maximum', false, B2bking_Shopify_Rest::validate_page( 10001 ) );
+check_result( 'Shopify rejects partially numeric page', false, B2bking_Shopify_Rest::validate_page( '2abc' ) );
+check_result( 'Shopify rejects negative page', false, B2bking_Shopify_Rest::validate_page( '-1' ) );
+check_result( 'Shopify rejects floating-point page', false, B2bking_Shopify_Rest::validate_page( 1.5 ) );
+check_result( 'Shopify rejects boolean page', false, B2bking_Shopify_Rest::validate_page( true ) );
 
 // MCP numeric identifier normalization.
 check_result( 'MCP accepts positive integer ID', 12, invoke_private_static( 'B2bking_Mcp', 'codematrix_b2b_mcp_positive_id', array( 12 ) ) );
@@ -266,24 +266,24 @@ check_result( 'MCP rejects email that requires sanitization', true, is_wp_error(
 // MCP ability permission checks. Capabilities are isolated per assertion.
 $GLOBALS['test_capabilities'] = array( 'manage_woocommerce' => true, 'edit_user' => true, 'list_users' => true, 'edit_products' => true );
 $GLOBALS['test_filters'] = array();
-check_result( 'MCP read permission requires manage_woocommerce', true, B2bking_Mcp::codematrix_b2b_mcp_can_read() );
-check_result( 'MCP write permission requires manage_woocommerce', true, B2bking_Mcp::codematrix_b2b_mcp_can_write() );
+check_result( 'MCP read permission requires manage_woocommerce', true, B2bking_Mcp::can_read() );
+check_result( 'MCP write permission requires manage_woocommerce', true, B2bking_Mcp::can_write() );
 
 $GLOBALS['test_capabilities']['publish_products'] = true;
-check_result( 'MCP configuration post creation requires publish_products', true, B2bking_Mcp::codematrix_b2b_mcp_can_create_config_post() );
+check_result( 'MCP configuration post creation requires publish_products', true, B2bking_Mcp::can_create_config_post() );
 $GLOBALS['test_capabilities']['publish_products'] = false;
-check_result( 'MCP configuration post creation denies users without publish_products', false, B2bking_Mcp::codematrix_b2b_mcp_can_create_config_post() );
+check_result( 'MCP configuration post creation denies users without publish_products', false, B2bking_Mcp::can_create_config_post() );
 $GLOBALS['test_capabilities']['edit_post'] = true;
-check_result( 'MCP configuration post editing requires edit_post for the target', true, B2bking_Mcp::codematrix_b2b_mcp_can_edit_config_post( 42 ) );
+check_result( 'MCP configuration post editing requires edit_post for the target', true, B2bking_Mcp::can_edit_config_post( 42 ) );
 $GLOBALS['test_capabilities']['edit_post'] = false;
-check_result( 'MCP configuration post editing denies users without edit_post', false, B2bking_Mcp::codematrix_b2b_mcp_can_edit_config_post( 42 ) );
-check_result( 'MCP configuration post editing rejects invalid IDs', false, B2bking_Mcp::codematrix_b2b_mcp_can_edit_config_post( '0' ) );
-check_result( 'MCP configuration post editing rejects malformed IDs', false, B2bking_Mcp::codematrix_b2b_mcp_can_edit_config_post( '42x' ) );
+check_result( 'MCP configuration post editing denies users without edit_post', false, B2bking_Mcp::can_edit_config_post( 42 ) );
+check_result( 'MCP configuration post editing rejects invalid IDs', false, B2bking_Mcp::can_edit_config_post( '0' ) );
+check_result( 'MCP configuration post editing rejects malformed IDs', false, B2bking_Mcp::can_edit_config_post( '42x' ) );
 
 $GLOBALS['test_capabilities']['manage_product_terms'] = true;
-check_result( 'MCP group visibility grants require product category edit capability', true, B2bking_Mcp::codematrix_b2b_mcp_can_edit_visibility_terms() );
+check_result( 'MCP group visibility grants require product category edit capability', true, B2bking_Mcp::can_edit_visibility_terms() );
 $GLOBALS['test_capabilities']['manage_product_terms'] = false;
-check_result( 'MCP group visibility grants deny users without product category edit capability', false, B2bking_Mcp::codematrix_b2b_mcp_can_edit_visibility_terms() );
+check_result( 'MCP group visibility grants deny users without product category edit capability', false, B2bking_Mcp::can_edit_visibility_terms() );
 
 // Creating a group with visibility control must verify every category grant.
 $GLOBALS['wpdb'] = new Test_Visibility_WPDB();
@@ -343,39 +343,39 @@ $GLOBALS['test_fail_option_updates'] = false;
 
 
 $GLOBALS['test_capabilities']['manage_woocommerce'] = false;
-check_result( 'MCP read permission denies users without manage_woocommerce', false, B2bking_Mcp::codematrix_b2b_mcp_can_read() );
-check_result( 'MCP write permission denies users without manage_woocommerce', false, B2bking_Mcp::codematrix_b2b_mcp_can_write() );
+check_result( 'MCP read permission denies users without manage_woocommerce', false, B2bking_Mcp::can_read() );
+check_result( 'MCP write permission denies users without manage_woocommerce', false, B2bking_Mcp::can_write() );
 $GLOBALS['test_capabilities']['manage_woocommerce'] = true;
 $GLOBALS['test_filters']['b2bking_mcp_write_enabled'] = false;
-check_result( 'MCP global write kill switch denies writes', false, B2bking_Mcp::codematrix_b2b_mcp_can_write() );
+check_result( 'MCP global write kill switch denies writes', false, B2bking_Mcp::can_write() );
 unset( $GLOBALS['test_filters']['b2bking_mcp_write_enabled'] );
-check_result( 'MCP customer read permission allows editable customer', true, B2bking_Mcp::codematrix_b2b_mcp_can_read_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer read permission allows editable customer', true, B2bking_Mcp::can_read_customer( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['edit_user'] = false;
-check_result( 'MCP customer read permission denies non-editable customer', false, B2bking_Mcp::codematrix_b2b_mcp_can_read_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer read permission denies non-editable customer', false, B2bking_Mcp::can_read_customer( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['edit_user'] = true;
-check_result( 'MCP customer write permission allows editable customer', true, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer write permission allows editable customer', true, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['edit_user'] = false;
-check_result( 'MCP customer write permission denies non-editable customer', false, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer write permission denies non-editable customer', false, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['edit_user'] = true;
 $GLOBALS['test_capabilities']['edit_products'] = false;
-check_result( 'MCP customer-specific pricing permission requires edit_products', false, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer_prices( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer-specific pricing permission requires edit_products', false, B2bking_Mcp::can_write_customer_prices( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['edit_products'] = true;
-check_result( 'MCP customer-specific pricing permission allows product editor', true, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer_prices( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer-specific pricing permission allows product editor', true, B2bking_Mcp::can_write_customer_prices( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['list_users'] = false;
-check_result( 'MCP customer listing permission requires list_users', false, B2bking_Mcp::codematrix_b2b_mcp_can_list_customers() );
+check_result( 'MCP customer listing permission requires list_users', false, B2bking_Mcp::can_list_customers() );
 $GLOBALS['test_capabilities']['list_users'] = true;
-check_result( 'MCP customer listing permission allows list_users', true, B2bking_Mcp::codematrix_b2b_mcp_can_list_customers() );
+check_result( 'MCP customer listing permission allows list_users', true, B2bking_Mcp::can_list_customers() );
 $GLOBALS['test_filters']['b2bking_use_wp_roles'] = true;
 $GLOBALS['test_capabilities']['promote_user'] = false;
-check_result( 'MCP customer group write requires promote_user when WordPress roles mode is enabled', false, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer( array( 'user_id' => 12 ) ) );
-check_result( 'MCP customer-specific pricing does not require promote_user', true, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer_prices( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer group write requires promote_user when WordPress roles mode is enabled', false, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer-specific pricing does not require promote_user', true, B2bking_Mcp::can_write_customer_prices( array( 'user_id' => 12 ) ) );
 $GLOBALS['test_capabilities']['promote_user'] = true;
-check_result( 'MCP customer group write allows promote_user in WordPress roles mode', true, B2bking_Mcp::codematrix_b2b_mcp_can_write_customer( array( 'user_id' => 12 ) ) );
+check_result( 'MCP customer group write allows promote_user in WordPress roles mode', true, B2bking_Mcp::can_write_customer( array( 'user_id' => 12 ) ) );
 unset( $GLOBALS['test_filters']['b2bking_use_wp_roles'] );
 
-check_result( 'Shopify REST permission requires manage_woocommerce', true, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_permission_check() );
+check_result( 'Shopify REST permission requires manage_woocommerce', true, B2bking_Shopify_Rest::permission_check() );
 $GLOBALS['test_capabilities']['manage_woocommerce'] = false;
-check_result( 'Shopify REST permission denies users without manage_woocommerce', false, B2bking_Shopify_Rest::codematrix_b2b_shopify_rest_permission_check() );
+check_result( 'Shopify REST permission denies users without manage_woocommerce', false, B2bking_Shopify_Rest::permission_check() );
 $GLOBALS['test_capabilities']['manage_woocommerce'] = true;
 
 
