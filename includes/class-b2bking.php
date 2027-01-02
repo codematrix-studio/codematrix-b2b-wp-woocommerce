@@ -244,7 +244,7 @@ class B2bking {
 								add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Public', 'codematrix_b2b_prevent_cart_product_purchasable'), 10, 2);
 
 								// show message in cart that other products can't be added to quote while you have an offer in cart
-								add_action( 'woocommerce_before_cart', array('B2bking_Public','b2bking_cannot_quote_offer_cart_message_products'), 100);
+								add_action( 'woocommerce_before_cart', array('B2bking_Public','codematrix_b2b_cannot_quote_offer_cart_message_products'), 100);
 
 								// show message on single product page 
 								add_action( 'woocommerce_single_product_summary', array('B2bking_Public', 'unavailable_product_display_message_products'), 20 );
@@ -355,7 +355,7 @@ class B2bking {
 			   			// Show tiered pricing variation in AJAX
 			   			if (intval(get_option('b2bking_disable_group_tiered_pricing_setting', 0)) === 0){
 			   			
-			   				add_filter( 'woocommerce_available_variation', array('B2bking_Public','b2bking_show_tiered_pricing_table_variation'), 10, 3 );
+			   				add_filter( 'woocommerce_available_variation', array('B2bking_Public','codematrix_b2b_show_tiered_pricing_table_variation'), 10, 3 );
 
 			   			}
 				
@@ -535,7 +535,7 @@ class B2bking {
 								// tiered table
 								// Show table for tiered prices in product / variation page 
 								add_action('woocommerce_after_add_to_cart_button', array('B2bking_Public','codematrix_b2b_show_tiered_pricing_table'));
-								add_filter( 'woocommerce_available_variation', array('B2bking_Public','b2bking_show_tiered_pricing_table_variation'), 10, 3 );
+								add_filter( 'woocommerce_available_variation', array('B2bking_Public','codematrix_b2b_show_tiered_pricing_table_variation'), 10, 3 );
 
 							}
 
@@ -628,7 +628,7 @@ class B2bking {
 							    		add_filter( 'woocommerce_variation_is_purchasable', array($this, 'b2bking_disable_purchasable_except_offers'), 9999, 2);
 
 							    		// show message in cart that other products can't be added to quote while you have an offer in cart
-							    		add_action( 'woocommerce_before_cart', array($this,'b2bking_cannot_quote_offer_cart_message'), 100);
+							    		add_action( 'woocommerce_before_cart', array($this,'codematrix_b2b_cannot_quote_offer_cart_message'), 100);
 
 							    	}
 								
@@ -3723,7 +3723,7 @@ class B2bking {
 	    $prodid = sanitize_text_field($atts['id']);
 
 	    ob_start();
-	    B2bking_Public::b2bking_show_custom_information_table($prodid);
+	    B2bking_Public::codematrix_b2b_show_custom_information_table($prodid);
 	    $content = ob_get_clean();
 	    return $content;
 	}
@@ -4803,7 +4803,7 @@ class B2bking {
 		return $purchasable;
 	}
 
-	function b2bking_cannot_quote_offer_cart_message() {
+	function codematrix_b2b_cannot_quote_offer_cart_message() {
 		wc_print_notice( esc_html__('While you have an offer / pack in cart, you cannot add products to quote', 'b2bking'), 'notice' );
 	}
 
