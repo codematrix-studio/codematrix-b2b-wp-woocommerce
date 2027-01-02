@@ -566,13 +566,13 @@ class B2bking_Public{
 										$list = get_option('b2bking_have_fixed_price_rules_list', 'yes');
 										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Simple, grouped and external products
-											add_filter('woocommerce_product_get_price', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_fixed_price' ), 9999, 2 );
-											add_filter('woocommerce_product_get_regular_price', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_fixed_price' ), 9999, 2 );
+											add_filter('woocommerce_product_get_price', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_fixed_price' ), 9999, 2 );
+											add_filter('woocommerce_product_get_regular_price', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_fixed_price' ), 9999, 2 );
 											// Variations 
-											add_filter('woocommerce_product_variation_get_regular_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_fixed_price' ), 9999, 2 );
-											add_filter('woocommerce_product_variation_get_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_fixed_price' ), 9999, 2 );
-											add_filter( 'woocommerce_variation_prices_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_fixed_price'), 9999, 2 );
-											add_filter( 'woocommerce_variation_prices_regular_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_fixed_price'), 9999, 2 );
+											add_filter('woocommerce_product_variation_get_regular_price', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_fixed_price' ), 9999, 2 );
+											add_filter('woocommerce_product_variation_get_price', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_fixed_price' ), 9999, 2 );
+											add_filter( 'woocommerce_variation_prices_price', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_fixed_price'), 9999, 2 );
+											add_filter( 'woocommerce_variation_prices_regular_price', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_fixed_price'), 9999, 2 );
 
 											// variable cache bust
 											add_filter('woocommerce_variable_price_html', array($this,'b2bking_variable_cache_bust'), 10, 2);
@@ -588,7 +588,7 @@ class B2bking_Public{
 										$list = get_option('b2bking_have_free_shipping_rules_list', 'yes');
 										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Dynamic rule Free Shipping
-											add_filter( 'woocommerce_shipping_free_shipping_is_available', array('B2bking_Dynamic_Rules','b2bking_dynamic_rule_free_shipping'), 99999, 3 );
+											add_filter( 'woocommerce_shipping_free_shipping_is_available', array('B2bking_Dynamic_Rules','codematrix_b2b_dynamic_rule_free_shipping'), 99999, 3 );
 
 										
 										}
@@ -735,12 +735,12 @@ class B2bking_Public{
 											// Dynamic rule Minimum Order
 
 											if (b2bking()->has_blocks_cart() || b2bking()->has_blocks_checkout()){
-												add_action( 'woocommerce_check_cart_items', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount') );
+												add_action( 'woocommerce_check_cart_items', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount') );
 												
 											} else {
-												add_action( 'woocommerce_checkout_process', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount') );
-												add_action( 'woocommerce_before_cart' , array('B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount'));
-												add_action( 'woocommerce_before_checkout_form' , array('B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount'));
+												add_action( 'woocommerce_checkout_process', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount') );
+												add_action( 'woocommerce_before_cart' , array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount'));
+												add_action( 'woocommerce_before_checkout_form' , array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount'));
 											}
 										
 											// set quantity inputs
