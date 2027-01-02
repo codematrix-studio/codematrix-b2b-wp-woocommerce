@@ -4185,7 +4185,7 @@ update_option(
 update_option( 'b2bking_have_unpurchasable_rules_list_ids', (string) $unpurchase_rule_id );
 
 $dynamic_purchasable_filter = static function ( $purchasable, $product ) {
-	return B2bking_Dynamic_Rules::b2bking_dynamic_rule_unpurchasable_disable_purchasable( $purchasable, $product );
+	return B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_unpurchasable_disable_purchasable( $purchasable, $product );
 };
 add_filter( 'woocommerce_is_purchasable', $dynamic_purchasable_filter, 9999, 2 );
 $GLOBALS['b2bking_data'] = array();
@@ -4220,7 +4220,7 @@ codematrix_runtime_assert( $dynamic_cart->add_to_cart( $dynamic_product_id, 2 ),
 WC()->cart = $dynamic_cart;
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_user_id );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $dynamic_cart );
 $dynamic_b2b_fees = $dynamic_cart->get_fees();
 $dynamic_b2b_discount_fee = null;
 foreach ( $dynamic_b2b_fees as $dynamic_fee ) {
@@ -4250,7 +4250,7 @@ codematrix_runtime_assert(
 	'Dynamic Rules complete-scope condition filter retains the cart-total rule when quantity 2 is greater than 1'
 );
 $condition_pass_expected_fee = -round( 0.1 * (float) $dynamic_cart_condition_pass->get_subtotal(), wc_get_price_decimals() );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_pass );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $dynamic_cart_condition_pass );
 $condition_pass_fee = null;
 foreach ( $dynamic_cart_condition_pass->get_fees() as $dynamic_fee ) {
 	if ( 'CI B2B cart discount' === $dynamic_fee->name ) {
@@ -4264,7 +4264,7 @@ $dynamic_cart_condition_fail = new WC_Cart();
 codematrix_runtime_assert( $dynamic_cart_condition_fail->add_to_cart( $dynamic_product_id, 1 ), 'Dynamic Rules condition-fail cart is created with quantity 1' );
 WC()->cart = $dynamic_cart_condition_fail;
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_fail );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $dynamic_cart_condition_fail );
 $condition_fail_fee_found = false;
 foreach ( $dynamic_cart_condition_fail->get_fees() as $dynamic_fee ) {
 	if ( 'CI B2B cart discount' === $dynamic_fee->name ) {
@@ -4278,7 +4278,7 @@ $dynamic_cart_condition_restore = new WC_Cart();
 codematrix_runtime_assert( $dynamic_cart_condition_restore->add_to_cart( $dynamic_product_id, 2 ), 'Dynamic Rules condition-restore cart is created with quantity 2' );
 WC()->cart = $dynamic_cart_condition_restore;
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_restore );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $dynamic_cart_condition_restore );
 $condition_restore_fee_found = false;
 foreach ( $dynamic_cart_condition_restore->get_fees() as $dynamic_fee ) {
 	if ( 'CI B2B cart discount' === $dynamic_fee->name ) {
@@ -4294,7 +4294,7 @@ codematrix_runtime_assert( $dynamic_b2c_cart->add_to_cart( $dynamic_product_id, 
 WC()->cart = $dynamic_b2c_cart;
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_b2c_user_id );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_b2c_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $dynamic_b2c_cart );
 $dynamic_b2c_fees = $dynamic_b2c_cart->get_fees();
 $dynamic_b2c_discount_found = false;
 foreach ( $dynamic_b2c_fees as $dynamic_fee ) {
@@ -4358,7 +4358,7 @@ WC()->cart = $duplicate_product_discount_cart;
 $duplicate_product_discount_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_user_id );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $duplicate_product_discount_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $duplicate_product_discount_cart );
 $duplicate_product_discount_fee = null;
 foreach ( $duplicate_product_discount_cart->get_fees() as $dynamic_fee ) {
 	if ( 'CI Duplicate-line product discount' === $dynamic_fee->name ) {
@@ -4377,7 +4377,7 @@ $duplicate_product_discount_negative_cart->add_to_cart( $duplicate_discount_prod
 WC()->cart = $duplicate_product_discount_negative_cart;
 $duplicate_product_discount_negative_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $duplicate_product_discount_negative_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $duplicate_product_discount_negative_cart );
 $duplicate_product_discount_unexpected = false;
 foreach ( $duplicate_product_discount_negative_cart->get_fees() as $dynamic_fee ) {
 	if ( 'CI Duplicate-line product discount' === $dynamic_fee->name ) {
@@ -5251,7 +5251,7 @@ codematrix_runtime_assert(
 );
 $multiselect_cart_discount_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $multiselect_cart_discount_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $multiselect_cart_discount_cart );
 $multiselect_cart_discount_fees = array();
 foreach ( $multiselect_cart_discount_cart->get_fees() as $dynamic_fee ) {
 	if ( 0 === strpos( $dynamic_fee->name, 'CI Multi-select cart discount' ) ) {
@@ -5380,7 +5380,7 @@ codematrix_runtime_assert(
 );
 $taxonomy_cart_discount_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $taxonomy_cart_discount_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $taxonomy_cart_discount_cart );
 $taxonomy_cart_discount_fees = array();
 foreach ( $taxonomy_cart_discount_cart->get_fees() as $dynamic_fee ) {
 	if ( 0 === strpos( $dynamic_fee->name, 'CI Category Quantity Discount' ) ) {
@@ -5438,7 +5438,7 @@ WC()->cart = $dynamic_bogo_cart;
 $dynamic_bogo_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_user_id );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_bogo_discount( $dynamic_bogo_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_bogo_discount( $dynamic_bogo_cart );
 $dynamic_bogo_fees = $dynamic_bogo_cart->get_fees();
 $dynamic_bogo_discount_amount = null;
 foreach ( $dynamic_bogo_fees as $dynamic_fee ) {
@@ -5455,7 +5455,7 @@ WC()->cart = $dynamic_b2c_bogo_cart;
 $dynamic_b2c_bogo_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_b2c_user_id );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_bogo_discount( $dynamic_b2c_bogo_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_bogo_discount( $dynamic_b2c_bogo_cart );
 $dynamic_b2c_bogo_fees = $dynamic_b2c_bogo_cart->get_fees();
 $dynamic_b2c_bogo_discount_found = false;
 foreach ( $dynamic_b2c_bogo_fees as $dynamic_fee ) {
