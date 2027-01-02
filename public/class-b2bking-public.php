@@ -516,14 +516,14 @@ class B2bking_Public{
 
 										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 
-											add_filter( 'woocommerce_product_get_regular_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
-											add_filter( 'woocommerce_product_variation_get_regular_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_regular_price'), 9999, 2 );
+											add_filter( 'woocommerce_product_get_regular_price', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_regular_price'), 9999, 2 );
+											add_filter( 'woocommerce_product_variation_get_regular_price', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_regular_price'), 9999, 2 );
 											// Generate "sale price" dynamically
-											add_filter( 'woocommerce_product_get_sale_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 99999, 2 );
-											add_filter( 'woocommerce_product_variation_get_sale_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 99999, 2 );
-											add_filter( 'woocommerce_variation_prices_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 99999, 2 );
-											add_filter( 'woocommerce_variation_prices_sale_price', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price'), 99999, 2 );
-											add_filter( 'woocommerce_get_variation_prices_hash', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price_variation_hash'), 99, 1);
+											add_filter( 'woocommerce_product_get_sale_price', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_sale_price'), 99999, 2 );
+											add_filter( 'woocommerce_product_variation_get_sale_price', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_sale_price'), 99999, 2 );
+											add_filter( 'woocommerce_variation_prices_price', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_sale_price'), 99999, 2 );
+											add_filter( 'woocommerce_variation_prices_sale_price', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_sale_price'), 99999, 2 );
+											add_filter( 'woocommerce_get_variation_prices_hash', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_sale_price_variation_hash'), 99, 1);
 
 											// Displayed formatted regular price + sale price
 											add_filter( 'woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price'), 9999, 2 );
@@ -914,7 +914,7 @@ class B2bking_Public{
 							// Function to make this work for MiniCart as well
 							add_filter('woocommerce_cart_item_price',array($this, 'b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item'),999,3);
 
-							add_filter( 'woocommerce_get_variation_prices_hash', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_sale_price_variation_hash'), 99, 1);
+							add_filter( 'woocommerce_get_variation_prices_hash', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_sale_price_variation_hash'), 99, 1);
 
 							// deactivated probable performance issues
 							//add_filter( 'woocommerce_get_variation_prices_hash', array($this, 'b2bking_woocs_variation_prices_hash'), 99999, 1);
