@@ -73,3 +73,29 @@ test('Private Admin helpers use CodeMatrix names', () => {
     assert.ok(adminSource.includes(currentName));
   }
 });
+
+
+const emailControlsSource = fs.readFileSync(
+  path.resolve(__dirname, '../../includes/components/class-b2bking-email-controls.php'),
+  'utf8'
+);
+
+const dynamicRuleEditorSource = fs.readFileSync(
+  path.resolve(__dirname, '../../modules/dynamic-rules/includes/templates/dynamic-rule-pro-editor.php'),
+  'utf8'
+);
+
+test('Settings consumers call the declared generic Email Controls methods', () => {
+  for (const method of ['sanitize_controls', 'sanitize_wc_settings', 'render_settings_tab']) {
+    assert.match(emailControlsSource, new RegExp('function\\s+' + method + '\\s*\\('));
+    assert.ok(source.includes(method));
+  }
+
+  assert.match(source, /codematrix_b2b_email_controls\(\)->render_settings_tab\(/);
+  assert.doesNotMatch(source, /codematrix_b2b_email_controls_(?:sanitize_controls|sanitize_wc_settings|render_settings_tab)/);
+});
+
+test('Dynamic Rules editor calls the declared generic condition label method', () => {
+  assert.match(dynamicRuleEditorSource, /B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity_label\(\)/);
+  assert.doesNotMatch(dynamicRuleEditorSource, /B2bking_Dynamic_Rule_Conditions::codematrix_b2b_/);
+});
