@@ -638,13 +638,13 @@ class B2bking_Public{
 										// Make products unpurchasable alternatively
 										if (apply_filters('b2bking_remove_tiered_table_quote_mode', true)){
 											if (intval(get_option( 'b2bking_hide_prices_quote_only_setting', 1 )) === 1){
-												add_filter('b2bking_disable_price_table', array($this,'b2bking_disable_tiered_price_table_quote_products'), 10, 2);
+												add_filter('b2bking_disable_price_table', array($this,'codematrix_b2b_disable_tiered_price_table_quote_products'), 10, 2);
 											}
 										}
 
 										// Hide "on sale" flash badge
 										if (intval(get_option( 'b2bking_hide_prices_quote_only_setting', 1 )) === 1){
-											add_filter( 'woocommerce_sale_flash', array($this,'b2bking_hide_sale_flash_quote_products'), 10, 3);
+											add_filter( 'woocommerce_sale_flash', array($this,'codematrix_b2b_hide_sale_flash_quote_products'), 10, 3);
 										}
 																	
 										add_action('wp_loaded', function(){
@@ -678,8 +678,8 @@ class B2bking_Public{
 													});
 
 													// prevent regular cart products from being purchased
-													add_filter( 'woocommerce_is_purchasable', array($this, 'b2bking_prevent_cart_product_purchasable'), 10, 2);
-													add_filter( 'woocommerce_variation_is_purchasable', array($this, 'b2bking_prevent_cart_product_purchasable'), 10, 2);
+													add_filter( 'woocommerce_is_purchasable', array($this, 'codematrix_b2b_prevent_cart_product_purchasable'), 10, 2);
+													add_filter( 'woocommerce_variation_is_purchasable', array($this, 'codematrix_b2b_prevent_cart_product_purchasable'), 10, 2);
 												}
 
 												// blocks cart
@@ -702,8 +702,8 @@ class B2bking_Public{
 											// if have cart product in cart
 											if (b2bking()->user_has_p_in_cart('cart') === 'yes'){
 												// cannot add quote products to cart
-												add_filter( 'woocommerce_is_purchasable', array($this, 'b2bking_prevent_quote_product_purchasable'), 10, 2);
-												add_filter( 'woocommerce_variation_is_purchasable', array($this, 'b2bking_prevent_quote_product_purchasable'), 10, 2);
+												add_filter( 'woocommerce_is_purchasable', array($this, 'codematrix_b2b_prevent_quote_product_purchasable'), 10, 2);
+												add_filter( 'woocommerce_variation_is_purchasable', array($this, 'codematrix_b2b_prevent_quote_product_purchasable'), 10, 2);
 
 												// show message on single product page 
 												add_action( 'b2bking_product_page_error_message', array($this, 'unavailable_product_display_message_products_quote'), 20 );
@@ -877,7 +877,7 @@ class B2bking_Public{
 							add_filter('b2bking_tiered_price_displayed', array($this, 'b2bking_wpml_multicurrency_tiered_integration'), 100, 3);
 
 							// Show table for tiered prices in product / variation page 
-							add_action('woocommerce_after_add_to_cart_button', array($this,'b2bking_show_tiered_pricing_table'));
+							add_action('woocommerce_after_add_to_cart_button', array($this,'codematrix_b2b_show_tiered_pricing_table'));
 							add_filter( 'woocommerce_available_variation', array($this,'b2bking_show_tiered_pricing_table_variation'), 10, 3 );
 
 							// Show custom info table in product page
@@ -1938,7 +1938,7 @@ class B2bking_Public{
 		}
 	}
 
-	public static function b2bking_disable_tiered_price_table_quote_products($disable, $product_id){
+	public static function codematrix_b2b_disable_tiered_price_table_quote_products($disable, $product_id){
 
 		$response = b2bking()->get_applicable_rules('quotes_products', $product_id);
 		$haverules = 'no';
@@ -1967,7 +1967,7 @@ class B2bking_Public{
 
 
 
-	public static function b2bking_hide_sale_flash_quote_products($flash, $post, $product){
+	public static function codematrix_b2b_hide_sale_flash_quote_products($flash, $post, $product){
 
 		$product_id = $product->get_id();
 		$response = b2bking()->get_applicable_rules('quotes_products', $product_id);
@@ -1986,7 +1986,7 @@ class B2bking_Public{
 		return $flash;
 	}
 
-	public static function b2bking_prevent_cart_product_purchasable($purchasable, $product){
+	public static function codematrix_b2b_prevent_cart_product_purchasable($purchasable, $product){
 		
 		$product_id = $product->get_id();
 		$response = b2bking()->get_applicable_rules('quotes_products', $product_id);
@@ -2017,7 +2017,7 @@ class B2bking_Public{
 		return $purchasable;
 	}
 
-	public static function b2bking_prevent_quote_product_purchasable($purchasable, $product){
+	public static function codematrix_b2b_prevent_quote_product_purchasable($purchasable, $product){
 
 		$product_id = $product->get_id();
 
@@ -2601,7 +2601,7 @@ class B2bking_Public{
 		}
 
 		$quote_product_priority = has_filter('woocommerce_get_price_html', array($this, 'b2bking_hide_prices_request_quote_products'));
-		if ($quote_product_priority !== false && $quote_product_priority > 10000 && $this->b2bking_disable_tiered_price_table_quote_products(false, $product->get_id()) === true){
+		if ($quote_product_priority !== false && $quote_product_priority > 10000 && $this->codematrix_b2b_disable_tiered_price_table_quote_products(false, $product->get_id()) === true){
 			return true;
 		}
 
@@ -3396,7 +3396,7 @@ class B2bking_Public{
 		return rtrim( rtrim( $formatted, '0' ), '.' );
 	}
 
-	public static function b2bking_show_tiered_pricing_table($prodidshortcode = "", $show_name = 'no'){
+	public static function codematrix_b2b_show_tiered_pricing_table($prodidshortcode = "", $show_name = 'no'){
 
 		global $post;
 		if (isset($post->ID)){
@@ -12166,7 +12166,7 @@ class B2bking_Public{
 	    				$child_prod = wc_get_product($child);
 	    				$name = $child_prod->get_formatted_name();
 	    				echo apply_filters('b2bking_product_variations_table_name_html','<p class="b2bking_product_variation_table_title">'.$name.'</p>');
-	    				$this->b2bking_show_tiered_pricing_table($child);
+	    				$this->codematrix_b2b_show_tiered_pricing_table($child);
 	    				echo '<br>';
 	    			}
 	    		}
@@ -12180,12 +12180,12 @@ class B2bking_Public{
 	    		if ($product->is_type('variable')){
 	    			$children = $product->get_children();
 	    			$first_child = $children[0];
-    				$this->b2bking_show_tiered_pricing_table($first_child);
+    				$this->codematrix_b2b_show_tiered_pricing_table($first_child);
 	    		}
 	    	}
 	    	
 	    } else {
-	    	$this->b2bking_show_tiered_pricing_table($prodid);
+	    	$this->codematrix_b2b_show_tiered_pricing_table($prodid);
 	    }
 
 	    $content = ob_get_clean();
