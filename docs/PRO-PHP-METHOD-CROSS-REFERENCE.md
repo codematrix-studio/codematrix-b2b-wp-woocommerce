@@ -1762,3 +1762,15 @@ GitHub Actions for this commit were still queued at the time of verification; CI
 ### MCP public-method test references — correction (2027-01-02)
 
 The first runtime smoke-test run after the public-method rename exposed stale test-only references in `tests/runtime/wp-smoke.php` and `tests/php/validation-tests.php`. Updated the ReflectionMethod targets and direct static calls to the new `codematrix_b2b_mcp_*` method names. No compatibility aliases were added to the production class. A follow-up source scan of both test files found no remaining references to the old MCP public method names. Runtime CI was running after the test correction; its final result remains pending.
+
+
+### MCP, Shopify REST and Dynamic Rules — test references and CI revalidated (2027-01-02)
+
+После синхронизации тестовых ссылок на переименованные публичные методы MCP и Shopify REST runtime smoke на промежуточных коммитах выявил ещё две группы устаревших обращений: тестовые вызовы Shopify REST и обращения к методам Dynamic Rules в `tests/runtime/wp-smoke.php`. Они исправлены; дополнительно обновлён вызов `codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity_label()` в редакторе Dynamic Rules.
+
+На актуальном коммите `3bd2ad3` все три GitHub Actions workflow завершились успешно:
+- Static checks — success.
+- WordPress/WooCommerce runtime smoke — success.
+- WooCommerce order storage compatibility — success, HPOS и legacy storage.
+
+Таким образом, тестовые обращения MCP, Shopify REST и Dynamic Rules синхронизированы с текущими объявлениями, а текущая ветка `main` имеет зелёный CI. Это подтверждение конкретных проверок на указанном коммите, а не завершение общего аудита публичных методов.
