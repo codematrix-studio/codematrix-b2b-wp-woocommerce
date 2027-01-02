@@ -305,8 +305,8 @@ class B2bking_Public{
 
 							if (intval(get_option( 'b2bking_hide_prices_quote_only_setting', 1 )) === 1){
 								// Hide prices
-								add_filter( 'woocommerce_get_price_html', array($this, 'b2bking_hide_prices_request_quote'), 9999, 2 );
-								add_filter( 'woocommerce_variation_get_price_html', array($this, 'b2bking_hide_prices_request_quote'), 9999, 2 );
+								add_filter( 'woocommerce_get_price_html', array($this, 'codematrix_b2b_hide_prices_request_quote'), 9999, 2 );
+								add_filter( 'woocommerce_variation_get_price_html', array($this, 'codematrix_b2b_hide_prices_request_quote'), 9999, 2 );
 
 								if (apply_filters('b2bking_remove_tiered_table_quote_mode', true)){
 									add_filter('b2bking_disable_price_table', '__return_true');
@@ -15662,7 +15662,7 @@ class B2bking_Public{
 		return $price;
 	}
 
-	function b2bking_hide_prices_request_quote( $price, $product ) {
+	function codematrix_b2b_hide_prices_request_quote( $price, $product ) {
 		return '';
 	}
 
