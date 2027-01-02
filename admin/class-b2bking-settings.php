@@ -2814,7 +2814,7 @@ class B2bking_Settings {
 
 					<?php
 					if ( function_exists( 'codematrix_b2b_email_controls' ) ) {
-						codematrix_b2b_email_controls()->codematrix_b2b_email_controls_render_settings_tab( $this->codematrix_b2b_is_active_tab( 'emails' ) );
+						codematrix_b2b_email_controls()->render_settings_tab( $this->codematrix_b2b_is_active_tab( 'emails' ) );
 					}
 					?>
 
