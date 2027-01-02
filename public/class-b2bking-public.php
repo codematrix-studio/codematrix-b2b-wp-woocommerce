@@ -352,7 +352,7 @@ class B2bking_Public{
 									remove_action( 'woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20 ); 
 									remove_action( 'woocommerce_widget_shopping_cart_buttons', 'woocommerce_widget_shopping_cart_proceed_to_checkout', 20 );
 									// hide proceed to checkout button blocks cart
-									add_action('wp_head', array($this,'b2bking_hide_proceed_checkout_blocks'));
+									add_action('wp_head', array($this,'codematrix_b2b_hide_proceed_checkout_blocks'));
 
 									if (intval(get_option( 'b2bking_hide_prices_quote_only_setting', 1 )) === 1 or !apply_filters('b2bking_show_prices_quote_shows_cart_totals', true)){
 
@@ -15696,7 +15696,7 @@ class B2bking_Public{
 	    exit();
 	}
 
-	function b2bking_hide_proceed_checkout_blocks(){
+	function codematrix_b2b_hide_proceed_checkout_blocks(){
 		?>
 		<style>
 			.wp-block-woocommerce-proceed-to-checkout-block, .wc-block-cart__submit-button{
