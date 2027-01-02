@@ -409,7 +409,7 @@ function b2bking_register_blocks_checkout_fields() {
 // so we hook the same function here via its blocks equivalent.
 add_action(
 	'woocommerce_store_api_checkout_order_processed',
-	array( 'B2bking_Public', 'b2bking_add_custom_fields_to_order_meta' ),
+	array( 'B2bking_Public', 'codematrix_b2b_add_custom_fields_to_order_meta' ),
 	20,
 	1
 );
