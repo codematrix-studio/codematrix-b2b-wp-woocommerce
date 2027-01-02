@@ -1750,32 +1750,18 @@ GitHub Actions на этом коммите прошли полностью:
 Таким образом, оба выявленных устаревших WPML callsite исправлены и подтверждены runtime/order-storage CI. Это закрывает найденные ссылки на четыре WPML-метода Globalhelper в проверенных местах, но не является завершением общего аудита всех публичных методов и callback/string references.
 
 
-## 74. MCP component — public methods and callback targets (2027-01-02)
 
-In commit `cbd84931bf25bdd2ce951c37e29d527185271305`, all 41 public static methods in `includes/components/class-b2bking-mcp.php` were renamed to the `codematrix_b2b_mcp_*` namespace. This includes the WordPress category/ability registration callbacks, all ability execution callbacks, permission callbacks and the component initializer. The two WordPress hook registrations, the `B2bking_Mcp::init()` bootstrap call, and every in-class callback target were updated together.
+## 81. Originally generic public methods — rollback of over-broad prefixing (2027-01-02)
 
-The 26 registered ability IDs remain unchanged (for example `b2bking/get-guide` and `b2bking/list-groups`). WordPress Abilities API hook names, input schemas, permission behavior, response shapes and external identifiers were not changed. The 41 public declarations were checked after the commit: all use the new prefix, and no old public method identifiers remain in the component source.
+A previous naming pass incorrectly added `codematrix_b2b_` to public methods that did not originally have the legacy `b2bking_` prefix. This affected 60 methods across four components:
 
-GitHub Actions for this commit were still queued at the time of verification; CI success is not yet confirmed.
+- MCP: 40 methods.
+- Shopify REST: 9 methods.
+- Dynamic Rule Conditions: 4 methods.
+- Email Controls: 7 methods.
 
+Those method declarations and their internal callback references have been restored to their original generic names. Direct test references in `tests/php/validation-tests.php` and `tests/runtime/wp-smoke.php` have also been restored. The actual product-prefixed global function `b2bking_email_controls()` was correctly migrated to `codematrix_b2b_email_controls()` and remains so.
 
-### MCP public-method test references — correction (2027-01-02)
+The rollback changes names and references only; it does not revert component logic, security checks, schemas, route definitions, ability IDs, storage keys or the independent test coverage. The naming rule is now explicit: replace an existing product-owned `b2bking_` method prefix with `codematrix_b2b_`; do not add a prefix to an originally generic method solely for consistency.
 
-The first runtime smoke-test run after the public-method rename exposed stale test-only references in `tests/runtime/wp-smoke.php` and `tests/php/validation-tests.php`. Updated the ReflectionMethod targets and direct static calls to the new `codematrix_b2b_mcp_*` method names. No compatibility aliases were added to the production class. A follow-up source scan of both test files found no remaining references to the old MCP public method names. Runtime CI was running after the test correction; its final result remains pending.
-
-
-### MCP, Shopify REST and Dynamic Rules — test references and CI revalidated (2027-01-02)
-
-После синхронизации тестовых ссылок на переименованные публичные методы MCP и Shopify REST runtime smoke на промежуточных коммитах выявил ещё две группы устаревших обращений: тестовые вызовы Shopify REST и обращения к методам Dynamic Rules в `tests/runtime/wp-smoke.php`. Они исправлены; дополнительно обновлён вызов `get_applicable_products_total_quantity_label()` в редакторе Dynamic Rules.
-
-На актуальном коммите `3bd2ad3` все три GitHub Actions workflow завершились успешно:
-- Static checks — success.
-- WordPress/WooCommerce runtime smoke — success.
-- WooCommerce order storage compatibility — success, HPOS и legacy storage.
-
-Таким образом, тестовые обращения MCP, Shopify REST и Dynamic Rules синхронизированы с текущими объявлениями, а текущая ветка `main` имеет зелёный CI. Это подтверждение конкретных проверок на указанном коммите, а не завершение общего аудита публичных методов.
-
-
-### Public-method naming rule correction (2027-01-02)
-
-The `codematrix_b2b_` prefix replaces an existing product-owned `b2bking_` method prefix; it is not a requirement to prefix every public method. Originally generic public method names remain unchanged unless a specific technical reason is documented. MCP, Shopify REST, Dynamic Rule Conditions and Email Controls methods that were mechanically prefixed despite having no original `b2bking_` prefix have been restored to their generic names. Existing product-prefixed methods and public WordPress/WooCommerce contracts remain unchanged.
+CI must be rerun against the resulting `main` tip before this rollback is considered verified.
