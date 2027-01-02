@@ -138,7 +138,7 @@ $runtime_dynamic_required_multiple_enabled = $runtime_dynamic_rules_enabled
 
 if ( $runtime_dynamic_minmax_enabled ) {
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_add_to_cart_validation', array( 'B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_quantity' ) ),
+		false !== has_filter( 'woocommerce_add_to_cart_validation', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_validate_dynamic_minmax_quantity' ) ),
 		'Dynamic Rules min/max add-to-cart validation callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
@@ -887,13 +887,13 @@ codematrix_runtime_assert(
 	isset( $product_page_dynamic_max_args['max_qty'] ) && 5.0 === (float) $product_page_dynamic_max_args['max_qty'],
 	'Dynamic Rules product-page maximum is 5 before add-to-cart validation; actual args: ' . wp_json_encode( $product_page_dynamic_max_args )
 );
-$classic_add_at_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
+$classic_add_at_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_quantity(
 	true,
 	$dynamic_product_id,
 	5
 );
 codematrix_runtime_assert( true === $classic_add_at_limit, 'Dynamic maximum allows add-to-cart quantity exactly at the configured limit' );
-$classic_add_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
+$classic_add_over_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_quantity(
 	true,
 	$dynamic_product_id,
 	6
@@ -902,7 +902,7 @@ codematrix_runtime_assert( false === $classic_add_over_limit, 'Dynamic maximum r
 
 update_post_meta( $dynamic_max_rule_id, 'b2bking_rule_howmuch', '0' );
 $GLOBALS['b2bking_data'] = array();
-$zero_max_add = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
+$zero_max_add = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_quantity(
 	true,
 	$dynamic_product_id,
 	1
@@ -1579,7 +1579,7 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 	wp_set_current_user( $dynamic_user_id );
 	$GLOBALS['b2bking_data'] = array();
 	wc_clear_notices();
-	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 	$scoped_minimum_notices = wc_get_notices( 'error' );
 	codematrix_runtime_assert(
 		count( $scoped_minimum_notices ) >= 3,
@@ -1588,7 +1588,7 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 	wc_clear_notices();
 	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5.2' );
 	$GLOBALS['b2bking_data'] = array();
-	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 	codematrix_runtime_assert(
 		empty( wc_get_notices( 'error' ) ),
 		'Minimum Order product, category and tag scopes accept the fractional minimum boundary of 5.2'
@@ -1596,14 +1596,14 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_what', 'maximum_order' );
 	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5.5' );
 	$GLOBALS['b2bking_data'] = array();
-	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 	codematrix_runtime_assert(
 		empty( wc_get_notices( 'error' ) ),
 		'Maximum Order product, category and tag scopes accept fractional quantity 5.2 below maximum 5.5'
 	);
 	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5.1' );
 	$GLOBALS['b2bking_data'] = array();
-	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 	codematrix_runtime_assert(
 		! empty( wc_get_notices( 'error' ) ),
 		'Maximum Order product, category and tag scopes reject fractional quantity 5.2 above maximum 5.1'
@@ -1647,7 +1647,7 @@ update_option(
 update_option( 'b2bking_have_fixed_price_rules_list_ids', (string) $dynamic_rule_id );
 
 $dynamic_price_filter = static function ( $price, $product ) {
-	return B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price( $price, $product );
+	return B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price( $price, $product );
 };
 add_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999, 2 );
 $GLOBALS['b2bking_data'] = array();
@@ -5017,7 +5017,7 @@ update_option(
 	array( 'group_' . $dynamic_group_id => array( $fixed_price_parent_rule_id ) )
 );
 $GLOBALS['b2bking_data'] = array();
-$fixed_price_parent_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$fixed_price_parent_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	$fixed_price_variation_parent
 );
@@ -5031,7 +5031,7 @@ update_option(
 	array( 'group_' . $dynamic_group_id => array( $fixed_price_variation_rule_id ) )
 );
 $GLOBALS['b2bking_data'] = array();
-$fixed_price_variation_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$fixed_price_variation_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	$fixed_price_variation_a
 );
@@ -5041,7 +5041,7 @@ codematrix_runtime_assert(
 );
 update_post_meta( $fixed_price_variation_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;9' );
 $GLOBALS['b2bking_data'] = array();
-$fixed_price_variation_negative_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$fixed_price_variation_negative_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	$fixed_price_variation_a
 );
@@ -5141,7 +5141,7 @@ update_option(
 	array( 'group_' . $dynamic_group_id => array( $multiple_fixed_price_rule_id ) )
 );
 $GLOBALS['b2bking_data'] = array();
-$multiple_fixed_price_product_a_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$multiple_fixed_price_product_a_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	wc_get_product( $multiple_fixed_price_product_a_id )
 );
@@ -5150,7 +5150,7 @@ codematrix_runtime_assert(
 	'Multiple Fixed Price rule applies to product A when its duplicate cart lines total 2 + 3 = 5'
 );
 $GLOBALS['b2bking_data'] = array();
-$multiple_fixed_price_product_b_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$multiple_fixed_price_product_b_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	wc_get_product( $multiple_fixed_price_product_b_id )
 );
@@ -5159,7 +5159,7 @@ codematrix_runtime_assert(
 	'Multiple Fixed Price rule does not apply to product B when its own quantity is 4, despite product A reaching 5'
 );
 $GLOBALS['b2bking_data'] = array();
-$multiple_fixed_price_unrelated_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$multiple_fixed_price_unrelated_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	wc_get_product( $multiple_fixed_price_unrelated_id )
 );
@@ -5507,7 +5507,7 @@ $disable_minmax_request_cache = static function( $enabled ) {
 add_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
 add_filter( 'b2bking_dynamic_rule_minmax_request_cache_enabled', $disable_minmax_request_cache );
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 $minimum_quantity_notices = wc_get_notices( 'error' );
 codematrix_runtime_assert(
 	! empty( $minimum_quantity_notices ),
@@ -5516,7 +5516,7 @@ codematrix_runtime_assert(
 wc_clear_notices();
 update_post_meta( $minmax_rule_id, 'b2bking_rule_howmuch', '5.2' );
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 codematrix_runtime_assert(
 	empty( wc_get_notices( 'error' ) ),
 	'Minimum Order cart-total quantity accepts the fractional minimum boundary of 5.2'
@@ -5524,14 +5524,14 @@ codematrix_runtime_assert(
 update_post_meta( $minmax_rule_id, 'b2bking_rule_what', 'maximum_order' );
 update_post_meta( $minmax_rule_id, 'b2bking_rule_howmuch', '5.5' );
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 codematrix_runtime_assert(
 	empty( wc_get_notices( 'error' ) ),
 	'Maximum Order cart-total quantity accepts fractional cart total 5.2 below maximum 5.5'
 );
 update_post_meta( $minmax_rule_id, 'b2bking_rule_howmuch', '5.1' );
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 codematrix_runtime_assert(
 	! empty( wc_get_notices( 'error' ) ),
 	'Maximum Order cart-total quantity rejects fractional cart total 5.2 above maximum 5.1'
