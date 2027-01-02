@@ -445,11 +445,11 @@ class B2bking {
 								$list = get_option('b2bking_have_hidden_price_rules_list', 'yes');
 								if ($this->codematrix_b2b_user_is_in_list($list) === 'yes'){
 									// Add product purchasable filter, so that it works with Bulk Order Form checks
-									add_filter( 'woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price'), 99999, 2 );
-									add_filter( 'woocommerce_variation_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price'), 99999, 2 );
+									add_filter( 'woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_hidden_price'), 99999, 2 );
+									add_filter( 'woocommerce_variation_price_html', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_hidden_price'), 99999, 2 );
 									// Dynamic rule Hidden price - disable purchasable
-									add_filter( 'woocommerce_is_purchasable', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price_disable_purchasable'), 10, 2);
-									add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price_disable_purchasable'), 10, 2);
+									add_filter( 'woocommerce_is_purchasable', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_hidden_price_disable_purchasable'), 10, 2);
+									add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_hidden_price_disable_purchasable'), 10, 2);
 								}
 							}
 						}
