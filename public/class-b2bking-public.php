@@ -8187,7 +8187,7 @@ class B2bking_Public{
 							require_once( ABSPATH . 'wp-admin/includes/media.php' );
 
 					        // Upload the file
-					        add_filter('wp_handle_upload_prefilter', array('B2bking', 'b2bking_prefix_upload_filename'));
+					        add_filter('wp_handle_upload_prefilter', array('B2bking', 'codematrix_b2b_prefix_upload_filename'));
 					        $attachment_id = B2bking_Registration_Files::handle_upload( 'b2bking_custom_field_'.$field->ID, 0 );
 					        if ( is_wp_error( $attachment_id ) || ! is_int( $attachment_id ) || $attachment_id < 1 ) {
 					        	$this->codematrix_b2b_registration_file_upload_failed_notice( $attachment_id, $user_id, $field->ID );
@@ -8225,7 +8225,7 @@ class B2bking_Public{
 
 							$savefiles = $_FILES;
 
-							add_filter('wp_handle_upload_prefilter', array('B2bking', 'b2bking_prefix_upload_filename'));
+							add_filter('wp_handle_upload_prefilter', array('B2bking', 'codematrix_b2b_prefix_upload_filename'));
 							while (isset($_FILES['b2bking_custom_field_'.$field->ID]['name'][$i])){
 								// Upload the file
 
