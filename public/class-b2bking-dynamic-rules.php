@@ -6430,7 +6430,7 @@ class B2bking_Dynamic_Rules {
 
 		// Dynamic rule fixed price
 		// Dynamic rule fixed price
-		public static function b2bking_dynamic_rule_fixed_price( $price, $product ) {
+		public static function codematrix_b2b_dynamic_rule_fixed_price( $price, $product ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $price;
@@ -6916,7 +6916,7 @@ class B2bking_Dynamic_Rules {
 		}
 
 		// Dynamic rule free shipping
-		public static function b2bking_dynamic_rule_free_shipping( $is_available, $package, $shipping_method ) {
+		public static function codematrix_b2b_dynamic_rule_free_shipping( $is_available, $package, $shipping_method ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $is_available;
@@ -7542,7 +7542,7 @@ class B2bking_Dynamic_Rules {
 		}
 
 		// Dynamic rule minimum / maximum order
-		public static function b2bking_dynamic_minmax_order_amount() {
+		public static function codematrix_b2b_dynamic_minmax_order_amount() {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return;
@@ -8452,7 +8452,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 		 * Enforce the dynamic maximum quantity when a product is added to the cart.
 		 * This also covers AJAX bulk/order forms, which do not rely on quantity input attributes.
 		 */
-		public static function b2bking_validate_dynamic_minmax_quantity( $passed, $product_id, $quantity, $variation_id = 0, $variations = array(), $cart_item_data = array() ) {
+		public static function codematrix_b2b_validate_dynamic_minmax_quantity( $passed, $product_id, $quantity, $variation_id = 0, $variations = array(), $cart_item_data = array() ) {
 
 			if (!$passed || !is_numeric($quantity) || !is_finite((float) $quantity)){
 				return $passed;
@@ -8496,7 +8496,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 		 * Get the total quantity for the same product/variation across cart lines,
 		 * replacing the quantity of the line currently being validated.
 		 */
-		public static function b2bking_get_dynamic_minmax_cart_total_quantity( $product_id, $variation_id, $cart_item_key, $new_quantity ) {
+		public static function codematrix_b2b_get_dynamic_minmax_cart_total_quantity( $product_id, $variation_id, $cart_item_key, $new_quantity ) {
 
 			$total_quantity = (float) $new_quantity;
 			$cart = WC()->cart;
@@ -8547,7 +8547,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 			}
 
 			$maximum_quantity = (float) $args['max_qty'];
-			$cart_total_quantity = self::b2bking_get_dynamic_minmax_cart_total_quantity($product_id, $variation_id, $cart_item_key, $quantity);
+			$cart_total_quantity = self::codematrix_b2b_get_dynamic_minmax_cart_total_quantity($product_id, $variation_id, $cart_item_key, $quantity);
 			if ($cart_total_quantity > $maximum_quantity){
 				$notice_text = sprintf(
 					esc_html__('The maximum quantity for %1$s is %2$s.', 'b2bking'),
@@ -8594,7 +8594,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 			$maximum_quantity = (float) $args['max_qty'];
 			$cart_item_key = isset($cart_item['key']) ? $cart_item['key'] : '';
 			$product_id = isset($cart_item['product_id']) ? absint($cart_item['product_id']) : $product->get_id();
-			$cart_total_quantity = self::b2bking_get_dynamic_minmax_cart_total_quantity($product_id, $variation_id, $cart_item_key, $quantity);
+			$cart_total_quantity = self::codematrix_b2b_get_dynamic_minmax_cart_total_quantity($product_id, $variation_id, $cart_item_key, $quantity);
 			if ($cart_total_quantity > $maximum_quantity){
 				return new WP_Error(
 					'b2bking_dynamic_max_quantity',
