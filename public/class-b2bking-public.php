@@ -744,8 +744,8 @@ class B2bking_Public{
 											}
 										
 											// set quantity inputs
-											add_filter( 'woocommerce_quantity_input_args', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity'), 100, 2 );
-											add_filter( 'woocommerce_available_variation', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity_variation'), 100, 3 );
+											add_filter( 'woocommerce_quantity_input_args', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount_quantity'), 100, 2 );
+											add_filter( 'woocommerce_available_variation', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount_quantity_variation'), 100, 3 );
 
 											$haveminmaxstep = 'yes';
 										}
@@ -762,7 +762,7 @@ class B2bking_Public{
 
 											// add quantity step in product page
 											if(apply_filters('b2bking_qty_required_multiple_product_page', true)){
-												add_filter( 'woocommerce_quantity_input_args', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity'), 10, 2 );
+												add_filter( 'woocommerce_quantity_input_args', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity'), 10, 2 );
 												add_filter( 'woocommerce_available_variation', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_variation'), 10, 3 );
 
 												$haveminmaxstep = 'yes';
