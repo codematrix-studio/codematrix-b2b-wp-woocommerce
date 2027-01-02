@@ -73,6 +73,11 @@ if ( ! class_exists( 'B2bking_Dynamic_Rule_Conditions', false ) ) {
     require_once dirname( __DIR__, 2 ) . '/includes/components/class-b2bking-dynamic-rule-conditions.php';
 }
 codematrix_runtime_assert( class_exists( 'B2BKing_Dynamic_Rules_Pro' ), 'Dynamic Rules admin module is loaded for dependency checks' );
+codematrix_runtime_assert(
+	is_string( B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity_label() )
+	&& '' !== B2bking_Dynamic_Rule_Conditions::get_applicable_products_total_quantity_label(),
+	'Dynamic Rules exposes the applicable-products total-quantity label through its declared public method'
+);
 $runtime_dynamic_rules_module = B2BKing_Dynamic_Rules_Pro::get_instance();
 $runtime_dynamic_rules_module->enqueue_scripts( 'b2bking_page_b2bking_dynamic_rules_pro' );
 $runtime_dynamic_rules_module->enqueue_scripts( 'b2bking_page_b2bking_dynamic_rule_pro_editor' );
