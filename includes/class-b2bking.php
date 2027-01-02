@@ -773,9 +773,9 @@ class B2bking {
 	    		add_action( 'wp_ajax_b2bking_dismiss_fields_howto_admin_notice', array($this, 'b2bking_dismiss_fields_howto_admin_notice') );
 	    		add_action( 'wp_ajax_b2bking_dismiss_offers_howto_admin_notice', array($this, 'b2bking_dismiss_offers_howto_admin_notice') );
 	    		// Dismiss onboarding admin notice permanently
-	    		add_action( 'wp_ajax_b2bking_dismiss_onboarding_admin_notice', array( $this, 'b2bking_dismiss_onboarding_admin_notice' ) );
-	    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice', array( $this, 'b2bking_dismiss_review_admin_notice' ) );
-	    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice_temporary', array( $this, 'b2bking_dismiss_review_admin_notice_temporary' ) );
+	    		add_action( 'wp_ajax_b2bking_dismiss_onboarding_admin_notice', array( $this, 'codematrix_b2b_dismiss_onboarding_admin_notice' ) );
+	    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice', array( $this, 'codematrix_b2b_dismiss_review_admin_notice' ) );
+	    		add_action( 'wp_ajax_b2bking_dismiss_review_admin_notice_temporary', array( $this, 'codematrix_b2b_dismiss_review_admin_notice_temporary' ) );
 
 				// User search for admin
 				add_action( 'wp_ajax_b2bking_admin_user_search', array( $this, 'b2bking_admin_user_search' ) );
@@ -827,8 +827,8 @@ class B2bking {
 	    		add_action( 'wp_ajax_nopriv_b2bkingsavefieldrole', array($this, 'b2bkingsavefieldrole') );
 	    		add_action( 'wp_ajax_b2bkingsavefieldrole', array($this, 'b2bkingsavefieldrole') );
 
-	    		add_action( 'wp_ajax_nopriv_b2bking_save_posts_per_page', array($this, 'b2bking_save_posts_per_page') );
-	    		add_action( 'wp_ajax_b2bking_save_posts_per_page', array($this, 'b2bking_save_posts_per_page') );
+	    		add_action( 'wp_ajax_nopriv_b2bking_save_posts_per_page', array($this, 'codematrix_b2b_save_posts_per_page') );
+	    		add_action( 'wp_ajax_b2bking_save_posts_per_page', array($this, 'codematrix_b2b_save_posts_per_page') );
 
 
 	    		add_action( 'wp_ajax_nopriv_b2bking_refresh_dashboard_data', array($this, 'codematrix_b2b_refresh_dashboard_data') );
@@ -843,7 +843,7 @@ class B2bking {
 
 	    		// Auto-apply tax exemption on manual backend orders (auto-draft only) when the
 	    		// selected customer qualifies via a Tax Exemption dynamic rule.
-	    		add_action( 'woocommerce_before_save_order_items', array($this, 'b2bking_auto_apply_tax_exemption_manual_order'), 10, 2 );
+	    		add_action( 'woocommerce_before_save_order_items', array($this, 'codematrix_b2b_auto_apply_tax_exemption_manual_order'), 10, 2 );
 
 	    		// login as subaccount
 	    		add_action( 'wp_ajax_b2bkingloginsubaccount', array($this, 'b2bkingloginsubaccount') );
@@ -5571,7 +5571,7 @@ class B2bking {
 	}
 
 	// Auto-apply Tax Exemption dynamic rules to manual backend orders.
-	public function b2bking_auto_apply_tax_exemption_manual_order($order_id, $items){
+	public function codematrix_b2b_auto_apply_tax_exemption_manual_order($order_id, $items){
 
 		$order = wc_get_order($order_id);
 		if (!is_a($order, 'WC_Order')){
@@ -5631,7 +5631,7 @@ class B2bking {
 		echo 'success';
 		exit();
 	}
-	public function b2bking_save_posts_per_page(){
+	public function codematrix_b2b_save_posts_per_page(){
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
 			wp_send_json_error( 'Invalid security token sent.', 403 );
 		}
@@ -5908,7 +5908,7 @@ class B2bking {
 		return $args;
 	}
 
-	public function b2bking_dismiss_onboarding_admin_notice() {
+	public function codematrix_b2b_dismiss_onboarding_admin_notice() {
 		// Check security nonce.
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 			wp_send_json_error( 'Invalid security token sent.' );
@@ -5921,7 +5921,7 @@ class B2bking {
 		exit();
 	}
 
-	public function b2bking_dismiss_review_admin_notice() {
+	public function codematrix_b2b_dismiss_review_admin_notice() {
 		// Check security nonce.
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 			wp_send_json_error( 'Invalid security token sent.' );
@@ -5937,7 +5937,7 @@ class B2bking {
 	}
 
 
-	public function b2bking_dismiss_review_admin_notice_temporary() {
+	public function codematrix_b2b_dismiss_review_admin_notice_temporary() {
 		// Check security nonce.
 		if ( ! check_ajax_referer( 'b2bking_notice_security_nonce', 'security' ) ) {
 			wp_send_json_error( 'Invalid security token sent.' );
