@@ -28,7 +28,7 @@ test('custom field AJAX settings require per-post edit permission', () => {
   ]) {
     const body = methodBody(name, ({
       b2bkingchangefield: 'b2bkingchangefieldrequired',
-      b2bkingchangefieldrequired: 'b2bking_refresh_dashboard_data',
+      b2bkingchangefieldrequired: 'codematrix_b2b_refresh_dashboard_data',
       b2bkingsavefieldplaceholder: 'b2bkingsavefieldrole',
       b2bkingsavefieldrole: 'b2bking_save_posts_per_page',
       b2bkingsavefieldlabel: 'b2bkingduplicatefield',
@@ -40,20 +40,20 @@ test('custom field AJAX settings require per-post edit permission', () => {
 
 test('field settings reject unsupported post types and invalid toggle values', () => {
   const toggle = methodBody('b2bkingchangefield', 'b2bkingchangefieldrequired');
-  const required = methodBody('b2bkingchangefieldrequired', 'b2bking_refresh_dashboard_data');
+  const required = methodBody('b2bkingchangefieldrequired', 'codematrix_b2b_refresh_dashboard_data');
   assert.match(toggle, /in_array\(\s*\$enabled_input,\s*array\(\s*'true',\s*'false'\s*\),\s*true\s*\)/);
   assert.match(toggle, /Unsupported field type/);
   assert.match(required, /Unsupported field type/);
 });
 
 test('admin page size is validated and clamped to a safe range', () => {
-  const settings = methodBody('b2bking_save_posts_per_page', 'b2bkingsavefieldlabel');
+  const settings = methodBody('codematrix_b2b_save_posts_per_page', 'b2bkingsavefieldlabel');
   assert.match(settings, /is_numeric\(\s*\$value_input\s*\)/);
   assert.match(settings, /min\(\s*100,\s*max\(\s*1,/);
 });
 
 test('customer editor validates the target customer and editable custom fields', () => {
-  const editor = methodBody('b2bkingupdateuserdata', 'b2bking_dismiss_activate_woocommerce_admin_notice');
+  const editor = methodBody('b2bkingupdateuserdata', 'codematrix_b2b_dismiss_activate_woocommerce_admin_notice');
   assert.match(editor, /get_userdata\(\s*\$user_id\s*\)/);
   assert.match(editor, /'b2bking_custom_field' !== get_post_type\(\s*\$field_id\s*\)/);
   assert.match(editor, /current_user_can\(\s*'edit_post',\s*\$field_id\s*\)/);
@@ -75,7 +75,7 @@ test('subaccount switching validates scalar numeric account IDs and guards WooCo
 
 
 test('backend order customer selection accepts only an empty value or an existing numeric user ID', () => {
-  const handler = methodBody('b2bkingsaveordercustomer', 'b2bking_auto_apply_tax_exemption_manual_order');
+  const handler = methodBody('b2bkingsaveordercustomer', 'codematrix_b2b_auto_apply_tax_exemption_manual_order');
   assert.match(handler, /is_scalar\(\s*\$_POST\['customer'\]\s*\)/);
   assert.match(handler, /ctype_digit\(\s*\$customer_input\s*\)/);
   assert.match(handler, /get_userdata\(\s*\$customer_id\s*\)/);
@@ -83,7 +83,7 @@ test('backend order customer selection accepts only an empty value or an existin
 });
 
 test('offer email AJAX validates the editable offer, URL, and PDF payload size', () => {
-  const handler = methodBody('b2bkingemailoffer', 'b2bking_categories_restrict');
+  const handler = methodBody('b2bkingemailoffer', 'codematrix_b2b_categories_restrict');
   assert.match(handler, /'b2bking_offer' !== get_post_type\(\s*\$offer_id\s*\)/);
   assert.match(handler, /current_user_can\(\s*'edit_post',\s*\$offer_id\s*\)/);
   assert.match(handler, /esc_url_raw\(\s*\$offer_link_input\s*\)/);
@@ -93,7 +93,7 @@ test('offer email AJAX validates the editable offer, URL, and PDF payload size',
 
 
 test('subaccount creation validates required scalar fields, email, permissions, and custom metadata', () => {
-  const handler = methodBody('b2bking_create_subaccount', 'b2bking_update_subaccount');
+  const handler = methodBody('codematrix_b2b_create_subaccount', 'codematrix_b2b_update_subaccount');
   assert.match(handler, /\$required_fields = array\( 'username', 'password', 'name', 'lastName', 'jobTitle', 'phone', 'email' \)/);
   assert.match(handler, /is_scalar\( \$_POST\[ \$required_field \] \)/);
   assert.match(handler, /sanitize_email\(/);
@@ -104,7 +104,7 @@ test('subaccount creation validates required scalar fields, email, permissions, 
 });
 
 test('subaccount updates verify the numeric child ID, ownership metadata, and scalar fields', () => {
-  const handler = methodBody('b2bking_update_subaccount', 'b2bking_approve_order');
+  const handler = methodBody('codematrix_b2b_update_subaccount', 'codematrix_b2b_approve_order');
   assert.match(handler, /ctype_digit\( \$subaccount_id_input \)/);
   assert.match(handler, /get_user_meta\( \$subaccount_id, 'b2bking_account_parent', true \)/);
   assert.match(handler, /in_array\( \$subaccount_id, \$current_user_subaccounts, true \)/);
@@ -129,7 +129,7 @@ test('bulk subaccount assignment validates IDs and prevents parent-child cycles'
 
 
 test('subaccount transfer validates scalar account IDs and blocks descendant cycles', () => {
-  const handler = methodBody('b2bkingtransfersubaccounts', 'b2bking_hide_prices_guest_users');
+  const handler = methodBody('b2bkingtransfersubaccounts', 'codematrix_b2b_hide_prices_guest_users');
   assert.match(handler, /is_scalar\( \$_POST\['option_first'\] \)/);
   assert.match(handler, /ctype_digit\( \$source_input \)/);
   assert.match(handler, /ctype_digit\( \$target_input \)/);
@@ -140,7 +140,7 @@ test('subaccount transfer validates scalar account IDs and blocks descendant cyc
 
 
 test('subaccount updates re-check parent eligibility and unslash permission values', () => {
-  const handler = methodBody('b2bking_update_subaccount', 'b2bking_approve_order');
+  const handler = methodBody('codematrix_b2b_update_subaccount', 'codematrix_b2b_approve_order');
   assert.match(handler, /get_option\( 'b2bking_enable_subaccounts_setting', 1 \)/);
   assert.match(handler, /b2bking_allow_subaccount_creation_editing/);
   assert.match(handler, /b2bking_allow_multiple_subaccount_levels/);
@@ -172,14 +172,14 @@ test('registration field duplication validates ID, supported type, and per-post 
 
 
 test('CRM AJAX handlers validate customer and attachment IDs before accessing records', () => {
-  const panel = methodBody('b2bking_crm_panel_ajax', 'b2bking_crm_download_file_ajax');
+  const panel = methodBody('codematrix_b2b_crm_panel_ajax', 'codematrix_b2b_crm_download_file_ajax');
   assert.match(panel, /is_scalar\( \$_POST\['user_id'\] \)/);
   assert.match(panel, /get_userdata\( \$user_id \)/);
 
-  const download = methodBody('b2bking_crm_download_file_ajax', 'b2bking_crm_upload_file_ajax');
-  const upload = methodBody('b2bking_crm_upload_file_ajax', 'b2bking_crm_remove_file_ajax');
-  const remove = methodBody('b2bking_crm_remove_file_ajax', 'b2bking_crm_save_notes_ajax');
-  const notes = methodBody('b2bking_crm_save_notes_ajax', 'b2bking_admin_customers_ajax');
+  const download = methodBody('codematrix_b2b_crm_download_file_ajax', 'codematrix_b2b_crm_upload_file_ajax');
+  const upload = methodBody('codematrix_b2b_crm_upload_file_ajax', 'codematrix_b2b_crm_remove_file_ajax');
+  const remove = methodBody('codematrix_b2b_crm_remove_file_ajax', 'codematrix_b2b_crm_save_notes_ajax');
+  const notes = methodBody('codematrix_b2b_crm_save_notes_ajax', 'codematrix_b2b_admin_customers_ajax');
 
   for (const handler of [download, upload, remove, notes]) {
     assert.match(handler, /is_scalar\( \$_POST\['user_id'\] \)/);
@@ -196,7 +196,7 @@ test('CRM AJAX handlers validate customer and attachment IDs before accessing re
 
 test('account approval, deactivation and rejection validate target user IDs', () => {
   const approve = methodBody('b2bkingapproveuser', 'b2bkingdeactivateuser');
-  const deactivate = methodBody('b2bkingdeactivateuser', 'b2bking_prevent_deactivated_user_login');
+  const deactivate = methodBody('b2bkingdeactivateuser', 'codematrix_b2b_prevent_deactivated_user_login');
   const reject = methodBody('b2bkingrejectuser', 'b2bkinghandledownloadrequest');
 
   for (const handler of [approve, deactivate, reject]) {
