@@ -11,7 +11,7 @@ CodeMatrix B2B is an independent product. B2BKing compatibility is not a require
 
 ## 0. Naming boundary for every class reviewed below
 
-The independent-product decision supersedes any older wording in this audit that suggested preserving product-owned B2BKing identifiers. All product-owned classes, methods, functions, callback names, hooks/filters/actions, AJAX action suffixes, CPT/meta/option/transient keys, admin/menu/page slugs, REST namespaces/routes, Ability IDs, CLI command roots, cron hook IDs, shortcode tags, email IDs, CSS/JS handles and file names are migration targets for the CodeMatrix B2B namespace. Generic product-owned methods (for example `init`, `enqueue`, `register_routes`, `ajax_*` and `render_*`) are also renamed with the `codematrix_b2b_` prefix unless they are PHP magic methods or required inherited WordPress/WooCommerce interface overrides.
+The independent-product decision supersedes any older wording in this audit that suggested preserving product-owned B2BKing identifiers. All product-owned classes, methods, functions, callback names, hooks/filters/actions, AJAX action suffixes, CPT/meta/option/transient keys, admin/menu/page slugs, REST namespaces/routes, Ability IDs, CLI command roots, cron hook IDs, shortcode tags, email IDs, CSS/JS handles and file names are migration targets for the CodeMatrix B2B namespace. A public method is a rename candidate only when its existing name carries the legacy product prefix `b2bking_`. Replace that prefix with `codematrix_b2b_`. Do not add `codematrix_b2b_` to methods that were originally generic (for example `init`, `enqueue`, `register_routes`, `ajax_*` or `render_*`) merely for uniformity. Rename an originally generic method only for a separately documented technical reason. Preserve PHP magic methods and required WordPress/WooCommerce interface overrides.
 
 Keep only actual platform and third-party contracts: WordPress/WooCommerce/WPML hook names, required inherited method names/signatures, framework callback argument behavior, HTTP methods and data semantics. A platform hook name stays the same while the product-owned callback method registered on it is renamed. Custom B2BKing hook/action names do not stay as aliases. Stored CodeMatrix data may be migrated between CodeMatrix versions if necessary; B2BKing compatibility and B2BKing data migration are not goals.
 
@@ -1766,7 +1766,7 @@ The first runtime smoke-test run after the public-method rename exposed stale te
 
 ### MCP, Shopify REST and Dynamic Rules — test references and CI revalidated (2027-01-02)
 
-После синхронизации тестовых ссылок на переименованные публичные методы MCP и Shopify REST runtime smoke на промежуточных коммитах выявил ещё две группы устаревших обращений: тестовые вызовы Shopify REST и обращения к методам Dynamic Rules в `tests/runtime/wp-smoke.php`. Они исправлены; дополнительно обновлён вызов `codematrix_b2b_dynamic_rule_conditions_get_applicable_products_total_quantity_label()` в редакторе Dynamic Rules.
+После синхронизации тестовых ссылок на переименованные публичные методы MCP и Shopify REST runtime smoke на промежуточных коммитах выявил ещё две группы устаревших обращений: тестовые вызовы Shopify REST и обращения к методам Dynamic Rules в `tests/runtime/wp-smoke.php`. Они исправлены; дополнительно обновлён вызов `get_applicable_products_total_quantity_label()` в редакторе Dynamic Rules.
 
 На актуальном коммите `3bd2ad3` все три GitHub Actions workflow завершились успешно:
 - Static checks — success.
@@ -1774,3 +1774,8 @@ The first runtime smoke-test run after the public-method rename exposed stale te
 - WooCommerce order storage compatibility — success, HPOS и legacy storage.
 
 Таким образом, тестовые обращения MCP, Shopify REST и Dynamic Rules синхронизированы с текущими объявлениями, а текущая ветка `main` имеет зелёный CI. Это подтверждение конкретных проверок на указанном коммите, а не завершение общего аудита публичных методов.
+
+
+### Public-method naming rule correction (2027-01-02)
+
+The `codematrix_b2b_` prefix replaces an existing product-owned `b2bking_` method prefix; it is not a requirement to prefix every public method. Originally generic public method names remain unchanged unless a specific technical reason is documented. MCP, Shopify REST, Dynamic Rule Conditions and Email Controls methods that were mechanically prefixed despite having no original `b2bking_` prefix have been restored to their generic names. Existing product-prefixed methods and public WordPress/WooCommerce contracts remain unchanged.
