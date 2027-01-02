@@ -464,12 +464,12 @@ class B2bking {
 	            				if (($this->codematrix_b2b_user_is_in_list($list) === 'yes') or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
 
 	            					// set quantity inputs
-	            				 	add_filter( 'woocommerce_quantity_input_args', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity'), 100, 2 );
-	            					add_filter( 'woocommerce_available_variation', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity_variation'), 100, 3 );
+	            				 	add_filter( 'woocommerce_quantity_input_args', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount_quantity'), 100, 2 );
+	            					add_filter( 'woocommerce_available_variation', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount_quantity_variation'), 100, 3 );
 	            					// Enforce computed maximums on every add-to-cart path, including AJAX order forms.
 	            					add_filter( 'woocommerce_add_to_cart_validation', array('B2bking_Dynamic_Rules', 'codematrix_b2b_validate_dynamic_minmax_quantity'), 100, 6 );
-	            					add_filter( 'woocommerce_update_cart_validation', array('B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_cart_quantity'), 100, 4 );
-	            					add_filter( 'woocommerce_store_api_cart_item_quantity_validation', array('B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_store_api_quantity'), 100, 4 );
+	            					add_filter( 'woocommerce_update_cart_validation', array('B2bking_Dynamic_Rules', 'codematrix_b2b_validate_dynamic_minmax_cart_quantity'), 100, 4 );
+	            					add_filter( 'woocommerce_store_api_cart_item_quantity_validation', array('B2bking_Dynamic_Rules', 'codematrix_b2b_validate_dynamic_minmax_store_api_quantity'), 100, 4 );
 
 	            					$haveminmaxstep = 'yes';
 
@@ -484,7 +484,7 @@ class B2bking {
 								$list = get_option('b2bking_have_required_multiple_rules_list', 'yes');
 								if (($this->codematrix_b2b_user_is_in_list($list) === 'yes') or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
 									// add quantity step in product page
-									add_filter( 'woocommerce_quantity_input_args', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity'), 10, 2 );
+									add_filter( 'woocommerce_quantity_input_args', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity'), 10, 2 );
 									add_filter( 'woocommerce_available_variation', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_variation'), 10, 3 );
 
 									$haveminmaxstep = 'yes';									
@@ -1718,14 +1718,14 @@ class B2bking {
 			$product = wc_get_product($variation_id);
 			$parent_product = wc_get_product($product_id);
 			if ($product && $parent_product){
-				$values = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product, true);
+				$values = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product, true);
 				$get_product_values = false;
 			}
 		}
 
 		if ($get_product_values){
 			$product = wc_get_product($product_id);
-			$values = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(array(), $product, true);
+			$values = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(array(), $product, true);
 		}
 
 		if (isset($values['min_qty'])){
@@ -1752,7 +1752,7 @@ class B2bking {
 
 
 
-		$values = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(array(), $product);
+		$values = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(array(), $product);
 
 		if (isset($values['step'])){
 	    	$cart_item_data['blocks_step_qty'] = $values['step'];
@@ -1776,9 +1776,9 @@ class B2bking {
 			$variation_id = isset($cart_item['variation_id']) ? absint($cart_item['variation_id']) : 0;
 			if ($variation_id){
 				$parent_product = wc_get_product($product->get_parent_id());
-				$values = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product, true);
+				$values = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(array(), $parent_product, $product, true);
 			} else {
-				$values = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(array(), $product, true);
+				$values = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(array(), $product, true);
 			}
 
 			if (isset($values['max_qty']) && is_numeric($values['max_qty']) && is_finite((float) $values['max_qty'])){
