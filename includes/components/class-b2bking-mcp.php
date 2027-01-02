@@ -27,12 +27,12 @@ class B2bking_Mcp {
 	 * Register the Abilities API hooks. On WordPress versions without the API,
 	 * these hooks never run and this integration remains inert.
 	 */
-	public static function codematrix_b2b_mcp_init() {
-		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'codematrix_b2b_mcp_register_category' ) );
-		add_action( 'wp_abilities_api_init', array( __CLASS__, 'codematrix_b2b_mcp_register_abilities' ) );
+	public static function init() {
+		add_action( 'wp_abilities_api_categories_init', array( __CLASS__, 'register_category' ) );
+		add_action( 'wp_abilities_api_init', array( __CLASS__, 'register_abilities' ) );
 	}
 
-	public static function codematrix_b2b_mcp_register_category() {
+	public static function register_category() {
 		if ( ! self::codematrix_b2b_mcp_enabled() || ! function_exists( 'wp_register_ability_category' ) ) {
 			return;
 		}
@@ -46,7 +46,7 @@ class B2bking_Mcp {
 		);
 	}
 
-	public static function codematrix_b2b_mcp_register_abilities() {
+	public static function register_abilities() {
 		if ( ! self::codematrix_b2b_mcp_enabled() || ! function_exists( 'wp_register_ability' ) || ! function_exists( 'b2bking' ) || ! function_exists( 'WC' ) ) {
 			return;
 		}
@@ -60,7 +60,7 @@ class B2bking_Mcp {
 			'get-guide',
 			__( 'Get the B2BKing Guide', 'b2bking' ),
 			__( 'START HERE. Explains how B2BKing works and how to configure it with these abilities: shop modes, customer groups versus B2C customers and guests, registration roles and fields, approval, how prices are resolved, the recommended setup workflow and the pitfalls that most often break B2B stores. Call without input for the overview and the list of topics, then request topics as needed.', 'b2bking' ),
-			'codematrix_b2b_mcp_get_guide',
+			'get_guide',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -81,7 +81,7 @@ class B2bking_Mcp {
 			'get-store-configuration',
 			__( 'Get B2BKing Store Configuration', 'b2bking' ),
 			__( 'Returns the B2BKing shop mode, the settings this integration can change, WooCommerce prerequisites, counts, existing groups, and setup_checks: detected misconfigurations with fixes (for example WooCommerce account creation disabled, groups that cannot see any product category, VAT field without a country field). Call it before and after making changes. License credentials and secrets are never returned.', 'b2bking' ),
-			'codematrix_b2b_mcp_get_store_configuration',
+			'get_store_configuration',
 			array( 'type' => 'object', 'properties' => array(), 'additionalProperties' => false, 'default' => array() ),
 			true
 		);
@@ -90,7 +90,7 @@ class B2bking_Mcp {
 			'update-store-configuration',
 			__( 'Update B2BKing Store Configuration', 'b2bking' ),
 			__( 'Updates an allowlisted set of B2BKing settings: shop mode, guest access restriction, product visibility control, registration options, quote button, account features and price display options. Only supplied settings are changed and the response lists previous and current values. Confirm mode, guest restriction, visibility and approval changes with the merchant first, because they change what every visitor sees.', 'b2bking' ),
-			'codematrix_b2b_mcp_update_store_configuration',
+			'update_store_configuration',
 			self::codematrix_b2b_mcp_settings_schema(),
 			false,
 			true,
@@ -101,7 +101,7 @@ class B2bking_Mcp {
 			'list-groups',
 			__( 'List B2BKing Customer Groups', 'b2bking' ),
 			__( 'Lists published B2BKing customer groups (B2B groups) with member counts and credit limits. B2C customers and guests are audiences, not groups. Use these group IDs in pricing, visibility, payment/shipping and rule abilities.', 'b2bking' ),
-			'codematrix_b2b_mcp_list_groups',
+			'list_groups',
 			self::codematrix_b2b_mcp_pagination_schema(),
 			true
 		);
@@ -110,7 +110,7 @@ class B2bking_Mcp {
 			'create-group',
 			__( 'Create a B2BKing Customer Group', 'b2bking' ),
 			__( 'Creates a published B2BKing customer group (for example Wholesale or Distributor) with an optional credit limit. Groups are internal and never shown to customers; check list-groups first to avoid duplicates. When product visibility control is enabled, the new group gets access to all existing product categories unless category_visibility is "none" (otherwise its customers would see no products).', 'b2bking' ),
-			'codematrix_b2b_mcp_create_group',
+			'create_group',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -128,7 +128,7 @@ class B2bking_Mcp {
 			'update-group',
 			__( 'Update a B2BKing Customer Group', 'b2bking' ),
 			__( 'Renames a customer group or changes its credit limit (null removes the group credit limit). Customers keep their group; only the group settings change.', 'b2bking' ),
-			'codematrix_b2b_mcp_update_group',
+			'update_group',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -148,7 +148,7 @@ class B2bking_Mcp {
 			'get-payment-shipping-methods',
 			__( 'Get Payment and Shipping Methods for an Audience', 'b2bking' ),
 			__( 'Lists WooCommerce payment gateways and shipping method instances with whether each is allowed for one audience: a B2B group (audience "group" + group_id), B2C customers ("b2c") or logged-out guests ("guests"). Methods are allowed until restricted. Returns the IDs/keys used by set-payment-shipping-methods.', 'b2bking' ),
-			'codematrix_b2b_mcp_get_payment_shipping_methods',
+			'get_payment_shipping_methods',
 			self::codematrix_b2b_mcp_audience_schema( false ),
 			true
 		);
@@ -157,7 +157,7 @@ class B2bking_Mcp {
 			'set-payment-shipping-methods',
 			__( 'Set Payment and Shipping Methods for an Audience', 'b2bking' ),
 			__( 'Allows or blocks payment gateways and shipping method instances for one audience: a B2B group, B2C customers or guests (for example bank transfer or invoice only for approved wholesale groups). Methods that are not listed stay unchanged. This is the recommended way to restrict methods by customer type; payment and shipping restriction dynamic rules are only meant for specific products.', 'b2bking' ),
-			'codematrix_b2b_mcp_set_payment_shipping_methods',
+			'set_payment_shipping_methods',
 			self::codematrix_b2b_mcp_audience_schema( true ),
 			false,
 			false,
@@ -168,7 +168,7 @@ class B2bking_Mcp {
 			'get-registration-setup',
 			__( 'Get B2BKing Registration Setup', 'b2bking' ),
 			__( 'Returns everything about registration in one call: registration settings, WooCommerce prerequisites, registration roles (approval mode and the group each role assigns), registration and checkout fields with the roles they appear for, registration shortcodes and detected problems.', 'b2bking' ),
-			'codematrix_b2b_mcp_get_registration_setup',
+			'get_registration_setup',
 			array( 'type' => 'object', 'properties' => array(), 'additionalProperties' => false, 'default' => array() ),
 			true
 		);
@@ -177,7 +177,7 @@ class B2bking_Mcp {
 			'create-registration-role',
 			__( 'Create a B2BKing Registration Role', 'b2bking' ),
 			__( 'Creates a registration role: an option customers choose when registering, such as "Business" or "Retailer". approval "automatic" with group_id places new users directly into that B2B group; "automatic" without a group makes them B2C; "manual" keeps them pending (unable to log in) until approved, and group_id then pre-selects the group used at approval. List existing roles with get-registration-setup first.', 'b2bking' ),
-			'codematrix_b2b_mcp_create_registration_role',
+			'create_registration_role',
 			self::codematrix_b2b_mcp_role_schema( false ),
 			false
 		);
@@ -186,7 +186,7 @@ class B2bking_Mcp {
 			'update-registration-role',
 			__( 'Update a B2BKing Registration Role', 'b2bking' ),
 			__( 'Updates a registration role: name, approval mode, assigned group (0 for none/B2C), enabled state or sort order. Disable a role instead of deleting it.', 'b2bking' ),
-			'codematrix_b2b_mcp_update_registration_role',
+			'update_registration_role',
 			self::codematrix_b2b_mcp_role_schema( true ),
 			false,
 			false,
@@ -197,7 +197,7 @@ class B2bking_Mcp {
 			'create-registration-field',
 			__( 'Create a B2BKing Registration Field', 'b2bking' ),
 			__( 'Adds a custom registration field (company name, VAT number, phone, file upload, dropdown...) for all roles or selected roles, optionally saved into a WooCommerce billing field and shown at checkout. Only one VAT field (billing_connection "billing_vat") is supported; it appears only after the customer selects a country from its VAT country list, so the form also needs a "billing_countrystate" field. Check existing fields with get-registration-setup first.', 'b2bking' ),
-			'codematrix_b2b_mcp_create_registration_field',
+			'create_registration_field',
 			self::codematrix_b2b_mcp_field_schema( false ),
 			false
 		);
@@ -206,7 +206,7 @@ class B2bking_Mcp {
 			'update-registration-field',
 			__( 'Update a B2BKing Registration Field', 'b2bking' ),
 			__( 'Updates a registration field. Only supplied properties change. Disable a field (enabled false) instead of deleting it; collected values are kept.', 'b2bking' ),
-			'codematrix_b2b_mcp_update_registration_field',
+			'update_registration_field',
 			self::codematrix_b2b_mcp_field_schema( true ),
 			false,
 			false,
@@ -217,7 +217,7 @@ class B2bking_Mcp {
 			'list-customers',
 			__( 'List B2BKing Customers', 'b2bking' ),
 			__( 'Lists users with their B2B status, group and approval status. Filter by group_id, type (b2b or b2c) or approval "pending" (registrations awaiting review), or search by name, username or email.', 'b2bking' ),
-			'codematrix_b2b_mcp_list_customers',
+			'list_customers',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -234,50 +234,50 @@ class B2bking_Mcp {
 			true,
 			false,
 			false,
-			'codematrix_b2b_mcp_can_list_customers'
+			'can_list_customers'
 		);
 
 		self::codematrix_b2b_mcp_register_ability(
 			'get-customer-configuration',
 			__( 'Get a B2BKing Customer Configuration', 'b2bking' ),
 			__( 'Returns the B2B status, group, approval status, registration role, account type (parent or subaccount) and registration field values of one existing WordPress user.', 'b2bking' ),
-			'codematrix_b2b_mcp_get_customer_configuration',
+			'get_customer_configuration',
 			self::codematrix_b2b_mcp_customer_schema( false ),
 			true,
 			false,
 			false,
-			'codematrix_b2b_mcp_can_read_customer'
+			'can_read_customer'
 		);
 
 		self::codematrix_b2b_mcp_register_ability(
 			'assign-customer-group',
 			__( 'Assign a Customer to a B2BKing Group', 'b2bking' ),
 			__( 'Assigns an existing WordPress user to a B2BKing group, which makes them B2B. Use group_id 0 to make the user a B2C customer. Subaccounts use their parent account\'s group, so change the parent (unless parent account equivalence is disabled). Prices, visibility, payment methods and rules for the user change immediately.', 'b2bking' ),
-			'codematrix_b2b_mcp_assign_customer_group',
+			'assign_customer_group',
 			self::codematrix_b2b_mcp_customer_schema( true ),
 			false,
 			true,
 			true,
-			'codematrix_b2b_mcp_can_write_customer'
+			'can_write_customer'
 		);
 
 		self::codematrix_b2b_mcp_register_ability(
 			'approve-customer',
 			__( 'Approve a Pending B2BKing Customer', 'b2bking' ),
 			__( 'Approves a pending registration or B2B application and places the user in a B2B group, or approves them as B2C with group_id 0. Without group_id, the group pre-selected by the registration role is used. B2B approvals send the standard "account approved" email to the customer, so confirm with the merchant first. Rejecting or deleting accounts is not available.', 'b2bking' ),
-			'codematrix_b2b_mcp_approve_customer',
+			'approve_customer',
 			self::codematrix_b2b_mcp_customer_schema( 'optional' ),
 			false,
 			false,
 			true,
-			'codematrix_b2b_mcp_can_write_customer'
+			'can_write_customer'
 		);
 
 		self::codematrix_b2b_mcp_register_ability(
 			'get-product-pricing',
 			__( 'Get B2BKing Product Pricing', 'b2bking' ),
 			__( 'Returns WooCommerce prices and B2BKing pricing for products: group regular/sale prices, tiered prices per group and for B2C, and how many customer-specific prices exist. Look up by product_ids (products or variations), by search (name or SKU) or by category_id. Variable products list their variations, which is where variable product prices are set.', 'b2bking' ),
-			'codematrix_b2b_mcp_get_product_pricing',
+			'get_product_pricing',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -293,14 +293,14 @@ class B2bking_Mcp {
 			true,
 			false,
 			false,
-			'codematrix_b2b_mcp_can_read_products'
+			'can_read_products'
 		);
 
 		self::codematrix_b2b_mcp_register_ability(
 			'set-group-prices',
 			__( 'Set B2BKing Group and Tiered Prices', 'b2bking' ),
 			__( 'Sets group prices and tiered prices on simple products or variations, up to 100 items per call. This is the recommended way to give B2B groups different prices: static, fast and visible on the product edit screen. Use group_id "b2c" for tiered prices of B2C customers and guests. Omitted fields stay unchanged, null clears a price, and an empty tiers array removes the tiers. Each product and group combination may appear once per call; all items are validated before anything is saved.', 'b2bking' ),
-			'codematrix_b2b_mcp_set_group_prices',
+			'set_group_prices',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -328,38 +328,38 @@ class B2bking_Mcp {
 			false,
 			true,
 			true,
-			'codematrix_b2b_mcp_can_write_products'
+			'can_write_products'
 		);
 
 		self::codematrix_b2b_mcp_register_ability(
 			'list-customer-prices',
 			__( 'List B2BKing Customer-Specific Prices', 'b2bking' ),
 			__( 'Lists the customer-specific prices (customer price list) of one customer: products with individual regular/sale prices or tiers, next to the WooCommerce and group prices.', 'b2bking' ),
-			'codematrix_b2b_mcp_list_customer_prices',
+			'list_customer_prices',
 			self::codematrix_b2b_mcp_customer_schema( 'paged' ),
 			true,
 			false,
 			false,
-			'codematrix_b2b_mcp_can_read_customer'
+			'can_read_customer'
 		);
 
 		self::codematrix_b2b_mcp_register_ability(
 			'set-customer-prices',
 			__( 'Set B2BKing Customer-Specific Prices', 'b2bking' ),
 			__( 'Sets customer-specific prices (a customer price list) for negotiated prices of one customer, up to 100 products per call. They take priority over group prices for that customer and their subaccounts; set them on the parent account (subaccounts are rejected unless parent account equivalence is disabled). Omitted fields stay unchanged, null clears a price, and an empty tiers array removes tiers. Each product may appear once per call; all items are validated before anything is saved.', 'b2bking' ),
-			'codematrix_b2b_mcp_set_customer_prices',
+			'set_customer_prices',
 			self::codematrix_b2b_mcp_customer_schema( 'prices' ),
 			false,
 			true,
 			true,
-			'codematrix_b2b_mcp_can_write_customer_prices'
+			'can_write_customer_prices'
 		);
 
 		self::codematrix_b2b_mcp_register_ability(
 			'get-visibility',
 			__( 'Get B2BKing Product Visibility', 'b2bking' ),
 			__( 'Shows which audiences (guests, B2C customers and each B2B group) can see product categories, or individual products and whether they use a manual override. Visibility is only enforced when visibility control is on (all_products_visible false in get-store-configuration).', 'b2bking' ),
-			'codematrix_b2b_mcp_get_visibility',
+			'get_visibility',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -374,14 +374,14 @@ class B2bking_Mcp {
 			true,
 			false,
 			false,
-			'codematrix_b2b_mcp_can_read_products'
+			'can_read_products'
 		);
 
 		self::codematrix_b2b_mcp_register_ability(
 			'set-visibility',
 			__( 'Set B2BKing Product Visibility', 'b2bking' ),
 			__( 'Shows or hides product categories (recommended) or individual products for guests, B2C customers and B2B groups. Products inherit category visibility unless they have a manual override; setting visibility on a product creates the override, inherit_from_categories removes it. Only enforced when visibility control is on (update-store-configuration all_products_visible false). Hiding a category hides its products for that audience, so confirm with the merchant.', 'b2bking' ),
-			'codematrix_b2b_mcp_set_visibility',
+			'set_visibility',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -400,14 +400,14 @@ class B2bking_Mcp {
 			false,
 			true,
 			true,
-			'codematrix_b2b_mcp_can_write_visibility'
+			'can_write_visibility'
 		);
 
 		self::codematrix_b2b_mcp_register_ability(
 			'list-pricing-rules',
 			__( 'List B2BKing Pricing Rules', 'b2bking' ),
 			__( 'Lists B2BKing dynamic rules (discounts, fixed prices, free shipping, minimum/maximum order, tax exemption and others) with readable targets and product scopes. Includes disabled rules unless status is set. Filter by type or by a group the rule applies to.', 'b2bking' ),
-			'codematrix_b2b_mcp_list_pricing_rules',
+			'list_pricing_rules',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -427,7 +427,7 @@ class B2bking_Mcp {
 			'create-pricing-rule',
 			__( 'Create a B2BKing Pricing Rule', 'b2bking' ),
 			__( 'Creates an enabled dynamic rule. Use rules only when static pricing (group prices, tiered prices, customer prices) cannot do the job: one percentage discount for whole categories or the whole catalog, cart discounts, free shipping, minimum or maximum order value or quantity, hidden prices, and tax exemption for B2B customers (prices excluding VAT). Rules are evaluated on every page and cart, so prefer few, broad rules. Read get-guide topic "dynamic_rules" first.', 'b2bking' ),
-			'codematrix_b2b_mcp_create_pricing_rule',
+			'create_pricing_rule',
 			self::codematrix_b2b_mcp_rule_schema(),
 			false,
 			true
@@ -437,7 +437,7 @@ class B2bking_Mcp {
 			'set-rule-status',
 			__( 'Enable, Disable or Trash a B2BKing Rule', 'b2bking' ),
 			__( 'Enables, disables or trashes a dynamic rule. Disabling keeps the rule for later; trashed rules can be restored from wp-admin.', 'b2bking' ),
-			'codematrix_b2b_mcp_set_rule_status',
+			'set_rule_status',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
@@ -471,7 +471,7 @@ class B2bking_Mcp {
 				'description'         => $description,
 				'category'            => 'b2bking',
 				'execute_callback'    => array( __CLASS__, $callback ),
-				'permission_callback' => array( __CLASS__, $permission_callback ? $permission_callback : ( $readonly ? 'codematrix_b2b_mcp_can_read' : 'codematrix_b2b_mcp_can_write' ) ),
+				'permission_callback' => array( __CLASS__, $permission_callback ? $permission_callback : ( $readonly ? 'can_read' : 'can_write' ) ),
 				'input_schema'        => $input_schema,
 				'meta'                => array(
 					'show_in_rest' => false,
@@ -692,20 +692,20 @@ class B2bking_Mcp {
 		return (bool) apply_filters( 'b2bking_mcp_enabled', true );
 	}
 
-	public static function codematrix_b2b_mcp_can_read( $input = null ) {
+	public static function can_read( $input = null ) {
 		return current_user_can( apply_filters( 'b2bking_backend_capability_needed', 'manage_woocommerce' ) );
 	}
 
-	public static function codematrix_b2b_mcp_can_write( $input = null ) {
+	public static function can_write( $input = null ) {
 		if ( ! apply_filters( 'b2bking_mcp_write_enabled', true ) ) {
 			return false;
 		}
 
-		return self::codematrix_b2b_mcp_can_read( $input );
+		return self::can_read( $input );
 	}
 
-	public static function codematrix_b2b_mcp_can_read_customer( $input ) {
-		if ( ! self::codematrix_b2b_mcp_can_read( $input ) ) {
+	public static function can_read_customer( $input ) {
+		if ( ! self::can_read( $input ) ) {
 			return false;
 		}
 
@@ -718,8 +718,8 @@ class B2bking_Mcp {
 		return current_user_can( 'edit_user', $user->ID );
 	}
 
-	public static function codematrix_b2b_mcp_can_write_customer( $input ) {
-		if ( ! self::codematrix_b2b_mcp_can_write( $input ) ) {
+	public static function can_write_customer( $input ) {
+		if ( ! self::can_write( $input ) ) {
 			return false;
 		}
 
@@ -735,41 +735,41 @@ class B2bking_Mcp {
 		return ! apply_filters( 'b2bking_use_wp_roles', false ) || current_user_can( 'promote_user', $user->ID );
 	}
 
-	public static function codematrix_b2b_mcp_can_list_customers( $input = null ) {
-		return self::codematrix_b2b_mcp_can_read( $input ) && current_user_can( 'list_users' );
+	public static function can_list_customers( $input = null ) {
+		return self::can_read( $input ) && current_user_can( 'list_users' );
 	}
 
-	public static function codematrix_b2b_mcp_can_read_products( $input = null ) {
-		return self::codematrix_b2b_mcp_can_read( $input ) && current_user_can( 'edit_products' );
+	public static function can_read_products( $input = null ) {
+		return self::can_read( $input ) && current_user_can( 'edit_products' );
 	}
 
-	public static function codematrix_b2b_mcp_can_write_products( $input = null ) {
-		return self::codematrix_b2b_mcp_can_write( $input ) && current_user_can( 'edit_products' );
+	public static function can_write_products( $input = null ) {
+		return self::can_write( $input ) && current_user_can( 'edit_products' );
 	}
 
 	/**
 	 * These internal post types use WooCommerce's product capability map.
 	 */
-	public static function codematrix_b2b_mcp_can_create_config_post() {
+	public static function can_create_config_post() {
 		return current_user_can( 'publish_products' );
 	}
 
-	public static function codematrix_b2b_mcp_can_edit_config_post( $post_id ) {
+	public static function can_edit_config_post( $post_id ) {
 		$post_id = self::codematrix_b2b_mcp_positive_id( $post_id );
 		return $post_id > 0 && current_user_can( 'edit_post', $post_id );
 	}
 
-	public static function codematrix_b2b_mcp_can_edit_visibility_terms() {
+	public static function can_edit_visibility_terms() {
 		$taxonomy = get_taxonomy( self::codematrix_b2b_mcp_visibility_taxonomy() );
 		return $taxonomy && isset( $taxonomy->cap->edit_terms ) && current_user_can( $taxonomy->cap->edit_terms );
 	}
 
 	/**
-	 * Like codematrix_b2b_mcp_can_write_customer() but without the promote_user requirement of the WP roles mode,
+	 * Like can_write_customer() but without the promote_user requirement of the WP roles mode,
 	 * because prices do not change the user's roles.
 	 */
-	public static function codematrix_b2b_mcp_can_write_customer_prices( $input ) {
-		if ( ! self::codematrix_b2b_mcp_can_write( $input ) || ! current_user_can( 'edit_products' ) ) {
+	public static function can_write_customer_prices( $input ) {
+		if ( ! self::can_write( $input ) || ! current_user_can( 'edit_products' ) ) {
 			return false;
 		}
 
@@ -781,8 +781,8 @@ class B2bking_Mcp {
 		return current_user_can( 'edit_user', $user->ID );
 	}
 
-	public static function codematrix_b2b_mcp_can_write_visibility( $input = null ) {
-		if ( ! self::codematrix_b2b_mcp_can_write( $input ) ) {
+	public static function can_write_visibility( $input = null ) {
+		if ( ! self::can_write( $input ) ) {
 			return false;
 		}
 
@@ -802,7 +802,7 @@ class B2bking_Mcp {
 		return array( 'overview', 'setup_workflow', 'groups_and_customers', 'registration', 'pricing', 'visibility', 'dynamic_rules', 'tax_and_vat', 'payment_and_shipping', 'quotes_and_offers', 'account_features', 'troubleshooting', 'limitations' );
 	}
 
-	public static function codematrix_b2b_mcp_get_guide( $input = array() ) {
+	public static function get_guide( $input = array() ) {
 		$topic = ( is_array( $input ) && ! empty( $input['topic'] ) ) ? $input['topic'] : 'overview';
 		if ( ! in_array( $topic, self::codematrix_b2b_mcp_guide_topics(), true ) ) {
 			$topic = 'overview';
@@ -1330,7 +1330,7 @@ class B2bking_Mcp {
 		return $values;
 	}
 
-	public static function codematrix_b2b_mcp_get_store_configuration( $input = array() ) {
+	public static function get_store_configuration( $input = array() ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
 
 		$groups   = wp_count_posts( 'b2bking_group' );
@@ -1391,7 +1391,7 @@ class B2bking_Mcp {
 		);
 	}
 
-	public static function codematrix_b2b_mcp_update_store_configuration( $input ) {
+	public static function update_store_configuration( $input ) {
 		$input   = is_array( $input ) ? $input : array();
 		$before  = self::codematrix_b2b_mcp_settings_values();
 		$changed = array();
@@ -1463,7 +1463,7 @@ class B2bking_Mcp {
 		}
 
 		b2bking()->clear_caches_transients();
-		$configuration = self::codematrix_b2b_mcp_get_store_configuration();
+		$configuration = self::get_store_configuration();
 
 		if ( ! empty( $errors ) ) {
 			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'Some store settings could not be verified. Review partial_changes and configuration before retrying.', 'b2bking' ), array( 'partial_changes' => $changed, 'configuration' => $configuration, 'errors' => $errors ) );
@@ -1661,7 +1661,7 @@ class B2bking_Mcp {
 	 * Groups
 	 */
 
-	public static function codematrix_b2b_mcp_list_groups( $input = array() ) {
+	public static function list_groups( $input = array() ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
 		$input  = wp_parse_args( is_array( $input ) ? $input : array(), array( 'page' => 1, 'per_page' => 20 ) );
 		$query  = new WP_Query(
@@ -1688,9 +1688,9 @@ class B2bking_Mcp {
 		);
 	}
 
-	public static function codematrix_b2b_mcp_create_group( $input ) {
+	public static function create_group( $input ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
-		if ( ! self::codematrix_b2b_mcp_can_create_config_post() ) {
+		if ( ! self::can_create_config_post() ) {
 			return new WP_Error( 'b2bking_mcp_forbidden_group_create', __( 'You are not allowed to create B2BKing groups.', 'b2bking' ) );
 		}
 		$name = sanitize_text_field( $input['name'] );
@@ -1704,7 +1704,7 @@ class B2bking_Mcp {
 
 		$visibility_control = 1 !== intval( get_option( 'b2bking_all_products_visible_all_users_setting', 1 ) );
 		$category_access    = isset( $input['category_visibility'] ) ? $input['category_visibility'] : 'all';
-		if ( $visibility_control && 'all' === $category_access && ! self::codematrix_b2b_mcp_can_edit_visibility_terms() ) {
+		if ( $visibility_control && 'all' === $category_access && ! self::can_edit_visibility_terms() ) {
 			return new WP_Error( 'b2bking_mcp_forbidden_categories', __( 'You are not allowed to grant this group access to product categories.', 'b2bking' ) );
 		}
 
@@ -1765,13 +1765,13 @@ class B2bking_Mcp {
 		return $group;
 	}
 
-	public static function codematrix_b2b_mcp_update_group( $input ) {
+	public static function update_group( $input ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
 		$group_id = self::codematrix_b2b_mcp_positive_id( $input['group_id'] );
 		if ( ! self::codematrix_b2b_mcp_valid_group( $group_id ) ) {
 			return new WP_Error( 'b2bking_mcp_invalid_group', __( 'A valid published B2BKing group is required.', 'b2bking' ) );
 		}
-		if ( ! self::codematrix_b2b_mcp_can_edit_config_post( $group_id ) ) {
+		if ( ! self::can_edit_config_post( $group_id ) ) {
 			return new WP_Error( 'b2bking_mcp_forbidden_group', __( 'You are not allowed to edit this B2BKing group.', 'b2bking' ) );
 		}
 		if ( ! array_key_exists( 'name', $input ) && ! array_key_exists( 'credit_limit', $input ) ) {
@@ -1928,7 +1928,7 @@ class B2bking_Mcp {
 	 * Payment and shipping methods
 	 */
 
-	public static function codematrix_b2b_mcp_get_payment_shipping_methods( $input ) {
+	public static function get_payment_shipping_methods( $input ) {
 		$audience = self::codematrix_b2b_mcp_resolve_audience( $input );
 		if ( is_wp_error( $audience ) ) {
 			return $audience;
@@ -1964,12 +1964,12 @@ class B2bking_Mcp {
 		);
 	}
 
-	public static function codematrix_b2b_mcp_set_payment_shipping_methods( $input ) {
+	public static function set_payment_shipping_methods( $input ) {
 		$audience = self::codematrix_b2b_mcp_resolve_audience( $input );
 		if ( is_wp_error( $audience ) ) {
 			return $audience;
 		}
-		if ( 'group' === $audience['type'] && ! self::codematrix_b2b_mcp_can_edit_config_post( $audience['group_id'] ) ) {
+		if ( 'group' === $audience['type'] && ! self::can_edit_config_post( $audience['group_id'] ) ) {
 			return new WP_Error( 'b2bking_mcp_forbidden_group', __( 'You are not allowed to edit this B2BKing group.', 'b2bking' ) );
 		}
 
@@ -2044,7 +2044,7 @@ class B2bking_Mcp {
 			WC_Cache_Helper::get_transient_version( 'shipping', true );
 		}
 
-		$result = self::codematrix_b2b_mcp_get_payment_shipping_methods( $input );
+		$result = self::get_payment_shipping_methods( $input );
 		if ( ! empty( $write_errors ) ) {
 			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'Some payment or shipping method changes could not be verified. Review partial_results before retrying.', 'b2bking' ), array( 'partial_results' => $result, 'errors' => $write_errors ) );
 		}
@@ -2170,7 +2170,7 @@ class B2bking_Mcp {
 	 * Registration
 	 */
 
-	public static function codematrix_b2b_mcp_get_registration_setup( $input = array() ) {
+	public static function get_registration_setup( $input = array() ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
 		$groups   = self::codematrix_b2b_mcp_group_names();
 		$settings = self::codematrix_b2b_mcp_settings_values();
@@ -2215,9 +2215,9 @@ class B2bking_Mcp {
 		);
 	}
 
-	public static function codematrix_b2b_mcp_create_registration_role( $input ) {
+	public static function create_registration_role( $input ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
-		if ( ! self::codematrix_b2b_mcp_can_create_config_post() ) {
+		if ( ! self::can_create_config_post() ) {
 			return new WP_Error( 'b2bking_mcp_forbidden_role_create', __( 'You are not allowed to create B2BKing registration roles.', 'b2bking' ) );
 		}
 		$name = sanitize_text_field( $input['name'] );
@@ -2287,7 +2287,7 @@ class B2bking_Mcp {
 		return $role;
 	}
 
-	public static function codematrix_b2b_mcp_update_registration_role( $input ) {
+	public static function update_registration_role( $input ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
 		$role_id = self::codematrix_b2b_mcp_positive_id( $input['role_id'] );
 		if ( 0 === $role_id ) {
@@ -2297,7 +2297,7 @@ class B2bking_Mcp {
 		if ( ! $role || 'b2bking_custom_role' !== $role->post_type || 'trash' === $role->post_status ) {
 			return new WP_Error( 'b2bking_mcp_invalid_role', __( 'A valid B2BKing registration role is required.', 'b2bking' ) );
 		}
-		if ( ! self::codematrix_b2b_mcp_can_edit_config_post( $role_id ) ) {
+		if ( ! self::can_edit_config_post( $role_id ) ) {
 			return new WP_Error( 'b2bking_mcp_forbidden_role', __( 'You are not allowed to edit this B2BKing registration role.', 'b2bking' ) );
 		}
 
@@ -2506,9 +2506,9 @@ class B2bking_Mcp {
 		);
 	}
 
-	public static function codematrix_b2b_mcp_create_registration_field( $input ) {
+	public static function create_registration_field( $input ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
-		if ( ! self::codematrix_b2b_mcp_can_create_config_post() ) {
+		if ( ! self::can_create_config_post() ) {
 			return new WP_Error( 'b2bking_mcp_forbidden_field_create', __( 'You are not allowed to create B2BKing registration fields.', 'b2bking' ) );
 		}
 		$meta = self::codematrix_b2b_mcp_prepare_field_meta( $input, 0 );
@@ -2560,7 +2560,7 @@ class B2bking_Mcp {
 		return $field;
 	}
 
-	public static function codematrix_b2b_mcp_update_registration_field( $input ) {
+	public static function update_registration_field( $input ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
 		$field_id = self::codematrix_b2b_mcp_positive_id( $input['field_id'] );
 		if ( 0 === $field_id ) {
@@ -2570,7 +2570,7 @@ class B2bking_Mcp {
 		if ( ! $field || 'b2bking_custom_field' !== $field->post_type || 'trash' === $field->post_status ) {
 			return new WP_Error( 'b2bking_mcp_invalid_field', __( 'A valid B2BKing registration field is required.', 'b2bking' ) );
 		}
-		if ( ! self::codematrix_b2b_mcp_can_edit_config_post( $field_id ) ) {
+		if ( ! self::can_edit_config_post( $field_id ) ) {
 			return new WP_Error( 'b2bking_mcp_forbidden_field', __( 'You are not allowed to edit this B2BKing registration field.', 'b2bking' ) );
 		}
 
@@ -2990,7 +2990,7 @@ class B2bking_Mcp {
 	 * Customers
 	 */
 
-	public static function codematrix_b2b_mcp_list_customers( $input = array() ) {
+	public static function list_customers( $input = array() ) {
 		$input      = wp_parse_args( is_array( $input ) ? $input : array(), array( 'page' => 1, 'per_page' => 20 ) );
 		$meta_query = array( 'relation' => 'AND' );
 
@@ -3039,7 +3039,7 @@ class B2bking_Mcp {
 		return array( 'customers' => $customers, 'total' => intval( $query->get_total() ) );
 	}
 
-	public static function codematrix_b2b_mcp_get_customer_configuration( $input ) {
+	public static function get_customer_configuration( $input ) {
 		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			return $user;
@@ -3048,7 +3048,7 @@ class B2bking_Mcp {
 		return self::codematrix_b2b_mcp_format_customer( $user, true );
 	}
 
-	public static function codematrix_b2b_mcp_assign_customer_group( $input ) {
+	public static function assign_customer_group( $input ) {
 		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			return $user;
@@ -3133,7 +3133,7 @@ class B2bking_Mcp {
 		return new WP_Error( 'b2bking_mcp_subaccount', sprintf( $message, intval( b2bking()->find_first_parent_account( $user->ID ) ) ) );
 	}
 
-	public static function codematrix_b2b_mcp_approve_customer( $input ) {
+	public static function approve_customer( $input ) {
 		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			return $user;
@@ -3333,7 +3333,7 @@ class B2bking_Mcp {
 	 * Pricing
 	 */
 
-	public static function codematrix_b2b_mcp_get_product_pricing( $input = array() ) {
+	public static function get_product_pricing( $input = array() ) {
 		$input  = wp_parse_args( is_array( $input ) ? $input : array(), array( 'page' => 1, 'per_page' => 10 ) );
 		$groups = self::codematrix_b2b_mcp_group_names();
 
@@ -3380,7 +3380,7 @@ class B2bking_Mcp {
 		return $result;
 	}
 
-	public static function codematrix_b2b_mcp_set_group_prices( $input ) {
+	public static function set_group_prices( $input ) {
 		$groups   = self::codematrix_b2b_mcp_group_names();
 		$prepared = array();
 		$errors     = array();
@@ -3501,7 +3501,7 @@ class B2bking_Mcp {
 		return $result;
 	}
 
-	public static function codematrix_b2b_mcp_list_customer_prices( $input ) {
+	public static function list_customer_prices( $input ) {
 		global $wpdb;
 
 		$user = self::codematrix_b2b_mcp_resolve_user( $input );
@@ -3568,7 +3568,7 @@ class B2bking_Mcp {
 		);
 	}
 
-	public static function codematrix_b2b_mcp_set_customer_prices( $input ) {
+	public static function set_customer_prices( $input ) {
 		$user = self::codematrix_b2b_mcp_resolve_user( $input );
 		if ( is_wp_error( $user ) ) {
 			return $user;
@@ -4035,7 +4035,7 @@ class B2bking_Mcp {
 	 * Visibility
 	 */
 
-	public static function codematrix_b2b_mcp_get_visibility( $input = array() ) {
+	public static function get_visibility( $input = array() ) {
 		$input    = wp_parse_args( is_array( $input ) ? $input : array(), array( 'object_type' => 'category', 'page' => 1, 'per_page' => 50 ) );
 		$groups   = self::codematrix_b2b_mcp_group_names();
 		$taxonomy = self::codematrix_b2b_mcp_visibility_taxonomy();
@@ -4112,7 +4112,7 @@ class B2bking_Mcp {
 		);
 	}
 
-	public static function codematrix_b2b_mcp_set_visibility( $input ) {
+	public static function set_visibility( $input ) {
 		$groups   = self::codematrix_b2b_mcp_group_names();
 		$taxonomy = self::codematrix_b2b_mcp_visibility_taxonomy();
 		$type = 'product' === $input['object_type'] ? 'product' : 'category';
@@ -4234,7 +4234,7 @@ class B2bking_Mcp {
 
 		b2bking()->clear_caches_transients();
 
-		$result = self::codematrix_b2b_mcp_get_visibility( array( 'object_type' => $type, 'ids' => array_slice( $ids, 0, 50 ) ) );
+		$result = self::get_visibility( array( 'object_type' => $type, 'ids' => array_slice( $ids, 0, 50 ) ) );
 		if ( ! empty( $write_errors ) ) {
 			return new WP_Error( 'b2bking_mcp_persistence_failed', __( 'Some visibility changes could not be verified. Review partial_results before retrying.', 'b2bking' ), array( 'partial_results' => $result, 'errors' => $write_errors ) );
 		}
@@ -4461,7 +4461,7 @@ class B2bking_Mcp {
 	 * Dynamic rules
 	 */
 
-	public static function codematrix_b2b_mcp_list_pricing_rules( $input = array() ) {
+	public static function list_pricing_rules( $input = array() ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
 		$input  = wp_parse_args( is_array( $input ) ? $input : array(), array( 'page' => 1, 'per_page' => 20, 'status' => 'all' ) );
 		$status = array( 'publish', 'draft' );
@@ -4553,9 +4553,9 @@ class B2bking_Mcp {
 		}
 	}
 
-	public static function codematrix_b2b_mcp_create_pricing_rule( $input ) {
+	public static function create_pricing_rule( $input ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
-		if ( ! self::codematrix_b2b_mcp_can_create_config_post() ) {
+		if ( ! self::can_create_config_post() ) {
 			return new WP_Error( 'b2bking_mcp_forbidden_rule_create', __( 'You are not allowed to create B2BKing pricing rules.', 'b2bking' ) );
 		}
 		$name   = sanitize_text_field( $input['name'] );
@@ -4804,7 +4804,7 @@ class B2bking_Mcp {
 		return $rule;
 	}
 
-	public static function codematrix_b2b_mcp_set_rule_status( $input ) {
+	public static function set_rule_status( $input ) {
 		self::codematrix_b2b_mcp_ensure_post_types();
 		$rule_id = self::codematrix_b2b_mcp_positive_id( $input['rule_id'] );
 		if ( 0 === $rule_id ) {
@@ -5177,4 +5177,4 @@ class B2bking_Mcp {
 	}
 }
 
-B2bking_Mcp::codematrix_b2b_mcp_init();
+B2bking_Mcp::init();
