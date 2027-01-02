@@ -12120,12 +12120,12 @@ class B2bking_Public{
 	}
 
 	/*
-	function b2bking_product_information_shortcode(){
-		add_shortcode('b2bking_product_information_table', array($this, 'b2bking_show_custom_information_table_shortcode_content'));
+	function codematrix_b2b_product_information_shortcode(){
+		add_shortcode('b2bking_product_information_table', array($this, 'codematrix_b2b_show_custom_information_table_shortcode_content'));
 		add_shortcode('b2bking_tiered_pricing_table', array($this, 'b2bking_tiered_pricing_table_shortcode_content'));
 	}
 
-	function b2bking_show_custom_information_table_shortcode_content($atts){
+	function codematrix_b2b_show_custom_information_table_shortcode_content($atts){
 		$atts = shortcode_atts(
 	        array(
 	            'id' => "",
