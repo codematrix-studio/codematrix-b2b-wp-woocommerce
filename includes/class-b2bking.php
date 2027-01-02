@@ -403,14 +403,14 @@ class B2bking {
 										add_filter( 'woocommerce_get_variation_prices_hash', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_sale_price_variation_hash'), 99, 1);
 										 
 										// Displayed formatted regular price + sale price
-										add_filter( 'woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price'), 9999, 2 );
+										add_filter( 'woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_display_dynamic_price'), 9999, 2 );
 										// Set sale price in Cart
-										add_action( 'woocommerce_before_calculate_totals', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price_in_cart'), 99999, 1 );
+										add_action( 'woocommerce_before_calculate_totals', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_display_dynamic_price_in_cart'), 99999, 1 );
 										// Function to make this work for MiniCart as well
-										add_filter('woocommerce_cart_item_price',array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item'),9999,3);
+										add_filter('woocommerce_cart_item_price',array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_display_dynamic_price_in_cart_item'),9999,3);
 										
 										// Change "Sale!" badge text
-										add_filter('woocommerce_sale_flash', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_discount_display_dynamic_sale_badge'), 9999, 3);
+										add_filter('woocommerce_sale_flash', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_display_dynamic_sale_badge'), 9999, 3);
 									}
 								}
 							}
