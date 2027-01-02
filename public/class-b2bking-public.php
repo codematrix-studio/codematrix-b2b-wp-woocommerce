@@ -1227,7 +1227,7 @@ class B2bking_Public{
 
 					// Show both B2B and B2C price to B2B users
 					if (intval(get_option( 'b2bking_show_b2c_price_setting', 0 )) === 1){
-						add_filter( 'woocommerce_get_price_html', array($this, 'b2bking_show_both_prices'), 99995, 2);
+						add_filter( 'woocommerce_get_price_html', array($this, 'codematrix_b2b_show_both_prices'), 99995, 2);
 					}
 
 					// Show Tiered Pricing Range
@@ -16562,7 +16562,7 @@ class B2bking_Public{
 		}
 		return $args;
 	}
-	public static function b2bking_show_both_prices($price, $product){
+	public static function codematrix_b2b_show_both_prices($price, $product){
 
 		$product_id = $product->get_id();
 
