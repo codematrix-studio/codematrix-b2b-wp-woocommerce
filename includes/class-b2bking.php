@@ -1288,7 +1288,7 @@ class B2bking {
 		}
 
 		// Order Form Configure Product Types
-		add_filter('b2bking_cream_order_form_add_cart_text', array($this,'b2bking_order_form_add_cart_button_name'), 10, 2);
+		add_filter('b2bking_cream_order_form_add_cart_text', array($this,'codematrix_b2b_order_form_add_cart_button_name'), 10, 2);
 
 		// Dynamic Rules Draft = Disabled Post states table
 		add_filter('display_post_states', function($states, $post){
@@ -1315,7 +1315,7 @@ class B2bking {
 		});
 
 		// Kadence email previews
-		add_filter('kadence_woocommerce_email_previews', array($this, 'b2bking_additional_kadence_compatibility'), 10, 1);
+		add_filter('kadence_woocommerce_email_previews', array($this, 'codematrix_b2b_additional_kadence_compatibility'), 10, 1);
 
 		// themecomplete extra product options integration
 		add_filter('wc_epo_product_price', array($this, 'themecomplete_extra_options'), 10, 1);
@@ -1328,11 +1328,11 @@ class B2bking {
 
 		if (intval(get_option('b2bking_disable_payment_control_setting', 0)) === 0){
 			// Disable payment methods based on group rules
-			add_filter('woocommerce_available_payment_gateways', array($this,'b2bking_disable_payment_methods'), 9999);
+			add_filter('woocommerce_available_payment_gateways', array($this,'codematrix_b2b_disable_payment_methods'), 9999);
 			// Disable payment methods based on dynamic rule payment methods
-			add_filter('woocommerce_available_payment_gateways', array($this,'b2bking_disable_payment_methods_dynamic_rule'),9999, 1);
+			add_filter('woocommerce_available_payment_gateways', array($this,'codematrix_b2b_disable_payment_methods_dynamic_rule'),9999, 1);
 			// Disable payment methods based on product restrictions
-			add_filter('woocommerce_available_payment_gateways', array($this,'b2bking_disable_payment_methods_product_restriction'),9999, 1);
+			add_filter('woocommerce_available_payment_gateways', array($this,'codematrix_b2b_disable_payment_methods_product_restriction'),9999, 1);
 
 		}
 
@@ -2207,7 +2207,7 @@ class B2bking {
 	}
 
 	// Disable payment methods based on user settings (group)
-	function b2bking_disable_payment_methods($gateways){
+	function codematrix_b2b_disable_payment_methods($gateways){
 
 	    global $woocommerce;
     	$user_id = get_current_user_id();
@@ -2334,7 +2334,7 @@ class B2bking {
 	}
 
 
-	function b2bking_disable_payment_methods_dynamic_rule($gateways){
+	function codematrix_b2b_disable_payment_methods_dynamic_rule($gateways){
 
 				$user_id = get_current_user_id();
 		    	$user_id = b2bking()->get_top_parent_account($user_id);
@@ -2612,7 +2612,7 @@ class B2bking {
 	    return $gateways;
 	}
 
-	function b2bking_disable_payment_methods_product_restriction($gateways){
+	function codematrix_b2b_disable_payment_methods_product_restriction($gateways){
 
 		$user_id = get_current_user_id();
     	$user_id = b2bking()->get_top_parent_account($user_id);
@@ -2897,7 +2897,7 @@ class B2bking {
 		}
 	}
 
-	function b2bking_additional_kadence_compatibility($emails){
+	function codematrix_b2b_additional_kadence_compatibility($emails){
 		$email1 = array(
 			'email_type' => 'b2bking_new_offer_email',
 			'email_name' =>  'New Offer (B2BKing)',
@@ -2939,7 +2939,7 @@ class B2bking {
 
 	}
 
-	function b2bking_order_form_add_cart_button_name($name, $productobj){
+	function codematrix_b2b_order_form_add_cart_button_name($name, $productobj){
 
 		$order_form_configure_types = apply_filters('b2bking_order_form_configure_product_types', array());
 		if (in_array($productobj->get_type(), $order_form_configure_types)){
