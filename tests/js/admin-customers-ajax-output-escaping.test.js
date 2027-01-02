@@ -10,7 +10,7 @@ const source = fs.readFileSync(
   'utf8'
 );
 
-const start = source.indexOf('function b2bking_admin_customers_ajax(){');
+const start = source.indexOf('function codematrix_b2b_admin_customers_ajax305(){');
 const end = source.indexOf('\n \t// Update conversation with user message meta', start);
 assert.notEqual(start, -1, 'Missing Customers AJAX handler');
 assert.notEqual(end, -1, 'Missing end of Customers AJAX handler');
