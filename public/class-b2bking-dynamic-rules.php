@@ -11060,7 +11060,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 
 		}
 
-		public static function b2bking_dynamic_rule_required_multiple_quantity_variation( $args, $instance, $product ) {
+		public static function codematrix_b2b_dynamic_rule_required_multiple_quantity_variation( $args, $instance, $product ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $args;
@@ -12195,7 +12195,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 
 		}
 
-		public static function b2bking_dynamic_rule_required_multiple_quantity_number( $quantity, $product_id ) {
+		public static function codematrix_b2b_dynamic_rule_required_multiple_quantity_number( $quantity, $product_id ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $quantity;
@@ -12739,7 +12739,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 
 		}
 
-		public static function b2bking_dynamic_rule_required_multiple(){
+		public static function codematrix_b2b_dynamic_rule_required_multiple(){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return;
@@ -13638,7 +13638,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 		}
 
 
-		public static function b2bking_dynamic_rule_zero_tax_product($tax_class, $product){
+		public static function codematrix_b2b_dynamic_rule_zero_tax_product($tax_class, $product){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $tax_class;
@@ -14052,7 +14052,7 @@ $item_qty = $cart_item["quantity"];// Quantity
 
 		}
 
-		public static function b2bking_dynamic_rule_tax_exemption(){
+		public static function codematrix_b2b_dynamic_rule_tax_exemption(){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return;
