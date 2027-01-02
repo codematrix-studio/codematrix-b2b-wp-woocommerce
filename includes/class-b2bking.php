@@ -155,7 +155,7 @@ class B2bking {
 			add_filter('rest_pre_dispatch', array($this, 'b2bking_store_api_decimal_quantities'), 1, 3);
 
 			// blocks save custom fields to order
-			add_action( 'woocommerce_store_api_checkout_update_order_from_request',  array('B2bking_Public','b2bking_add_custom_fields_to_order_meta') ); // work in progress
+			add_action( 'woocommerce_store_api_checkout_update_order_from_request',  array('B2bking_Public','codematrix_b2b_add_custom_fields_to_order_meta') ); // work in progress
 
 
 			add_action('plugins_loaded', function(){
@@ -196,14 +196,14 @@ class B2bking {
 						if (apply_filters('b2bking_quote_products_rules_hide_price', true)){
 							if (intval(get_option( 'b2bking_hide_prices_quote_only_setting', 1 )) === 1){
 								// Hide prices
-								add_filter( 'woocommerce_get_price_html', array('B2bking_Public', 'b2bking_hide_prices_request_quote_products'), 9999, 2 );
-								add_filter( 'woocommerce_variation_get_price_html', array('B2bking_Public', 'b2bking_hide_prices_request_quote_products'), 9999, 2 );
+								add_filter( 'woocommerce_get_price_html', array('B2bking_Public', 'codematrix_b2b_hide_prices_request_quote_products'), 9999, 2 );
+								add_filter( 'woocommerce_variation_get_price_html', array('B2bking_Public', 'codematrix_b2b_hide_prices_request_quote_products'), 9999, 2 );
 							}
 						}
 
 						// Replace add to cart with quote on these products
-						add_filter('woocommerce_product_single_add_to_cart_text', array('B2bking_Public','b2bking_replace_add_to_cart_text_products'), 10, 2);
-						add_filter('woocommerce_product_add_to_cart_text', array('B2bking_Public','b2bking_replace_add_to_cart_text_products'), 10, 2);
+						add_filter('woocommerce_product_single_add_to_cart_text', array('B2bking_Public','codematrix_b2b_replace_add_to_cart_text_products'), 10, 2);
+						add_filter('woocommerce_product_add_to_cart_text', array('B2bking_Public','codematrix_b2b_replace_add_to_cart_text_products'), 10, 2);
 
 						// Make products unpurchasable alternatively
 						if (apply_filters('b2bking_remove_tiered_table_quote_mode', true)){
@@ -218,14 +218,14 @@ class B2bking {
 
 								if (intval(get_option( 'b2bking_hide_prices_quote_only_setting', 1 )) === 1){
 									// Hide prices on cart page
-									add_filter( 'woocommerce_cart_item_price', array('B2bking_Public', 'b2bking_hide_prices_cart'), 1000, 3 );
-									add_filter( 'woocommerce_cart_item_subtotal', array('B2bking_Public', 'b2bking_hide_prices_cart'), 1000, 3 );
-									add_filter( 'woocommerce_cart_subtotal', array('B2bking_Public', 'b2bking_hide_prices_cart'), 1000, 3 );
-									add_filter( 'woocommerce_cart_total', array('B2bking_Public', 'b2bking_hide_prices_cart'), 1000, 3 );
+									add_filter( 'woocommerce_cart_item_price', array('B2bking_Public', 'codematrix_b2b_hide_prices_cart'), 1000, 3 );
+									add_filter( 'woocommerce_cart_item_subtotal', array('B2bking_Public', 'codematrix_b2b_hide_prices_cart'), 1000, 3 );
+									add_filter( 'woocommerce_cart_subtotal', array('B2bking_Public', 'codematrix_b2b_hide_prices_cart'), 1000, 3 );
+									add_filter( 'woocommerce_cart_total', array('B2bking_Public', 'codematrix_b2b_hide_prices_cart'), 1000, 3 );
 								}
 
 								// If go to checkout page, redirect to cart
-								add_action( 'template_redirect', array('B2bking_Public', 'b2bking_checkout_redirect_to_cart'), 100 );
+								add_action( 'template_redirect', array('B2bking_Public', 'codematrix_b2b_checkout_redirect_to_cart'), 100 );
 								// Hide proceed to checkout button
 								remove_action( 'woocommerce_proceed_to_checkout', 'woocommerce_button_proceed_to_checkout', 20 ); 
 								add_action('wp_head', array($this,'b2bking_hide_proceed_checkout_blocks'));
@@ -592,10 +592,10 @@ class B2bking {
 								if ($offer_in_cart === 'no'){
 									if (intval(get_option( 'b2bking_hide_prices_quote_only_setting', 1 )) === 1){
 										// Hide prices on cart page
-										add_filter( 'woocommerce_cart_item_price', array($this, 'b2bking_hide_prices_cart'), 1000, 3 );
-										add_filter( 'woocommerce_cart_item_subtotal', array($this, 'b2bking_hide_prices_cart'), 1000, 3 );
-										add_filter( 'woocommerce_cart_subtotal', array($this, 'b2bking_hide_prices_cart'), 1000, 3 );
-										add_filter( 'woocommerce_cart_total', array($this, 'b2bking_hide_prices_cart'), 1000, 3 );
+										add_filter( 'woocommerce_cart_item_price', array($this, 'codematrix_b2b_hide_prices_cart'), 1000, 3 );
+										add_filter( 'woocommerce_cart_item_subtotal', array($this, 'codematrix_b2b_hide_prices_cart'), 1000, 3 );
+										add_filter( 'woocommerce_cart_subtotal', array($this, 'codematrix_b2b_hide_prices_cart'), 1000, 3 );
+										add_filter( 'woocommerce_cart_total', array($this, 'codematrix_b2b_hide_prices_cart'), 1000, 3 );
 									}
 								}
 							});
@@ -4768,7 +4768,7 @@ class B2bking {
 		return esc_html__('Add to Quote Request', 'b2bking');
 	}
 
-	function b2bking_hide_prices_cart( $price ) {
+	function codematrix_b2b_hide_prices_cart( $price ) {
 		return apply_filters('b2bking_hidden_price_cart_quote', esc_html__('Quote','b2bking'), $price);
 	}
 
