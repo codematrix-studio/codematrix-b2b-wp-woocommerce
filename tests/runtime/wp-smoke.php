@@ -3463,7 +3463,7 @@ add_filter( 'woocommerce_product_get_regular_price', $customer_pricing_discount_
 add_filter( 'woocommerce_product_get_regular_price', $dynamic_price_filter, 9999, 2 );
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_discount_regular_base = wc_get_product( $dynamic_product_id )->get_regular_price();
-$customer_pricing_discount_sale_price = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_sale_price(
+$customer_pricing_discount_sale_price = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_discount_sale_price(
 	'',
 	wc_get_product( $dynamic_product_id )
 );
@@ -3538,7 +3538,7 @@ $customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_pr
 $customer_pricing_product_value_after_pricing = (float) $customer_pricing_product_value_cart->cart_contents['ci-customer-product-value-after-pricing']['data']->get_price();
 update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_conditions', 'product_value;smaller;60' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_product_value_discount = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_sale_price(
+$customer_pricing_product_value_discount = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_discount_sale_price(
 	'',
 	wc_get_product( $dynamic_product_id )
 );
@@ -3563,10 +3563,10 @@ $customer_pricing_cart_total_cart->cart_contents = array(
 WC()->cart = $customer_pricing_cart_total_cart;
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_cart_total_cart );
-$customer_pricing_cart_total_after_pricing = B2bking_Dynamic_Rules::b2bking_dynamic_rule_get_cart_total_value( $customer_pricing_cart_total_cart );
+$customer_pricing_cart_total_after_pricing = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_get_cart_total_value( $customer_pricing_cart_total_cart );
 update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_conditions', 'cart_total_value;smaller;100.5' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_cart_total_discount = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_sale_price(
+$customer_pricing_cart_total_discount = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_discount_sale_price(
 	'',
 	wc_get_product( $dynamic_product_id )
 );
@@ -5465,7 +5465,7 @@ foreach ( $dynamic_b2c_bogo_fees as $dynamic_fee ) {
 	}
 }
 codematrix_runtime_assert( false === $dynamic_b2c_bogo_discount_found, 'Dynamic Rules BOGO is not applied outside the selected B2B group' );
-remove_filter( 'woocommerce_cart_totals_get_fees_from_cart_taxes', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_bogo_fee_taxes' ), 10 );
+remove_filter( 'woocommerce_cart_totals_get_fees_from_cart_taxes', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_bogo_fee_taxes' ), 10 );
 
 
  // Minimum Order cart-total quantity: aggregate the cart's quantity and enforce
