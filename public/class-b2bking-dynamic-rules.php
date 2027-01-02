@@ -3175,7 +3175,7 @@ class B2bking_Dynamic_Rules {
 			return $hash;
 		}
 
-		public static function b2bking_dynamic_rule_discount_display_dynamic_price( $price_html, $product ) {
+		public static function codematrix_b2b_dynamic_rule_discount_display_dynamic_price( $price_html, $product ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $price_html;
@@ -3832,7 +3832,7 @@ class B2bking_Dynamic_Rules {
 			return $price_html;
 		}
 
-		public static function b2bking_dynamic_rule_discount_display_dynamic_price_in_cart( $cart ) {
+		public static function codematrix_b2b_dynamic_rule_discount_display_dynamic_price_in_cart( $cart ) {
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return;
@@ -4440,7 +4440,7 @@ class B2bking_Dynamic_Rules {
 			}
 		}
 
-		public static function b2bking_dynamic_rule_discount_display_dynamic_price_in_cart_item( $price, $cart_item, $cart_item_key){
+		public static function codematrix_b2b_dynamic_rule_discount_display_dynamic_price_in_cart_item( $price, $cart_item, $cart_item_key){
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $price;
 			}
@@ -5026,7 +5026,7 @@ class B2bking_Dynamic_Rules {
 
 		}
 
-		public static function b2bking_dynamic_rule_discount_display_dynamic_sale_badge($text, $post = 0, $product = null){
+		public static function codematrix_b2b_dynamic_rule_discount_display_dynamic_sale_badge($text, $post = 0, $product = null){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $text;
@@ -5625,7 +5625,7 @@ class B2bking_Dynamic_Rules {
 			return $returned;
 
 		}
-		public static function b2bking_dynamic_rule_add_tax_fee( WC_Cart $cart ){
+		public static function codematrix_b2b_dynamic_rule_add_tax_fee( WC_Cart $cart ){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return;
