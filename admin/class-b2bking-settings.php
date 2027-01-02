@@ -25,7 +25,7 @@ class B2bking_Settings {
 				'b2bking',
 				'b2bking_email_controls_settings',
 				array(
-					'sanitize_callback' => array( codematrix_b2b_email_controls(), 'codematrix_b2b_email_controls_sanitize_controls' ),
+					'sanitize_callback' => array( codematrix_b2b_email_controls(), 'sanitize_controls' ),
 				)
 			);
 
@@ -35,7 +35,7 @@ class B2bking_Settings {
 					codematrix_b2b_email_controls()->codematrix_b2b_email_controls_get_wc_option_name( $b2bking_email_id ),
 					array(
 						'sanitize_callback' => function ( $input ) use ( $b2bking_email_id ) {
-							return codematrix_b2b_email_controls()->codematrix_b2b_email_controls_sanitize_wc_settings( $input, $b2bking_email_id );
+							return codematrix_b2b_email_controls()->sanitize_wc_settings( $input, $b2bking_email_id );
 						},
 					)
 				);
