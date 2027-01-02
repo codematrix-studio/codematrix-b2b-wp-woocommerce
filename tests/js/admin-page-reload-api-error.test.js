@@ -30,8 +30,8 @@ const reload = section(
 );
 const phpHandler = section(
   phpSource,
-  'function b2bking_get_page_content(){',
-  'function b2bking_disable_ajax_loading(){'
+  'function codematrix_b2b_get_page_content1010(){',
+  'function codematrix_b2b_disable_ajax_loading1063(){'
 );
 
 test('AJAX page reload rejects WordPress JSON errors before replacing page content', () => {
