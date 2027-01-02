@@ -541,7 +541,7 @@ class B2bking {
 
 							// Show both B2B and B2C price to B2B users
 							if (intval(get_option( 'b2bking_show_b2c_price_setting', 0 )) === 1){
-								add_filter( 'woocommerce_get_price_html', array('B2bking_Public', 'b2bking_show_both_prices'), 99995, 2);
+								add_filter( 'woocommerce_get_price_html', array('B2bking_Public', 'codematrix_b2b_show_both_prices'), 99995, 2);
 							}
 						}
 
