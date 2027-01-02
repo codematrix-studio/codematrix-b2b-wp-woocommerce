@@ -421,7 +421,7 @@ class B2bking {
 									$list = get_option('b2bking_have_tax_exemption_user_rules_list', 'yes');
 									if ($this->codematrix_b2b_user_is_in_list($list) === 'yes'){
 										// Dynamic rule Tax Exemption (user)
-										add_action( 'init', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_tax_exemption') );
+										add_action( 'init', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_tax_exemption') );
 
 										add_filter( 'option_woocommerce_tax_display_cart', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_tax_exemption_prices_excl_tax_in_shop') );
 										add_filter( 'option_woocommerce_tax_display_shop', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_tax_exemption_prices_excl_tax_in_shop') );
@@ -485,7 +485,7 @@ class B2bking {
 								if (($this->codematrix_b2b_user_is_in_list($list) === 'yes') or apply_filters('b2bking_auto_activate_minmaxstep_rules_meta', true)){
 									// add quantity step in product page
 									add_filter( 'woocommerce_quantity_input_args', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity'), 10, 2 );
-									add_filter( 'woocommerce_available_variation', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_variation'), 10, 3 );
+									add_filter( 'woocommerce_available_variation', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity_variation'), 10, 3 );
 
 									$haveminmaxstep = 'yes';									
 								}
@@ -494,7 +494,7 @@ class B2bking {
 
 						if ($haveminmaxstep === 'yes'){
 							// Set product quantity added to cart (handling ajax add to cart)
-							add_filter( 'woocommerce_add_to_cart_quantity',array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_number'), 10, 2 );
+							add_filter( 'woocommerce_add_to_cart_quantity',array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity_number'), 10, 2 );
 						}
 
 						
@@ -8757,7 +8757,7 @@ class B2bking {
 
 
 		// Apply VAT Rules
-		B2bking_Dynamic_Rules::b2bking_dynamic_rule_tax_exemption();
+		B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_tax_exemption();
 		echo 'success';
 		exit();	
 	}
