@@ -24,8 +24,8 @@ function methodBody(name, nextName) {
 }
 
 for (const [handlerName, nextName, prefix] of [
-  ['b2bking_b2c_special_group_save_settings', 'b2bking_logged_out_special_group_save_settings', 'b2bking_b2c_users_'],
-  ['b2bking_logged_out_special_group_save_settings', 'b2bkingbulksetvariationprices', 'b2bking_logged_out_users_'],
+  ['codematrix_b2b_b2c_special_group_save_settings', 'codematrix_b2b_logged_out_special_group_save_settings', 'b2bking_b2c_users_'],
+  ['codematrix_b2b_logged_out_special_group_save_settings', 'b2bkingbulksetvariationprices', 'b2bking_logged_out_users_'],
 ]) {
   test(handlerName + ' accepts only scalar 0/1 settings and requires WooCommerce', () => {
     const handler = methodBody(handlerName, nextName);

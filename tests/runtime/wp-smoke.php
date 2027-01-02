@@ -138,41 +138,41 @@ $runtime_dynamic_required_multiple_enabled = $runtime_dynamic_rules_enabled
 
 if ( $runtime_dynamic_minmax_enabled ) {
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_add_to_cart_validation', array( 'B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_quantity' ) ),
+		false !== has_filter( 'woocommerce_add_to_cart_validation', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_validate_dynamic_minmax_quantity' ) ),
 		'Dynamic Rules min/max add-to-cart validation callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_update_cart_validation', array( 'B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_cart_quantity' ) ),
+		false !== has_filter( 'woocommerce_update_cart_validation', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_validate_dynamic_minmax_cart_quantity' ) ),
 		'Dynamic Rules min/max cart-update validation callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_store_api_cart_item_quantity_validation', array( 'B2bking_Dynamic_Rules', 'b2bking_validate_dynamic_minmax_store_api_quantity' ) ),
+		false !== has_filter( 'woocommerce_store_api_cart_item_quantity_validation', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_validate_dynamic_minmax_store_api_quantity' ) ),
 		'Dynamic Rules min/max Store API validation callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_quantity_input_args', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity' ) ),
+		false !== has_filter( 'woocommerce_quantity_input_args', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount_quantity' ) ),
 		'Dynamic Rules min/max quantity-input callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_available_variation', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_minmax_order_amount_quantity_variation' ) ),
+		false !== has_filter( 'woocommerce_available_variation', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_minmax_order_amount_quantity_variation' ) ),
 		'Dynamic Rules min/max variation callback is registered during plugin bootstrap'
 	);
 }
 
 if ( $runtime_dynamic_required_multiple_enabled ) {
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_quantity_input_args', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity' ) ),
+		false !== has_filter( 'woocommerce_quantity_input_args', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity' ) ),
 		'Dynamic Rules Required Multiple quantity-input callback is registered during plugin bootstrap'
 	);
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_available_variation', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_variation' ) ),
+		false !== has_filter( 'woocommerce_available_variation', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity_variation' ) ),
 		'Dynamic Rules Required Multiple variation callback is registered during plugin bootstrap'
 	);
 }
 
 if ( $runtime_dynamic_minmax_enabled || $runtime_dynamic_required_multiple_enabled ) {
 	codematrix_runtime_assert(
-		false !== has_filter( 'woocommerce_add_to_cart_quantity', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_number' ) ),
+		false !== has_filter( 'woocommerce_add_to_cart_quantity', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity_number' ) ),
 		'Dynamic Rules quantity normalization callback is registered during plugin bootstrap'
 	);
 }
@@ -832,14 +832,14 @@ $disable_minmax_request_cache = static function ( $enabled ) {
 };
 add_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
 wp_set_current_user( $dynamic_user_id );
-$classic_max_at_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_cart_quantity(
+$classic_max_at_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_cart_quantity(
 	true,
 	'ci-max-line-a',
 	array( 'product_id' => $dynamic_product_id, 'variation_id' => 0 ),
 	3
 );
 codematrix_runtime_assert( true === $classic_max_at_limit, 'Classic cart update accepts a replacement quantity when duplicate cart lines total exactly the dynamic maximum' );
-$classic_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_cart_quantity(
+$classic_max_over_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_cart_quantity(
 	true,
 	'ci-max-line-a',
 	array( 'product_id' => $dynamic_product_id, 'variation_id' => 0 ),
@@ -847,14 +847,14 @@ $classic_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax
 );
 codematrix_runtime_assert( false === $classic_max_over_limit, 'Classic cart update rejects a replacement quantity when duplicate cart lines exceed the dynamic maximum' );
 
-$store_api_max_at_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_store_api_quantity(
+$store_api_max_at_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_store_api_quantity(
 	true,
 	3,
 	wc_get_product( $dynamic_product_id ),
 	array( 'key' => 'ci-max-line-a', 'product_id' => $dynamic_product_id, 'variation_id' => 0 )
 );
 codematrix_runtime_assert( true === $store_api_max_at_limit, 'Store API cart update accepts a replacement quantity when duplicate cart lines total exactly the dynamic maximum' );
-$store_api_max_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_store_api_quantity(
+$store_api_max_over_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_store_api_quantity(
 	true,
 	4,
 	wc_get_product( $dynamic_product_id ),
@@ -873,13 +873,13 @@ $empty_add_cart = new class {
 };
 WC()->cart = $empty_add_cart;
 $GLOBALS['b2bking_data'] = array();
-$full_dynamic_max_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$full_dynamic_max_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array(),
 	wc_get_product( $dynamic_product_id ),
 	true
 );
 codematrix_runtime_assert( isset( $full_dynamic_max_args['max_qty'] ) && 5.0 === (float) $full_dynamic_max_args['max_qty'], 'Dynamic Rules exposes the configured full maximum before add-to-cart validation' );
-$product_page_dynamic_max_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$product_page_dynamic_max_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array(),
 	wc_get_product( $dynamic_product_id )
 );
@@ -887,13 +887,13 @@ codematrix_runtime_assert(
 	isset( $product_page_dynamic_max_args['max_qty'] ) && 5.0 === (float) $product_page_dynamic_max_args['max_qty'],
 	'Dynamic Rules product-page maximum is 5 before add-to-cart validation; actual args: ' . wp_json_encode( $product_page_dynamic_max_args )
 );
-$classic_add_at_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
+$classic_add_at_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_quantity(
 	true,
 	$dynamic_product_id,
 	5
 );
 codematrix_runtime_assert( true === $classic_add_at_limit, 'Dynamic maximum allows add-to-cart quantity exactly at the configured limit' );
-$classic_add_over_limit = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
+$classic_add_over_limit = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_quantity(
 	true,
 	$dynamic_product_id,
 	6
@@ -902,7 +902,7 @@ codematrix_runtime_assert( false === $classic_add_over_limit, 'Dynamic maximum r
 
 update_post_meta( $dynamic_max_rule_id, 'b2bking_rule_howmuch', '0' );
 $GLOBALS['b2bking_data'] = array();
-$zero_max_add = B2bking_Dynamic_Rules::b2bking_validate_dynamic_minmax_quantity(
+$zero_max_add = B2bking_Dynamic_Rules::codematrix_b2b_validate_dynamic_minmax_quantity(
 	true,
 	$dynamic_product_id,
 	1
@@ -942,14 +942,14 @@ $ajax_variable_filter_value = apply_filters( 'b2bking_ajax_qty_variable_variatio
 $ajax_variable_product_type = wc_get_product( $ajax_variable_quantity_product_id )->get_type();
 codematrix_runtime_assert( true === $ajax_variable_filter_value, 'AJAX variation-specific quantity filter is explicitly enabled for the isolated test' );
 codematrix_runtime_assert( 'variable' === $ajax_variable_product_type, 'AJAX quantity fixture resolves to a variable WooCommerce product type' );
-$ajax_variable_filter_default = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
+$ajax_variable_filter_default = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
 remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_enabled, PHP_INT_MAX );
 codematrix_runtime_assert( 1.0 === (float) $ajax_variable_filter_default, 'AJAX Required Multiple quantity leaves variable-product quantity unchanged when variation-specific handling is enabled; actual: ' . wp_json_encode( $ajax_variable_filter_default ) );
 $ajax_variable_filter_disabled = static function () {
 	return false;
 };
 add_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled, PHP_INT_MAX );
-$ajax_variable_filter_legacy = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
+$ajax_variable_filter_legacy = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity_number( 1, $ajax_variable_quantity_product_id );
 remove_filter( 'b2bking_ajax_qty_variable_variation_separately', $ajax_variable_filter_disabled, PHP_INT_MAX );
 remove_filter( 'woocommerce_quantity_input_args', $ajax_variable_quantity_args, 9999 );
 codematrix_runtime_assert( 2.5 === (float) $ajax_variable_filter_legacy, 'AJAX Required Multiple quantity applies the variable-parent minimum when variation-specific handling is disabled' );
@@ -964,7 +964,7 @@ $ajax_variable_quantity_variation->set_stock_status( 'instock' );
 $ajax_variable_quantity_variation_id = $ajax_variable_quantity_variation->save();
 codematrix_runtime_assert( $ajax_variable_quantity_variation_id > 0, 'Variable product variation fixture for WooCommerce cart integration is created' );
 
-$ajax_variable_quantity_callback = array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_required_multiple_quantity_number' );
+$ajax_variable_quantity_callback = array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_required_multiple_quantity_number' );
 add_filter( 'woocommerce_add_to_cart_quantity', $ajax_variable_quantity_callback, 10, 2 );
 $ajax_variable_disable_cache = static function () {
 	return false;
@@ -1068,7 +1068,7 @@ update_post_meta( $quantity_meta_product_id, 'b2bking_quantity_product_step_' . 
 codematrix_runtime_assert( 0.5 === (float) B2bking_Globalhelper::get_product_meta_min( $quantity_meta_product_id ), 'Product-level minimum helper preserves a positive fractional minimum' );
 codematrix_runtime_assert( 3.5 === (float) B2bking_Globalhelper::get_product_meta_max( $quantity_meta_product_id ), 'Product-level maximum helper preserves a positive fractional maximum' );
 codematrix_runtime_assert( 0.25 === (float) B2bking_Globalhelper::get_product_meta_step( $quantity_meta_product_id ), 'Product-level step helper preserves a positive fractional step' );
-$quantity_meta_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$quantity_meta_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array(),
 	wc_get_product( $quantity_meta_product_id ),
 	true
@@ -1230,7 +1230,7 @@ $disable_variation_minmax_cache = static function () {
 };
 add_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_variation_minmax_cache );
 add_filter( 'b2bking_dynamic_rule_minmax_request_cache_enabled', $disable_variation_minmax_cache );
-$variation_minmax_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(
+$variation_minmax_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(
 	array( 'step' => '0.25' ),
 	wc_get_product( $minmax_variation_parent_id ),
 	wc_get_product( $minmax_variation_a_id )
@@ -1251,7 +1251,7 @@ $empty_variation_minmax_cart = new class {
 WC()->cart = $empty_variation_minmax_cart;
 update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_min_b2c', '0.30000000000000004' );
 update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_max_b2c', '0.8999999999999999' );
-$variation_minmax_decimal_boundary_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(
+$variation_minmax_decimal_boundary_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(
 	array( 'step' => '0.1' ),
 	wc_get_product( $minmax_variation_parent_id ),
 	wc_get_product( $minmax_variation_a_id )
@@ -1265,7 +1265,7 @@ codematrix_runtime_assert(
 );
 update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_min_b2c', '0.31' );
 update_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_max_b2c', '0.89' );
-$variation_minmax_off_boundary_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(
+$variation_minmax_off_boundary_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(
 	array( 'step' => '0.1' ),
 	wc_get_product( $minmax_variation_parent_id ),
 	wc_get_product( $minmax_variation_a_id )
@@ -1280,7 +1280,7 @@ codematrix_runtime_assert(
 
 delete_post_meta( $minmax_variation_parent_id, 'b2bking_quantity_product_min_b2c' );
 delete_post_meta( $minmax_variation_a_id, 'b2bking_quantity_product_min_b2c' );
-$variation_max_only_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity_variation(
+$variation_max_only_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity_variation(
 	array( 'input_value' => 1, 'step' => '0.1' ),
 	wc_get_product( $minmax_variation_parent_id ),
 	wc_get_product( $minmax_variation_a_id )
@@ -1299,7 +1299,7 @@ $minmax_simple_product_id = $minmax_simple_product->save();
 codematrix_runtime_assert( $minmax_simple_product_id > 0, 'Simple product min/max step fixture is created' );
 update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_min_b2c', '0.30000000000000004' );
 update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_max_b2c', '0.8999999999999999' );
-$minmax_simple_decimal_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$minmax_simple_decimal_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array( 'input_value' => 1, 'step' => '0.1' ),
 	wc_get_product( $minmax_simple_product_id )
 );
@@ -1312,7 +1312,7 @@ codematrix_runtime_assert(
 );
 update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_min_b2c', '0.31' );
 update_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_max_b2c', '0.89' );
-$minmax_simple_off_boundary_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$minmax_simple_off_boundary_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array( 'input_value' => 1, 'step' => '0.1' ),
 	wc_get_product( $minmax_simple_product_id )
 );
@@ -1324,7 +1324,7 @@ codematrix_runtime_assert(
 	'Simple-product min/max alignment rounds non-aligned limits inward and keeps the initial value at the minimum; actual: ' . wp_json_encode( $minmax_simple_off_boundary_args )
 );
 delete_post_meta( $minmax_simple_product_id, 'b2bking_quantity_product_min_b2c' );
-$minmax_simple_max_only_args = B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount_quantity(
+$minmax_simple_max_only_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount_quantity(
 	array( 'input_value' => 1, 'step' => '0.1' ),
 	wc_get_product( $minmax_simple_product_id )
 );
@@ -1579,7 +1579,7 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 	wp_set_current_user( $dynamic_user_id );
 	$GLOBALS['b2bking_data'] = array();
 	wc_clear_notices();
-	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 	$scoped_minimum_notices = wc_get_notices( 'error' );
 	codematrix_runtime_assert(
 		count( $scoped_minimum_notices ) >= 3,
@@ -1588,7 +1588,7 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 	wc_clear_notices();
 	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5.2' );
 	$GLOBALS['b2bking_data'] = array();
-	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 	codematrix_runtime_assert(
 		empty( wc_get_notices( 'error' ) ),
 		'Minimum Order product, category and tag scopes accept the fractional minimum boundary of 5.2'
@@ -1596,14 +1596,14 @@ if ( $minmax_category_id && $minmax_tag_id ) {
 	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_what', 'maximum_order' );
 	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5.5' );
 	$GLOBALS['b2bking_data'] = array();
-	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 	codematrix_runtime_assert(
 		empty( wc_get_notices( 'error' ) ),
 		'Maximum Order product, category and tag scopes accept fractional quantity 5.2 below maximum 5.5'
 	);
 	update_post_meta( $minmax_scoped_rule_id, 'b2bking_rule_howmuch', '5.1' );
 	$GLOBALS['b2bking_data'] = array();
-	B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+	B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 	codematrix_runtime_assert(
 		! empty( wc_get_notices( 'error' ) ),
 		'Maximum Order product, category and tag scopes reject fractional quantity 5.2 above maximum 5.1'
@@ -1647,7 +1647,7 @@ update_option(
 update_option( 'b2bking_have_fixed_price_rules_list_ids', (string) $dynamic_rule_id );
 
 $dynamic_price_filter = static function ( $price, $product ) {
-	return B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price( $price, $product );
+	return B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price( $price, $product );
 };
 add_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999, 2 );
 $GLOBALS['b2bking_data'] = array();
@@ -1677,8 +1677,8 @@ update_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_
 update_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id, '45.00' );
 
 $customer_pricing_product = wc_get_product( $dynamic_product_id );
-$individual_regular_price = $customer_pricing_public->b2bking_individual_pricing_fixed_price( '100.00', $customer_pricing_product );
-$individual_sale_price = $customer_pricing_public->b2bking_individual_pricing_discount_sale_price( '30.00', $customer_pricing_product );
+$individual_regular_price = $customer_pricing_public->codematrix_b2b_individual_pricing_fixed_price( '100.00', $customer_pricing_product );
+$individual_sale_price = $customer_pricing_public->codematrix_b2b_individual_pricing_discount_sale_price( '30.00', $customer_pricing_product );
 codematrix_runtime_assert(
 	50.0 === (float) $individual_regular_price,
 	'Customer Pricing individual regular price takes precedence over the B2B group regular price'
@@ -1690,7 +1690,7 @@ codematrix_runtime_assert(
 
 delete_post_meta( $dynamic_product_id, 'b2bking_sale_price_user_' . $dynamic_user_id );
 $GLOBALS['b2bking_data'] = array();
-$individual_regular_without_sale = $customer_pricing_public->b2bking_individual_pricing_discount_sale_price( '30.00', $customer_pricing_product );
+$individual_regular_without_sale = $customer_pricing_public->codematrix_b2b_individual_pricing_discount_sale_price( '30.00', $customer_pricing_product );
 codematrix_runtime_assert(
 	30.0 === (float) $individual_regular_without_sale,
 	'Customer Pricing does not combine an individual regular price with a B2B group sale price'
@@ -1698,8 +1698,8 @@ codematrix_runtime_assert(
 
 delete_post_meta( $dynamic_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
 $GLOBALS['b2bking_data'] = array();
-$group_regular_fallback = $customer_pricing_public->b2bking_individual_pricing_fixed_price( '100.00', $customer_pricing_product );
-$group_sale_fallback = $customer_pricing_public->b2bking_individual_pricing_discount_sale_price( '30.00', $customer_pricing_product );
+$group_regular_fallback = $customer_pricing_public->codematrix_b2b_individual_pricing_fixed_price( '100.00', $customer_pricing_product );
+$group_sale_fallback = $customer_pricing_public->codematrix_b2b_individual_pricing_discount_sale_price( '30.00', $customer_pricing_product );
 codematrix_runtime_assert(
 	40.0 === (float) $group_regular_fallback && 30.0 === (float) $group_sale_fallback,
 	'Customer Pricing falls back to B2B group regular and sale prices when individual prices are absent'
@@ -1739,7 +1739,7 @@ $customer_pricing_sale_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_sale_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_cart );
 codematrix_runtime_assert(
 	45.0 === (float) $customer_pricing_sale_cart->cart_contents['ci-customer-individual-sale']['data']->get_price(),
 	'Customer Pricing applies an individual customer sale price in the cart instead of the B2B group sale price'
@@ -1774,7 +1774,7 @@ $customer_pricing_regular_only_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_regular_only_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_only_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_only_cart );
 $customer_pricing_regular_only_cart_price = (float) $customer_pricing_regular_only_cart->cart_contents['ci-customer-individual-regular-only']['data']->get_price();
 add_filter( 'woocommerce_product_get_price', $dynamic_price_filter, 9999, 2 );
 codematrix_runtime_assert(
@@ -1845,7 +1845,7 @@ $customer_pricing_simple_sale_below_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_simple_sale_below_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_simple_sale_below_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_simple_sale_below_cart );
 $customer_pricing_simple_sale_below_price = (float) $customer_pricing_simple_sale_below_cart->cart_contents['ci-customer-simple-sale-tier-below']['data']->get_price();
 
 $customer_pricing_simple_sale_tier_cart = new WC_Cart();
@@ -1862,7 +1862,7 @@ $customer_pricing_simple_sale_tier_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_simple_sale_tier_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_simple_sale_tier_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_simple_sale_tier_cart );
 $customer_pricing_simple_sale_tier_price = (float) $customer_pricing_simple_sale_tier_cart->cart_contents['ci-customer-simple-sale-tier-reached']['data']->get_price();
 codematrix_runtime_assert(
 	true === $customer_pricing_simple_sale_tier_prices_saved
@@ -1931,7 +1931,7 @@ $customer_pricing_sale_only_variation_below_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_sale_only_variation_below_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_only_variation_below_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_only_variation_below_cart );
 $customer_pricing_sale_only_variation_below_price = (float) $customer_pricing_sale_only_variation_below_cart->cart_contents['ci-customer-sale-only-variation-below']['data']->get_price();
 
 $customer_pricing_sale_only_variation_tier_cart = new WC_Cart();
@@ -1949,7 +1949,7 @@ $customer_pricing_sale_only_variation_tier_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_sale_only_variation_tier_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_only_variation_tier_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_only_variation_tier_cart );
 $customer_pricing_sale_only_variation_tier_price = (float) $customer_pricing_sale_only_variation_tier_cart->cart_contents['ci-customer-sale-only-variation-tier']['data']->get_price();
 codematrix_runtime_assert(
 	true === $customer_pricing_sale_only_variation_saved
@@ -2470,7 +2470,7 @@ $customer_pricing_no_sum_cart = $make_customer_pricing_variation_cart( 'no-sum' 
 WC()->cart = $customer_pricing_no_sum_cart;
 update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'no' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_no_sum_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_no_sum_cart );
 codematrix_runtime_assert(
 	42.5 === (float) $customer_pricing_no_sum_cart->cart_contents[ 'ci-customer-tier-no-sum-a-one' ]['data']->get_price()
 	&& 42.5 === (float) $customer_pricing_no_sum_cart->cart_contents[ 'ci-customer-tier-no-sum-a-two' ]['data']->get_price()
@@ -2482,8 +2482,8 @@ $customer_pricing_sum_cart = $make_customer_pricing_variation_cart( 'sum' );
 WC()->cart = $customer_pricing_sum_cart;
 update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'yes' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sum_cart );
-$customer_pricing_aggregated_tier_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sum_cart );
+$customer_pricing_aggregated_tier_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'100.00',
 	wc_get_product( $customer_pricing_variations['a'] )
 );
@@ -2521,7 +2521,7 @@ codematrix_runtime_assert(
 );
 
 $customer_pricing_display_cart_item = $customer_pricing_no_sum_cart->cart_contents['ci-customer-tier-no-sum-a-one'];
-$customer_pricing_display_price = $customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart_item(
+$customer_pricing_display_price = $customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart_item(
 	'<span class="amount">$100.00</span>',
 	$customer_pricing_display_cart_item,
 	'ci-customer-tier-no-sum-a-one'
@@ -2568,7 +2568,7 @@ $customer_pricing_identity_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_identity_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_identity_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_identity_cart );
 $customer_pricing_identity_first_price = (float) $customer_pricing_identity_cart->cart_contents[ $customer_pricing_identity_key ]['data']->get_price();
 codematrix_runtime_assert( 42.5 === $customer_pricing_identity_first_price, 'Customer Pricing applies variation A tier before cart-line identity changes' );
 
@@ -2576,7 +2576,7 @@ $customer_pricing_identity_cart->cart_contents[ $customer_pricing_identity_key ]
 $customer_pricing_identity_cart->cart_contents[ $customer_pricing_identity_key ]['data'] = wc_get_product( $customer_pricing_variations['b'] );
 $customer_pricing_identity_cart->cart_contents[ $customer_pricing_identity_key ]['data']->set_price( '100.00' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_identity_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_identity_cart );
 $customer_pricing_identity_second_price = (float) $customer_pricing_identity_cart->cart_contents[ $customer_pricing_identity_key ]['data']->get_price();
 codematrix_runtime_assert(
 	$customer_pricing_identity_key === array_key_first( $customer_pricing_identity_cart->cart_contents )
@@ -2603,7 +2603,7 @@ $customer_pricing_replacement_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_replacement_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_replacement_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_replacement_cart );
 $customer_pricing_replacement_first_price = (float) $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_a ]['data']->get_price();
 codematrix_runtime_assert( 42.5 === $customer_pricing_replacement_first_price, 'Customer Pricing applies variation A tier before cart-line replacement' );
 
@@ -2618,7 +2618,7 @@ $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement
 );
 $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_b ]['data']->set_price( '100.00' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_replacement_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_replacement_cart );
 $customer_pricing_replacement_second_price = (float) $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_b ]['data']->get_price();
 codematrix_runtime_assert(
 	! isset( $customer_pricing_replacement_cart->cart_contents[ $customer_pricing_replacement_key_a ] )
@@ -2645,9 +2645,9 @@ $customer_pricing_unchanged_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_unchanged_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_unchanged_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_unchanged_cart );
 b2bking()->set_global_data( 'custom_set_price', 'ci-unchanged-cart-sentinel', $customer_pricing_variations['a'], $dynamic_user_id );
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_unchanged_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_unchanged_cart );
 $customer_pricing_unchanged_marker = b2bking()->get_global_data( 'custom_set_price', $customer_pricing_variations['a'], $dynamic_user_id );
 codematrix_runtime_assert(
 	'ci-unchanged-cart-sentinel' === $customer_pricing_unchanged_marker,
@@ -2663,7 +2663,7 @@ codematrix_runtime_assert(
  */
 $customer_pricing_previous_post = isset( $GLOBALS['post'] ) ? $GLOBALS['post'] : null;
 $customer_pricing_previous_wp_query = isset( $GLOBALS['wp_query'] ) ? $GLOBALS['wp_query'] : null;
-$customer_pricing_tier_price_filter = array( $customer_pricing_public, 'b2bking_tiered_pricing_fixed_price' );
+$customer_pricing_tier_price_filter = array( $customer_pricing_public, 'codematrix_b2b_tiered_pricing_fixed_price' );
 add_filter( 'woocommerce_product_get_price', $customer_pricing_tier_price_filter, 1001, 2 );
 add_filter( 'woocommerce_product_variation_get_price', $customer_pricing_tier_price_filter, 1001, 2 );
 add_filter( 'disable_multirun_check_tables', '__return_true' );
@@ -2694,7 +2694,7 @@ $GLOBALS['post'] = get_post( $dynamic_product_id );
 $GLOBALS['wp_query'] = new WP_Query( array( 'post_type' => 'product', 'p' => $dynamic_product_id ) );
 $GLOBALS['b2bking_data'] = array();
 ob_start();
-$customer_pricing_public->b2bking_active_price_under_range();
+$customer_pricing_public->codematrix_b2b_active_price_under_range();
 $customer_pricing_simple_active_html = ob_get_clean();
 codematrix_runtime_assert(
 	false !== strpos( $customer_pricing_simple_active_html, 'b2bking_tiered_active_price' )
@@ -2707,7 +2707,7 @@ B2bking_Globalhelper::set_user_product_tiers( $dynamic_product_id, $dynamic_user
 B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '55.00', '' );
 $GLOBALS['b2bking_data'] = array();
 ob_start();
-$customer_pricing_public->b2bking_active_price_under_range();
+$customer_pricing_public->codematrix_b2b_active_price_under_range();
 $customer_pricing_simple_fixed_html = ob_get_clean();
 codematrix_runtime_assert(
 	false === strpos( $customer_pricing_simple_fixed_html, 'b2bking_tiered_active_price' ),
@@ -2718,7 +2718,7 @@ B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_use
 delete_post_meta( $dynamic_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id );
 $GLOBALS['b2bking_data'] = array();
 ob_start();
-$customer_pricing_public->b2bking_active_price_under_range();
+$customer_pricing_public->codematrix_b2b_active_price_under_range();
 $customer_pricing_simple_fallback_html = ob_get_clean();
 codematrix_runtime_assert(
 	false !== strpos( $customer_pricing_simple_fallback_html, 'b2bking_tiered_active_price' )
@@ -2755,7 +2755,7 @@ $GLOBALS['post'] = get_post( $customer_pricing_parent_id );
 $GLOBALS['wp_query'] = new WP_Query( array( 'post_type' => 'product', 'p' => $customer_pricing_parent_id ) );
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_variation_data = array( 'availability_html' => '<p class="stock in-stock">In stock</p>' );
-$customer_pricing_variation_result = $customer_pricing_public->b2bking_active_price_under_range_variation(
+$customer_pricing_variation_result = $customer_pricing_public->codematrix_b2b_active_price_under_range_variation(
 	$customer_pricing_variation_data,
 	wc_get_product( $customer_pricing_parent_id ),
 	wc_get_product( $customer_pricing_active_variation_id )
@@ -2771,7 +2771,7 @@ codematrix_runtime_assert(
 B2bking_Globalhelper::set_user_product_tiers( $customer_pricing_active_variation_id, $dynamic_user_id, array() );
 B2bking_Globalhelper::set_user_product_prices( $customer_pricing_active_variation_id, $dynamic_user_id, '55.00', '' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_variation_fixed_result = $customer_pricing_public->b2bking_active_price_under_range_variation(
+$customer_pricing_variation_fixed_result = $customer_pricing_public->codematrix_b2b_active_price_under_range_variation(
 	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
 	wc_get_product( $customer_pricing_parent_id ),
 	wc_get_product( $customer_pricing_active_variation_id )
@@ -2817,7 +2817,7 @@ $customer_pricing_quantity_args_filter = static function ( $args, $quantity_prod
 add_filter( 'woocommerce_quantity_input_args', $customer_pricing_quantity_args_filter, PHP_INT_MAX, 2 );
 add_filter( 'woocommerce_get_price_excluding_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX, 3 );
 add_filter( 'woocommerce_get_price_including_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX, 3 );
-$customer_pricing_variation_table_result = $customer_pricing_public->b2bking_show_tiered_pricing_table_variation(
+$customer_pricing_variation_table_result = $customer_pricing_public->codematrix_b2b_show_tiered_pricing_table_variation(
 	array(
 		'display_price'     => 100,
 		'availability_html' => '<p class="stock in-stock">In stock</p>',
@@ -2843,7 +2843,7 @@ $customer_pricing_tax_context_ids = array();
 add_filter( 'woocommerce_get_price_excluding_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX, 3 );
 add_filter( 'woocommerce_get_price_including_tax', $customer_pricing_capture_tax_context, PHP_INT_MAX, 3 );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_variation_fallback_result = $customer_pricing_public->b2bking_active_price_under_range_variation(
+$customer_pricing_variation_fallback_result = $customer_pricing_public->codematrix_b2b_active_price_under_range_variation(
 	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
 	wc_get_product( $customer_pricing_parent_id ),
 	wc_get_product( $customer_pricing_active_variation_id )
@@ -2914,7 +2914,7 @@ $customer_pricing_quantity_filter_capture = static function ( $quantity, $variat
 WC()->cart = $customer_pricing_quantity_filter_cart;
 $GLOBALS['b2bking_data'] = array();
 add_filter( 'b2bking_cart_item_quantity_tiers', $customer_pricing_quantity_filter_capture, PHP_INT_MAX, 3 );
-$customer_pricing_quantity_filter_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_quantity_filter_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'100.00',
 	wc_get_product( $customer_pricing_quantity_filter_product_id )
 );
@@ -2983,7 +2983,7 @@ $customer_pricing_quantity_filter_sum_capture = static function ( $quantity, $va
 WC()->cart = $customer_pricing_quantity_filter_sum_cart;
 $GLOBALS['b2bking_data'] = array();
 add_filter( 'b2bking_cart_item_quantity_tiers', $customer_pricing_quantity_filter_sum_capture, PHP_INT_MAX, 3 );
-$customer_pricing_quantity_filter_sum_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_quantity_filter_sum_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'100.00',
 	wc_get_product( $customer_pricing_variations['a'] )
 );
@@ -3036,13 +3036,13 @@ $customer_pricing_quantity_filter_sum_duplicate_previous_setting = get_post_meta
 WC()->cart = $customer_pricing_quantity_filter_sum_duplicate_cart;
 update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'no' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_quantity_filter_sum_duplicate_disabled_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_quantity_filter_sum_duplicate_disabled_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'100.00',
 	wc_get_product( $customer_pricing_variations['a'] )
 );
 update_post_meta( $customer_pricing_parent_id, 'b2bking_tiered_sum_up_variations', 'yes' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_quantity_filter_sum_duplicate_enabled_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_quantity_filter_sum_duplicate_enabled_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'100.00',
 	wc_get_product( $customer_pricing_variations['a'] )
 );
@@ -3090,13 +3090,13 @@ $GLOBALS['post'] = get_post( $customer_pricing_discount_table_product_id );
 $GLOBALS['b2bking_data'] = array();
 add_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_true' );
 ob_start();
-$customer_pricing_discount_table_sale_reference_html = $customer_pricing_public->b2bking_show_tiered_pricing_table( $customer_pricing_discount_table_product_id );
+$customer_pricing_discount_table_sale_reference_html = $customer_pricing_public->codematrix_b2b_show_tiered_pricing_table( $customer_pricing_discount_table_product_id );
 $customer_pricing_discount_table_sale_reference_html = ob_get_clean();
 remove_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_true' );
 add_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_false' );
 $GLOBALS['b2bking_data'] = array();
 ob_start();
-$customer_pricing_discount_table_regular_reference_html = $customer_pricing_public->b2bking_show_tiered_pricing_table( $customer_pricing_discount_table_product_id );
+$customer_pricing_discount_table_regular_reference_html = $customer_pricing_public->codematrix_b2b_show_tiered_pricing_table( $customer_pricing_discount_table_product_id );
 $customer_pricing_discount_table_regular_reference_html = ob_get_clean();
 remove_filter( 'b2bking_tiered_table_discount_uses_sale_price', '__return_false' );
 codematrix_runtime_assert(
@@ -3145,9 +3145,9 @@ $customer_pricing_sale_only_tier_cart->cart_contents = array(
 WC()->cart = $customer_pricing_sale_only_tier_cart;
 $GLOBALS['b2bking_data'] = array();
 b2bking()->set_global_data( 'custom_set_price', 'ci-sale-only-tier-sentinel', $dynamic_product_id, $dynamic_user_id );
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_only_tier_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_only_tier_cart );
 $customer_pricing_sale_only_tier_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
-$customer_pricing_sale_only_tier_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_sale_only_tier_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'45.00',
 	wc_get_product( $dynamic_product_id )
 );
@@ -3172,7 +3172,7 @@ $customer_pricing_sale_only_below_cart->cart_contents = array(
 WC()->cart = $customer_pricing_sale_only_below_cart;
 $GLOBALS['b2bking_data'] = array();
 b2bking()->set_global_data( 'custom_set_price', 'ci-sale-only-below-sentinel', $dynamic_product_id, $dynamic_user_id );
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_only_below_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_sale_only_below_cart );
 $customer_pricing_sale_only_below_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
 codematrix_runtime_assert(
 	45.0 === (float) $customer_pricing_sale_only_below_marker
@@ -3203,9 +3203,9 @@ $customer_pricing_regular_sale_variation_cart->cart_contents = array(
 WC()->cart = $customer_pricing_regular_sale_variation_cart;
 $GLOBALS['b2bking_data'] = array();
 b2bking()->set_global_data( 'custom_set_price', 'ci-regular-sale-tier-sentinel', $customer_pricing_regular_sale_variation_id, $dynamic_user_id );
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_sale_variation_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_sale_variation_cart );
 $customer_pricing_regular_sale_variation_marker = b2bking()->get_global_data( 'custom_set_price', $customer_pricing_regular_sale_variation_id, $dynamic_user_id );
-$customer_pricing_regular_sale_variation_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_regular_sale_variation_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'45.00',
 	wc_get_product( $customer_pricing_regular_sale_variation_id )
 );
@@ -3271,9 +3271,9 @@ $customer_pricing_regular_tier_cart->cart_contents = array(
 WC()->cart = $customer_pricing_regular_tier_cart;
 $GLOBALS['b2bking_data'] = array();
 b2bking()->set_global_data( 'custom_set_price', 'ci-regular-only-tier-sentinel', $dynamic_product_id, $dynamic_user_id );
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_tier_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_tier_cart );
 $customer_pricing_regular_tier_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
-$customer_pricing_regular_tier_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_regular_tier_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'50.00',
 	wc_get_product( $dynamic_product_id )
 );
@@ -3298,9 +3298,9 @@ $customer_pricing_regular_below_cart->cart_contents = array(
 WC()->cart = $customer_pricing_regular_below_cart;
 $GLOBALS['b2bking_data'] = array();
 b2bking()->set_global_data( 'custom_set_price', 'ci-regular-only-below-sentinel', $dynamic_product_id, $dynamic_user_id );
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_below_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_below_cart );
 $customer_pricing_regular_below_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
-$customer_pricing_regular_below_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_regular_below_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'50.00',
 	wc_get_product( $dynamic_product_id )
 );
@@ -3337,9 +3337,9 @@ $customer_pricing_regular_variation_cart->cart_contents = array(
 WC()->cart = $customer_pricing_regular_variation_cart;
 $GLOBALS['b2bking_data'] = array();
 b2bking()->set_global_data( 'custom_set_price', 'ci-regular-only-variation-sentinel', $customer_pricing_regular_variation_id, $dynamic_user_id );
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_variation_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_regular_variation_cart );
 $customer_pricing_regular_variation_marker = b2bking()->get_global_data( 'custom_set_price', $customer_pricing_regular_variation_id, $dynamic_user_id );
-$customer_pricing_regular_variation_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_regular_variation_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'50.00',
 	wc_get_product( $customer_pricing_regular_variation_id )
 );
@@ -3382,10 +3382,10 @@ B2bking_Globalhelper::set_user_product_tiers(
 	array( array( 'quantity' => '5', 'price' => '42.50' ) )
 );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_dynamic_override_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_dynamic_override_cart );
 $customer_pricing_dynamic_override_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
-$customer_pricing_individual_fixed_filter = array( $customer_pricing_public, 'b2bking_individual_pricing_fixed_price' );
-$customer_pricing_dynamic_tier_filter = array( $customer_pricing_public, 'b2bking_tiered_pricing_fixed_price' );
+$customer_pricing_individual_fixed_filter = array( $customer_pricing_public, 'codematrix_b2b_individual_pricing_fixed_price' );
+$customer_pricing_dynamic_tier_filter = array( $customer_pricing_public, 'codematrix_b2b_tiered_pricing_fixed_price' );
 add_filter( 'woocommerce_product_get_price', $customer_pricing_individual_fixed_filter, 999, 2 );
 add_filter( 'woocommerce_product_get_price', $customer_pricing_dynamic_tier_filter, 1001, 2 );
 update_post_meta( $dynamic_rule_id, 'b2bking_rule_howmuch', '30.00' );
@@ -3455,15 +3455,15 @@ $customer_pricing_discount_everywhere_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_discount_everywhere_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_discount_everywhere_cart );
-$customer_pricing_discount_regular_filter = array( $customer_pricing_public, 'b2bking_individual_pricing_fixed_price' );
-$customer_pricing_discount_tier_filter = array( $customer_pricing_public, 'b2bking_tiered_pricing_fixed_price' );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_discount_everywhere_cart );
+$customer_pricing_discount_regular_filter = array( $customer_pricing_public, 'codematrix_b2b_individual_pricing_fixed_price' );
+$customer_pricing_discount_tier_filter = array( $customer_pricing_public, 'codematrix_b2b_tiered_pricing_fixed_price' );
 add_filter( 'woocommerce_product_get_regular_price', $customer_pricing_discount_regular_filter, 999, 2 );
 add_filter( 'woocommerce_product_get_regular_price', $customer_pricing_discount_tier_filter, 1001, 2 );
 add_filter( 'woocommerce_product_get_regular_price', $dynamic_price_filter, 9999, 2 );
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_discount_regular_base = wc_get_product( $dynamic_product_id )->get_regular_price();
-$customer_pricing_discount_sale_price = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_sale_price(
+$customer_pricing_discount_sale_price = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_discount_sale_price(
 	'',
 	wc_get_product( $dynamic_product_id )
 );
@@ -3512,8 +3512,8 @@ update_option(
 update_option( 'b2bking_have_discount_everywhere_rules_list_ids', (string) $customer_pricing_conditions_rule_id );
 B2bking_Globalhelper::set_user_product_prices( $dynamic_product_id, $dynamic_user_id, '50.00', '' );
 B2bking_Globalhelper::set_user_product_tiers( $dynamic_product_id, $dynamic_user_id, array() );
-$customer_pricing_condition_price_filter = array( $customer_pricing_public, 'b2bking_individual_pricing_fixed_price' );
-$customer_pricing_condition_tier_filter = array( $customer_pricing_public, 'b2bking_tiered_pricing_fixed_price' );
+$customer_pricing_condition_price_filter = array( $customer_pricing_public, 'codematrix_b2b_individual_pricing_fixed_price' );
+$customer_pricing_condition_tier_filter = array( $customer_pricing_public, 'codematrix_b2b_tiered_pricing_fixed_price' );
 add_filter( 'woocommerce_product_get_price', $customer_pricing_condition_price_filter, 999, 2 );
 add_filter( 'woocommerce_product_get_price', $customer_pricing_condition_tier_filter, 1001, 2 );
 add_filter( 'woocommerce_product_get_regular_price', $customer_pricing_condition_price_filter, 999, 2 );
@@ -3534,11 +3534,11 @@ $customer_pricing_product_value_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_product_value_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_product_value_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_product_value_cart );
 $customer_pricing_product_value_after_pricing = (float) $customer_pricing_product_value_cart->cart_contents['ci-customer-product-value-after-pricing']['data']->get_price();
 update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_conditions', 'product_value;smaller;60' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_product_value_discount = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_sale_price(
+$customer_pricing_product_value_discount = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_discount_sale_price(
 	'',
 	wc_get_product( $dynamic_product_id )
 );
@@ -3562,11 +3562,11 @@ $customer_pricing_cart_total_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_cart_total_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_cart_total_cart );
-$customer_pricing_cart_total_after_pricing = B2bking_Dynamic_Rules::b2bking_dynamic_rule_get_cart_total_value( $customer_pricing_cart_total_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_cart_total_cart );
+$customer_pricing_cart_total_after_pricing = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_get_cart_total_value( $customer_pricing_cart_total_cart );
 update_post_meta( $customer_pricing_conditions_rule_id, 'b2bking_rule_conditions', 'cart_total_value;smaller;100.5' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_cart_total_discount = B2bking_Dynamic_Rules::b2bking_dynamic_rule_discount_sale_price(
+$customer_pricing_cart_total_discount = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_discount_sale_price(
 	'',
 	wc_get_product( $dynamic_product_id )
 );
@@ -3671,9 +3671,9 @@ $customer_pricing_storage_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_storage_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_storage_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_storage_cart );
 $customer_pricing_storage_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
-$customer_pricing_storage_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_storage_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'50.00',
 	wc_get_product( $dynamic_product_id )
 );
@@ -3742,9 +3742,9 @@ $customer_pricing_storage_write_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_storage_write_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_public->b2bking_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_storage_write_cart );
+$customer_pricing_public->codematrix_b2b_individual_pricing_discount_display_dynamic_price_in_cart( $customer_pricing_storage_write_cart );
 $customer_pricing_storage_write_marker = b2bking()->get_global_data( 'custom_set_price', $dynamic_product_id, $dynamic_user_id );
-$customer_pricing_storage_write_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_storage_write_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'55.00',
 	wc_get_product( $dynamic_product_id )
 );
@@ -3926,7 +3926,7 @@ WC()->cart = $customer_pricing_percentage_cart;
 wp_set_current_user( $dynamic_user_id );
 $GLOBALS['b2bking_data'] = array();
 $customer_pricing_public = new B2bking_Public();
-$customer_pricing_group_percentage_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_group_percentage_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'80.00',
 	wc_get_product( $customer_pricing_percentage_product_id )
 );
@@ -3941,7 +3941,7 @@ update_option( 'b2bking_show_discount_in_table_setting', 1 );
 update_post_meta( $customer_pricing_percentage_product_id, 'b2bking_sale_product_price_group_' . $dynamic_group_id, '70.00' );
 $GLOBALS['post'] = get_post( $customer_pricing_percentage_product_id );
 ob_start();
-B2bking_Public::b2bking_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
+B2bking_Public::codematrix_b2b_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
 $customer_pricing_group_sale_table_html = ob_get_clean();
 codematrix_runtime_assert(
 	false !== strpos( $customer_pricing_group_sale_table_html, '25%' )
@@ -3949,7 +3949,7 @@ codematrix_runtime_assert(
 	'Customer Pricing group percentage tier table calculates the discount from the group sale price 70.00, not the group regular price 80.00'
 );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_group_sale_cart_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_group_sale_cart_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'80.00',
 	wc_get_product( $customer_pricing_percentage_product_id )
 );
@@ -3969,7 +3969,7 @@ update_post_meta( $customer_pricing_percentage_product_id, 'b2bking_product_pric
 $GLOBALS['b2bking_data'] = array();
 add_filter( 'disable_multirun_check_tables', '__return_true' );
 ob_start();
-B2bking_Public::b2bking_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
+B2bking_Public::codematrix_b2b_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
 $customer_pricing_individual_sale_table_html = ob_get_clean();
 remove_filter( 'disable_multirun_check_tables', '__return_true' );
 codematrix_runtime_assert(
@@ -3978,7 +3978,7 @@ codematrix_runtime_assert(
 	'Customer Pricing individual percentage tier table calculates the discount from the individual sale price 70.00, not the individual regular price 80.00'
 );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_individual_sale_cart_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_individual_sale_cart_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'80.00',
 	wc_get_product( $customer_pricing_percentage_product_id )
 );
@@ -3989,7 +3989,7 @@ codematrix_runtime_assert(
 delete_post_meta( $customer_pricing_percentage_product_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
 $GLOBALS['b2bking_data'] = array();
 ob_start();
-B2bking_Public::b2bking_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
+B2bking_Public::codematrix_b2b_show_tiered_pricing_table( $customer_pricing_percentage_product_id );
 $customer_pricing_sale_only_table_html = ob_get_clean();
 codematrix_runtime_assert(
 	false !== strpos( $customer_pricing_sale_only_table_html, '25%' )
@@ -4030,7 +4030,7 @@ update_option( 'b2bking_show_discount_in_table_setting', 1 );
 $GLOBALS['post'] = get_post( $customer_pricing_parent_id );
 $GLOBALS['wp_query'] = new WP_Query( array( 'post_type' => 'product', 'p' => $customer_pricing_parent_id ) );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_variation_table_result = B2bking_Public::b2bking_show_tiered_pricing_table_variation(
+$customer_pricing_variation_table_result = B2bking_Public::codematrix_b2b_show_tiered_pricing_table_variation(
 	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
 	wc_get_product( $customer_pricing_parent_id ),
 	wc_get_product( $customer_pricing_percentage_variation_id )
@@ -4061,7 +4061,7 @@ $customer_pricing_variation_cart->cart_contents = array(
 );
 WC()->cart = $customer_pricing_variation_cart;
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_group_sale_variation_cart_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_group_sale_variation_cart_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'80.00',
 	$customer_pricing_variation_cart_product
 );
@@ -4078,7 +4078,7 @@ update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_regular_pr
 update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_sale_price_user_' . $dynamic_user_id, '70.00' );
 update_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_product_pricetiers_user_' . $dynamic_user_id, '5:25;' );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_individual_variation_table_result = B2bking_Public::b2bking_show_tiered_pricing_table_variation(
+$customer_pricing_individual_variation_table_result = B2bking_Public::codematrix_b2b_show_tiered_pricing_table_variation(
 	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
 	wc_get_product( $customer_pricing_parent_id ),
 	wc_get_product( $customer_pricing_percentage_variation_id )
@@ -4090,7 +4090,7 @@ codematrix_runtime_assert(
 	'Customer Pricing individual variation percentage tier table calculates the discount from individual sale price 70.00, not individual regular price 80.00'
 );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_individual_sale_variation_cart_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_individual_sale_variation_cart_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'80.00',
 	$customer_pricing_variation_cart_product
 );
@@ -4100,7 +4100,7 @@ codematrix_runtime_assert(
 );
 delete_post_meta( $customer_pricing_percentage_variation_id, 'b2bking_regular_price_user_' . $dynamic_user_id );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_individual_sale_only_variation_result = B2bking_Public::b2bking_show_tiered_pricing_table_variation(
+$customer_pricing_individual_sale_only_variation_result = B2bking_Public::codematrix_b2b_show_tiered_pricing_table_variation(
 	array( 'availability_html' => '<p class="stock in-stock">In stock</p>' ),
 	wc_get_product( $customer_pricing_parent_id ),
 	wc_get_product( $customer_pricing_percentage_variation_id )
@@ -4112,7 +4112,7 @@ codematrix_runtime_assert(
 	'Customer Pricing individual variation sale-only price remains the percentage-tier base when no individual regular price is configured'
 );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_individual_sale_only_variation_cart_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_individual_sale_only_variation_cart_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'80.00',
 	$customer_pricing_variation_cart_product
 );
@@ -4143,7 +4143,7 @@ if ( '__codematrix_missing__' === $customer_pricing_variation_previous_discount_
 
 wp_set_current_user( $dynamic_b2c_user_id );
 $GLOBALS['b2bking_data'] = array();
-$customer_pricing_b2c_percentage_price = $customer_pricing_public->b2bking_tiered_pricing_fixed_price(
+$customer_pricing_b2c_percentage_price = $customer_pricing_public->codematrix_b2b_tiered_pricing_fixed_price(
 	'100.00',
 	wc_get_product( $customer_pricing_percentage_product_id )
 );
@@ -4185,7 +4185,7 @@ update_option(
 update_option( 'b2bking_have_unpurchasable_rules_list_ids', (string) $unpurchase_rule_id );
 
 $dynamic_purchasable_filter = static function ( $purchasable, $product ) {
-	return B2bking_Dynamic_Rules::b2bking_dynamic_rule_unpurchasable_disable_purchasable( $purchasable, $product );
+	return B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_unpurchasable_disable_purchasable( $purchasable, $product );
 };
 add_filter( 'woocommerce_is_purchasable', $dynamic_purchasable_filter, 9999, 2 );
 $GLOBALS['b2bking_data'] = array();
@@ -4220,7 +4220,7 @@ codematrix_runtime_assert( $dynamic_cart->add_to_cart( $dynamic_product_id, 2 ),
 WC()->cart = $dynamic_cart;
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_user_id );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $dynamic_cart );
 $dynamic_b2b_fees = $dynamic_cart->get_fees();
 $dynamic_b2b_discount_fee = null;
 foreach ( $dynamic_b2b_fees as $dynamic_fee ) {
@@ -4250,7 +4250,7 @@ codematrix_runtime_assert(
 	'Dynamic Rules complete-scope condition filter retains the cart-total rule when quantity 2 is greater than 1'
 );
 $condition_pass_expected_fee = -round( 0.1 * (float) $dynamic_cart_condition_pass->get_subtotal(), wc_get_price_decimals() );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_pass );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $dynamic_cart_condition_pass );
 $condition_pass_fee = null;
 foreach ( $dynamic_cart_condition_pass->get_fees() as $dynamic_fee ) {
 	if ( 'CI B2B cart discount' === $dynamic_fee->name ) {
@@ -4264,7 +4264,7 @@ $dynamic_cart_condition_fail = new WC_Cart();
 codematrix_runtime_assert( $dynamic_cart_condition_fail->add_to_cart( $dynamic_product_id, 1 ), 'Dynamic Rules condition-fail cart is created with quantity 1' );
 WC()->cart = $dynamic_cart_condition_fail;
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_fail );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $dynamic_cart_condition_fail );
 $condition_fail_fee_found = false;
 foreach ( $dynamic_cart_condition_fail->get_fees() as $dynamic_fee ) {
 	if ( 'CI B2B cart discount' === $dynamic_fee->name ) {
@@ -4278,7 +4278,7 @@ $dynamic_cart_condition_restore = new WC_Cart();
 codematrix_runtime_assert( $dynamic_cart_condition_restore->add_to_cart( $dynamic_product_id, 2 ), 'Dynamic Rules condition-restore cart is created with quantity 2' );
 WC()->cart = $dynamic_cart_condition_restore;
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_cart_condition_restore );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $dynamic_cart_condition_restore );
 $condition_restore_fee_found = false;
 foreach ( $dynamic_cart_condition_restore->get_fees() as $dynamic_fee ) {
 	if ( 'CI B2B cart discount' === $dynamic_fee->name ) {
@@ -4294,7 +4294,7 @@ codematrix_runtime_assert( $dynamic_b2c_cart->add_to_cart( $dynamic_product_id, 
 WC()->cart = $dynamic_b2c_cart;
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_b2c_user_id );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $dynamic_b2c_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $dynamic_b2c_cart );
 $dynamic_b2c_fees = $dynamic_b2c_cart->get_fees();
 $dynamic_b2c_discount_found = false;
 foreach ( $dynamic_b2c_fees as $dynamic_fee ) {
@@ -4358,7 +4358,7 @@ WC()->cart = $duplicate_product_discount_cart;
 $duplicate_product_discount_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_user_id );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $duplicate_product_discount_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $duplicate_product_discount_cart );
 $duplicate_product_discount_fee = null;
 foreach ( $duplicate_product_discount_cart->get_fees() as $dynamic_fee ) {
 	if ( 'CI Duplicate-line product discount' === $dynamic_fee->name ) {
@@ -4377,7 +4377,7 @@ $duplicate_product_discount_negative_cart->add_to_cart( $duplicate_discount_prod
 WC()->cart = $duplicate_product_discount_negative_cart;
 $duplicate_product_discount_negative_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $duplicate_product_discount_negative_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $duplicate_product_discount_negative_cart );
 $duplicate_product_discount_unexpected = false;
 foreach ( $duplicate_product_discount_negative_cart->get_fees() as $dynamic_fee ) {
 	if ( 'CI Duplicate-line product discount' === $dynamic_fee->name ) {
@@ -4522,7 +4522,7 @@ codematrix_runtime_assert(
 );
 $duplicate_required_multiple_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
-$duplicate_required_multiple_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+$duplicate_required_multiple_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 	array(),
 	wc_get_product( $duplicate_required_multiple_product_id )
 );
@@ -4536,28 +4536,28 @@ $disable_required_multiple_operator_cache = static function ( $enabled, $product
 add_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_operator_cache, 10, 2 );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;greater;5.1' );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_greater_pass = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
+$required_multiple_greater_pass = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	isset( $required_multiple_greater_pass['step'] ) && 4.0 === (float) $required_multiple_greater_pass['step'],
 	'Required Multiple greater condition passes when aggregate quantity 5.2 is above threshold 5.1'
 );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;greater;5.2' );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_greater_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
+$required_multiple_greater_boundary = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	! isset( $required_multiple_greater_boundary['step'] ),
 	'Required Multiple greater condition rejects an aggregate quantity equal to threshold 5.2'
 );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;smaller;5.3' );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_smaller_pass = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
+$required_multiple_smaller_pass = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 codematrix_runtime_assert(
 	isset( $required_multiple_smaller_pass['step'] ) && 4.0 === (float) $required_multiple_smaller_pass['step'],
 	'Required Multiple smaller condition passes when aggregate quantity 5.2 is below threshold 5.3'
 );
 update_post_meta( $duplicate_required_multiple_rule_id, 'b2bking_rule_conditions', 'product_quantity;smaller;5.2' );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_smaller_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
+$required_multiple_smaller_boundary = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity( array(), wc_get_product( $duplicate_required_multiple_product_id ) );
 remove_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_operator_cache, 10 );
 codematrix_runtime_assert(
 	! isset( $required_multiple_smaller_boundary['step'] ),
@@ -4665,7 +4665,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 			b2bking()->set_global_data( 'b2bking_required_multiple', array( $rule_id ), $product_id, get_current_user_id() );
 		};
 		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
-		$required_multiple_category_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+		$required_multiple_category_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 			array(),
 			$required_multiple_taxonomy_parent
 		);
@@ -4675,7 +4675,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 		);
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;6' );
 		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
-		$required_multiple_category_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+		$required_multiple_category_boundary = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 			array(),
 			$required_multiple_taxonomy_parent
 		);
@@ -4686,7 +4686,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_applies_multiple_options', 'tag_' . (int) $required_multiple_tag_term['term_id'] );
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;5' );
 		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
-		$required_multiple_tag_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+		$required_multiple_tag_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 			array(),
 			$required_multiple_taxonomy_parent
 		);
@@ -4696,7 +4696,7 @@ if ( $required_multiple_taxonomy_fixture_ok ) {
 		);
 		update_post_meta( $required_multiple_taxonomy_rule_id, 'b2bking_rule_conditions', 'category_product_quantity;equal;6' );
 		$prime_required_multiple_taxonomy_rule( $required_multiple_taxonomy_rule_id, $required_multiple_taxonomy_parent_id );
-		$required_multiple_tag_boundary = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+		$required_multiple_tag_boundary = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 			array(),
 			$required_multiple_taxonomy_parent
 		);
@@ -4823,7 +4823,7 @@ $disable_required_multiple_variation_request_cache = static function ( $enabled,
 	return false;
 };
 add_filter( 'b2bking_dynamic_rule_required_multiple_request_cache_enabled', $disable_required_multiple_variation_request_cache, 10, 2 );
-$required_multiple_variation_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+$required_multiple_variation_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 	array(),
 	$required_multiple_variation_product
 );
@@ -4836,7 +4836,7 @@ $previous_required_multiple_variation_minmax_setting = get_option( 'b2bking_disa
 update_option( 'b2bking_disable_product_level_minmaxstep_setting', 0 );
 update_post_meta( $required_multiple_variation_a_id, 'b2bking_quantity_product_step_b2c', '0.25' );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_variation_input_args = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_variation(
+$required_multiple_variation_input_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity_variation(
 	array(),
 	0,
 	$required_multiple_variation_product
@@ -4859,7 +4859,7 @@ $enable_required_multiple_parent_variation_scope = static function ( $enabled ) 
 	return true;
 };
 add_filter( 'b2bking_required_multiple_variation_use_parent', $enable_required_multiple_parent_variation_scope );
-$required_multiple_parent_variation_args = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity_variation(
+$required_multiple_parent_variation_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity_variation(
 	array(),
 	0,
 	$required_multiple_variation_product
@@ -4870,7 +4870,7 @@ codematrix_runtime_assert(
 	'Parent-product Required Multiple condition aggregates duplicate lines and sibling variations'
 );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_parent_simple_callback_args = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+$required_multiple_parent_simple_callback_args = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 	array(),
 	$required_multiple_variation_product
 );
@@ -4896,7 +4896,7 @@ $required_multiple_variation_cart_items['ci-required-variation-unrelated-extra']
 );
 $required_multiple_variation_cart->set_cart_items( $required_multiple_variation_cart_items );
 $GLOBALS['b2bking_data'] = array();
-$required_multiple_variation_negative_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_required_multiple_quantity(
+$required_multiple_variation_negative_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_required_multiple_quantity(
 	array(),
 	$required_multiple_variation_product
 );
@@ -5017,7 +5017,7 @@ update_option(
 	array( 'group_' . $dynamic_group_id => array( $fixed_price_parent_rule_id ) )
 );
 $GLOBALS['b2bking_data'] = array();
-$fixed_price_parent_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$fixed_price_parent_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	$fixed_price_variation_parent
 );
@@ -5031,7 +5031,7 @@ update_option(
 	array( 'group_' . $dynamic_group_id => array( $fixed_price_variation_rule_id ) )
 );
 $GLOBALS['b2bking_data'] = array();
-$fixed_price_variation_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$fixed_price_variation_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	$fixed_price_variation_a
 );
@@ -5041,7 +5041,7 @@ codematrix_runtime_assert(
 );
 update_post_meta( $fixed_price_variation_rule_id, 'b2bking_rule_conditions', 'product_quantity;equal;9' );
 $GLOBALS['b2bking_data'] = array();
-$fixed_price_variation_negative_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$fixed_price_variation_negative_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	$fixed_price_variation_a
 );
@@ -5141,7 +5141,7 @@ update_option(
 	array( 'group_' . $dynamic_group_id => array( $multiple_fixed_price_rule_id ) )
 );
 $GLOBALS['b2bking_data'] = array();
-$multiple_fixed_price_product_a_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$multiple_fixed_price_product_a_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	wc_get_product( $multiple_fixed_price_product_a_id )
 );
@@ -5150,7 +5150,7 @@ codematrix_runtime_assert(
 	'Multiple Fixed Price rule applies to product A when its duplicate cart lines total 2 + 3 = 5'
 );
 $GLOBALS['b2bking_data'] = array();
-$multiple_fixed_price_product_b_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$multiple_fixed_price_product_b_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	wc_get_product( $multiple_fixed_price_product_b_id )
 );
@@ -5159,7 +5159,7 @@ codematrix_runtime_assert(
 	'Multiple Fixed Price rule does not apply to product B when its own quantity is 4, despite product A reaching 5'
 );
 $GLOBALS['b2bking_data'] = array();
-$multiple_fixed_price_unrelated_result = B2bking_Dynamic_Rules::b2bking_dynamic_rule_fixed_price(
+$multiple_fixed_price_unrelated_result = B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_fixed_price(
 	100.0,
 	wc_get_product( $multiple_fixed_price_unrelated_id )
 );
@@ -5251,7 +5251,7 @@ codematrix_runtime_assert(
 );
 $multiselect_cart_discount_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $multiselect_cart_discount_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $multiselect_cart_discount_cart );
 $multiselect_cart_discount_fees = array();
 foreach ( $multiselect_cart_discount_cart->get_fees() as $dynamic_fee ) {
 	if ( 0 === strpos( $dynamic_fee->name, 'CI Multi-select cart discount' ) ) {
@@ -5380,7 +5380,7 @@ codematrix_runtime_assert(
 );
 $taxonomy_cart_discount_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_cart_discount( $taxonomy_cart_discount_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_cart_discount( $taxonomy_cart_discount_cart );
 $taxonomy_cart_discount_fees = array();
 foreach ( $taxonomy_cart_discount_cart->get_fees() as $dynamic_fee ) {
 	if ( 0 === strpos( $dynamic_fee->name, 'CI Category Quantity Discount' ) ) {
@@ -5438,7 +5438,7 @@ WC()->cart = $dynamic_bogo_cart;
 $dynamic_bogo_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_user_id );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_bogo_discount( $dynamic_bogo_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_bogo_discount( $dynamic_bogo_cart );
 $dynamic_bogo_fees = $dynamic_bogo_cart->get_fees();
 $dynamic_bogo_discount_amount = null;
 foreach ( $dynamic_bogo_fees as $dynamic_fee ) {
@@ -5455,7 +5455,7 @@ WC()->cart = $dynamic_b2c_bogo_cart;
 $dynamic_b2c_bogo_cart->calculate_totals();
 $GLOBALS['b2bking_data'] = array();
 wp_set_current_user( $dynamic_b2c_user_id );
-B2bking_Dynamic_Rules::b2bking_dynamic_rule_bogo_discount( $dynamic_b2c_bogo_cart );
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_bogo_discount( $dynamic_b2c_bogo_cart );
 $dynamic_b2c_bogo_fees = $dynamic_b2c_bogo_cart->get_fees();
 $dynamic_b2c_bogo_discount_found = false;
 foreach ( $dynamic_b2c_bogo_fees as $dynamic_fee ) {
@@ -5465,7 +5465,7 @@ foreach ( $dynamic_b2c_bogo_fees as $dynamic_fee ) {
 	}
 }
 codematrix_runtime_assert( false === $dynamic_b2c_bogo_discount_found, 'Dynamic Rules BOGO is not applied outside the selected B2B group' );
-remove_filter( 'woocommerce_cart_totals_get_fees_from_cart_taxes', array( 'B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_bogo_fee_taxes' ), 10 );
+remove_filter( 'woocommerce_cart_totals_get_fees_from_cart_taxes', array( 'B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_bogo_fee_taxes' ), 10 );
 
 
  // Minimum Order cart-total quantity: aggregate the cart's quantity and enforce
@@ -5507,7 +5507,7 @@ $disable_minmax_request_cache = static function( $enabled ) {
 add_filter( 'b2bking_dynamic_rule_request_cache_enabled', $disable_minmax_request_cache );
 add_filter( 'b2bking_dynamic_rule_minmax_request_cache_enabled', $disable_minmax_request_cache );
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 $minimum_quantity_notices = wc_get_notices( 'error' );
 codematrix_runtime_assert(
 	! empty( $minimum_quantity_notices ),
@@ -5516,7 +5516,7 @@ codematrix_runtime_assert(
 wc_clear_notices();
 update_post_meta( $minmax_rule_id, 'b2bking_rule_howmuch', '5.2' );
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 codematrix_runtime_assert(
 	empty( wc_get_notices( 'error' ) ),
 	'Minimum Order cart-total quantity accepts the fractional minimum boundary of 5.2'
@@ -5524,14 +5524,14 @@ codematrix_runtime_assert(
 update_post_meta( $minmax_rule_id, 'b2bking_rule_what', 'maximum_order' );
 update_post_meta( $minmax_rule_id, 'b2bking_rule_howmuch', '5.5' );
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 codematrix_runtime_assert(
 	empty( wc_get_notices( 'error' ) ),
 	'Maximum Order cart-total quantity accepts fractional cart total 5.2 below maximum 5.5'
 );
 update_post_meta( $minmax_rule_id, 'b2bking_rule_howmuch', '5.1' );
 $GLOBALS['b2bking_data'] = array();
-B2bking_Dynamic_Rules::b2bking_dynamic_minmax_order_amount();
+B2bking_Dynamic_Rules::codematrix_b2b_dynamic_minmax_order_amount();
 codematrix_runtime_assert(
 	! empty( wc_get_notices( 'error' ) ),
 	'Maximum Order cart-total quantity rejects fractional cart total 5.2 above maximum 5.1'
@@ -7378,7 +7378,7 @@ $_FILES['b2bking_csvorder'] = array(
 try {
 	$quickorder_reflection = new ReflectionClass( 'B2bking_Public' );
 	$quickorder_public = $quickorder_reflection->newInstanceWithoutConstructor();
-	$quickorder_public->b2bking_handle_file_upload();
+	$quickorder_public->codematrix_b2b_handle_file_upload();
 	$quickorder_items = $quickorder_cart->get_cart();
 	$quickorder_item = empty( $quickorder_items ) ? array() : reset( $quickorder_items );
 	$quickorder_quantity = $quickorder_item['quantity'] ?? null;
@@ -7440,7 +7440,7 @@ if ( $offer_test_user_id > 0 ) {
 	try {
 		$offer_reflection = new ReflectionClass( 'B2bking_Public' );
 		$offer_public = $offer_reflection->newInstanceWithoutConstructor();
-		$offer_shortcode_output = $offer_public->b2bking_offers_shortcode_content( array( 'id' => 'none' ) );
+		$offer_shortcode_output = $offer_public->codematrix_b2b_offers_shortcode_content( array( 'id' => 'none' ) );
 	} catch ( Throwable $error ) {
 		$offer_shortcode_error = $error->getMessage();
 	} finally {

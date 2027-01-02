@@ -30,7 +30,7 @@ const reports = section(
 );
 const phpHandler = section(
   phpSource,
-  'function b2bking_reports_get_data(){',
+  'function codematrix_b2b_reports_get_data(){',
   'public function codematrix_b2b_clear_rules_caches(){'
 );
 

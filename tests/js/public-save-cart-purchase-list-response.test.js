@@ -30,8 +30,8 @@ const saveCartHandler = section(
 
 const saveCartEndpoint = section(
   php,
-  'function b2bking_save_cart_to_purchase_list(){',
-  '\n\tfunction b2bking_add_product_to_purchase_list(){'
+  'function codematrix_b2b_save_cart_to_purchase_list(){',
+  '\n\tfunction codematrix_b2b_add_product_to_purchase_list(){'
 );
 
 test('saving the cart requires a positive numeric purchase-list ID before showing success', () => {

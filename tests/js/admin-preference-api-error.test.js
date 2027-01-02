@@ -51,7 +51,7 @@ test('dashboard refresh reports WordPress JSON errors and reloads only on succes
 test('posts-per-page PHP handler returns JSON errors and preserves plain success responses', () => {
   const handler = section(
     phpSource,
-    'public function b2bking_save_posts_per_page(){',
+    'public function codematrix_b2b_save_posts_per_page(){',
     'public function b2bkingsavefieldlabel(){'
   );
 
@@ -62,7 +62,7 @@ test('posts-per-page PHP handler returns JSON errors and preserves plain success
 test('dashboard refresh PHP handler returns JSON errors and preserves plain success responses', () => {
   const handler = section(
     phpSource,
-    'public function b2bking_refresh_dashboard_data(){',
+    'public function codematrix_b2b_refresh_dashboard_data(){',
     'public function b2bkingloginsubaccount(){'
   );
 

@@ -30,7 +30,7 @@ const pageSwitch = section(
 );
 const pageContentHandler = section(
   phpSource,
-  'function b2bking_get_page_content(){',
+  'function codematrix_b2b_get_page_content(){',
   '\n\tfunction '
 );
 

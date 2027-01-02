@@ -31,7 +31,7 @@ const downloadHandler = section(
 const downloadPhpHandler = section(
   phpSource,
   'function b2bkinghandledownloadrequest(){',
-  'function b2bking_create_subaccount(){'
+  'function codematrix_b2b_create_subaccount(){'
 );
 
 test('registration attachment download validates a non-empty HTTP or HTTPS response before creating a link', () => {

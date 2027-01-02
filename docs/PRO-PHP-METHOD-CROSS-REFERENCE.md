@@ -1765,3 +1765,20 @@ Those method declarations and their internal callback references have been resto
 The rollback changes names and references only; it does not revert component logic, security checks, schemas, route definitions, ability IDs, storage keys or the independent test coverage. The naming rule is now explicit: replace an existing product-owned `b2bking_` method prefix with `codematrix_b2b_`; do not add a prefix to an originally generic method solely for consistency.
 
 CI must be rerun against the resulting `main` tip before this rollback is considered verified.
+
+
+## 82. Remaining public method prefix migration — repository-wide verification (2027-01-02)
+
+The remaining public methods in the active Core and Public classes were checked against the naming boundary in section 0. The scan included both explicitly declared `public function` methods and methods with omitted visibility (implicitly public in PHP). This corrected the earlier partial count, which had considered only explicit visibility declarations.
+
+Across the source state at the start of this pass, the three active files contained 357 declarations representing 337 distinct public method identifiers with the legacy `b2bking_` prefix:
+
+- `includes/class-b2bking.php`
+- `public/class-b2bking-dynamic-rules.php`
+- `public/class-b2bking-public.php`
+
+All 337 distinct method identifiers were renamed to `codematrix_b2b_...`. Declarations, direct method calls, and in-repository callback references in the three source files were synchronized. Direct runtime-smoke references in `tests/runtime/wp-smoke.php` were updated as well.
+
+The check then covered all 37 active PRO class files from the inventory in section 1. No remaining public or implicitly public method declaration beginning with `b2bking_` was found. Protected/private methods, global functions, hook/action names, AJAX action identifiers, stored keys, shortcode tags and other external identifiers are separate audit scopes and are not claimed as completed by this section.
+
+Changes are on branch `audit/public-method-prefix-pass-1`. CI passed on 2027-01-02: Static checks succeeded for PHP 8.2, 8.3, 8.4 and 8.5, including the JavaScript regression suite.

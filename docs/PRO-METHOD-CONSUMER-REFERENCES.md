@@ -583,3 +583,8 @@ The method-only rename of `b2bking_account_endpoints()` had unintentionally chan
 ## Consumer correction — approval message option key (2026-12-30)
 
 The Public approval-notice method rename briefly changed the option key because the option name shared the method-name prefix. This was a collateral change, not an intended migration. The original `b2bking_approval_pending_frontend_text_setting` key is restored and matches the Settings API; only the PHP method/call sites use the CodeMatrix prefix. Regression coverage checks this distinction.
+
+
+## Current-state correction — public method prefix migration (2027-01-02)
+
+The historical consumer scan above covers the 174 class-scoped Core method mappings and earlier naming passes. A separate pass then audited every public method declaration in the three active Core/Public source files, including PHP methods with omitted visibility (implicitly public). All 337 distinct remaining legacy-prefixed public method identifiers were migrated to `codematrix_b2b_...`; direct source references and the runtime smoke fixture were synchronized. A subsequent declaration scan across all 37 active PRO class files found no remaining public or implicitly public method declarations with the `b2bking_` prefix. This does not assert that product-owned hooks, storage identifiers, global functions, or every arbitrary string reference have been migrated.

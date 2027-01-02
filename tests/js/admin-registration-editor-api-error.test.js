@@ -82,7 +82,7 @@ test('PHP placeholder, role and label handlers return JSON errors for nonce/capa
   const roleHandler = section(
     phpSource,
     'public function b2bkingsavefieldrole(){',
-    'public function b2bking_save_posts_per_page(){'
+    'public function codematrix_b2b_save_posts_per_page(){'
   );
   const labelHandler = section(
     phpSource,

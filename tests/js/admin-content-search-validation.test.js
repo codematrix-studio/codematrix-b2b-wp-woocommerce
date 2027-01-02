@@ -19,7 +19,7 @@ function methodBody(name, nextName) {
 }
 
 test('dynamic rule content search normalizes scalar search and allowed type arrays', () => {
-  const handler = methodBody('b2bking_admin_content_search', 'b2bking_save_brands_setting');
+  const handler = methodBody('codematrix_b2b_admin_content_search', 'codematrix_b2b_save_brands_setting');
   assert.match(handler, /is_scalar\( \$_REQUEST\['search'\] \)/);
   assert.match(handler, /is_array\( \$_REQUEST\['types'\] \)/);
   assert.match(handler, /\$allowed_search_types = array\( 'products', 'categories', 'tags', 'brands' \)/);
@@ -28,7 +28,7 @@ test('dynamic rule content search normalizes scalar search and allowed type arra
 });
 
 test('dynamic rule content search bounds result count and handles taxonomy errors', () => {
-  const handler = methodBody('b2bking_admin_content_search', 'b2bking_save_brands_setting');
+  const handler = methodBody('codematrix_b2b_admin_content_search', 'codematrix_b2b_save_brands_setting');
   assert.match(handler, /min\( 100, max\( 1, absint\( \$products_results_number \) \) \)/);
   assert.match(handler, /is_wp_error\( \$categories \)/);
   assert.match(handler, /is_wp_error\( \$tags \)/);

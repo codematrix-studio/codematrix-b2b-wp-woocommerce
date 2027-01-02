@@ -74,7 +74,7 @@ test('PHP field-toggle handlers return plain success but JSON error payloads for
   const requiredHandler = section(
     phpSource,
     'public function b2bkingchangefieldrequired(){',
-    'public function b2bking_refresh_dashboard_data(){'
+    'public function codematrix_b2b_refresh_dashboard_data(){'
   );
 
   assert.match(statusHandler, /wp_send_json_error\(/);
