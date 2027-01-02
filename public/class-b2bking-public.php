@@ -494,7 +494,7 @@ class B2bking_Public{
 										// check if the user's ID or group is part of the list.
 										$list = get_option('b2bking_have_discount_rules_list', 'yes');
 										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
-											add_action('woocommerce_cart_calculate_fees' , array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_cart_discount'));
+											add_action('woocommerce_cart_calculate_fees' , array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_cart_discount'));
 
 										}
 									}
@@ -504,7 +504,7 @@ class B2bking_Public{
 									// check if the user's ID or group is part of the list.
 									$list = get_option('b2bking_have_bogo_discount_rules_list', 'yes');
 									if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
-										add_action('woocommerce_cart_calculate_fees' , array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_bogo_discount'));
+										add_action('woocommerce_cart_calculate_fees' , array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_bogo_discount'));
 									}
 								}
 								// Dynamic rule discounts via sale/regular price
@@ -601,11 +601,11 @@ class B2bking_Public{
 										$list = get_option('b2bking_have_hidden_price_rules_list', 'yes');
 										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Dynamic rule Hidden price
-											add_filter( 'woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price'), 99999, 2 );
-											add_filter( 'woocommerce_variation_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price'), 99999, 2 );
+											add_filter( 'woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_hidden_price'), 99999, 2 );
+											add_filter( 'woocommerce_variation_price_html', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_hidden_price'), 99999, 2 );
 											// Dynamic rule Hidden price - disable purchasable
-											add_filter( 'woocommerce_is_purchasable', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price_disable_purchasable'), 10, 2);
-											add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price_disable_purchasable'), 10, 2);
+											add_filter( 'woocommerce_is_purchasable', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_hidden_price_disable_purchasable'), 10, 2);
+											add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_hidden_price_disable_purchasable'), 10, 2);
 											add_filter( 'rest_request_before_callbacks', array($this, 'b2bking_hide_api_hidden_rule_price_filters'), 10, 3 );
 											add_filter( 'rest_post_dispatch', array($this, 'b2bking_hide_api_hidden_rule_prices'), 10, 3 );
 										}
@@ -719,8 +719,8 @@ class B2bking_Public{
 										$list = get_option('b2bking_have_unpurchasable_rules_list', 'yes');
 										if ($this->codematrix_b2b_user_is_in_list($user_data_current_user_id, $user_data_current_user_b2b, $user_data_current_user_group, $list) === 'yes'){
 											// Dynamic rule Hidden price - disable purchasable
-											add_filter( 'woocommerce_is_purchasable', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_unpurchasable_disable_purchasable'), 99999, 2);
-											add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_unpurchasable_disable_purchasable'), 99999, 2);
+											add_filter( 'woocommerce_is_purchasable', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_unpurchasable_disable_purchasable'), 99999, 2);
+											add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_unpurchasable_disable_purchasable'), 99999, 2);
 										}
 									}
 								}
@@ -2593,9 +2593,9 @@ class B2bking_Public{
 			return true;
 		}
 
-		$hidden_price_priority = has_filter('woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'b2bking_dynamic_rule_hidden_price'));
+		$hidden_price_priority = has_filter('woocommerce_get_price_html', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_hidden_price'));
 		if ($hidden_price_priority !== false && $hidden_price_priority > 10000 && !isset($_POST['_inline_edit']) && !isset($_REQUEST['bulk_edit'])){
-			if (B2bking_Dynamic_Rules::b2bking_dynamic_rule_hidden_price_disable_purchasable(true, $product) === false){
+			if (B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_hidden_price_disable_purchasable(true, $product) === false){
 				return true;
 			}
 		}
@@ -15485,7 +15485,7 @@ class B2bking_Public{
 			}
 
 			$product = wc_get_product($product_data['id']);
-			if (!$product || B2bking_Dynamic_Rules::b2bking_dynamic_rule_hidden_price_disable_purchasable(true, $product)){
+			if (!$product || B2bking_Dynamic_Rules::codematrix_b2b_dynamic_rule_hidden_price_disable_purchasable(true, $product)){
 				continue;
 			}
 
