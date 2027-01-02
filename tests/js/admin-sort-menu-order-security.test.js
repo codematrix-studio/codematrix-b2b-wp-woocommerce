@@ -14,7 +14,7 @@ const js = fs.readFileSync(
   'utf8'
 );
 
-const start = php.indexOf('function codematrix_b2b_update_sort_menu_order406(){');
+const start = php.indexOf('function codematrix_b2b_update_sort_menu_order(){');
 const end = php.indexOf('\n\tfunction b2bking_hidden_items_not_purchasable', start);
 assert.notEqual(start, -1, 'Missing menu-order AJAX handler');
 assert.notEqual(end, -1, 'Missing end of menu-order AJAX handler');
@@ -42,7 +42,7 @@ test('admin menu reorder client request sends the WordPress security nonce', () 
 });
 
 test('VAT toggle AJAX returns a controlled error when WooCommerce is unavailable', () => {
-  const vatStart = php.indexOf('function codematrix_b2b_tax_toggle_ajax1876()');
+  const vatStart = php.indexOf('function codematrix_b2b_tax_toggle_ajax()');
   const vatEnd = php.indexOf('\n\tfunction b2b_toggle_tax_display', vatStart);
   assert.notEqual(vatStart, -1, 'Missing VAT toggle AJAX handler');
   assert.notEqual(vatEnd, -1, 'Missing end of VAT toggle AJAX handler');
