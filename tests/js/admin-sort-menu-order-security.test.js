@@ -15,7 +15,7 @@ const js = fs.readFileSync(
 );
 
 const start = php.indexOf('function codematrix_b2b_update_sort_menu_order(){');
-const end = php.indexOf('\n\tfunction b2bking_hidden_items_not_purchasable', start);
+const end = php.indexOf('\n\tfunction codematrix_b2b_hidden_items_not_purchasable', start);
 assert.notEqual(start, -1, 'Missing menu-order AJAX handler');
 assert.notEqual(end, -1, 'Missing end of menu-order AJAX handler');
 const handler = php.slice(start, end);
