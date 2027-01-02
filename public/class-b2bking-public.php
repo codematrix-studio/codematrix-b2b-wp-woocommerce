@@ -253,7 +253,7 @@ class B2bking_Public{
 									if (intval(get_option( 'b2bking_hidden_has_priority_setting', 0 )) === 0){
 										// Hide Categories
 										if (intval(get_option( 'b2bking_completely_category_restrict', 1 )) === 1){
-											add_filter( 'get_terms_args', array($this,'b2bking_categories_restrict'), 10, 2 );
+											add_filter( 'get_terms_args', array($this,'codematrix_b2b_categories_restrict'), 10, 2 );
 										}
 									}
 								}
@@ -328,8 +328,8 @@ class B2bking_Public{
 
 
 							// Replace "Add to cart" with "Request a quote"
-							add_filter('woocommerce_product_single_add_to_cart_text', array($this,'b2bking_replace_add_to_cart_text'));
-							add_filter('woocommerce_product_add_to_cart_text', array($this,'b2bking_replace_add_to_cart_text'));
+							add_filter('woocommerce_product_single_add_to_cart_text', array($this,'codematrix_b2b_replace_add_to_cart_text'));
+							add_filter('woocommerce_product_add_to_cart_text', array($this,'codematrix_b2b_replace_add_to_cart_text'));
 
 							add_action('wp_loaded', function(){
 								$offer_in_cart = 'no';
@@ -393,8 +393,8 @@ class B2bking_Public{
 							    	if ($this->codematrix_b2b_user_has_offer_in_cart() === 'yes'){
 							    		
 							    		// make all other items unpurchasable
-							    		add_filter( 'woocommerce_is_purchasable', array($this, 'b2bking_disable_purchasable_except_offers'), 9999, 2);
-							    		add_filter( 'woocommerce_variation_is_purchasable', array($this, 'b2bking_disable_purchasable_except_offers'), 9999, 2);
+							    		add_filter( 'woocommerce_is_purchasable', array($this, 'codematrix_b2b_disable_purchasable_except_offers'), 9999, 2);
+							    		add_filter( 'woocommerce_variation_is_purchasable', array($this, 'codematrix_b2b_disable_purchasable_except_offers'), 9999, 2);
 
 							    		// show message in cart that other products can't be added to quote while you have an offer in cart
 							    		add_action( 'woocommerce_before_cart', array($this,'codematrix_b2b_cannot_quote_offer_cart_message'), 100);
@@ -424,7 +424,7 @@ class B2bking_Public{
 								if (intval(get_option( 'b2bking_product_visibility_cache_setting', 1 )) === 1){
 									if (intval(get_option( 'b2bking_hidden_has_priority_setting', 0 )) === 0){
 										if (intval(get_option( 'b2bking_completely_category_restrict', 1 )) === 1){
-											add_filter( 'get_terms_args', array($this,'b2bking_categories_restrict'), 10, 2 );
+											add_filter( 'get_terms_args', array($this,'codematrix_b2b_categories_restrict'), 10, 2 );
 										}
 									}
 								}
@@ -2048,7 +2048,7 @@ class B2bking_Public{
 		return $purchasable;
 	}
 
-	function b2bking_disable_purchasable_except_offers($purchasable, $product){
+	function codematrix_b2b_disable_purchasable_except_offers($purchasable, $product){
 		$offer_id = intval(get_option('b2bking_offer_product_id_setting', 0));
 		$credit_id = intval(get_option('b2bking_credit_product_id_setting', 0));
 		$offer_products_integrations = $this->codematrix_b2b_get_all_offer_products_integrations();
@@ -15676,7 +15676,7 @@ class B2bking_Public{
 		}
 	}
 
-	function b2bking_replace_add_to_cart_text() {
+	function codematrix_b2b_replace_add_to_cart_text() {
 		return esc_html__('Add to Quote Request', 'b2bking');
 	}
 
@@ -16517,7 +16517,7 @@ class B2bking_Public{
 		}
 	}
 
-	function b2bking_categories_restrict( $args, $taxonomies ) {
+	function codematrix_b2b_categories_restrict( $args, $taxonomies ) {
 
 		if (apply_filters('b2bking_categories_restrict_filter_abort', false)){
 	        return $args;
