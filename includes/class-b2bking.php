@@ -149,10 +149,10 @@ class B2bking {
 
 			// min max step in blocks cart
 			add_filter('woocommerce_add_cart_item_data', array($this, 'add_custom_cart_item_data'), 10, 3); // add data
-			add_filter('woocommerce_store_api_product_quantity_minimum', array($this, 'b2bking_set_min_blocks_cart'), 10, 3);
-			add_filter('woocommerce_store_api_product_quantity_maximum', array($this, 'b2bking_set_max_blocks_cart'), 10, 3);
-			add_filter('woocommerce_store_api_product_quantity_multiple_of', array($this, 'b2bking_set_step_blocks_cart'), 10, 3);
-			add_filter('rest_pre_dispatch', array($this, 'b2bking_store_api_decimal_quantities'), 1, 3);
+			add_filter('woocommerce_store_api_product_quantity_minimum', array($this, 'codematrix_b2b_set_min_blocks_cart'), 10, 3);
+			add_filter('woocommerce_store_api_product_quantity_maximum', array($this, 'codematrix_b2b_set_max_blocks_cart'), 10, 3);
+			add_filter('woocommerce_store_api_product_quantity_multiple_of', array($this, 'codematrix_b2b_set_step_blocks_cart'), 10, 3);
+			add_filter('rest_pre_dispatch', array($this, 'codematrix_b2b_store_api_decimal_quantities'), 1, 3);
 
 			// blocks save custom fields to order
 			add_action( 'woocommerce_store_api_checkout_update_order_from_request',  array('B2bking_Public','codematrix_b2b_add_custom_fields_to_order_meta') ); // work in progress
@@ -1762,7 +1762,7 @@ class B2bking {
 	}
 
 
-	function b2bking_set_min_blocks_cart($min, $product, $cart_item){
+	function codematrix_b2b_set_min_blocks_cart($min, $product, $cart_item){
 
 		if (isset($cart_item['blocks_min_qty'])){
 			$min = $cart_item['blocks_min_qty'];
@@ -1770,7 +1770,7 @@ class B2bking {
 		return $min;
 	}
 
-	function b2bking_set_max_blocks_cart($max, $product, $cart_item){
+	function codematrix_b2b_set_max_blocks_cart($max, $product, $cart_item){
 
 		if (is_a($product, 'WC_Product') && is_array($cart_item)){
 			$variation_id = isset($cart_item['variation_id']) ? absint($cart_item['variation_id']) : 0;
@@ -1795,7 +1795,7 @@ class B2bking {
 		return $max;
 	}
 
-	function b2bking_set_step_blocks_cart($step, $product, $cart_item){
+	function codematrix_b2b_set_step_blocks_cart($step, $product, $cart_item){
 		if (isset($cart_item['blocks_step_qty'])){
 			$step = $cart_item['blocks_step_qty'];
 		}
@@ -1810,7 +1810,7 @@ class B2bking {
 	 * quantity limits pass minimum, maximum and multiple_of through wc_stock_amount,
 	 * which would truncate fractional B2B limits (and turn a fractional step into 0).
 	 */
-	function b2bking_store_api_decimal_quantities($response, $server, $request){
+	function codematrix_b2b_store_api_decimal_quantities($response, $server, $request){
 		if (!is_a($request, 'WP_REST_Request')){
 			return $response;
 		}
@@ -1821,7 +1821,7 @@ class B2bking {
 		}
 
 		remove_filter('woocommerce_stock_amount', 'intval');
-		add_filter('woocommerce_stock_amount', array($this, 'b2bking_normalize_store_api_stock_amount'), 10, 1);
+		add_filter('woocommerce_stock_amount', array($this, 'codematrix_b2b_normalize_store_api_stock_amount'), 10, 1);
 
 		return $response;
 	}
@@ -1829,7 +1829,7 @@ class B2bking {
 	/**
 	 * Keep integer stock amounts as integers while preserving fractional quantities.
 	 */
-	function b2bking_normalize_store_api_stock_amount($amount){
+	function codematrix_b2b_normalize_store_api_stock_amount($amount){
 		if (!is_numeric($amount)){
 			return $amount;
 		}
