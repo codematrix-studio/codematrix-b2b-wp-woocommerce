@@ -208,7 +208,7 @@ class B2bking {
 						// Make products unpurchasable alternatively
 						if (apply_filters('b2bking_remove_tiered_table_quote_mode', true)){
 							if (intval(get_option( 'b2bking_hide_prices_quote_only_setting', 1 )) === 1){
-								add_filter('b2bking_disable_price_table', array('B2bking_Public','b2bking_disable_tiered_price_table_quote_products'), 10, 2);
+								add_filter('b2bking_disable_price_table', array('B2bking_Public','codematrix_b2b_disable_tiered_price_table_quote_products'), 10, 2);
 							}
 						}
 													
@@ -240,8 +240,8 @@ class B2bking {
 								});
 
 								// prevent regular cart products from being purchased
-								add_filter( 'woocommerce_is_purchasable', array('B2bking_Public', 'b2bking_prevent_cart_product_purchasable'), 10, 2);
-								add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Public', 'b2bking_prevent_cart_product_purchasable'), 10, 2);
+								add_filter( 'woocommerce_is_purchasable', array('B2bking_Public', 'codematrix_b2b_prevent_cart_product_purchasable'), 10, 2);
+								add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Public', 'codematrix_b2b_prevent_cart_product_purchasable'), 10, 2);
 
 								// show message in cart that other products can't be added to quote while you have an offer in cart
 								add_action( 'woocommerce_before_cart', array('B2bking_Public','b2bking_cannot_quote_offer_cart_message_products'), 100);
@@ -253,8 +253,8 @@ class B2bking {
 							// if have cart product in cart
 							if (b2bking()->user_has_p_in_cart('cart') === 'yes'){
 								// cannot add quote products to cart
-								add_filter( 'woocommerce_is_purchasable', array('B2bking_Public', 'b2bking_prevent_quote_product_purchasable'), 10, 2);
-								add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Public', 'b2bking_prevent_quote_product_purchasable'), 10, 2);
+								add_filter( 'woocommerce_is_purchasable', array('B2bking_Public', 'codematrix_b2b_prevent_quote_product_purchasable'), 10, 2);
+								add_filter( 'woocommerce_variation_is_purchasable', array('B2bking_Public', 'codematrix_b2b_prevent_quote_product_purchasable'), 10, 2);
 
 								// show message on single product page 
 								add_action( 'woocommerce_single_product_summary', array('B2bking_Public', 'unavailable_product_display_message_products_quote'), 20 );
@@ -534,7 +534,7 @@ class B2bking {
 
 								// tiered table
 								// Show table for tiered prices in product / variation page 
-								add_action('woocommerce_after_add_to_cart_button', array('B2bking_Public','b2bking_show_tiered_pricing_table'));
+								add_action('woocommerce_after_add_to_cart_button', array('B2bking_Public','codematrix_b2b_show_tiered_pricing_table'));
 								add_filter( 'woocommerce_available_variation', array('B2bking_Public','b2bking_show_tiered_pricing_table_variation'), 10, 3 );
 
 							}
@@ -3883,7 +3883,7 @@ class B2bking {
 	    			foreach ($children as $child){
 	    				$child_prod = wc_get_product($child);
 	    				$name = $child_prod->get_formatted_name();
-	    				B2bking_Public::b2bking_show_tiered_pricing_table($child, $name);
+	    				B2bking_Public::codematrix_b2b_show_tiered_pricing_table($child, $name);
 	    				echo '<br>';
 	    			}
 	    		}
@@ -3897,12 +3897,12 @@ class B2bking {
 	    		if ($product->is_type('variable')){
 	    			$children = $product->get_children();
 	    			$first_child = $children[0];
-    				B2bking_Public::b2bking_show_tiered_pricing_table($first_child);
+    				B2bking_Public::codematrix_b2b_show_tiered_pricing_table($first_child);
 	    		}
 	    	}
 	    	
 	    } else {
-	    	B2bking_Public::b2bking_show_tiered_pricing_table($prodid);
+	    	B2bking_Public::codematrix_b2b_show_tiered_pricing_table($prodid);
 	    }
 	    
 	    $content = ob_get_clean();
