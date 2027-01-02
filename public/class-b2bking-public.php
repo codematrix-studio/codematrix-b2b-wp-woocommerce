@@ -397,7 +397,7 @@ class B2bking_Public{
 							    		add_filter( 'woocommerce_variation_is_purchasable', array($this, 'b2bking_disable_purchasable_except_offers'), 9999, 2);
 
 							    		// show message in cart that other products can't be added to quote while you have an offer in cart
-							    		add_action( 'woocommerce_before_cart', array($this,'b2bking_cannot_quote_offer_cart_message'), 100);
+							    		add_action( 'woocommerce_before_cart', array($this,'codematrix_b2b_cannot_quote_offer_cart_message'), 100);
 
 							    		// remove quote button in cart
 							    		remove_action( 'woocommerce_cart_actions', array($this, 'b2bking_add_request_quote_button') );
@@ -690,7 +690,7 @@ class B2bking_Public{
 												
 
 												// show message in cart that other products can't be added to quote while you have an offer in cart
-												//add_action( 'woocommerce_before_cart', array($this,'b2bking_cannot_quote_offer_cart_message_products'), 100); // maybe do not show, could overload UI
+												//add_action( 'woocommerce_before_cart', array($this,'codematrix_b2b_cannot_quote_offer_cart_message_products'), 100); // maybe do not show, could overload UI
 
 												// show message on single product page 
 												add_action( 'b2bking_product_page_error_message', array($this, 'unavailable_product_display_message_products'), 20 );
@@ -878,12 +878,12 @@ class B2bking_Public{
 
 							// Show table for tiered prices in product / variation page 
 							add_action('woocommerce_after_add_to_cart_button', array($this,'codematrix_b2b_show_tiered_pricing_table'));
-							add_filter( 'woocommerce_available_variation', array($this,'b2bking_show_tiered_pricing_table_variation'), 10, 3 );
+							add_filter( 'woocommerce_available_variation', array($this,'codematrix_b2b_show_tiered_pricing_table_variation'), 10, 3 );
 
 							// Show custom info table in product page
-							add_action('woocommerce_after_add_to_cart_button', array($this,'b2bking_show_custom_information_table'));
+							add_action('woocommerce_after_add_to_cart_button', array($this,'codematrix_b2b_show_custom_information_table'));
 							// add hook for custom usage by customers
-							add_action('b2bking_show_information_table', array($this,'b2bking_show_custom_information_table')); 
+							add_action('b2bking_show_information_table', array($this,'codematrix_b2b_show_custom_information_table')); 
 
 
 							/* Set Individual Product Pricing (via product tab) */
@@ -917,12 +917,12 @@ class B2bking_Public{
 							add_filter( 'woocommerce_get_variation_prices_hash', array('B2bking_Dynamic_Rules', 'codematrix_b2b_dynamic_rule_discount_sale_price_variation_hash'), 99, 1);
 
 							// deactivated probable performance issues
-							//add_filter( 'woocommerce_get_variation_prices_hash', array($this, 'b2bking_woocs_variation_prices_hash'), 99999, 1);
+							//add_filter( 'woocommerce_get_variation_prices_hash', array($this, 'codematrix_b2b_woocs_variation_prices_hash'), 99999, 1);
 							// variable products woocs integration
 							
 							if (defined('WOOCS_VERSION')){
 								if (b2bking()->is_b2b_user()){
-									add_filter( 'woocommerce_get_variation_prices_hash', array($this, 'b2bking_woocs_variation_prices_hash'), 99999, 1);
+									add_filter( 'woocommerce_get_variation_prices_hash', array($this, 'codematrix_b2b_woocs_variation_prices_hash'), 99999, 1);
 									add_filter('woocommerce_get_price_html', function($price_html, $product){
 										if ($product->is_type('variable')){
 											$min_price = -1;
@@ -3825,7 +3825,7 @@ class B2bking_Public{
 
 	}
 
-	public static function b2bking_show_custom_information_table($prodidshortcode = ""){
+	public static function codematrix_b2b_show_custom_information_table($prodidshortcode = ""){
 		global $post;
 		$post_id = $post->ID;
 		$product = wc_get_product($post_id);
@@ -3950,7 +3950,7 @@ class B2bking_Public{
 	}
 
 
-	public static function b2bking_show_tiered_pricing_table_variation( $data, $product, $variation ) {
+	public static function codematrix_b2b_show_tiered_pricing_table_variation( $data, $product, $variation ) {
 
 		ob_start();
 		$variation_id = $variation->get_id();
@@ -5061,7 +5061,7 @@ class B2bking_Public{
 		}
 	}
 
-	public function b2bking_woocs_variation_prices_hash( $hash ) {
+	public function codematrix_b2b_woocs_variation_prices_hash( $hash ) {
 		// if dynamic rules have changed, clear pricing cache
 		WC_Cache_Helper::get_transient_version( 'product', true );
 		$hash[] = get_current_user_id().time();
@@ -7142,11 +7142,11 @@ class B2bking_Public{
 		}
 	}
 
-	public static function b2bking_cannot_quote_offer_cart_message() {
+	public static function codematrix_b2b_cannot_quote_offer_cart_message() {
 		wc_print_notice( esc_html__('While you have an offer / pack in cart, you cannot add products to quote', 'b2bking'), 'notice' );
 	}
 
-	public static function b2bking_cannot_quote_offer_cart_message_products() {
+	public static function codematrix_b2b_cannot_quote_offer_cart_message_products() {
 		wc_print_notice( esc_html__('While you are working on a quote request, you cannot add regular products to cart', 'b2bking'), 'notice' );
 	}
 
@@ -12135,7 +12135,7 @@ class B2bking_Public{
 	    $prodid = $atts['id'];
 
 	    ob_start();
-	    $this->b2bking_show_custom_information_table($prodid);
+	    $this->codematrix_b2b_show_custom_information_table($prodid);
 	    $content = ob_get_clean();
 	    return $content;
 	}
