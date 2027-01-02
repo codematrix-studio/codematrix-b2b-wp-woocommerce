@@ -34,13 +34,13 @@ const panelClickHandler = section(
 );
 const panelAjaxHandler = section(
   ajaxSource,
-  'function codematrix_b2b_crm_panel_ajax1125(){',
+  'function codematrix_b2b_crm_panel_ajax(){',
   '// CRM file download'
 );
 const saveNotesAjaxHandler = section(
   ajaxSource,
-  'function codematrix_b2b_crm_save_notes_ajax1256(){',
-  'function codematrix_b2b_admin_customers_ajax1312(){'
+  'function codematrix_b2b_crm_save_notes_ajax(){',
+  'function codematrix_b2b_admin_customers_ajax(){'
 );
 const panelRenderer = section(
   panelRendererSource,
