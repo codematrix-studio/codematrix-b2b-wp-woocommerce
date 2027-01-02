@@ -28,7 +28,7 @@ test('custom field AJAX settings require per-post edit permission', () => {
   ]) {
     const body = methodBody(name, ({
       b2bkingchangefield: 'b2bkingchangefieldrequired',
-      b2bkingchangefieldrequired: 'codematrix_b2b_refresh_dashboard_data',
+      b2bkingchangefieldrequired: 'b2bking_refresh_dashboard_data',
       b2bkingsavefieldplaceholder: 'b2bkingsavefieldrole',
       b2bkingsavefieldrole: 'b2bking_save_posts_per_page',
       b2bkingsavefieldlabel: 'b2bkingduplicatefield',
