@@ -170,8 +170,8 @@ class B2bking {
 				if (intval(get_option( 'b2bking_all_products_visible_all_users_setting', 1 )) !== 1){
 					if (intval(get_option( 'b2bking_product_visibility_cache_setting', 1 )) === 1){
 						if (!is_admin()){
-							add_filter( 'woocommerce_is_purchasable', array($this, 'b2bking_hidden_items_not_purchasable'), 10, 2);
-							add_filter( 'woocommerce_variation_is_purchasable', array($this, 'b2bking_hidden_items_not_purchasable'), 10, 2);
+							add_filter( 'woocommerce_is_purchasable', array($this, 'codematrix_b2b_hidden_items_not_purchasable'), 10, 2);
+							add_filter( 'woocommerce_variation_is_purchasable', array($this, 'codematrix_b2b_hidden_items_not_purchasable'), 10, 2);
 						}			   	
 
 						if (intval(get_option( 'b2bking_use_general_visibility', 1 )) === 1){
@@ -574,8 +574,8 @@ class B2bking {
 
 							if (intval(get_option( 'b2bking_hide_prices_quote_only_setting', 1 )) === 1){
 								// Hide prices
-								add_filter( 'woocommerce_get_price_html', array($this, 'b2bking_hide_prices_request_quote'), 9999, 2 );
-								add_filter( 'woocommerce_variation_get_price_html', array($this, 'b2bking_hide_prices_request_quote'), 9999, 2 );
+								add_filter( 'woocommerce_get_price_html', array($this, 'codematrix_b2b_hide_prices_request_quote'), 9999, 2 );
+								add_filter( 'woocommerce_variation_get_price_html', array($this, 'codematrix_b2b_hide_prices_request_quote'), 9999, 2 );
 							}
 
 							// Replace "Add to cart" with "Request a quote"
@@ -792,11 +792,11 @@ class B2bking {
 
 
 	    		// Get page content function
-				add_action( 'wp_ajax_b2bking_get_page_content', array($this, 'b2bking_get_page_content') );
-	    		add_action( 'wp_ajax_nopriv_b2bking_get_page_content', array($this, 'b2bking_get_page_content') );
+				add_action( 'wp_ajax_b2bking_get_page_content', array($this, 'codematrix_b2b_get_page_content') );
+	    		add_action( 'wp_ajax_nopriv_b2bking_get_page_content', array($this, 'codematrix_b2b_get_page_content') );
 	    		
 	    		// Disable AJAX loading function
-	    		add_action( 'wp_ajax_b2bking_disable_ajax_loading', array($this, 'b2bking_disable_ajax_loading') );
+	    		add_action( 'wp_ajax_b2bking_disable_ajax_loading', array($this, 'codematrix_b2b_disable_ajax_loading') );
 	    		
 	    		// Get quantity in stock for bulk order forms
 	    		add_action( 'wp_ajax_nopriv_b2bking_get_stock_quantity_addable', array($this, 'b2bking_get_stock_quantity_addable') );
@@ -852,7 +852,7 @@ class B2bking {
 	    		add_action( 'wp_ajax_b2bkingswitchtoagent', array($this, 'b2bkingswitchtoagent') );
 	    		
 	    		// update backend sort order
-	    		add_action( 'wp_ajax_b2bking_update_sort_menu_order', array($this, 'b2bking_update_sort_menu_order') );
+	    		add_action( 'wp_ajax_b2bking_update_sort_menu_order', array($this, 'codematrix_b2b_update_sort_menu_order') );
 
 	    		// order pay ajax refresh discounts fees
 	    		add_action( 'wp_ajax_b2bking_update_fees', array( $this, 'codematrix_b2b_update_checkout_fees_ajax' ) );
@@ -4024,7 +4024,7 @@ class B2bking {
 		return $object;
 	}
 
-	function b2bking_update_sort_menu_order(){
+	function codematrix_b2b_update_sort_menu_order(){
 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security', false ) ) {
 			wp_send_json_error( 'Invalid security token sent.', 403 );
@@ -4117,7 +4117,7 @@ class B2bking {
 		wp_send_json_success();
 	}
 
-	function b2bking_hidden_items_not_purchasable($purchasable, $product){
+	function codematrix_b2b_hidden_items_not_purchasable($purchasable, $product){
 
 		if (apply_filters('b2bking_disable_hidden_items_not_purchasable', false)){
 			return $purchasable;
@@ -4672,7 +4672,7 @@ class B2bking {
 		
 	}
 
-	function b2bking_get_page_content(){
+	function codematrix_b2b_get_page_content(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -4740,7 +4740,7 @@ class B2bking {
 
 	}
 
-	function b2bking_disable_ajax_loading(){
+	function codematrix_b2b_disable_ajax_loading(){
 		// Check security nonce. 
 		if ( ! check_ajax_referer( 'b2bking_security_nonce', 'security' ) ) {
 		  	wp_send_json_error( 'Invalid security token sent.' );
@@ -4760,7 +4760,7 @@ class B2bking {
 		exit();
 	}
 
-	function b2bking_hide_prices_request_quote( $price, $product ) {
+	function codematrix_b2b_hide_prices_request_quote( $price, $product ) {
 		return '';
 	}
 
