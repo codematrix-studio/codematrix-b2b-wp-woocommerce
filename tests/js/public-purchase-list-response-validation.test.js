@@ -68,13 +68,13 @@ test('purchase-list update routes application errors through button recovery', (
 test('purchase-list PHP endpoints return errors for invalid access and explicit success values', () => {
   const updateEndpoint = section(
     php,
-    'function codematrix_b2b_purchase_list_update2763(){',
-    '\n\tfunction codematrix_b2b_purchase_list_delete2826(){'
+    'function codematrix_b2b_purchase_list_update(){',
+    '\n\tfunction codematrix_b2b_purchase_list_delete(){'
   );
   const deleteEndpoint = section(
     php,
-    'function codematrix_b2b_purchase_list_delete2921(){',
-    '\n\tfunction codematrix_b2b_save_cart_to_purchase_list2995(){'
+    'function codematrix_b2b_purchase_list_delete(){',
+    '\n\tfunction codematrix_b2b_save_cart_to_purchase_list(){'
   );
 
   for (const endpoint of [updateEndpoint, deleteEndpoint]) {
