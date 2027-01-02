@@ -29,3 +29,18 @@ test('Public registration and bulk-order helpers use CodeMatrix method names', (
   assert.ok(source.includes("add_shortcode('b2bking_variations_table'"));
   assert.ok(source.includes("do_action( 'b2bking_registration_file_upload_failed'"));
 });
+
+
+const blocksCheckoutSource = fs.readFileSync(
+  path.resolve(__dirname, '../../includes/blocks/class-b2bking-blocks-checkout-fields-registration.php'),
+  'utf8'
+);
+
+test('Blocks checkout registers the renamed public order-meta callback', () => {
+  assert.match(source, /function\\s+codematrix_b2b_add_custom_fields_to_order_meta\\s*\\(/);
+  assert.match(
+    blocksCheckoutSource,
+    /array\\(\\s*'B2bking_Public'\\s*,\\s*'codematrix_b2b_add_custom_fields_to_order_meta'\\s*\\)/
+  );
+  assert.doesNotMatch(blocksCheckoutSource, /'B2bking_Public'\\s*,\\s*'b2bking_add_custom_fields_to_order_meta'/);
+});
