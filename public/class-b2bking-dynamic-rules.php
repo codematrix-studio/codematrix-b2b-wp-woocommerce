@@ -37,7 +37,7 @@ b2bking_dynamic_rule_tax_exemption_fees
 class B2bking_Dynamic_Rules {
 
 		// Dynamic rule Hidden price
-		public static function b2bking_dynamic_rule_hidden_price($price, $product){
+		public static function codematrix_b2b_dynamic_rule_hidden_price($price, $product){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $price;
@@ -125,7 +125,7 @@ class B2bking_Dynamic_Rules {
 		}
 
 		// Dynamic rule hidden price disable purchasable ability on product
-		public static function b2bking_dynamic_rule_hidden_price_disable_purchasable($purchasable, $product){
+		public static function codematrix_b2b_dynamic_rule_hidden_price_disable_purchasable($purchasable, $product){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $purchasable;
@@ -192,7 +192,7 @@ class B2bking_Dynamic_Rules {
 			}
 		}
 
-		public static function b2bking_dynamic_rule_unpurchasable_disable_purchasable($purchasable, $product){
+		public static function codematrix_b2b_dynamic_rule_unpurchasable_disable_purchasable($purchasable, $product){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return $purchasable;
@@ -257,7 +257,7 @@ class B2bking_Dynamic_Rules {
 		}
 
 		// Dynamic rule cart discount
-		public static function b2bking_dynamic_rule_cart_discount( WC_Cart $cart ){
+		public static function codematrix_b2b_dynamic_rule_cart_discount( WC_Cart $cart ){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return;
@@ -1929,7 +1929,7 @@ class B2bking_Dynamic_Rules {
 			}
 		}
 
-		public static function b2bking_dynamic_rule_bogo_discount( WC_Cart $cart ){
+		public static function codematrix_b2b_dynamic_rule_bogo_discount( WC_Cart $cart ){
 
 			if (apply_filters('b2bking_disable_dynamic_rules', false)){
 				return;
